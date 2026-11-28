@@ -58,6 +58,13 @@ def test_the_holiday_genres_and_their_traps() -> None:
     assert genres("מסיבת סילבסטר בגגרין") == {"new_year_eve"} and genres("Новый год в Хайфе") == {"new_year_eve"}
     assert genres("פסטיגל 2026") == {"hanukkah"} and genres("מסיבת פורים ענקית") == {"purim"}
     assert genres("איפטאר רמדאן ביפו") == {"ramadan"}
+    # A title that names its holiday keeps the others to their titles (Tel Aviv's Hanukkah guide, 28.11.2026).
+    guide = ScrapedEvent(source="t", source_event_id="g", url="https://x.example/g", title="אירועי חנוכה 2026 בתל אביב-יפו",
+                         description="פסטיבל אלמינא ביפו לקראת חנוכה וכריסמס",
+                         start_at=datetime(2026, 12, 6, 18, tzinfo=TZ))  # fmt: skip
+    guide_genres = enricher.enrich(guide)
+    assert guide_genres is not None and set(guide_genres.genres) & keys == {"hanukkah"}
+    assert genres("יריד חנוכריסמס") == {"christmas", "christmas_markets", "hanukkah"}  # both in the title
     # A concert whose ticket also lets you into the YMCA's market is a Christmas concert, not a market (title only).
     concert = ScrapedEvent(source="t", source_event_id="c", url="https://x.example/e", title="רפסודיה בכחול",
                            description="קונצרט בניחוח חג המולד. באי הקונצרט יהנו מכניסה חינם לכריסמס מרקט בימקא",

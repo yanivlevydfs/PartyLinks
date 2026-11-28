@@ -446,7 +446,9 @@ export function GenrePicker({ cats, value, onChange, quiz }: { cats?: Categories
     <input className="g-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.findGenre} aria-label={t.findGenre} />
   );
   const needle = q.trim().toLowerCase();
-  const found = needle && sorted([...counts.keys()].filter((v) => !v.startsWith("g_") && name(v).toLowerCase().includes(needle)));
+  // By its name or another one it goes by ("כריסמס" finds "חג המולד": search.synonyms, sent as genre_aliases).
+  const known = (v: string) => [name(v), ...(cats?.genre_aliases?.[v] ?? [])].some((n) => n.toLowerCase().includes(needle));
+  const found = needle && sorted([...counts.keys()].filter((v) => !v.startsWith("g_") && known(v)));
 
   const body = (g: Facet) => {
     const members = sorted(g.members ?? []);

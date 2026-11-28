@@ -522,6 +522,8 @@ class Categories(BaseModel):
     # sub-genres.
     genre_groups: list[FacetValue] = []
     genre_families: dict[str, list[str]] = {}
+    # A genre's other names (search.synonyms): the genre picker's search finds "חג המולד" by "כריסמס" too.
+    genre_aliases: dict[str, list[str]] = {}
 
 
 class RetentionOut(BaseModel):
@@ -2457,6 +2459,7 @@ def _register_routes(app: FastAPI) -> None:
                 if g in counts
             ],
             genre_families=enrichment.genre_families,
+            genre_aliases={g: words for g, words in request.app.state.settings.search.synonyms.items() if g in counts},
             dates=sorted(facet(lambda r: [r.local_date]), key=lambda f: f.value),
             days_of_week=facet(lambda r: [r.day_of_week]),
             time_slots=facet(lambda r: [r.time_slot]),

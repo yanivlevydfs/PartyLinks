@@ -436,6 +436,8 @@ class EnrichmentSettings(BaseModel):
     declared_dropped_beside: dict[str, list[str]] = Field(default_factory=dict)
     # Genres read from the title only, never the description.
     title_genres: list[str] = Field(default_factory=list)
+    # The holidays one by one: when an event's title names one of them, the others count only from the title.
+    holiday_genres: list[str] = Field(default_factory=list)
     # Genres that only add to an event's others (who it is for, a narrower kind): alone they still let the
     # fallback words and the source default give its kind, so a museum tour stays a tour and an exhibition.
     extra_genres: list[str] = Field(default_factory=list)

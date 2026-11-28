@@ -213,6 +213,7 @@ export interface Categories {
   sources: Facet[];
   genre_groups?: Facet[]; // the genre filter's families, in screen order
   genre_families?: Record<string, string[]>; // umbrella genre -> its sub-genres
+  genre_aliases?: Record<string, string[]>; // a genre's other names (search.synonyms): the picker finds it by them
 }
 
 export interface PostCategory {

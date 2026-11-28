@@ -413,6 +413,11 @@ class Enricher:
         title_only = set(self.settings.title_genres)
         title = event.title.lower().translate(_QUOTES)
         from_text -= {g for g in title_only if g in self._genres and not self._genres[g].search(title)}
+        # A title that names its holiday (Hanukkah) is that holiday's: another one only its text mentions ("a
+        # festival ahead of Hanukkah and Christmas" in a city's Hanukkah guide) is not (holiday_genres).
+        holidays = set(self.settings.holiday_genres)
+        if in_title := {g for g in holidays if g in self._genres and self._genres[g].search(title)}:
+            from_text -= holidays - in_title
         if talk:  # its title: the talk genres and the title-only ones ("סדנת בישול", "הרצאה על...")
             from_text &= talk_genres | title_only
         elif (found | from_text) & talk_genres:
