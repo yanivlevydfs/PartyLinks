@@ -13,7 +13,6 @@
 
 ## 🔴 פתוח
 
-- **cinematheque_tlv**: להסיר את Soundtrack TLV 2026 (24–28.11) מ-`festivals` עכשיו, כשהפסטיבל נגמר.
 - **בית ברל**: `src/partylinks/scrapers/beitberl.py` עדיין DRAFT ולא רשום ב-SCRAPERS ובהגדרות. להשלים לפי ה-skill.
 - **בדיקת כיסוי לכל סקאנר** (כל קטגוריה וכל תפריט): בהגדרות יש 87 שורות `# sections:` מול 190 מקורות. להמשיך במקורות שאין להם.
 - **בדיקה תלוית שעה**: `tests/test_bot_daily.py` מחשב את `TONIGHT` בזמן ה-import, וריצה שחוצה חצות נכשלת.

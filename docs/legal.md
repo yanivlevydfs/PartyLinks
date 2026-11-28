@@ -24,7 +24,7 @@ Keep that list in sync with the code.
 Signing in with Google or Facebook is optional; browsing, search, the map and ticket links never need it.
 Saving an event, an alert or posting an event does. For those who sign in, the `users`
 table keeps the Google id or the app-scoped Facebook id, email, name, picture URL, email language, an
-optional gender answer (`users.gender`, for the site's wording), saved events and alerts, when the terms
+optional gender answer (`users.gender` and `plan_votes.gender`: only to count men and women in an outing group), saved events and alerts, when the terms
 were accepted (`terms_accepted_at`) and the weekly-digest consent with its time (Communications Law §30A:
 the digest is off until the user ticks it). No IP address or user agent is kept with an account. Deleting
 the account removes everything at once; removing the SPOTX app in Facebook deletes it too. Processors:
@@ -53,6 +53,6 @@ Adding client-side analytics later would mean updating `consent.tsx` and the pri
   The law requires a reachable coordinator.
 - [ ] Have a lawyer review the privacy policy text, the account and email sections, and the §30A
   consent wording.
-- [ ] The privacy page's account section does not mention `users.gender` (asked when joining a group).
+- [x] The privacy page's account section names the optional gender and what an outing group keeps (28.11.2026).
 - [ ] Privacy Protection (Data Security) Regulations 2017: `users` is a personal-data database. Write
   its definition document and access list, and check which security level applies.

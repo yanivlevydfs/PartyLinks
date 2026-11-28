@@ -70,7 +70,7 @@ site:
   # for access / correction / deletion requests. The cookie banner itself is in web/src/consent.tsx.
   privacy:
     email: contact@spotx.fun
-    updated: 2026-11-27    # last review of the policy (view counts, ticket-click counts, forms and sponsored events)
+    updated: 2026-11-28    # last review of the policy (gender and outing groups; before: view counts, ticket clicks, forms, sponsored events)
   # New pages pushed to Bing / Yandex (src/partylinks/indexnow.py). The key is public (served at
   # /<key>.txt); runs only when base_url is https, so never from localhost.
   indexnow:
@@ -4844,9 +4844,6 @@ sources:
     # screening its artwork, site page and festival genres; a card no PRES screening sells is an event
     # of its own. Remove a festival once it is over.
     festivals:
-      - page_url: https://www.cinema.co.il/soundtracktelaviv2026/  # Soundtrack Tel Aviv, 24-28.11.2026
-        genres: [פסטיבל, סאונדטראק]
-        section_genres: {פאנק: punk, ילדים: ילדים}
       - page_url: https://www.cinema.co.il/ticff26/  # Tel Aviv children's film festival, 4-12.12.2026
         genres: [פסטיבל, ילדים]
         section_genres: {סדנאות: סדנאות, חידונים: חידון}  # age filters (3+ .. 12+) stay in extra.series

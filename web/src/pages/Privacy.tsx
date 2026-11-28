@@ -38,6 +38,7 @@ const TEXT = {
         list: [
           "בכניסה עם Google אנחנו מקבלים ושומרים את מזהה חשבון ה-Google, כתובת הדוא\"ל, השם וכתובת תמונת הפרופיל. בכניסה עם Facebook: מזהה המשתמש של Facebook לאתר שלנו, כתובת הדוא\"ל, השם ותמונת הפרופיל, ולא את רשימת החברים, הפוסטים או כל מידע אחר. כתובת דוא\"ל זהה ב-Google וב-Facebook מחברת את שתיהן לאותו חשבון. איננו מקבלים את הסיסמה שלכם.",
           "נשמר גם מה שאתם יוצרים: אירועים ששמרתם, התראות (סוגי אירועים, אזורים, זמנים ומילות חיפוש שבחרתם), אילו אירועים התאימו להן ונשלחו אליכם, ושפת המיילים.",
+          "מגדר (רשות): אם בחרתם לציין אותו (גבר, אישה או \"מעדיפים לא לומר\") בעמוד החשבון או כשאתם מצביעים בקבוצת יציאה, הוא נשמר בחשבון ובהצבעה, ומשמש רק לספירת המשתתפים בקבוצה (כמה גברים וכמה נשים מגיעים), למשל לאירועים עם איזון מגדרי. קבוצת יציאה שומרת גם את השם שהזנתם, את תשובתכם (מגיעים, אולי, לא) ואת פרטי ההסעה שבחרתם; ההצבעה נמחקת כשאתם יוצאים מהקבוצה, כשמארגן הקבוצה מוחק אותה, או עם מחיקת החשבון.",
           "העדכון השבועי בדוא\"ל נשלח רק למי שביקש אותו במפורש. אנחנו שומרים אם ביקשתם ומתי (חוק התקשורת, סעיף 30א), וכל מייל כולל קישור להסרה בלחיצה אחת.",
           "התחברות: תאריך יצירת החשבון והכניסה האחרונה, ועוגיית התחברות שרק טביעת ה-SHA-256 שלה נשמרת אצלנו. איננו שומרים כתובת IP או סוג דפדפן לצד החשבון.",
           "המטרות: הפעלת החשבון, שמירת אירועים, התראות, מיילים שביקשתם ואבטחה. איננו משתמשים במידע לפרסום ממוקד ואיננו מוכרים אותו.",
@@ -161,6 +162,7 @@ const TEXT = {
         list: [
           "When you sign in with Google we receive and store your Google account ID, email address, name and profile picture URL. With Facebook: your Facebook user ID for our app, email address, name and profile picture, and not your friends, posts or anything else. The same email on Google and Facebook links both to one account. We never receive your password.",
           "We also keep what you create: saved events, alerts (the event types, areas, times and search words you chose), which events matched them and were sent to you, and your email language.",
+          "Gender (optional): if you choose to give it (man, woman or \"rather not say\") on your account page or when you vote in an outing group, it is kept on the account and the vote and used only to count who is coming in the group (how many men and women), e.g. for gender-balanced events. An outing group also keeps the name you entered, your answer (going, maybe, no) and the ride details you chose; the vote is deleted when you leave the group, when its organiser deletes it, or with your account.",
           "The weekly email update goes only to people who asked for it. We keep whether and when you asked (Communications Law, section 30A), and every email has a one-click unsubscribe link.",
           "Sign-in: when the account was created and last used, and a sign-in cookie of which we keep only a SHA-256 fingerprint. We store no IP address or browser type with the account.",
           "Purposes: running the account, saved events, alerts, the emails you asked for, and security. We don't use the data for targeted advertising and never sell it.",
