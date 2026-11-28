@@ -30,6 +30,7 @@ const TEXT = {
           "יומן שגיאות טכני (בקשות שנכשלו וחסימות), שנשמר לתקופה קצרה ונמחק במחזוריות.",
           "מוני צפיות בדפי אירועים (\"צפו\", \"צופים עכשיו\"): שורה אחת לכל אירוע, מבקר ויום, כשהמבקר הוא טביעה חד-כיוונית של כתובת ה-IP וסוג הדפדפן עם מפתח אקראי שמתחלף בכל הפעלה מחדש של השרת. כתובת ה-IP, עוגייה או סוג הדפדפן אינם נשמרים, אי אפשר לשחזר אותם מהטביעה, והשורות נמחקות כשהאירוע מסתיים (ולכל היותר אחרי שנה).",
           "לחיצות על קישורי כרטיסים נספרות לכל אירוע, בלי כתובת IP, עוגייה או סוג דפדפן. הקישור לאתר המוכר כולל תג שלנו (utm_source=spotx), כדי שהמוכר יידע שהביקור הגיע מאיתנו, ולא מי אתם.",
+          "ספירה מצטברת של צפיות ולחיצות לכל שורה בדף הבית: רק כמה פעמים כל שורה נצפתה ונלחצה בכל יום, בלי כתובת IP, עוגייה, סוג דפדפן או כל פרט מזהה. הספירה נשמרת עד 400 יום.",
         ],
       },
       {
@@ -154,6 +155,7 @@ const TEXT = {
           "A technical error log (failed requests and blocks), kept for a short period and rotated.",
           "View counts on event pages (\"viewed\", \"watching now\"): one row per event, visitor and day, where the visitor is a one-way hash of the IP address and browser type with a random key that changes on every server restart. No IP address, cookie or browser type is kept, the hash cannot be turned back into them, and the rows are deleted once the event is over (after a year at most).",
           "Ticket-link clicks are counted per event with no IP address, cookie or browser type. The link to the selling site carries our tag (utm_source=spotx) so the seller knows the visit came from us, not who you are.",
+          "Aggregate counts of views and clicks per home-page row: only how many times each row was seen and clicked each day, with no IP address, cookie, browser type or any identifying detail. The counts are kept for up to 400 days.",
         ],
       },
       {

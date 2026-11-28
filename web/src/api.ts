@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { useWeb } from "./site_params/useWeb";
+import type { Layout } from "./home_layout/arrange";
 import type { Categories, EventDetail, EventPage, EventSummary, MapEvent, MapPins, Post, PostList, SponsoredRails } from "./types";
 
 export type Params = Record<string, string | string[] | undefined>;
@@ -227,13 +228,15 @@ export const holidayWhen = (h: Pick<Holiday, "start" | "end">) => `${h.start}~${
 
 /** The home page's rows under "Trending": a pool of the busiest events per row (settings home_rails, admin config tab);
  *  `holiday`: the coming holiday its "holiday" row is about; `art`: a row's banner (web/public/holidays/<art>.webp). */
-export interface Rails { rails: Record<string, EventSummary[]>; holiday?: Holiday | null; art?: Record<string, string> }
+/** `layout`: the page's sections (settings home_layout, web/src/home_layout), the same for every visitor; none: a flat list. */
+export interface Rails { rails: Record<string, EventSummary[]>; holiday?: Holiday | null; art?: Record<string, string>; layout?: Layout | null }
 /** /events/rails?compact=true: each event once and a row as its ids (1,865 cards were 1,176 events, 3.9MB parsed and
  *  kept in localStorage on every visit). The kept copy is this small form; the rows are rebuilt from it. */
-interface CompactRails { events: Record<string, EventSummary>; rails: Record<string, string[]>; pinned?: Record<string, string[]>; holiday?: Holiday | null; art?: Record<string, string> }
+interface CompactRails { events: Record<string, EventSummary>; rails: Record<string, string[]>; pinned?: Record<string, string[]>; holiday?: Holiday | null; art?: Record<string, string>; layout?: Layout | null }
 const expandRails = (c: CompactRails): Rails => ({
   holiday: c.holiday,
   art: c.art,
+  layout: c.layout,
   rails: Object.fromEntries(Object.entries(c.rails ?? {}).map(([key, ids]) => {
     const pins = new Set(c.pinned?.[key] ?? []);
     return [key, ids.flatMap((id) => (c.events[id] ? [pins.has(id) ? { ...c.events[id], pinned: true } : c.events[id]] : []))];

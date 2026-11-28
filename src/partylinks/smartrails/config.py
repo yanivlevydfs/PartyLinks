@@ -4,6 +4,20 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+# Every row key rails.rail_filters may give (the weather's two among them): home_layout places each in a section.
+SMART_ROWS = (
+    "now",
+    "starting_soon",
+    "rainy",
+    "outside",
+    "free_now",
+    "popular",
+    "most_saved",
+    "price_down",
+    "new_today",
+    "last_tickets",
+)
+
 
 class SmartRailsSettings(BaseModel):
     enabled: bool = True

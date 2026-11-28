@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CityBar } from "../city/CityBar";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ForYouRow } from "../alerts/ForYouRow";
-import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useRails, useSuggest, type Holiday } from "../api";
+import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useRails, useSuggest, type Holiday, type Rails } from "../api";
 import { Filters, filterParams, Relax } from "../Filters";
-import { CITIES, genreLabel } from "../i18n";
+import { CITIES, genreLabel, type Strings } from "../i18n";
 import { DEFAULT_FILTERS, useStore, type Filters as FilterState } from "../store";
 import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Related, useT, useTitle, venuePath } from "../ui";
 import type { EventSummary } from "../types";
@@ -12,6 +12,7 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
+import { SectionedRails } from "../home_layout/SectionedRails";
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -180,7 +181,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
           <>
             <Quiz />
             <ForYouRow />
-            <Trending />
+            <HomeRows />
           </>
         ) : (
           <>
@@ -201,32 +202,53 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   );
 }
 
+/** The home page's rows: in sections when the server sends a layout (settings home_layout), else the flat list. */
+function HomeRows() {
+  const q = useRails();
+  return q.data?.layout ? <SectionedRails rails={q.data} layout={q.data.layout} /> : <Trending />;
+}
+
 /** "Trending" (sold on the most ticket sites in two weeks), then a row per audience for the month ahead:
  *  all from one cached request (/events/rails), drawn from the visitor's last copy until it arrives. */
 export function Trending({ rows }: { rows?: number } = {}) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const q = useRails();
   const rails = Object.entries(q.data?.rails ?? {}).slice(0, rows);
   if (q.isPending) return <Rail title={t.trending} sub={t.trendingSub} pool={undefined} />;
-  const holiday = q.data?.holiday;
-  const art = q.data?.art ?? {}; // a row's banner, from the server (home_rails.rows[].art, holiday_pages.art)
   // The first rows draw at once; each later one only as the visitor scrolls near it (~100 rows of 12 cards
   // drawn together made the home page slow, 28.11.2026).
   return <>{rails.map(([key, pool], i) => {
-    const row = key === "trending"
-      ? <Rail rail={key} title={t.trending} sub={t.trendingSub} pool={pool} />
-      : key === "holiday" ? holiday && <Rail rail={key} title={t.holidayRail(holiday[lang])} sub={t.holidayRailSub} pool={pool} art={art[key]} />
-      : t.rails[key] && <Rail rail={key} title={t.rails[key][0]} sub={t.rails[key][1]} pool={pool} art={art[key]} />;
-    return row ? (i < EAGER_ROWS ? <div key={key}>{row}</div> : <LazyRow key={key}>{row}</LazyRow>) : null;
+    const row = <RailByKey rail={key} pool={pool} rails={q.data} />;
+    return hasTitle(key, q.data, t) ? (i < EAGER_ROWS ? <div key={key}>{row}</div> : <LazyRow key={key}>{row}</LazyRow>) : null;
   })}</>;
 }
 
-const EAGER_ROWS = 6;
+export const EAGER_ROWS = 6;
+/** A row with fewer cards still on (a stored copy's may be over) is not shown. */
+export const MIN_CARDS = 3;
+
+/** Does the page have a title for this row (a key without one is not shown)? */
+export const hasTitle = (key: string, rails: Rails | undefined, t: Strings) =>
+  key === "trending" || (key === "holiday" ? !!rails?.holiday : !!t.rails[key]);
+
+/** Cards of the pool not over yet. */
+export const liveCards = (pool: EventSummary[], now = Date.now()) =>
+  pool.filter((e) => !e.start_at || Date.parse(e.end_at ?? e.start_at) > now);
+
+/** A home row by its key, with its title and banner (null: no title for it). */
+export function RailByKey({ rail, pool, rails, heading }: { rail: string; pool: EventSummary[]; rails: Rails | undefined; heading?: "h2" | "h3" }) {
+  const { t, lang } = useT();
+  const holiday = rails?.holiday;
+  const art = rails?.art ?? {}; // a row's banner, from the server (home_rails.rows[].art, holiday_pages.art)
+  if (rail === "trending") return <Rail rail={rail} title={t.trending} sub={t.trendingSub} pool={pool} heading={heading} />;
+  if (rail === "holiday") return holiday ? <Rail rail={rail} title={t.holidayRail(holiday[lang])} sub={t.holidayRailSub} pool={pool} art={art[rail]} heading={heading} /> : null;
+  return t.rails[rail] ? <Rail rail={rail} title={t.rails[rail][0]} sub={t.rails[rail][1]} pool={pool} art={art[rail]} heading={heading} /> : null;
+}
 
 /** Its row only once it is near the screen (a row's height of room until then, so the page doesn't jump). */
-function LazyRow({ children }: { children: React.ReactNode }) {
+export function LazyRow({ children, eager = false }: { children: React.ReactNode; eager?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
+  const [near, setNear] = useState(eager);
   useEffect(() => {
     const el = box.current;
     if (!el || near) return;
@@ -241,7 +263,7 @@ function LazyRow({ children }: { children: React.ReactNode }) {
 }
 
 /** A sideways row of cards: a random 12 of the row's pool (undefined: still loading). */
-export function Rail({ title, sub, pool, rail, art }: { title: string; sub: string; pool: EventSummary[] | undefined; rail?: string; art?: string }) {
+export function Rail({ title, sub, pool, rail, art, heading: H = "h2" }: { title: string; sub: string; pool: EventSummary[] | undefined; rail?: string; art?: string; heading?: "h2" | "h3" }) {
   const row = useRef<HTMLDivElement>(null);
   const shown = useWeb().home_row_events;
   // Shuffled once per visit: a fresh copy replacing the stored one doesn't reshuffle the row under the visitor.
@@ -250,21 +272,20 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
   // A fresh copy with a newly pinned event reshuffles once, so the pin shows without waiting for the next visit.
   const pins = (pool ?? []).filter((e) => e.pinned).map((e) => e.id).join();
   const items = useMemo(() => {
-    const now = Date.now();
-    const list = (pool ?? []).filter((e) => !e.start_at || Date.parse(e.end_at ?? e.start_at) > now);
+    const list = liveCards(pool ?? []);
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }
     return [...list.filter((e) => e.pinned), ...list.filter((e) => !e.pinned)].slice(0, shown); // pinned first, always shown
   }, [loaded, pins, shown]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (loaded && items.length < 3) return null;
+  if (loaded && items.length < MIN_CARDS) return null;
   const scroll = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth, behavior: "smooth" });
   return (
     <section className={art ? `trending holiday-art art-${art}` : "trending"}>
       <div className="trending-head" style={art ? { "--art": `url(/holidays/${art}.webp)` } as React.CSSProperties : undefined}>
         <div>
-          <h2>{title} <span aria-hidden>↗</span></h2>
+          <H>{title} <span aria-hidden>↗</span></H>
           <p>{sub}</p>
         </div>
         <div className="trending-nav">
