@@ -98,8 +98,10 @@ const router = createBrowserRouter([
       { path: "/cities", element: <Suspense fallback={<Loader />}><CitiesPage /></Suspense> },
       { path: "/venues", element: <VenuesIndex /> },
       { path: "/venue/:name", element: <VenuePage /> },
+      { path: "/v/:code/*", element: <VenuePage /> }, // the short link (the server sends /v/<code>/<tail> to /v/<code>)
       { path: "/artists", element: <ArtistsIndex /> },
       { path: "/artist/:name", element: <ArtistPage /> },
+      { path: "/a/:code/*", element: <ArtistPage /> }, // the short link (the server sends /a/<code>/<tail> to /a/<code>)
       { path: "/blog", element: <BlogIndex /> },
       { path: "/blog/category/:category", element: <BlogIndex /> },
       { path: "/blog/:slug", element: <BlogPost /> },

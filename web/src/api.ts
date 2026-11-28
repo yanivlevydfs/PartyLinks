@@ -258,7 +258,11 @@ export interface LandingInfo { title: string | null; intro: string | null; links
   /** City pages: the city's centre [lat, lng] and its time zone (the forecast strip) */
   center?: [number, number] | null; zone?: string | null;
   /** /artist/ pages: the artist's Spotify, YouTube, Instagram... (artist_links) */
-  artist_links?: { service: string; url: string }[] }
+  artist_links?: { service: string; url: string }[];
+  /** Venue pages: the venue's name (a /v/<code> address names only its code) and its short address */
+  venue?: { name: string; path: string };
+  /** Artist pages: the artist's name (an /a/<code> address names only a code) and its short address */
+  artist?: { name: string; path: string } }
 
 // The page the server rendered (div.ssr, replaced by the app) already has this address's title, intro and related
 // links: shown until /landing-info answers, so the heading does not grow a line and the links do not pop in (layout shift).

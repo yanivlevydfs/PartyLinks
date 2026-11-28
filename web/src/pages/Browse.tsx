@@ -1,9 +1,10 @@
 // Venue / artist pages and their index lists.
 import { type ReactNode, useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Link, useLocation, useParams } from "react-router-dom";
-import { getJSON, getJSONProgress, type Params, toQuery, useCategories, useEvents, useLandingInfo } from "../api";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { getJSON, getJSONProgress, type LandingInfo, type Params, toQuery, useCategories, useEvents, useLandingInfo } from "../api";
 import type { Facet } from "../types";
+import NotFound from "./NotFound";
 import { ArtistLinks } from "../artist_links/ArtistLinks";
 import { ArtistPlayer } from "../artist_links/ArtistPlayer";
 import { SimilarArtists } from "../similar/SimilarArtists";
@@ -156,11 +157,35 @@ export function ArtistsIndex() {
   );
 }
 
+/** A venue's or an artist's page address: the name (a short /v/<code> or /a/<code> address names only a code: the
+ *  name comes with the page's info; until then the server-rendered heading, or the name the old address carried
+ *  when the app moved here from it), and an old /venue/<name> or /artist/<name> address moved to the short one,
+ *  the address a visitor copies and shares. */
+function useShortName(kind: "venue" | "artist") {
+  const params = useParams();
+  const { lang } = useT();
+  const { pathname, search, state } = useLocation();
+  const info = useLandingInfo(pathname, lang).data;
+  const carried = (state as { name?: string } | null)?.name;
+  const own = info?.[kind];
+  const name = params.name ?? own?.name ?? carried ?? info?.title ?? "";
+  const short = own?.path;
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (params.name && short && !short.startsWith(`/${kind}/`) && short !== pathname) navigate(short + search, { replace: true, state: { name: params.name } });
+  }, [kind, params.name, short, pathname, search, navigate]);
+  return { name, info, related: short ?? pathname };
+}
+
 export function VenuePage() {
-  const { name = "" } = useParams();
+  const { name, info, related } = useShortName("venue");
+  if (!name) return info ? <NotFound /> : <Loader />; // never the events of every venue
+  return <VenueBody name={name} about={info?.intro} related={related} />;
+}
+
+function VenueBody({ name, about, related }: { name: string; about?: string | null; related: string }) {
   const { t, lang } = useT();
   useTitle(name);
-  const about = useLandingInfo(useLocation().pathname, lang).data?.intro; // the venue's own text (venue_profiles)
   // Same query cache as the venues index: no extra request.
   const profile = useCategories({ anywhere: "true" }).data?.venues.find((f) => f.verified && f.value.toLowerCase() === name.toLowerCase());
   // Shares the query cache with the grid below, so this costs no extra request.
@@ -183,7 +208,7 @@ export function VenuePage() {
         )}
         <h4 className="section-title">{t.upcomingAt}</h4>
         <ScopedEvents key={name} base={{ venue: name }} />
-        <Related path={`/venue/${encodeURIComponent(name)}`} />
+        <Related path={related} />
       </main>
     </>
   );
@@ -195,10 +220,14 @@ function Verified() {
 }
 
 export function ArtistPage() {
-  const { name = "" } = useParams();
-  const { t, lang } = useT();
+  const { name, info } = useShortName("artist");
+  if (!name) return info ? <NotFound /> : <Loader />; // never the events of every artist
+  return <ArtistBody name={name} info={info} />;
+}
+
+function ArtistBody({ name, info }: { name: string; info?: LandingInfo }) {
+  const { t } = useT();
   useTitle(name);
-  const info = useLandingInfo(useLocation().pathname, lang).data;
   const about = info?.intro; // written from our listings (artist_bio.py)
   // Same query cache as the artists index: no extra request.
   const profile = useCategories({ anywhere: "true" }).data?.lineup.find((f) => f.verified && f.value.toLowerCase() === name.toLowerCase());

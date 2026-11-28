@@ -21,7 +21,7 @@ from apscheduler.schedulers.base import STATE_PAUSED, STATE_RUNNING
 from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from partylinks import shortlinks
+from partylinks import page_codes, shortlinks
 from partylinks.config import Settings
 from partylinks.config_store import store as config_overrides
 from partylinks.db import Database, utcnow
@@ -95,6 +95,8 @@ class Worker:
         self._spawn(asyncio.to_thread(self.service.media.build_missing_variants))
         # Short-link codes for rows stored before events.code (new rows get theirs when stored): a no-op query once done.
         self._spawn(asyncio.to_thread(shortlinks.backfill, self.db))
+        # Short /v/ and /a/ codes for the venues and artists with a page (partylinks.page_codes); again every ~15 min.
+        self._spawn(asyncio.to_thread(page_codes.fill_all, self.db, self.settings.site.artists_verified_only))
         retime_startup(self.scheduler, self.settings)  # their slots from now: the steps above can take minutes
         self.scheduler.start()
         await asyncio.to_thread(self.service.geocode)
@@ -110,6 +112,8 @@ class Worker:
                     await self._off_loop(self._finish, command.id, result)
                 await self._off_loop(self._publish)
                 beats += 1
+                if beats % max(1, round(900 / every)) == 0:  # ~15 min: new venues' and artists' short codes
+                    self._spawn(asyncio.to_thread(page_codes.fill_all, self.db, self.settings.site.artists_verified_only))
                 if beats % 720 == 0:  # about hourly: old answered commands go (worker_commands_keep_hours)
                     await self._off_loop(self._prune)
                     log.info("worker: memory %s MB, web %s MB, %d sources running", _rss_mb(os.getpid()),

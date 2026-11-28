@@ -46,6 +46,9 @@ from partylinks.event_hubs import event_type, place_words
 from partylinks.event_hubs import hubs as event_hubs
 from partylinks.event_text import blocks_html, description_layout
 from partylinks.event_text.group import group_description
+from partylinks.page_codes import Kind, artist_path, short_path, venue_path
+from partylinks.page_codes import code_of as page_code_of
+from partylinks.page_codes import name_for as page_name_for
 from partylinks.pictures import live_image_url
 from partylinks.placecards import first_opening
 from partylinks.placeinfo.seo import place_seo
@@ -414,7 +417,9 @@ def _organizer(row: EventRow, cfg: Settings) -> dict[str, Any] | None:
     if row.organizer:
         return {"@type": "Organization", "name": row.organizer, "url": _ticket_url(row, cfg)}
     if row.venue_name:
-        return {"@type": "Organization", "name": row.venue_name, "url": _url(cfg, f"/venue/{quote(row.venue_name, safe='')}")}
+        own = object_session(row)  # its short /v/ address when the row is read from the database
+        href = venue_path(own, row.venue_name) if own is not None else f"/venue/{quote(row.venue_name, safe='')}"
+        return {"@type": "Organization", "name": row.venue_name, "url": _url(cfg, href)}
     # Neither (16 of 6,680, all Geektime's own conferences): the site that runs and sells it, by its
     # source name (as the tickets link shows it), linked to its ticket page.
     return {"@type": "Organization", "name": row.source, "url": _ticket_url(row, cfg)}
@@ -437,6 +442,7 @@ def event_jsonld(
     """``same_as``: lineup name -> its links (partylinks.artist_links), each performer's sameAs. ``description``:
     the text shown on the page (event_text.group), else the row's own."""
     same_as = same_as or {}
+    own = object_session(row)  # the artists' short /a/ addresses when the row is read from the database
     data: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": event_type(row, cfg),  # by category: TheaterEvent, ComedyEvent, Festival... (partylinks.event_hubs)
@@ -457,7 +463,7 @@ def event_jsonld(
         "keywords": ", ".join(row.genres) or None,
         # The lineup; without one, whoever puts the event on (a theatre's own show, a club night).
         "performer": [
-            {"@type": "Person", "name": n, "url": _url(cfg, f"/artist/{quote(n, safe='')}")}
+            {"@type": "Person", "name": n, "url": _url(cfg, artist_path(own, n) if own is not None else f"/artist/{quote(n, safe='')}")}
             | ({"sameAs": [link["url"] for link in same_as[n]]} if n in same_as else {})
             for n in row.lineup
         ]
@@ -650,7 +656,7 @@ def event_page(session: Session, cfg: Settings, lang: str, ref: str) -> Page | N
     where = " · ".join(x for x in [row.venue_name, row.address, row.city] if x)
     lineup = (
         f"<h2>{t['lineup']}</h2><ul>"
-        + "".join(f'<li><a href="/artist/{quote(n, safe="")}">{escape(n)}</a></li>' for n in row.lineup)
+        + "".join(f'<li><a href="{escape(artist_path(session, n))}">{escape(n)}</a></li>' for n in row.lineup)
         + "</ul>"
         if row.lineup
         else ""
@@ -658,11 +664,11 @@ def event_page(session: Session, cfg: Settings, lang: str, ref: str) -> Page | N
     own_text = group_description(session, row, cfg.event_text)  # or the same event's text on another site
     text = blocks_html(description_layout(own_text, cfg.event_text))
     about = f"<h2>{t['about_event']}</h2>{text}" if text else ""
-    venue_link = f'<a href="/venue/{quote(row.venue_name, safe="")}">{escape(row.venue_name)}</a>' if row.venue_name else ""
+    venue_link = f'<a href="{escape(venue_path(session, row.venue_name))}">{escape(row.venue_name)}</a>' if row.venue_name else ""
     # Its trail by place and category (city > genre in the city; abroad: country > city > genre there).
     crumbs = [] if (row.extra or {}).get(PLACE_LISTING) else event_breadcrumbs(session, cfg, lang, row)
     if not crumbs and row.venue_name:
-        crumbs = [(row.venue_name, f"/venue/{quote(row.venue_name, safe='')}")]
+        crumbs = [(row.venue_name, venue_path(session, row.venue_name))]
     place = place_seo(session, row, cfg.place_info, lang, _url(cfg, event_path(row)), _cover(cfg, row)) if (row.extra or {}).get(PLACE_LISTING) else None
     more = "" if place else _more_html(session, cfg, lang, row)
     faq = [] if place else event_faq(row, cfg, lang)
@@ -678,7 +684,7 @@ def event_page(session: Session, cfg: Settings, lang: str, ref: str) -> Page | N
         title=" · ".join(x for x in [row.title, town if town and town not in row.title else "", _when(row, cfg, lang), cfg.site.name] if x),
         description=_clip(f"{event_answer(row, cfg, lang) if not place else summary} {own_text or ''}", cfg.seo.event_description_chars),
         # A place open every day is a new listing (and URL) each day: one page for it, its venue page.
-        path=f"/venue/{quote(row.venue_name, safe='')}" if place and row.venue_name else event_path(row),
+        path=venue_path(session, row.venue_name) if place and row.venue_name else event_path(row),
         lang=lang,
         image=_cover(cfg, row),
         og_type="event",
@@ -763,7 +769,7 @@ def _more_html(session: Session, cfg: Settings, lang: str, row: EventRow) -> str
     if not rows and row.city:
         rows, near = _upcoming(session, EventRow.city == row.city, *others, limit=n, abroad=None), row.city
     head = (f"עוד ב{near}" if lang == "he" else f"More at {near}") if rows else ""
-    links = _related(session, cfg, lang, f"/venue/{quote(row.venue_name, safe='')}") if row.venue_name else []
+    links = _related(session, cfg, lang, venue_path(session, row.venue_name)) if row.venue_name else []
     return (f"<section><h2>{escape(head)}</h2>{_event_list_html(rows, cfg, lang)}</section>" if rows else "") + _links_html(links, lang)
 
 
@@ -786,7 +792,7 @@ def venue_page(session: Session, cfg: Settings, lang: str, name: str) -> Page:
     t = TEXT[lang]
     # Abroad too: the venues index and sitemap list venues abroad, and the app's venue page shows their events.
     rows = _upcoming(session, like_contains(EventRow.venue_name, name, whole=True), abroad=None)
-    path = f"/venue/{quote(name, safe='')}"
+    path = venue_path(session, name)  # /v/<code> (partylinks.page_codes); /venue/<name> before it has one
     place: dict[str, Any] = {"@context": "https://schema.org", **(_place(rows[0]) if rows else {"@type": "Place"}), "name": name}
     place["@type"] = "MusicVenue"
     place["url"] = _url(cfg, path)
@@ -819,7 +825,7 @@ def venue_page(session: Session, cfg: Settings, lang: str, name: str) -> Page:
 def artist_page(session: Session, cfg: Settings, lang: str, name: str) -> Page:
     t = TEXT[lang]
     rows = _upcoming(session, lineup_has(name), abroad=None)  # the whole name, abroad too: as /events?artist=
-    path = f"/artist/{quote(name, safe='')}"
+    path = artist_path(session, name)  # /a/<code> (partylinks.page_codes); /artist/<name> before it has one
     person: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": "Person",
@@ -866,8 +872,10 @@ def _names(session: Session, kind: str, verified_only: bool = False) -> list[str
 def index_page(session: Session, cfg: Settings, lang: str, kind: str) -> Page:
     t = TEXT[lang]
     names = _names(session, kind, cfg.site.artists_verified_only)[: cfg.seo.index_names]
-    prefix = "/venue/" if kind == "venues" else "/artist/"
-    links = "".join(f'<li><a href="{prefix}{quote(n, safe="")}">{escape(n)}</a></li>' for n in names)
+    def href(n: str) -> str:
+        return venue_path(session, n) if kind == "venues" else artist_path(session, n)
+
+    links = "".join(f'<li><a href="{escape(href(n))}">{escape(n)}</a></li>' for n in names)
     return Page(
         title=f"{t[kind]} · {cfg.site.name}",
         description=t["site_desc"],
@@ -1616,7 +1624,7 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
             in_c = f"ב{c.he}" if he else f"in {c.en}"
             out += [(f"/city/{c.key}/{g}", f"{genre_label(g, lang)} {in_c}") for g in list(city_genre_counts(session, cfg).get(c.he, {}))[:12]]
             venues = Counter(session.scalars(select(EventRow.venue_name).where(upcoming_filter(), EventRow.city == c.he, EventRow.venue_name.is_not(None))))
-            out += [(f"/venue/{quote(v, safe='')}", v) for v, _ in venues.most_common(8) if v]
+            out += [(venue_path(session, v), v) for v, _ in venues.most_common(8) if v]
             out += [(f"/city/{n.key}", n.he if he else n.en) for n in _nearby(c, cities)]
     elif head == "region" and rest:
         region = rest[0].replace("-", "_")
@@ -1630,8 +1638,8 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
         by_city = city_genre_counts(session, cfg)
         out += [(f"/city/{c.key}/{rest[0]}", f"{genre_label(rest[0], lang)} {'ב' + c.he if he else 'in ' + c.en}")
                 for c in sorted(cities, key=lambda c: (c.he if he else c.en).casefold()) if rest[0] in by_city.get(c.he, {})]
-    elif head == "venue" and rest:
-        row = session.scalars(select(EventRow.city).where(upcoming_filter(), like_contains(EventRow.venue_name, unquote(rest[0]), whole=True), EventRow.city.is_not(None)).limit(1)).first()
+    elif head in ("venue", "v") and rest and (venue := venue_of_path(session, path)):
+        row = session.scalars(select(EventRow.city).where(upcoming_filter(), like_contains(EventRow.venue_name, venue, whole=True), EventRow.city.is_not(None)).limit(1)).first()
         c = next((x for x in cities if x.he == row), None)
         if c:
             city_links(c)
@@ -1650,7 +1658,7 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
         if world:
             venues = Counter(session.scalars(select(EventRow.venue_name).where(
                 upcoming_filter(), EventRow.country == world.code, EventRow.city.in_(world.spellings), EventRow.venue_name.is_not(None))))  # fmt: skip
-            out += [(f"/venue/{quote(v, safe='')}", v) for v, _ in venues.most_common(8) if v]
+            out += [(venue_path(session, v), v) for v, _ in venues.most_common(8) if v]
         out += [(f"/abroad/{slug}", country_name(c, lang)) for slug, c in countries.items()]
         out.append(("/cities", "כל הערים" if he else "All cities"))
     elif head == "price":
@@ -1667,19 +1675,38 @@ def _links_html(links: list[tuple[str, str]], lang: str) -> str:
     return f"<nav><h2>{'עוד באזור' if lang == 'he' else 'Explore more'}</h2><ul>{items}</ul></nav>"
 
 
+def named_by_path(session: Session, kind: Kind, path: str) -> str | None:
+    """The venue / artist a page address names: ``/v/<code>`` / ``/a/<code>``, or the old ``/venue/<name>`` /
+    ``/artist/<name>``."""
+    head, _, rest = path.strip("/").partition("/")
+    if head == kind and rest:
+        return unquote(rest)
+    if head == kind[0] and rest and (code := page_code_of(rest)):
+        return page_name_for(session, kind, code)
+    return None
+
+
+def venue_of_path(session: Session, path: str) -> str | None:
+    return named_by_path(session, "venue", path)
+
+
 def landing_info(session: Session, cfg: Settings, lang: str, path: str) -> dict[str, Any]:
     """Title, intro and related links of a page, for the web app (the same the server renders)."""
     land = resolve_landing(session, cfg, lang, path)
     links = [{"path": p, "label": n} for p, n in _related(session, cfg, lang, path)]
     if land is None:
-        intro = artist_bio(session, cfg, lang, unquote(path[len("/artist/"):])) if path.startswith("/artist/") else None
-        if path.startswith("/venue/"):
-            profile = venue_profile_for(session, cached_venue_profiles(session), unquote(path[len("/venue/"):]))
+        artist = named_by_path(session, "artist", path)
+        intro = artist_bio(session, cfg, lang, artist) if artist else None
+        venue = venue_of_path(session, path)
+        if venue:
+            profile = venue_profile_for(session, cached_venue_profiles(session), venue)
             intro = profile.about if profile else None
         info: dict[str, Any] = {"title": None, "intro": intro, "links": links, "country": None, "city": None}
-        if path.startswith("/artist/"):  # the artist's Spotify / YouTube... (partylinks.artist_links), on the page's own request
-            name = unquote(path[len("/artist/"):])
-            info["artist_links"] = artist_links_for(session, cfg.artist_links, [name]).get(name, [])
+        if venue:  # the web app's venue page: its name (a /v/ address names only a code) and its short address
+            info["venue"] = {"name": venue, "path": venue_path(session, venue)}
+        if artist:  # the artist's Spotify / YouTube... (partylinks.artist_links), on the page's own request
+            info["artist_links"] = artist_links_for(session, cfg.artist_links, [artist]).get(artist, [])
+            info["artist"] = {"name": artist, "path": artist_path(session, artist)}  # as info["venue"]
         return info
     title, _, intro, _ = _landing_text(land.kind, lang, land.label, land.place)
     from partylinks.holiday_pages.pages import for_genre  # local: it imports this module
@@ -1861,8 +1888,8 @@ def sitemap_urls(session: Session, cfg: Settings) -> list[str]:
     today = datetime.now(ZoneInfo(cfg.timezone))  # landing pages change every day
     paths += [(p, today) for p, _, _ in _landing_paths(session, cfg)]
     paths += [(event_path(r), r.last_seen_at.astimezone(today.tzinfo)) for r in rows]  # Israel's day, not UTC's
-    paths += [(f"/venue/{quote(n, safe='')}", None) for n in _names(session, "venues")]
-    paths += [(f"/artist/{quote(n, safe='')}", None) for n in _names(session, "artists", cfg.site.artists_verified_only)]
+    paths += [(venue_path(session, n), None) for n in _names(session, "venues")]
+    paths += [(artist_path(session, n), None) for n in _names(session, "artists", cfg.site.artists_verified_only)]
     urls = []
     for path, modified in paths:
         he, en = escape(_url(cfg, path, "he")), escape(_url(cfg, path, "en"))
@@ -1960,6 +1987,7 @@ def llms_txt(session: Session, cfg: Settings) -> str:
          "to buy on the original ticketing site. Link to that page when you cite an event; it carries schema.org Event data."),
         "- Holiday, genre and city pages list their events with the same links, and answer common questions (dates, free events, cheapest ticket).",
         f"- Every upcoming event, in Israel and abroad, not only the next {len(rows)} below: [{base}/llms-full.txt]({base}/llms-full.txt), a Markdown file per day.",
+        f"- The same events by city and by genre, in Israel: a Markdown file per city with a city page ({base}/llms/city/<city>.md) and per genre ({base}/llms/genre/<genre>.md), all listed in {base}/llms-full.txt.",
         "",
         *holiday_lines(session, cfg),
         "## Pages",
@@ -2141,13 +2169,41 @@ def register(app: FastAPI, site_dir: Path) -> None:
         """A cosmetic tail after the code (``/e/<code>/<words>``) is ignored: 301 to the code alone."""
         return event_html(code, request)
 
-    @app.get("/venue/{name}", include_in_schema=False)
-    def venue(name: str, request: Request) -> HTMLResponse:
-        return page(request, lambda s, c, lang: venue_page(s, c, lang, name))
+    def short_routes(kind: Kind, long: str, short: str, index_path: str, build_page: Any) -> None:
+        """/<long>/<name> (the old address, the name percent-encoded): 301 to /<short>/<code> once it has one;
+        /<short>/<code> serves the page (partylinks.page_codes); a code in capitals or with a tail: 301 to it."""
 
-    @app.get("/artist/{name}", include_in_schema=False)
-    def artist(name: str, request: Request) -> HTMLResponse:
-        return page(request, lambda s, c, lang: artist_page(s, c, lang, name))
+        def old(name: str, request: Request) -> Response:
+            with request.app.state.db.session(write=False) as session:
+                to = short_path(session, kind, name)
+            if to.startswith(f"/{short}/"):
+                query = f"?{request.url.query}" if request.url.query else ""
+                return RedirectResponse(to + query, status.HTTP_301_MOVED_PERMANENTLY)
+            return page(request, lambda s, c, lang: build_page(s, c, lang, name))
+
+        def by_code(code: str, request: Request) -> Response:
+            clean = page_code_of(code)
+            if clean is None:
+                return page(request, lambda s, c, lang: None)
+            if clean != code:
+                return RedirectResponse(f"/{short}/{clean}", status.HTTP_301_MOVED_PERMANENTLY)
+
+            def build(session: Session, settings: Settings, lang: str) -> Page | None:
+                name = page_name_for(session, kind, clean)
+                return build_page(session, settings, lang, name) if name else None
+
+            return page(request, build)
+
+        def with_tail(code: str, tail: str) -> Response:
+            clean = page_code_of(code)
+            return RedirectResponse(f"/{short}/{clean}" if clean else index_path, status.HTTP_301_MOVED_PERMANENTLY)
+
+        app.add_api_route(f"/{long}/{{name}}", old, methods=["GET"], include_in_schema=False)
+        app.add_api_route(f"/{short}/{{code}}", by_code, methods=["GET"], include_in_schema=False)
+        app.add_api_route(f"/{short}/{{code}}/{{tail:path}}", with_tail, methods=["GET"], include_in_schema=False)
+
+    short_routes("venue", "venue", "v", "/venues", venue_page)
+    short_routes("artist", "artist", "a", "/artists", artist_page)
 
     @app.get("/venues", include_in_schema=False)
     def venues(request: Request) -> HTMLResponse:

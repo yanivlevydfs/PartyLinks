@@ -1036,6 +1036,7 @@ import partylinks.config_store.models
 import partylinks.contact.models
 import partylinks.home_pins.models
 import partylinks.mail.models
+import partylinks.page_codes
 import partylinks.passkeys.models
 import partylinks.placeinfo.models
 import partylinks.plans.models
