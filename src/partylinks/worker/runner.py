@@ -25,7 +25,7 @@ from partylinks import shortlinks
 from partylinks.config import Settings
 from partylinks.config_store import store as config_overrides
 from partylinks.db import Database, utcnow
-from partylinks.scheduler import build_scheduler
+from partylinks.scheduler import build_scheduler, retime_startup
 from partylinks.scrapers import configured_sources
 from partylinks.service import RunResult, ScrapeService, SourceBusyError
 from partylinks.worker.models import STATE_ID, WorkerCommandRow, WorkerStateRow
@@ -95,6 +95,7 @@ class Worker:
         self._spawn(asyncio.to_thread(self.service.media.build_missing_variants))
         # Short-link codes for rows stored before events.code (new rows get theirs when stored): a no-op query once done.
         self._spawn(asyncio.to_thread(shortlinks.backfill, self.db))
+        retime_startup(self.scheduler, self.settings)  # their slots from now: the steps above can take minutes
         self.scheduler.start()
         await asyncio.to_thread(self.service.geocode)
 

@@ -5650,6 +5650,7 @@ sources:
     # hotels (places, no dates), the other filters (audiences, areas, kashrut, accessibility: no category).
     enabled: true
     cron: "30 10,22 * * *"
+    proxied: false  # answers direct (its dry run, 28.11.2026); the proxy failed and fell back to the VPN
     skip_title_words: ["קורס", "חוג ", "חוגי", "סדנאות שבועיות"]
     ticket_label: "כרטיס"
     free_label: "כניסה חופשית"

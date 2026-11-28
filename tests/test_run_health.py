@@ -163,3 +163,24 @@ def test_a_run_after_an_interrupted_one_knows_since_when() -> None:
     assert since is not None and abs(since - (now - timedelta(hours=2))) < timedelta(seconds=1)  # the streak's start
     assert db.resumed_since("tiktik", 1) is not None and db.resumed_since("tiktik", 0) is None  # capped / off
     assert db.resumed_since("barby", 12) is None  # its last run finished
+
+
+def test_startup_runs_get_their_slots_when_the_scheduler_starts() -> None:
+    """The worker starts its scheduler after its startup steps (a genre re-read took 19 minutes): slots set
+    when it was built had passed misfire_grace_seconds, and every resumed / overdue run was dropped."""
+    from datetime import UTC, datetime, timedelta
+
+    from apscheduler.schedulers.asyncio import AsyncIOScheduler
+
+    from partylinks.config import Settings
+    from partylinks.scheduler import _STARTUP, retime_startup
+
+    settings = Settings()
+    scheduler = AsyncIOScheduler(timezone=settings.timezone)
+    stale = datetime.now(UTC) - timedelta(minutes=30)  # built half an hour ago
+    for name in ("never_ran", "long_resumed"):
+        scheduler.add_job(lambda: None, "interval", hours=12, id=name, next_run_time=stale)
+    _STARTUP[scheduler] = ["never_ran", "long_resumed"]
+    retime_startup(scheduler, settings)
+    first, second = (scheduler.get_job(n).next_run_time for n in ("never_ran", "long_resumed"))
+    assert first > datetime.now(UTC) and second > first  # from now, in their order

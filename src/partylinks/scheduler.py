@@ -6,6 +6,7 @@ import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from weakref import WeakKeyDictionary
 from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -88,6 +89,21 @@ def overdue_sources(
     return [name for _, name in sorted(found)]
 
 
+# Each scheduler's startup runs in their order (retime_startup): kept beside it, not on it.
+_STARTUP: WeakKeyDictionary[AsyncIOScheduler, list[str]] = WeakKeyDictionary()
+
+
+def retime_startup(scheduler: AsyncIOScheduler, settings: Settings) -> None:
+    """Give the startup runs their slots from now, just before the scheduler starts. The worker starts it
+    only after its startup steps (a genre re-read took 19 minutes, 28.11.2026): slots set when it was built
+    had passed misfire_grace_seconds by then, and every resumed and overdue run was dropped unrun."""
+    first = datetime.now(ZoneInfo(settings.timezone)) + timedelta(seconds=settings.scheduler.startup_delay_seconds)
+    stagger = timedelta(seconds=settings.scheduler.startup_stagger_seconds)
+    for slot, name in enumerate(_STARTUP.get(scheduler, [])):
+        if scheduler.get_job(name) is not None:
+            scheduler.modify_job(name, next_run_time=first + slot * stagger)
+
+
 def build_scheduler(settings: Settings, service: ScrapeService) -> AsyncIOScheduler:
     scheduler = AsyncIOScheduler(timezone=settings.timezone)
     now = datetime.now(ZoneInfo(settings.timezone))
@@ -101,9 +117,12 @@ def build_scheduler(settings: Settings, service: ScrapeService) -> AsyncIOSchedu
     overdue = [n for n in overdue if n not in resume]
     if overdue:
         log.warning("starting %d sources whose scheduled run never started: %s", len(overdue), ", ".join(overdue))
-    # Interrupted first, then overdue oldest first: each gets the next stagger slot.
-    slot = {n: i for i, n in enumerate([*sorted(resume), *overdue])}
+    # Overdue first, oldest first (a source that never ran leads), then the interrupted ones: those are the
+    # long runs (makore, posh, eventbrite) that held every slot for an hour while the overdue waited.
+    order = [*overdue, *sorted(resume)]
+    slot = {n: i for i, n in enumerate(order)}
     first = now + timedelta(seconds=settings.scheduler.startup_delay_seconds)  # the site's pages build first
+    _STARTUP[scheduler] = [n for n, _ in enabled] if settings.scheduler.run_on_startup else order
     for index, (name, source) in enumerate(enabled):
         # Startup runs are spread out so a deploy never fires every source at once.
         # APScheduler treats an explicit next_run_time=None as "paused", so only pass it when set.
