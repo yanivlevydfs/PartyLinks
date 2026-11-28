@@ -41,7 +41,8 @@ def test_holiday_pages_for_search_and_ai(tmp_path: Path) -> None:
         first = items[0]["item"]  # the event itself, not its link alone
         assert "/e/" in first["url"]
         assert first["startDate"] and first["location"]["address"]["addressCountry"] == "IL"
-        assert first["eventStatus"].endswith("EventScheduled") and first["offers"] and first["image"]
+        # No "image": JSON-LD names only our stored copies (331a211), and the test downloads none.
+        assert first["eventStatus"].endswith("EventScheduled") and first["offers"] and "image" not in first
         assert "/go/" in first["offers"][0]["url"]
 
         genre = client.get("/genre/christmas").text

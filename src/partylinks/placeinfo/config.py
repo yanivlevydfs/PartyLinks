@@ -36,7 +36,7 @@ class PlaceInfoSettings(BaseModel):
     ])  # fmt: skip
     # A place's schema.org type by its genre, the first that fits; LocalBusiness otherwise.
     schema_types: dict[str, str] = Field(default_factory=lambda: {
-        "fine_dining": "Restaurant", "happy_hour": "BarOrPub", "nightclubs": "NightClub", "coffee_carts": "CafeOrCoffeeShop",
+        "fine_dining": "Restaurant", "restaurants": "Restaurant", "bars": "BarOrPub", "happy_hour": "BarOrPub", "nightclubs": "NightClub", "coffee_carts": "CafeOrCoffeeShop",
         "work_spaces": "CafeOrCoffeeShop", "escape_rooms": "EntertainmentBusiness", "attractions": "TouristAttraction",
     })  # fmt: skip
     # HappyTLV's card tags worth showing (the rest describe the deal: "דיל חזק", "ימי חול בלבד").

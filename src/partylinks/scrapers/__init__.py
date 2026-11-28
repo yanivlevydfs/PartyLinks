@@ -145,6 +145,7 @@ from partylinks.scrapers.reading3 import Reading3Scraper
 from partylinks.scrapers.salsavida import SalsaVidaScraper
 from partylinks.scrapers.secrettelaviv import SecretTelAvivScraper
 from partylinks.scrapers.secrettelavivapp import SecretTelAvivAppScraper
+from partylinks.scrapers.secrettelavivplaces import SecretTelAvivPlacesScraper
 from partylinks.scrapers.selector import SelectorScraper
 from partylinks.scrapers.sharepointmuni import SharePointMuniScraper
 from partylinks.scrapers.shimur import ShimurScraper
@@ -355,6 +356,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         Hangar11Scraper,
         MeetyScraper,
         SecretTelAvivAppScraper,
+        SecretTelAvivPlacesScraper,
         KlikaScraper,
         GotoTlvScraper,
         InpersonScraper,

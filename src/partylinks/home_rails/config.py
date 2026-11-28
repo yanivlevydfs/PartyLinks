@@ -69,6 +69,8 @@ class HomeRail(BaseModel):
 class HomeRailsSettings(BaseModel):
     # In screen order.
     rows: list[HomeRail] = Field(default_factory=list)
+    # Genres no home row shows, the smart and holiday rows too (and their sub-genres): the owner's rule.
+    exclude_genres: list[str] = Field(default_factory=list)
     # Cards per row's pool (the page shows a random dozen of them).
     pool: int = Field(30, ge=3, le=100)
     # Each row's cards are kept this long (home_rails.RowCache), however often the whole response is rebuilt...
@@ -87,4 +89,5 @@ class HomeRailsSettings(BaseModel):
     def unknown_genres(self, enrichment: EnrichmentSettings) -> list[str]:
         """Genre names in the rows that are no genre, family or group (a typo would empty its row)."""
         known = {*enrichment.genres, *enrichment.declared_genres, *enrichment.genre_families, *enrichment.genre_groups}
-        return sorted({g for r in self.rows for g in (*r.genre, *r.exclude) if g not in known})
+        named = [g for r in self.rows for g in (*r.genre, *r.exclude)] + self.exclude_genres
+        return sorted({g for g in named if g not in known})

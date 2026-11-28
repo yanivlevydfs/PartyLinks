@@ -52,7 +52,8 @@ def test_a_coming_holiday_gets_a_button_and_its_events(tmp_path: Path) -> None:
     assert button in _actions(home) and all(len(a.encode()) <= MAX_ACTION_BYTES for a in _actions(home))
     assert any(b.label.endswith(f"אירועי {holiday.he}") for row in home.buttons for b in row)
     reply = _run(talk.press(CHAT, button, "en"))
-    assert holiday.en in reply.text and [c.title for c in reply.cards] == ["Holiday Party"]
+    # Other seeded events can fall inside the holiday too (Hanukkah 2026 holds the fixture's Saturday rave).
+    assert holiday.en in reply.text and "Holiday Party" in [c.title for c in reply.cards]
 
 
 def test_a_stale_holiday_button_says_nothing_to_show(tmp_path: Path) -> None:

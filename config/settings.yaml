@@ -178,6 +178,9 @@ home_rails:
   # the response is rebuilt after writes, refreshing only the stalest rows_per_build rows each time.
   row_ttl_seconds: 900
   rows_per_build: 10
+  # No home row shows movies, the smart and holiday rows too (the owner's rule, 29.11.2026): cinema chains'
+  # screenings filled the rows. Their events stay in search, the filter and the cinema pages.
+  exclude_genres: [cinema]
   rows:
     - {key: trending, days: 14, multi: true}
     # Christmas up top in its season (1.12-20.1; a row of fewer than 3 events hides): rows 31-32 were too deep.
@@ -304,7 +307,6 @@ home_rails:
     - {key: musicals, genre: [musicals]}
     - {key: circus, genre: [circus_magic]}
     - {key: drag, genre: [drag_cabaret]}
-    - {key: cinema, genre: [cinema]}
     - {key: kids, genre: [kids]}
     - {key: food, genre: [food]}
     - {key: wellness, genre: [yoga_wellness, meditation]}
@@ -1103,6 +1105,9 @@ enrichment:
     coffee_carts: ["coffee carts"]
     fine_dining: ["fine dining"]
     work_spaces: ["work spaces"]
+    # Secret Tel Aviv Places' restaurants and bars (see secrettelavivplaces): declared by the scraper.
+    restaurants: ["restaurants"]
+    bars: ["bars"]
     volunteering: ["התנדבות", "volunteering", "התרמה", "charity", "благотворительность"]
     # Nov 2026 category audit: the new categories' source labels (municipal audiences, box-office and abroad sellers).
     musicals: ["musicals", "musical", "מחזות זמר", "מחזמר", "מחזמרים"]
@@ -1374,7 +1379,7 @@ enrichment:
     g_culture: [culture, exhibitions, photography, lectures, literature, workshops, tours, religious, holidays, markets,
                 jewish_music, conference, online]
     g_kids: [kids, attractions, pools, escape_rooms]
-    g_food: [food, happy_hour, fine_dining, kosher, coffee_carts, open_bar]
+    g_food: [food, happy_hour, fine_dining, restaurants, bars, kosher, coffee_carts, open_bar]
     g_leisure: [attractions, pools, escape_rooms, sport, yoga_wellness, quiz_games, environment, volunteering,
                 team_activities]
     # Not "conference" alone: a couples', a trauma or a Harry Potter fans' conference is not hi-tech (2026-11-13). A tech
@@ -1387,7 +1392,7 @@ enrichment:
   # Sources whose own categories are precise: their text is not read for genres.
   # Ticketeams: "יוטה ג'אז" in a title is the Utah Jazz, not jazz.
   # Israel Music Festival: a concert's text is its programme, and piece names ("מדיטציה ראשונה", "Nostalgia") read as genres.
-  declared_genres_only: [eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta]  # tzavta: its own categories (its texts named sports for a comedian)
+  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta]  # tzavta: its own categories (its texts named sports for a comedian)
   # Tel Aviv municipality's catch-all category: "אמנות", "מוזיקה", "קלאסית" in its name made every dance class
   # an exhibition, a concert and classical music too. Its events also carry the real category ("מחול").
   declared_ignore: ["מחול אמנות ומוזיקה"]
@@ -2549,6 +2554,8 @@ search:
     sport: ["sports"]
     food: ["טעימות", "טעימת", "קולינריה", "tasting"]
     fine_dining: ["מסעדה", "ארוחת שף", "dinner"]
+    restaurants: ["מסעדה", "מסעדות", "restaurant", "restaurants"]
+    bars: ["ברים", "פאב", "פאבים", "bars", "pub", "pubs"]
     markets: ["שוק", "יריד", "ירידים", "פשפשים", "market", "fair"]
     dance: ["ריקוד", "ריקודים", "בלט", "ballet"]
     latin_dance: ["בצ'אטה", "בצאטה", "bachata", "קיזומבה", "kizomba"]
@@ -2623,6 +2630,7 @@ search:
     happytlv: ["happy tlv", "הפי תל אביב"]
     secrettelaviv: ["secret tel aviv"]
     secrettelavivapp: ["secret tel aviv app"]
+    secrettelavivplaces: ["secret tel aviv places"]
     klika: ["klika", "קליקה"]
     inperson: ["inperson", "in person", "אינפרסון"]
     gototlv: ["gototlv", "daniel tel aviv", "דניאל תל אביב"]
@@ -3865,8 +3873,42 @@ sources:
     # upcoming / live, so no past event is fetched), Location (venue name, Hebrew address) and EventCategory
     # (the .com's category names, mapped by enrichment.genres). 3 requests a run, coordinates on every
     # event with a place. Events also on secrettelaviv.com merge in dedup.
+    # Its restaurants, bars, happy hours and places are the secrettelavivplaces source.
     enabled: true
     cron: "29 8,20 * * *"
+
+  secrettelavivplaces:
+    # Secret Tel Aviv Places: the same app's (secrettelaviv.app) restaurants, bars, happy hours and places,
+    # from the entities API its pages call (Restaurant, IndexRestaurant, HappyHour, Place, Location, Cities,
+    # Neighborhoods, Categories: 8 requests a run). No opening hours on the site: a restaurant / place is
+    # one all-day place listing per branch per day over place_days; a happy hour one listing per day it
+    # runs. Genres only from the declared words (declared_genres_only): a restaurant's text is not an event.
+    # Sections (29.11.2026): /restauranthome + /restaurants + /bars + /category/* (745 open = the 745
+    # /restaurant/ pages of sitemap generateSitemapVenues: read); /HappyHoursHome (161 active: read);
+    # /place/* (306 Place rows, 252 in generateSitemapDirectory: read, the categories below only);
+    # /EventHome, /event/* (the secrettelavivapp source); not read: /business/* (134 shops, services,
+    # gyms), /community/* (25 groups), /city, /region, /neighborhood, /tag hubs (subsets), Coupons /
+    # IndexDeal (claimable coupons for app users).
+    enabled: true
+    cron: "1 9,21 * * *"
+    skip_title_words: ["סגור לצמיתות", "נסגר", "permanently closed"]
+    happy_hour_days: 7
+    place_days: 7
+    # Place categories that are outings -> genre word; not read: Hospital, School, Station, Government,
+    # Place of Worship, Community Center, Library, Shopping Center, Convention Center, Stadium, Other,
+    # and Theater / Cinema (their shows come from the box offices, not as an all-day place).
+    place_categories:
+      Museum: museums
+      Gallery: exhibitions
+      Market: שווקים
+      Park: attractions
+      Beach: attractions
+      Amusement Park: attractions
+      Port: attractions
+      Historic Site: attractions
+      Squares and Streets: attractions
+    bar_genres:
+      Club: nightclubs
 
   inperson:
     # inperson (inperson.social): Tel Aviv social-meetup app (tables of six, matchmaking evenings, yoga,
@@ -7212,8 +7254,13 @@ sources:
     # Tel Aviv Museum of Art: concerts, gallery talks, exhibition tours, lectures, films, family workshops.
     # The site's events API (upcoming, offset steps of 16 until a page adds nothing, ~150 dates) + one
     # page per event for artwork and its ticket link.
+    # Sections (29.11.2026): events API (read; its categories קונצרט / מפגש / סיור בתערוכה / פעילות / סרט /
+    # הצגה / מופע / אירוע מיוחד and the concert series all mapped), exhibitions API (12 current and coming:
+    # read, one all-day place card per exhibition per day it is on); /en/ (the same events, a subset: not
+    # read); the Smarticket box office (robots.txt disallows all: linked only).
     enabled: true
     cron: "53 7,19 * * *"
+    skip_title_words: ["קורס", "חוג"]  # courses and weekly classes, not events
     venue_name: מוזיאון תל אביב לאמנות
     address: "שדרות שאול המלך 27"
     city: תל אביב-יפו

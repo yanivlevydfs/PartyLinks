@@ -139,7 +139,7 @@ GENRES_HE = {
     "markets": "שווקים וקניות", "food": "אוכל", "environment": "סביבה", "religious": "דת ומסורת", "holidays": "חגים",
     "sport": "ספורט", "theatre": "תיאטרון", "kids": "ילדים ומשפחה", "lectures": "הרצאות והעשרה", "tours": "סיורים וטיולים",
     "dance": "מחול", "ballroom": "ריקודים סלוניים", "folk_dance": "ריקודי עם", "latin_dance": "ריקודים לטיניים", "salsa": "סלסה",
-    "escape_rooms": "חדרי בריחה", "attractions": "אטרקציות", "coffee_carts": "עגלות קפה", "fine_dining": "מסעדות שף", "kosher": "מקומות כשרים",
+    "escape_rooms": "חדרי בריחה", "attractions": "אטרקציות", "coffee_carts": "עגלות קפה", "fine_dining": "מסעדות שף", "restaurants": "מסעדות", "bars": "ברים", "kosher": "מקומות כשרים",
     "work_spaces": "חללי עבודה", "volunteering": "התנדבות", "team_activities": "פעילויות לצוות", "nightclubs": "מועדונים",
     "pools": "בריכות ופארקי מים", "pool_party": "מסיבות בריכה",
     "psytrance": "פסיי טראנס", "hard_techno": "הארד טכנו", "melodic_techno": "מלודיק טכנו / האוס", "minimal_deep_tech": "מינימל / דיפ טק", "deep_house": "דיפ האוס", "tech_house": "טק האוס", "progressive_house": "פרוגרסיב האוס", "organic_house": "אורגניק האוס", "afro_house": "אפרו האוס", "indie_dance": "אינדי דאנס", "ambient": "אמביינט", "metal": "מטאל", "punk": "פאנק רוק", "blues": "בלוז", "kpop": "K-Pop", "brazilian": "מוזיקה ברזילאית", "amapiano": "אמאפיאנו", "country": "קאנטרי", "flamenco": "פלמנקו", "chanson": "שאנסון", "singalong": "שירה בציבור", "jewish_music": "מוזיקה יהודית", "hasidic": "מוזיקה חסידית", "piyut": "פיוט", "klezmer": "כליזמר",

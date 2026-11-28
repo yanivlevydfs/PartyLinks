@@ -221,7 +221,10 @@ export default function EventPage() {
           <section>
             <h4>{t.lineup}</h4>
             <LineupPlayer names={e.lineup} links={e.lineup_links} images={e.lineup_images}>
-              <SaveAlertButton q={e.lineup[0]} label={alertText.artist(e.lineup[0])} />
+              {/* An alert per artist, not only the first (the owner's ask, 29.11.2026). */}
+              <div className="lineup-alerts">
+                {e.lineup.map((a) => <SaveAlertButton key={a} q={a} label={alertText.artist(a)} />)}
+              </div>
             </LineupPlayer>
           </section>
         )}

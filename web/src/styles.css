@@ -773,6 +773,7 @@ select option { background: var(--panel-solid); color: var(--text); }
 .facts li { display: flex; gap: 12px; align-items: baseline; }
 .facts i { font-style: normal; flex: none; width: 22px; text-align: center; }
 .lineup-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.lineup-alerts { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lineup-list a {
   color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
   padding: 10px 16px; font: 700 15px/1 var(--display); backdrop-filter: blur(8px);
