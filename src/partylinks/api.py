@@ -73,7 +73,6 @@ from partylinks.event_text import DescriptionLayout, description_layout
 from partylinks.event_text.group import group_description
 from partylinks.holiday_pages import core as holiday_pages
 from partylinks.holiday_pages.routes import HolidayOut
-from partylinks.home_layout import LayoutOut, layout_out
 from partylinks.home_pins import rails as home_pins
 from partylinks.home_rails import RowCache
 from partylinks.home_rails import log_once as broken_home_rail
@@ -366,8 +365,6 @@ class RailsOut(BaseModel):
     holiday: HolidayOut | None = None  # the coming holiday its "holiday" row is about (partylinks.holiday_pages)
     # Row -> its banner (web/public/holidays/<art>.webp): home_rails.rows[].art; the "holiday" row its holiday's.
     art: dict[str, str] = {}
-    # The page's sections (partylinks.home_layout), the same for every visitor; None: the flat list of rows.
-    layout: LayoutOut | None = None
 
 
 def _kept_rails(cache: ResponseCache, path: str) -> dict[str, list[dict[str, Any]]]:
@@ -396,7 +393,6 @@ class RailsCompactOut(BaseModel):
     pinned: dict[str, list[str]] = {}  # per row, the ids pinned there (a card's ``pinned`` is its row's, not its own)
     holiday: HolidayOut | None = None
     art: dict[str, str] = {}
-    layout: LayoutOut | None = None
 
 
 class MapEventOut(_Out):
@@ -1968,11 +1964,6 @@ def _register_routes(app: FastAPI) -> None:
     from partylinks.home_pins.routes import router as home_pins_router
 
     app.include_router(home_pins_router)
-    from partylinks.rail_stats.routes import admin as rail_stats_admin_router
-    from partylinks.rail_stats.routes import public as rail_stats_router
-
-    app.include_router(rail_stats_router)  # the home rows' anonymous views and clicks
-    app.include_router(rail_stats_admin_router)
     from partylinks.promote.routes import admin as promote_admin_router
     from partylinks.promote.routes import public as promote_router
 
@@ -2099,7 +2090,6 @@ def _register_routes(app: FastAPI) -> None:
             if out.holiday and (holiday_art := cfg.holiday_pages.art.get(out.holiday.key)):
                 art["holiday"] = holiday_art
             out.art = {k: v for k, v in art.items() if k in out.rails}
-            out.layout = layout_out(cfg, now.date(), out.holiday is not None)
             return out
 
         def build_compact(session: Session) -> RailsCompactOut:
@@ -2114,7 +2104,6 @@ def _register_routes(app: FastAPI) -> None:
                 pinned={key: ids for key, cards in full.rails.items() if (ids := [c.id for c in cards if c.pinned])},
                 holiday=full.holiday,
                 art=full.art,
-                layout=full.layout,
             )
 
         return _cached(request, build_compact if compact else build)

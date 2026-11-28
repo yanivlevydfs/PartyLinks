@@ -100,8 +100,6 @@ accounts:
   max_saved: 500           # saved events per user
   max_hits_per_pass: 30    # new bell notifications per user per matcher pass (soonest kept): a flood guard
   max_hits_per_day: 10     # ...and per user in any 24 hours (a source back after failing dumps its backlog)
-  rate_limits:
-    rail_hits: 60          # the home rows' views and clicks report a minute per IP (one a visit; shared mobile IPs)
 
 # Events signed-in users post on /submit (src/partylinks/community, docs/community-events.md): listed as the
 # "community" source. The CAPTCHA is Cloudflare Turnstile: the site key here, the secret in
@@ -352,71 +350,6 @@ smart_rails:
   outdoor_min_c: 18       # dry and between these: "perfect evening outside" (outdoor genres tonight)
   outdoor_max_c: 32
   outdoor_genres: [nature_party, pool_party, pools, festival, markets, tours, happy_hour, food]
-
-# The home page's sections (src/partylinks/home_layout, docs/home-personalization.md): every row in one section,
-# the strongest first; `show` rows, then "more rows like these". Sent with /events/rails (`layout`), the same for
-# every visitor; the browser moves sections and rows up by the context rules (web/src/home_layout/arrange.ts). A row
-# no section names goes to default_section. Titles: he / en here, else the web's i18n. Off (enabled: false): the
-# flat list of rows. Change any of it in the admin config tab.
-home_layout:
-  enabled: true
-  stats: true               # count each row's views and clicks (anonymous, per row and day; the admin's rows tab)
-  show_default: 4
-  default_section: more
-  lead_section: hot         # always first
-  holiday_first: true       # a holiday near (its row, or a holiday row whose dates start within holiday_pages.rail_days)...
-  holiday_section: holidays # ...moves this section right after lead_section
-  region_section: regions   # the visitor's region (only if location was already allowed; never asked): moved up
-  region_keep_hours: 24     # the region found, kept in the browser this long (spotx-region)
-  region_rows: {jerusalem: jerusalem, haifa: north, galilee: north, negev: south, eilat: south, sharon: sharon, gush_dan: gush_dan}
-  row_stats:
-    keep_days: 400          # counters older than this are deleted with the hourly retention
-    view_ratio: 0.5         # half a row on screen is its view (once a visit)
-    max_keys: 150           # row keys one visit's report may carry
-    windows: [7, 30]        # the admin's columns, in days
-    min_views: 200          # "weak": seen at least this often...
-    min_ctr: 0.01           # ...and clicked under 1% of its views
-  sections:
-    - {key: hot, icon: "🔥", he: "חם עכשיו", en: "Hot right now", show: 3,
-       rows: [trending, popular, most_saved, new_today, last_tickets, price_down]}
-    - {key: tonight, icon: "🌙", he: "הערב והלילה", en: "Tonight and late", show: 4,
-       rows: [tonight, now, starting_soon, parties_tonight, live_tonight, bars_tonight, clubs_tonight, latest_tonight, free_now, after_hours, rainy, outside]}
-    - {key: weekend, icon: "🎉", he: "הסופ״ש", en: "The weekend", show: 4,
-       rows: [weekend, thursday_night, parties_weekend, live_weekend, friday_noon, weekend_morning, kids_weekend]}
-    - {key: holidays, icon: "🎄", he: "חגים ועונות", en: "Holidays and seasons", show: 4,
-       rows: [holiday, christmas_markets, christmas, hanukkah_kids, new_year, purim, ramadan, pride_month]}
-    - {key: parties, icon: "🪩", he: "מסיבות ומועדונים", en: "Parties and clubs", show: 4,
-       rows: [big_parties, clubs, electronic, techno, house, trance, afro_house, hiphop, mainstream, latin, disco, dark_wave, free_parties, cheap_parties, age21, adult_parties]}
-    - {key: live, icon: "🎤", he: "הופעות ומוזיקה", en: "Concerts and music", show: 4,
-       rows: [live, israeli, rock, mediterranean, jazz, classical, singalong, world, jewish_music, metal, chill, live_free, live_cheap, festival, abroad_fest]}
-    - {key: stage, icon: "🎭", he: "במה ומסך", en: "Stage and screen", show: 3,
-       rows: [standup, theatre, musicals, cinema, circus, drag]}
-    - {key: out, icon: "🍸", he: "יוצאים לבלות", en: "Going out", show: 4,
-       rows: [happy_hour, date_night, date_spots, friends, open_bar, karaoke, quiz, top_rated, unusual, splurge, dog_friendly, salsa, singles, meetups]}
-    - {key: food, icon: "🍽️", he: "אוכל וקולינריה", en: "Food and dining", show: 3,
-       rows: [food, fine_dining, coffee_carts]}
-    - {key: family, icon: "👨‍👩‍👧", he: "משפחה וילדים", en: "Family and kids", show: 3,
-       rows: [kids, kid_friendly_places, escape]}
-    - {key: culture, icon: "🖼️", he: "תרבות והעשרה", en: "Culture and learning", show: 4,
-       rows: [exhibitions, museums, lectures, workshops, tours, markets, hitech]}
-    - {key: body, icon: "🏃", he: "ספורט וגוף", en: "Sport and wellbeing", show: 3,
-       rows: [sports, active_sport, wellness]}
-    - {key: regions, icon: "📍", he: "לפי אזור", en: "By region", show: 5,
-       rows: [jerusalem, north, south, sharon, gush_dan]}
-    - {key: deals, icon: "💸", he: "בזול ובחינם", en: "Cheap and free", show: 3,
-       rows: [deals, cheap, free]}
-    - {key: communities, icon: "👥", he: "קהילות", en: "Communities", show: 4,
-       rows: [lgbt, students, over40, youth, seniors, women, english, russian, volunteering]}
-    - {key: more, icon: "✨", he: "עוד דברים", en: "More to explore", show: 4, rows: []}
-  # In Israel time; from_hour > to_hour runs past midnight (a Friday 02:00 is still Thursday's 21-04). Every rule
-  # that holds moves its sections up (after the lead and the holiday), in this order; its rows lead their sections.
-  context:
-    - {key: late_night, from_hour: 21, to_hour: 4, sections: [tonight, parties, out], rows: [latest_tonight, after_hours, clubs_tonight]}
-    - {key: evening, from_hour: 17, to_hour: 21, sections: [tonight, live, out], rows: [tonight, live_tonight, happy_hour]}
-    - {key: thursday, days: [thursday], from_hour: 12, to_hour: 24, sections: [weekend, parties], rows: [thursday_night]}
-    - {key: friday_morning, days: [friday], from_hour: 7, to_hour: 14, sections: [weekend, food, family], rows: [friday_noon, weekend_morning, kids_weekend]}
-    - {key: saturday_day, days: [saturday], from_hour: 8, to_hour: 18, sections: [family, culture, weekend], rows: [weekend_morning, kids_weekend, tours]}
-    - {key: weekday_day, days: [sunday, monday, tuesday, wednesday, thursday], from_hour: 8, to_hour: 17, sections: [culture, family], rows: [lectures, workshops]}
 
 # How an event's description is laid out (src/partylinks/event_text): the app's page and the server-rendered one.
 event_text:

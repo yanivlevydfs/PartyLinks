@@ -150,11 +150,6 @@ export const STORAGE: StorageItem[] = [
     duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
   },
   {
-    name: "spotx-region", provider: US, kind: LOCAL, category: "necessary",
-    purpose: { he: "האזור בארץ שבו אתם נמצאים (למשל ירושלים או השרון), כדי להציג את שורת האזור שלכם קודם בדף הבית. נקבע רק אם כבר אישרתם לאתר גישה למיקום (האתר לא מבקש זאת בעצמו), נשמר רק במכשיר ולא נשלח אלינו. המיקום המדויק לא נשמר.", en: "The region of the country you are in (say Jerusalem or the Sharon), to show your region's row first on the home page. Set only if you already allowed this site your location (the site never asks for it by itself); kept on this device only and never sent to us. Your exact location is not kept." },
-    duration: { he: "24 שעות", en: "24 hours" },
-  },
-  {
     name: "spotx_session", provider: US, category: "necessary",
     kind: { he: "עוגייה (HttpOnly, מאובטחת)", en: "Cookie (HttpOnly, secure)" },
     purpose: { he: "השארת המחובר לחשבון (רק למי שהתחבר עם Google). אצלנו נשמרת רק טביעת SHA-256 שלה; יציאה מוחקת אותה.", en: "Keeps you signed in (only if you signed in with Google). We keep only its SHA-256 fingerprint; signing out deletes it." },

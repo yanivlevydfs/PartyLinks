@@ -67,7 +67,6 @@ from partylinks.models import ScrapedEvent
 from partylinks.parsing import is_site_logo
 from partylinks.places import all_cities
 from partylinks.popularity import models as popularity
-from partylinks.rail_stats import models as rail_stats
 from partylinks.retention import is_current, purge_expired
 from partylinks.runs.health import RunHealth
 from partylinks.scrapers import SCRAPERS, build_scraper, source_settings
@@ -385,8 +384,6 @@ class ScrapeService:
                     ),
                 )
                 popularity.prune(self.db, self.settings.popularity, self.settings.timezone)  # old view rows
-                keep = self.settings.home_layout.row_stats.keep_days
-                rail_stats.prune(self.db, keep, self.settings.timezone)  # old home-row counters
             except Exception as exc:
                 state.last_error = f"{type(exc).__name__}: {exc}"[:500]
                 log.exception("retention failed")

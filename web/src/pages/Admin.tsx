@@ -15,7 +15,6 @@ import { SignInButton } from "../accounts/AccountSlot";
 import { AdminEmail } from "../accounts/AdminEmail";
 import { AdminUsers } from "../accounts/AdminUsers";
 import { AdminBot } from "../bot/AdminBot";
-import { AdminRows } from "../home_layout/AdminRows";
 import { BansCard, Features, JobsCard, OrphansCard, Quality, WorkerCard } from "../admin_insights/AdminInsights";
 
 // --------------------------------------------------------------------------- api
@@ -70,10 +69,8 @@ export const ago = (iso: string | null | undefined) => {
 const adminClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } } });
 
 // --------------------------------------------------------------------------- page
-const TABS = ["overview", "features", "quality", "health", "clicks", "rows", "searches", "bot", "users", "email", "sponsored", "pins", "submissions", "requests", "sources", "runs", "config", "maintenance"] as const;
+const TABS = ["overview", "features", "quality", "health", "clicks", "searches", "bot", "users", "email", "sponsored", "pins", "submissions", "requests", "sources", "runs", "config", "maintenance"] as const;
 type Tab = (typeof TABS)[number];
-// A tab's button text, when not its key.
-const TAB_LABELS: Partial<Record<Tab, string>> = { rows: "שורות" };
 
 export default function AdminPage() {
   useEffect(() => {
@@ -126,7 +123,7 @@ function Admin() {
       </div>
       <nav className="adm-tabs" role="tablist">
         {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{TAB_LABELS[t] ?? t}</button>
+          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>
         ))}
       </nav>
       {ov.isError && !authError && <p className="adm-err">{String(ov.error)}</p>}
@@ -136,7 +133,6 @@ function Admin() {
       {tab === "quality" && <Quality />}
       {tab === "health" && <Health />}
       {tab === "clicks" && <Clicks />}
-      {tab === "rows" && <AdminRows />}
       {tab === "searches" && <Searches />}
       {tab === "sponsored" && <Sponsored />}
       {tab === "pins" && <AdminPins />}

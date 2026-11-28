@@ -8,7 +8,6 @@ variables using ``__`` as the nesting delimiter.
 from __future__ import annotations
 
 import json
-import logging
 import os
 from datetime import date
 from functools import lru_cache
@@ -38,7 +37,6 @@ from partylinks.evening.config import EveningSettings
 from partylinks.event_text.config import EventTextSettings
 from partylinks.hebrew_places import HebrewPlacesSettings
 from partylinks.holiday_pages.config import HolidayPagesSettings
-from partylinks.home_layout.config import HomeLayoutSettings
 from partylinks.home_rails.config import HomeRailsSettings
 from partylinks.lines.config import LinesSettings
 from partylinks.mail.config import MailSettings
@@ -897,7 +895,6 @@ class Settings(BaseSettings):
     popularity: PopularitySettings = Field(default_factory=PopularitySettings)  # likes / views / watching now
     home_rails: HomeRailsSettings = Field(default_factory=HomeRailsSettings)  # home rows (partylinks.home_rails)
     smart_rails: SmartRailsSettings = Field(default_factory=SmartRailsSettings)  # home rows (partylinks.smartrails)
-    home_layout: HomeLayoutSettings = Field(default_factory=HomeLayoutSettings)  # home sections (partylinks.home_layout)
     evening: EveningSettings = Field(default_factory=EveningSettings)  # plan the evening (partylinks.evening)
     event_text: EventTextSettings = Field(default_factory=EventTextSettings)  # how a description reads (partylinks.event_text)
     holiday_pages: HolidayPagesSettings = Field(default_factory=HolidayPagesSettings)  # partylinks.holiday_pages
@@ -935,19 +932,6 @@ class Settings(BaseSettings):
     def _home_rails_genres(self) -> Settings:
         if unknown := self.home_rails.unknown_genres(self.enrichment):
             raise ValueError(f"home_rails: unknown genres {', '.join(unknown)}")
-        return self
-
-    @model_validator(mode="after")
-    def _home_layout_rows(self) -> Settings:
-        """A section's row that is no row is only a warning: removing a row in the admin must not be blocked, and
-        tests replace home_rails.rows. A region_rows key must be an enrichment.regions key."""
-        from partylinks.home_layout import known_rows
-
-        h = self.home_layout
-        if h.sections and (unknown := h.unknown_rows(known_rows(self))):
-            logging.getLogger("partylinks.home_layout").warning("home_layout: no such rows %s", ", ".join(unknown))
-        if self.enrichment.regions and (bad := sorted(set(h.region_rows) - {r.key for r in self.enrichment.regions})):
-            raise ValueError(f"home_layout.region_rows: no such region in enrichment.regions: {', '.join(bad)}")
         return self
 
     @model_validator(mode="after")
