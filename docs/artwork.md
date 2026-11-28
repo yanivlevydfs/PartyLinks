@@ -19,11 +19,11 @@ textures × glow positions) chosen by the event's id, so an event always looks t
 
 ## How it runs
 
-A worker job, `artwork:draw`, two minutes after start and then every 15 minutes (`artwork/jobs.py`):
+A worker job, `artwork:draw`, two minutes after start and then every `artwork.interval_minutes` (15) (`artwork/jobs.py`):
 
 1. **Plan:** one short transaction finds the events that need a card (`service.needing`) and deletes the
    cards no longer needed; the events to draw (new, or changed since their card was drawn: name, stores,
-   date, city) are copied into plain `Job` objects. At most 1,500 a pass (production had 4,284 events with no picture on 2026-10-29: three passes).
+   date, city) are copied into plain `Job` objects. At most `artwork.per_pass` (1,500) a pass (production had 4,284 events with no picture on 2026-10-29: three passes).
 2. **Draw, concurrently:** asyncio tasks, 4 at a time (`CONCURRENCY`, bounded by the CPUs), each in a thread.
    Pillow's blur, resize and WebP encoding run outside the GIL. No transaction is open while drawing.
 3. **Save, one transaction per card:** re-check that the event still has no picture, then one upsert writes
@@ -35,7 +35,8 @@ time).
 
 ## Where it shows
 
-`/artwork/{id}` (1280) and `/artwork/{id}/{640|1280}.webp`, cached an hour. It is the event's `cover_url` only
+`/artwork/{id}` (1280) and `/artwork/{id}/{640|960|1280}.webp` (960, what the event page asks for, serves
+the 1280 card: `artwork/routes.py` `SIZES`), cached an hour; `/artwork/{id}/mail-<w>x<h>.jpg` for emails. It is the event's `cover_url` only
 when neither the event nor its group has a picture (`api._summary_extras`): cards, the event page, saved
 events, the bell, emails. Link previews (og:image) use it too; Google's event data (JSON-LD) keeps real
 pictures only (`seo._cover(..., drawn=False)`). `/artwork/` counts as static for the rate limit, like

@@ -9,7 +9,7 @@ The repo ships two files Railway uses:
   container, as a non-root user.
 - **`railway.json`:** Dockerfile build, `/health` check (120 s), one replica, restart on failure (5
   tries), overlap 0 s, draining 30 s. Railway reads it on every deploy. **Keep it:** Railway calls this
-  "Config as Code" deprecated (it works until 2026-12-01), but a deploy without it (2026-10-28) was built
+  "Config as Code" deprecated (it works until 2026-12-01, unverified), but a deploy without it (2026-10-28) was built
   with Railpack instead of the Dockerfile and failed. Moving off it is on hold; try it on a separate
   Railway environment first, never on production.
 - **`.railway/railway.ts`:** the same settings as Railway's Infrastructure as Code, pulled from the live
@@ -42,6 +42,12 @@ Keep **one replica**: one container runs the web process and the scraping worker
 [architecture](architecture.md), "Processes"); the response cache and the bans live in the web process.
 The data is in PostgreSQL (the `Postgres` service, database `railway`; daily backups on that service).
 Each process has its own pool (`database.pool_size` + `max_overflow`, 40 each, 80 of Postgres' 100).
+
+**After a deploy** the caches start empty: the web process builds the busiest pages and answers in the
+background at startup (`api.WARM_PATHS`: the home page, `/events/rails?compact=true`, the map's query,
+`/categories`, `/ticket-sites`, the sitemap and more), and the worker restarts the sources (interrupted runs
+resume, overdue ones start `scheduler.startup_stagger_seconds` (20) apart). Until then pages are slow or answer `503` with
+`Retry-After` (`seo.page`, `CacheBusy`), so batch pushes.
 
 ## Variables
 

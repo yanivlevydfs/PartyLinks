@@ -18,8 +18,9 @@ crawler's burst filled the server's queue). Production therefore runs:
   it with backoff if it ever exits, and stops it on shutdown (`worker/supervisor.py`).
 - **the worker** (`partylinks worker`, `worker/runner.py`): the scheduler, every source, retention, the
   account jobs (`alerts:match` every 15 minutes with the instant emails after it, `mail:welcome` every 5
-  minutes, `mail:digest` on Thursday 10:00), and the startup passes (artwork to files, genres, WebP copies,
-  geocoding).
+  minutes, `mail:digest` on Thursday 10:00), the drawn cards (`artwork:draw`, every 15 minutes), place info
+  (`place-info`), artist links (`artist-links`, every 30 minutes), the bot's jobs, IndexNow, and the
+  startup passes (artwork to files, genres, WebP copies, geocoding).
 
 Each has its own CPU and connection pool. They talk through two tables: `worker_state` (heartbeat,
 jobs, retention, write counter; read by `/health`, the admin and the page cache, which goes stale when
@@ -73,6 +74,15 @@ It runs after scraping and never affects how a site is fetched. It adds:
   trimmed lines, one blank line at most, a line repeated right after itself once
 - entry type: `free`, `paid` or `free_and_paid`
 - city, target-city match and area
+- Hebrew venue names (`hebrew_places.py`, `enrichment.hebrew_places`): a venue name or address some sites
+  send in Arabic script ("فندق رمادا") becomes its Hebrew name before the slug, area, map and dedup read it;
+  Arabic beside the site's own Hebrew or Latin text is dropped; a wholly Arabic name not in `names` is not
+  shown (kept in `extra["arabic_venue"]` / `extra["arabic_address"]` to add later). Titles and descriptions
+  are never translated
+
+Titles in `enrichment.skip_titles` are dropped (not public events, from any source), and the genres in
+`enrichment.title_genres` are read from the title only, never the description (a YMCA concert whose ticket
+"also lets you into the Christmas market" is not a market).
 
 ## Places (`geo.py`, `venues.py`)
 
@@ -85,6 +95,31 @@ It runs after scraping and never affects how a site is fetched. It adds:
   next geocoding pass; a venue's own point from the seller is never touched.
 - **Venue names.** Spellings of the same place are merged by location (same spot or same street
   and number), not by alias lists.
+
+## Home page rows, holidays and mourning days
+
+- **Rows** (`home_rails/`, `smartrails/`, `api.py` `/events/rails`): every row of `home_rails.rows` (106 now)
+  plus the smart rows (`smart_rails`, after the `tonight` row) and the coming holiday's row, in one cached
+  response. Each row is cached on its own (`home_rails.RowCache`, `row_ttl_seconds`; the `rows_per_build`
+  stalest rows rebuilt per pass). The site asks for `?compact=true` (each event once, rows as ids), and the
+  home page's server-rendered `<head>` preloads that URL (`seo.HOME_RAILS_URL`), so the rows download with the
+  page. Admin pins (`home_pins/`) lead their rows. A row's `art` names its banner
+  (`web/public/holidays/<art>.webp`); the response's `art` map carries them.
+- **Holidays** (`holiday_pages/`, dates in `search._holiday`): Jewish and Israeli holidays from the Hebrew
+  calendar; Halloween, Silvester and Valentine's on fixed dates (`search.YEARLY_DATES`); the Christian and
+  Muslim days and the Mimouna from `src/partylinks/holiday_dates.json`, written by
+  `scripts/fetch_holiday_dates.py` (Google's "Holidays in Israel" calendar, our Hebrew-calendar dates checked
+  against Hebcal; run once a year). Their names (`holiday_pages.names`) are words the search and the bot read
+  as dates ("מסיבות חנוכה"). A holiday with at least `min_events` events gets `/holiday/<key>` and a line on
+  `/holidays`; its home row shows from `rail_days` before it. Season holidays (`holiday_pages.seasons`:
+  Christmas 1.12-20.1, Ramadan, the Eids) list only their own genre's events. The genre group `g_holidays`
+  gathers the holiday genres. The pictures (`web/public/holidays/<key>.webp` row banners, `<key>-og.webp` page
+  previews) are drawn by `scripts/holiday_art.py` (original vector art: `python scripts/holiday_art.py web`).
+- **Mourning days** (`mourning/`, settings `mourning`): Yom HaShoah, Memorial Day, Tisha B'Av and Yom Kippur,
+  each by its own Hebrew-calendar rule. From the eve at `eve_hour` to the day's `end_hour` (applied
+  `ahead_hours` before), the home rows, the week's top, the bot's highlights and the paid picks promote no
+  party (`mourning.genres`) starting in those hours. Listings and search stay complete; these are no holiday
+  page, row or search word.
 
 ## Duplicates (`dedup.py`)
 
@@ -121,7 +156,7 @@ Image URLs are always stored. The images themselves are downloaded into the data
 onto disk, and served at `/images/{id}`.
 
 With disk storage (production), artwork is kept as WebP only: each file becomes two resized
-copies, `<file>.640.webp` for cards and `<file>.1280.webp` for the event page (quality
+copies, `<file>.640.webp` for cards and `<file>.960.webp` for the event page (quality
 `webp_quality`, no upscaling, EXIF rotation applied, transparency kept), and the original is
 deleted. Animations become animated WebP; HEIC (iPhone) and MPO photos are converted too. Only pictures over
 50M pixels (after JPEG draft decoding) and unreadable files keep their original. Stored rows whose files are
@@ -134,14 +169,15 @@ so a flyer shared by several listings shares its copies, and `delete_files` remo
 Originals stored before WebP-only storage are converted by `build_missing_variants`. It starts in
 the background after the startup maintenance (it never delays the scrapers), runs
 `variant_threads` threads, makes any missing copies and deletes each original (so a restart
-resumes), and logs progress every 500 files.
+resumes), and logs progress every 500 files. Copies made 1280 wide before 2026-11-23 are shrunk to 960 by
+`shrink_legacy_copies`, and stand in for the 960 copy until then (`media.LEGACY_WIDTHS`).
 
-The site requests `/images/{id}/640.webp` or `/images/{id}/1280.webp` (`sized()` in `web/src/ui.tsx`).
-That route never converts on request. A copy is served with a one-year `immutable` cache, because
-an id's picture never changes: a new URL is a new row. The `.webp` extension lets Cloudflare cache
-it, while the bare `/images/{id}` is not cached at the edge. Until the copy exists, the route serves
-the original with a one-hour cache. `/images/{id}` (used by `og:image`, JSON-LD and `cover_url`)
-serves the original while it exists and the 1280 copy (`image/webp`) once it is converted.
+The site requests `/images/{id}/640.webp` or `/images/{id}/960.webp` (`sized()` in `web/src/ui.tsx`;
+`1280.webp`, from old pages and emails, serves the 960). That route never converts on request. A copy is
+served with a one-year `immutable` cache, because an id's picture never changes: a new URL is a new row.
+Until the copy exists, the route serves the original with a one-hour cache. `/images/{id}` (used by
+`og:image`, JSON-LD and `cover_url`) serves the original while it exists and the 960 copy (`image/webp`)
+once it is converted, also with a one-year `immutable` cache.
 
 Every way artwork rows go away removes the files too, both copies and any original left, unless another row
 still uses the same file: retention (`retention.py`, scheduled and `POST /maintenance/retention`)
@@ -259,6 +295,9 @@ src/partylinks/
   places.py                   Israeli localities and cities abroad, from geonames.py
   parsing.py                  generic parsing helpers
   enrichment.py               genres, lineup, time categories, free/paid, city
+  hebrew_places.py            Arabic-script venue names and addresses shown in Hebrew (enrichment.hebrew_places)
+  search.py                   text search, date words, holiday dates (_holiday)
+  holiday_dates.json          Christian / Muslim / Mimouna dates, written by scripts/fetch_holiday_dates.py
   artistdb.py                 artist dictionary (tables artists, artist_profiles)
   localpg.py                  the embedded PostgreSQL of localhost and tests (pgserver)
   artists.py                  ArtistProfile, what a ticket site tells about an artist
@@ -293,6 +332,16 @@ src/partylinks/
                               send.py, render.py + templates/ (Jinja2), jobs.py (welcome, instant, digest),
                               events.py (event JSON-LD + .ics attachment),
                               tokens.py + routes.py (unsubscribe), admin_routes.py (email tab)
+  home_rails/, smartrails/    the home page's rows (settings home_rails, smart_rails); home_pins/: admin pins
+  holiday_pages/              /holiday/<key>, /holidays, /holidays/list (core.py, pages.py, routes.py)
+  mourning/                   days of mourning: dates (core.py), the clause that keeps parties out of promotion
+  artwork/                    drawn cards for events with no picture (see artwork.md)
+  community/, contact/, promote/   posted events (/submit), the /contact form, promotion requests
+  config_store/               the admin's settings overrides (config_overrides)
+  admin_insights/             the admin's features and quality tabs
+  bot/                        the Telegram bot (see bot.md)
+  evening/, lines/, similar/, weekly_top/, placecards/, placeinfo/, artist_links/
+                              page features (settings: configuration.md)
   logs.py                     one logging setup for every process
   cli.py                      command line
 web/                          React + TypeScript website (Vite)
@@ -302,7 +351,11 @@ web/src/accounts/             header account corner and menu, sign-in popup (Sig
                               /account, the admin's users and email tabs
 web/src/saved/                the save heart (SaveButton), the header's "Saved" button with the count, /saved
 web/src/alerts/               "Save as alert", the header's alert-news bell, /alerts, the "For you" row
+web/src/holidays/             the /holidays page (HolidaysPage.tsx); /holiday/<key> is a landing page (main.tsx)
+web/public/holidays/          drawn holiday pictures (<key>.webp, <key>-og.webp), made by scripts/holiday_art.py
 scripts/time_matcher.py       times a matcher pass at production size on a throwaway local database
+scripts/fetch_holiday_dates.py   writes src/partylinks/holiday_dates.json (run once a year)
+scripts/run_sources.py        start sources, list runs and bans, through the live admin API
 tests/                        pytest, with real-page fixtures under tests/fixtures/
 ```
 

@@ -13,14 +13,17 @@ FastAPI, served by the same process as the website.
 | GET | `/events` | Events, one per duplicate group. Filters below; `sort`, `page`, `page_size` (max 50) |
 | GET | `/events/sponsored` | The paid side rails (placement `rails` or `both`): `right` and `left`, each in the admin's order. Empty while the admin's sponsored switch is off |
 | POST | `/events/sponsored/hit` | One `view` or `click` of a paid placement, `where` = `rails` (default) or `results`, for the advertiser report. Only placements on show count |
+| GET | `/events/rails` | Every home-page row (`home_rails.rows`, plus the smart rows and the coming holiday's row) in one cached response: `rails` (row key -> cards), `holiday` (the holiday the `holiday` row is about), `art` (row key -> its banner name, `web/public/holidays/<art>.webp`). `?compact=true` (what the site asks for, and what the home page's server-rendered `<head>` preloads, `seo.HOME_RAILS_URL`) sends each event once: `events` (id -> card), `rails` (row key -> ids), `pinned` (row key -> pinned ids), `holiday`, `art` |
+| GET | `/holidays/list` | The coming Israeli holidays (`partylinks/holiday_pages`), soonest first: `key`, `he`, `en`, `start` / `end` (local dates, eve to last day), `genre` (a season holiday: only that genre's events), `events`, `page` (enough events for `/holiday/<key>`) |
 | GET | `/events/map` | Every matching event with coordinates at once (same filters, no paging), plus a count of events without a place |
 | GET | `/events/cards?ids=` | Cards for up to 100 event ids (upcoming only; each group's primary). The save heart's list on the device when Google sign-in is not configured |
 | GET | `/events/{id}` | One event by id (`<source>:<source_event_id>`) or slug: tickets with live status, images, other listings (`alternatives`), the latest deal changes, `likes` / `views` / `watching`, `description_layout` (the description as `blocks`: paragraphs, headings, lists; `collapse`) (opening it counts a view; cards in every list carry `likes` / `views`) |
-| GET | `/go/{id}` | Redirect (302) to the seller's page, UTM-tagged and counted. `?at=` is where on our page it was clicked. Rate-limited per IP (see [ticket links](ticket-links.md)) |
+| GET | `/go/{id}` | Redirect (302) to the seller's page, UTM-tagged and counted (crawlers are not counted). `?at=` is where on our page it was clicked; `?link=N` picks one of a posted event's ticket links. Rate-limited per IP (see [ticket links](ticket-links.md)) |
 | GET | `/changes` | Deal-change feed, newest first: `since` (default last 24 hours), `kind` (e.g. `price_down`), `source`, `limit` |
 | GET | `/categories` | Counts per genre, date, weekday, time slot, entry type, venue, city, lineup, event type, source |
-| GET | `/images/{id}` | Stored artwork: the 1280px WebP copy (originals are deleted once converted); the original only for pictures that can't be converted |
-| GET | `/images/{id}/{640\|1280}.webp` | The artwork resized to that width as WebP, cached a year (`immutable`). Until the copy exists: the original, cached an hour |
+| GET | `/images/{id}` | Stored artwork: the 960px WebP copy (originals are deleted once converted); the original only for pictures that can't be converted. Cached a year (`immutable`) |
+| GET | `/images/{id}/{640\|960}.webp` | The artwork resized to that width as WebP (640 cards, 960 the event page; `1280.webp`, the old size, serves the 960), cached a year (`immutable`). Until the copy exists: the original, cached an hour |
+| GET | `/artwork/{id}`, `/artwork/{id}/{640\|960\|1280}.webp` | Drawn cards for events with no picture (see [artwork](artwork.md)) |
 | GET | `/images/{id}/mail-{1104x552\|224x168}.jpg`, `/artwork/{id}/mail-….jpg` | For emails: the picture center-cropped to that size as JPEG (mail apps don't crop or reliably draw WebP). Made on first request, kept in `<media>/_mail/`, cached a week |
 | POST | `/plans` | "Who's coming with me?": a new plan for an event (`{"event_id": id or slug}`). Returns its `id`; the link to send is `/plan/{id}` (server-rendered for WhatsApp's preview, never indexed) |
 | GET | `/plans/{id}` | The plan's events (`event` = option one, `options` = all of them) and every answer (`name`, `answer` = `yes` / `maybe` / `no`, `picks`, `ride`, `seats`). `?me=<voter key>` marks this browser's own answer (`mine`); keys are never returned |
@@ -31,6 +34,16 @@ FastAPI, served by the same process as the website.
 | GET | `/auth/google/login?next=`, `/auth/google/callback` | Sign in with Google (server redirect). Only when sign-in is configured; 10 requests a minute per IP |
 | GET / POST | `/api/email/unsubscribe?t=` | An email's unsubscribe link: GET shows a confirm page (changes nothing), POST unsubscribes (also RFC 8058 one-click). `t` is a signed `{user, kind}`, kind `digest`, `instant` or `all` |
 | POST | `/api/contact` | The /contact form, no sign-in: `{name, email, subject?, page? (http/https), message, lang}` saved in `contact_messages` for the admin's "requests" tab (`/admin/api/contact-messages`: list, PATCH status, DELETE); nothing is emailed. `201` saved, `404` off (`contact.enabled`). Our pages only (`X-Requested-With: spotx`), hidden `website` field for bots. Code: `partylinks/contact/`, `web/src/contact/` |
+| GET | `/search/suggest?q=&limit=` | Artists and venues matching what was typed in the search box, busiest first (up to 10) |
+| GET | `/ticket-sites` | The ticket sites events come from, with how many upcoming events each sells (the /stores page) |
+| GET | `/locate?lat=&lng=` | Region and city of a point ("near me"); outside Israel `country` and `abroad_city` |
+| GET | `/cities-index`, `/landing-info?path=` | Every city with a page, by country; a landing page's title, intro and related links |
+| GET | `/top/list` | This week's top (`partylinks/weekly_top`, the /top page) |
+| GET | `/events/{id}/evening?budget=` | "Plan the evening": places near the event open before and after it (`partylinks/evening`) |
+| GET | `/artists/similar?name=`, `/artists/tags` | "If you liked X" (`partylinks/similar`); the artist filter's tags |
+| GET | `/facets/venues`, `/facets/artists` | The venue and artist indexes, paged and searchable |
+| GET | `/places/categories`, `/places/info/{id}` | The places hub's categories; a place's hours, booking and details |
+| GET | `/weather?lat=&lng=`, `/weather/many?p=` | Forecast slots (MET Norway) for one place or a page of cards |
 | GET | `/health` | Liveness and readiness: database, scheduler, per-source freshness, config errors |
 
 ### `/events` filters
@@ -68,6 +81,10 @@ previews), `/api/me/bell` and `/api/me/for-you`: see the table in [accounts](acc
 header `X-Requested-With: spotx` (and our own `Origin` when the browser sends one). Account writes are
 limited to 30 a minute per IP.
 
+Also behind sign-in: passkeys (`/api/passkeys`), Facebook Login (`/auth/facebook/*`), posting events
+(`/api/community/*`, see [community events](community-events.md)) and promotion requests
+(`/api/promote-requests/*`).
+
 ## Admin
 
 Either a signed-in Google account with role `admin` (its changes, any method but GET and HEAD, also need
@@ -101,10 +118,20 @@ requests never count as local.
 | POST | `/admin/api/jobs/{job_id}/{action}` | Pause or resume one source (kept across deploys; resume also lifts a run-manager pause) or `retention` (until the next restart) |
 | POST | `/admin/api/scan` | Run several sources now |
 | GET/POST | `/admin/api/logging` | Debug logging on or off |
-| GET/PUT | `/admin/api/config` | Read or save `settings.yaml` (with backup) |
+| GET/PUT | `/admin/api/config/overrides` | The config tab: the database overrides (`config_store`), saved as a new version and applied in both processes |
+| POST | `/admin/api/config/overrides/validate` | Validate file + overrides |
+| DELETE | `/admin/api/config/overrides/key/{path}` | "Back to file" for one key |
+| GET | `/admin/api/config/overrides/versions/{id}` | One saved version |
+| GET/PUT | `/admin/api/config` | Read or save `settings.yaml` on disk (with backup; a deploy replaces the file) |
 | POST | `/admin/api/config/validate`, `/admin/api/config/apply` | Validate, then apply without a restart |
 | GET | `/admin/api/config/backups/{name}` | One config backup |
 | POST | `/admin/api/maintenance/geocode`, `/areas`, `/regroup` | Geocode missing places (and correct city centres abroad), recompute areas, regroup duplicates |
+| POST | `/admin/api/maintenance/artist-links` | How many upcoming artists have MusicBrainz links |
+| GET | `/admin/api/insights/features?days=N`, `/admin/api/insights/quality` | The features and quality tabs |
+| GET | `/admin/api/bot` | The bot tab: usage counts, what is set up |
+| GET/PUT/DELETE, POST `/order` | `/admin/api/home-pins` | Home-page pins: list, one event's pin (`/event/{id}`), pin or change (`PUT /{id}`), unpin, reorder |
+| GET, POST `/{id}/approve`, `/{id}/reject`, DELETE | `/admin/api/community` | Posted events awaiting review |
+| GET, PATCH, DELETE | `/admin/api/contact-messages`, `/admin/api/promote-requests` | The requests tab |
 | GET | `/admin/api/bans` | Banned IPs and the minutes left on each |
 | POST | `/admin/api/bans/lift?ip=` | Lift one ban (every ban without `ip`); see rate limits below |
 | POST | `/admin/api/maintenance/orphans` | Artwork files no image row claims: counted (`dry_run=true`, the default) or deleted (`dry_run=false`). Returns `files`, `bytes` |
@@ -115,15 +142,21 @@ Set in `security`. Over the limit the API returns `429`:
 
 | Limit | Value | Setting |
 | --- | --- | --- |
-| Per IP, whole site (not `/images/`, `/assets/`, `/icons/`, `/favicon*`) | 300 requests per minute | `rate_limit_per_minute` |
+| Per IP, whole site (not `/images/`, `/artwork/`, `/assets/`, `/icons/`, `/favicon*`) | 300 requests per minute | `rate_limit_per_minute` |
 | Admin API | 30 requests per minute | `admin_rate_limit_per_minute` |
 | `/go/` | 20 requests per minute | `go_rate_limit_per_minute` |
+| The JSON data API (`/events`, `/categories`, `/posts`, `/ticket-sites`, `/locate`, `/places/categories`, `/holidays/list`, `/top/list`, `/artists/similar`, `/artists/tags`, `/facets`, `/cities-index`; `security.DATA_PATHS`) | 60 a minute and 1,200 an hour, on top of the site-wide limit | `data_rate_limit_per_minute`, `data_rate_limit_per_hour` |
+| `/weather`, `/weather/many` | 120 requests per minute, instead of the site-wide limit | `weather_rate_limit_per_minute` |
+| `/images/` (cache misses; Cloudflare serves the cached copies) | 300 a minute and 3,000 an hour, instead of the site-wide limit | `images_rate_limit_per_minute`, `images_rate_limit_per_hour` (code defaults) |
 | `/auth/` (sign-in) | 10 requests per minute | in code (`accounts/google.py`) |
 | Account writes (`/api/me*`) | 30 requests per minute (alert previews 60) | in code (`accounts/guard.py` callers) |
 | `/api/contact` | 3 messages per minute | `accounts.rate_limits.contact` |
 
-Repeated strikes (vulnerability probes, wrong admin tokens, rate-limit hits) ban the IP for
-`ban_minutes`. Card artwork and the site's own files stay out of the per-minute count: one home
+Script clients (`security.blocked_clients`: python-requests, curl, headless browsers...) are refused on the
+data API, the app's own JSON, ticket links and `/images/`.
+
+**Bans are off** (`security.bans: false`, since 26.11.2026). When on, repeated strikes (vulnerability probes,
+wrong admin tokens, rate-limit hits) ban the IP for `ban_minutes`. Card artwork and the site's own files stay out of the per-minute count: one home
 page draws well over a hundred images, and counted there a few reloads banned a visitor's home IP.
 Bans live in memory, so a restart (any deploy) lifts them.
 

@@ -13,8 +13,21 @@ python -m partylinks scrape goout zygo       # only these sources
 python -m partylinks sources                 # list configured sources
 python -m partylinks cleanup                 # run retention now
 python -m partylinks chillz-links            # a page of Chillz links to open and save into the inbox
+python -m partylinks venue-profiles          # read Eventer's venue catalog (logo, about, links) now
 python -m partylinks artists --help          # curate the artist dictionary
+python -m partylinks worker                  # the scheduler and the sources (serve starts it when the scheduler is on)
 ```
+
+Holiday data and pictures, from the repo root, when they change:
+
+```bash
+python scripts/fetch_holiday_dates.py        # writes src/partylinks/holiday_dates.json (Christian / Muslim / Mimouna dates); once a year
+python scripts/holiday_art.py web            # draws web/public/holidays/<key>.webp and <key>-og.webp
+```
+
+`holiday_art.py` needs Playwright (a local tool, not a project dependency) and the fonts in
+`web/node_modules/@fontsource` (`cd web && npm install`). The Muslim dates are tentative: run
+`fetch_holiday_dates.py` again a week before Ramadan and the Eids.
 
 The first start builds `data/geonames-<version>.json` (the GeoNames cities the app uses, read once from
 geonamescache's 96 MB of city files, a few seconds); every later start reads only that file.
@@ -60,6 +73,9 @@ uvx pyrefly check src tests --python-interpreter-path "$(python -c 'import sys; 
 ```
 
 Parser tests run against real pages saved under `tests/fixtures/<source>/`.
+
+This clone's `.git/hooks/pre-commit` (local, not versioned) checks that a staged `config/settings.yaml`
+loads, and runs ruff and pyrefly on the staged Python files.
 
 ## Website (React + TypeScript, Hebrew / English)
 

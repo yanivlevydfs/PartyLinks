@@ -4,8 +4,10 @@ Every ticket link on the site points to `/go/<event id>`, never straight to the 
 redirect is the only place a seller's URL leaves the server. On each click it:
 
 1. **Looks up the event.** An unknown event (one that is over is deleted) or a non-http(s) URL returns `410 Gone`, so search engines drop the link.
-2. **Counts the click** in the `clicks` table (`clicks.py`).
-3. **Adds UTM tags** to the seller's URL (`utm.py`).
+2. **Counts the click** in the `clicks` table (`clicks.py`), unless the visitor is a crawler (Googlebot checks
+   `offers.url`; that is not a click).
+3. **Adds UTM tags** to the seller's URL (`utm.py`). For a posted event (`community`) with several ticket
+   links, `?link=N` picks one of them (`extra.ticket_links`); else its first.
 4. **Redirects (302)** with `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`.
 
 `/go/` is rate-limited per IP (`security.go_rate_limit_per_minute`, 20 per minute) and disallowed in
@@ -65,12 +67,13 @@ WhatsApp, Telegram), are not tagged. A new external link to a content provider g
 | `buy` | Main "buy" button on the event page |
 | `alt` | The same event at another seller ("also at") |
 | `bar` | Mobile sticky buy bar |
+| `side` | The desktop side card on the event page |
 | `seo` | Server-rendered page for crawlers |
 | `map` | The event panel on the map |
 | `tg` | The Telegram bot's event cards |
 | `tg-app` | The site opened inside Telegram |
 
-Any other value is ignored and counted as `unknown`.
+Any other value is ignored and counted as `unknown` (the list: `utm.PLACEMENTS`).
 
 ## Click counting
 
