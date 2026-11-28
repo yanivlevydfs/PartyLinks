@@ -1,9 +1,9 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { SaveAlertButton } from "../alerts/SaveAlertButton";
 import { useAlertText } from "../alerts/i18n";
 import { useCategories, useEvents } from "../api";
-import { Calendar, filterParams, GenrePicker, toggle, whenText } from "../Filters";
+import { Calendar, filterParams, GenrePicker, MOBILE, toggle, useMedia, whenText } from "../Filters";
 import { DEFAULT_FILTERS, useStore, type Filters } from "../store";
 import { byName, eventPath, label, today, tomorrow, TZ, useT } from "../ui";
 import { Weather } from "../Weather";
@@ -46,13 +46,56 @@ export function Quiz() {
   // Unfiltered count, the home grid's own query: shows the answers narrowed the list, nothing went missing.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: d.sort })).data?.pages[0]?.total;
 
+  // Phones: the questions after the date open in a bottom sheet (a modal dialog, above the tab bar).
+  const mobile = useMedia(MOBILE);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [drag, setDrag] = useState(0); // how far the sheet is being dragged down
+  const openSheet = () => { if (sheet.current && !sheet.current.open) sheet.current.showModal(); };
+  const closeSheet = () => sheet.current?.open && sheet.current.close();
+  const sheetClosed = () => { setStep(0); setCalOpen(false); setDrag(0); };
+
   const finish = (f: Filters = d) => {
+    closeSheet();
     useStore.getState().setFilters(f);
     useStore.getState().setQuizDone(true);
     scrollTo({ top: 0 });
   };
   const next = () => (step < STEPS - 1 ? setStep(step + 1) : finish());
-  const pickWhen = (when: string) => { patch({ when }); setCalOpen(false); setStep(1); };
+  // On a phone the dates live in the strip, so going back from the first question closes the sheet.
+  const back = () => (mobile && step === 1 ? closeSheet() : setStep(step - 1));
+  const pickWhen = (when: string) => {
+    patch({ when }); setCalOpen(false); setStep(1);
+    if (mobile) { navigator.vibrate?.(8); openSheet(); }
+  };
+
+  // Sideways swipe in the sheet: forward (toward the reading end: left in Hebrew) or back. Not on the calendar.
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = (e: PointerEvent) => {
+    swipe.current = (e.target as Element).closest(".quiz-cal") ? null : { x: e.clientX, y: e.clientY };
+  };
+  const swipeEnd = (e: PointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const forward = lang === "he" ? dx > 0 : dx < 0;
+    if (forward) { if (step < STEPS - 1 && total !== 0) setStep(step + 1); }
+    else if (step > 0) back();
+  };
+  // Dragging the sheet's top down: past 90px it closes, short of that it springs back.
+  const dragFrom = useRef<number | null>(null);
+  const dragStart = (e: PointerEvent) => {
+    if ((e.target as Element).closest("button")) return;
+    dragFrom.current = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const dragMove = (e: PointerEvent) => dragFrom.current != null && setDrag(Math.max(0, e.clientY - dragFrom.current));
+  const dragEnd = () => {
+    if (dragFrom.current == null) return;
+    dragFrom.current = null;
+    if (drag > 90) closeSheet(); else setDrag(0);
+  };
   // As the home filter's calendar: a first day waits for "next" or a second click (same day or a later one).
   const pickDay = (v: string, done: boolean) => {
     const when = v === today() ? "tonight" : v;
@@ -78,103 +121,139 @@ export function Quiz() {
   const slots = Object.keys(t.slots).filter((k) => d.slots.includes(k) || cats?.time_slots.some((s) => s.value === k));
   const slotCount = new Map((cats?.time_slots ?? []).map((s) => [s.value, s.events]));
 
-  return (
-    <section className="quiz" aria-label={q.title}>
-      <div className="quiz-top">
-        <div className="quiz-eq" aria-hidden>
-          {Array.from({ length: STEPS }, (_, i) => (
-            <span key={i} className={i < step ? "done" : i === step ? "now" : ""} style={{ "--i": i } as CSSProperties} />
+  const skipAll = () => finish({ ...DEFAULT_FILTERS, sort: d.sort });
+  const whenTiles = (
+    <>
+      <Tile icon="⚡" title={q.today} sub={day(today())} n={dateCount.get(today())} on={d.when === "tonight"} onClick={() => pickWhen("tonight")} wx={tileWeather(evening(today()))} />
+      <Tile icon="🌙" title={t.tomorrow} sub={day(tomorrow())} n={dateCount.get(tomorrow())} on={d.when === tomorrow()} onClick={() => pickWhen(tomorrow())} wx={tileWeather(evening(tomorrow()))} />
+      <Tile icon="🎉" title={t.weekend} n={weekendTotal} on={d.when === "weekend"} onClick={() => pickWhen("weekend")} wx={tileWeather(evening(friday(), 21))} />
+      <Tile icon="📅" title={q.calendar} sub={isPicked ? (d.when.includes("~") ? whenText(t, d.when) : day(d.when)) : undefined} on={isPicked || calOpen}
+        onClick={() => (mobile ? (setCalOpen(true), openSheet()) : setCalOpen(!calOpen))} />
+    </>
+  );
+  const calendar = calOpen && (
+    <div className="quiz-cal">
+      <Calendar value={d.when === "tonight" ? today() : d.when} counts={dateCount} onPick={pickDay} />
+    </div>
+  );
+
+  const head = (
+    <div className="quiz-top">
+      <div className="quiz-eq" aria-hidden>
+        {Array.from({ length: STEPS }, (_, i) => (
+          <span key={i} className={i < step ? "done" : i === step ? "now" : ""} style={{ "--i": i } as CSSProperties} />
+        ))}
+      </div>
+      <div className="quiz-q">
+        <h2 key={step}>{q.steps[step]}</h2>
+        <p>{q.hints[step]}</p>
+      </div>
+      {total != null && (
+        <div className={"quiz-count" + (total ? "" : " zero")} aria-live="polite">
+          <b key={total}>{total}</b>
+          <span>{total ? q.waiting : q.none}</span>
+          {all != null && all > total && <small>{q.outOf(all)}</small>}
+        </div>
+      )}
+      {mobile
+        ? <button className="f-x quiz-x" onClick={closeSheet} aria-label={q.close}>✕</button>
+        : <button className="quiz-skipall" onClick={skipAll}>{q.showAll}</button>}
+    </div>
+  );
+
+  const body = (
+    <>
+      {step === 0 && (mobile ? calendar : <><div className="quiz-tiles">{whenTiles}</div>{calendar}</>)}
+
+      {step === 1 && (
+        <>
+          <button className={"quiz-near" + (geo === "busy" ? " busy" : "")} onClick={locate} disabled={geo === "busy"}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7.5" />
+            </svg>
+            {geo === "busy" ? q.locating : q.near}
+          </button>
+          {geo === "fail" && <p className="quiz-note">{q.noLocation}</p>}
+          {typeof geo === "object" && <p className="quiz-note ok">{q.located(geo.place)}</p>}
+          <div className="quiz-chips">
+            <Opt on={!d.regions.length} onClick={() => patch({ regions: [], areas: [], city: null })}>{q.anywhere}</Opt>
+            {regions.map((r) => (
+              <Opt key={r.value} n={r.events} on={d.regions.includes(r.value)}
+                onClick={() => patch({ regions: toggle(d.regions, r.value), areas: [], city: null })}>
+                {label(t.areas, r.value)}
+              </Opt>
+            ))}
+          </div>
+        </>
+      )}
+
+      {step === 2 && <GenrePicker quiz cats={cats} value={d.genres} onChange={(genres) => patch({ genres })} />}
+
+      {step === 3 && (
+        <div className="quiz-tiles">
+          {slots.map((k) => (
+            <Tile key={k} icon={SLOT_ICONS[k] ?? "🕒"} title={label(t.slots, k)} n={slotCount.get(k) ?? 0}
+              on={d.slots.includes(k)} onClick={() => patch({ slots: toggle(d.slots, k) })} />
           ))}
         </div>
-        <div className="quiz-q">
-          <h2 key={step}>{q.steps[step]}</h2>
-          <p>{q.hints[step]}</p>
+      )}
+
+      {step === 4 && (
+        <div className="quiz-chips">
+          <Opt on={!d.price} onClick={() => patch({ price: "" })}>{q.anywhere}</Opt>
+          {Object.entries(t.prices).map(([k, name]) => (
+            <Opt key={k} on={d.price === k} onClick={() => patch({ price: d.price === k ? "" : k })}>{name}</Opt>
+          ))}
         </div>
-        {total != null && (
-          <div className={"quiz-count" + (total ? "" : " zero")} aria-live="polite">
-            <b key={total}>{total}</b>
-            <span>{total ? q.waiting : q.none}</span>
-            {all != null && all > total && <small>{q.outOf(all)}</small>}
-          </div>
-        )}
-      </div>
+      )}
+    </>
+  );
 
-      <div className="quiz-body" key={step}>
-        {step === 0 && (
-          <>
-            <div className="quiz-tiles">
-              <Tile icon="⚡" title={q.today} sub={day(today())} n={dateCount.get(today())} on={d.when === "tonight"} onClick={() => pickWhen("tonight")} wx={tileWeather(evening(today()))} />
-              <Tile icon="🌙" title={t.tomorrow} sub={day(tomorrow())} n={dateCount.get(tomorrow())} on={d.when === tomorrow()} onClick={() => pickWhen(tomorrow())} wx={tileWeather(evening(tomorrow()))} />
-              <Tile icon="🎉" title={t.weekend} n={weekendTotal} on={d.when === "weekend"} onClick={() => pickWhen("weekend")} wx={tileWeather(evening(friday(), 21))} />
-              <Tile icon="📅" title={q.calendar} sub={isPicked ? (d.when.includes("~") ? whenText(t, d.when) : day(d.when)) : undefined} on={isPicked || calOpen} onClick={() => setCalOpen(!calOpen)} />
-            </div>
-            {calOpen && (
-              <div className="quiz-cal">
-                <Calendar value={d.when === "tonight" ? today() : d.when} counts={dateCount} onPick={pickDay} />
-              </div>
-            )}
-          </>
-        )}
+  const foot = (step > 0 || (calOpen && d.when !== "all")) && (
+    <div className={"quiz-foot" + (mobile ? " f-sheet-foot" : "")}>
+      {step > 0 && <button className="quiz-back" onClick={back}>{lang === "he" ? "→" : "←"} {q.back}</button>}
+      {step === STEPS - 1 && !!total && <button className="quiz-skip" onClick={surprise}>{q.surprise}</button>}
+      <button className="quiz-go" onClick={next} disabled={total === 0}>
+        {step === STEPS - 1 ? q.go(total ?? 0) : step === 0 || picked(step, d) ? q.next : q.skip}
+        <span aria-hidden>{lang === "he" ? "←" : "→"}</span>
+      </button>
+    </div>
+  );
+  // Below the footer, a quiet link: never beside "show events", where it was clicked by mistake.
+  const alert = step === STEPS - 1 && <div className="quiz-alert"><SaveAlertButton filters={d} label={alertText.quizSave} /></div>;
 
-        {step === 1 && (
-          <>
-            <button className={"quiz-near" + (geo === "busy" ? " busy" : "")} onClick={locate} disabled={geo === "busy"}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                <circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7.5" />
-              </svg>
-              {geo === "busy" ? q.locating : q.near}
-            </button>
-            {geo === "fail" && <p className="quiz-note">{q.noLocation}</p>}
-            {typeof geo === "object" && <p className="quiz-note ok">{q.located(geo.place)}</p>}
-            <div className="quiz-chips">
-              <Opt on={!d.regions.length} onClick={() => patch({ regions: [], areas: [], city: null })}>{q.anywhere}</Opt>
-              {regions.map((r) => (
-                <Opt key={r.value} n={r.events} on={d.regions.includes(r.value)}
-                  onClick={() => patch({ regions: toggle(d.regions, r.value), areas: [], city: null })}>
-                  {label(t.areas, r.value)}
-                </Opt>
-              ))}
-            </div>
-          </>
-        )}
+  if (!mobile) {
+    return (
+      <section className="quiz" aria-label={q.title}>
+        {head}
+        <div className="quiz-body" key={step}>{body}</div>
+        {foot}
+        {alert}
+      </section>
+    );
+  }
 
-        {step === 2 && <GenrePicker quiz cats={cats} value={d.genres} onChange={(genres) => patch({ genres })} />}
-
-        {step === 4 && (
-          <div className="quiz-chips">
-            <Opt on={!d.price} onClick={() => patch({ price: "" })}>{q.anywhere}</Opt>
-            {Object.entries(t.prices).map(([k, name]) => (
-              <Opt key={k} on={d.price === k} onClick={() => patch({ price: d.price === k ? "" : k })}>{name}</Opt>
-            ))}
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="quiz-tiles">
-            {slots.map((k) => (
-              <Tile key={k} icon={SLOT_ICONS[k] ?? "🕒"} title={label(t.slots, k)} n={slotCount.get(k) ?? 0}
-                on={d.slots.includes(k)} onClick={() => patch({ slots: toggle(d.slots, k) })} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="quiz-foot">
-        {step > 0 && <button className="quiz-back" onClick={() => setStep(step - 1)}>{lang === "he" ? "→" : "←"} {q.back}</button>}
-        <button className="quiz-skipall" onClick={() => finish({ ...DEFAULT_FILTERS, sort: d.sort })}>{q.skipAll}</button>
-        {(step > 0 || (calOpen && d.when !== "all")) && (
-          <>
-            {step === STEPS - 1 && !!total && <button className="quiz-skip" onClick={surprise}>{q.surprise}</button>}
-            <button className="quiz-go" onClick={next} disabled={total === 0}>
-              {step === STEPS - 1 ? q.go(total ?? 0) : step === 0 || picked(step, d) ? q.next : q.skip}
-              <span aria-hidden>{lang === "he" ? "←" : "→"}</span>
-            </button>
-          </>
-        )}
-      </div>
-      {/* Below the footer, a quiet link: never beside "show events", where it was clicked by mistake. */}
-      {step === STEPS - 1 && <div className="quiz-alert"><SaveAlertButton filters={d} label={alertText.quizSave} /></div>}
-    </section>
+  // Phone: the dates as a sticky row of chips, the page's rows right under them; a date opens the other
+  // questions in a bottom sheet (swipe sideways between them, drag the top down to close).
+  return (
+    <>
+      <section className="quiz-strip" aria-label={q.title}>
+        <div className="quiz-strip-row">
+          {whenTiles}
+          <button className="quiz-tile quiz-all" onClick={skipAll}><span className="quiz-icon" aria-hidden>✨</span><b>{q.all}</b></button>
+        </div>
+      </section>
+      <dialog className="f-sheet quiz-sheet" ref={sheet} aria-label={q.title} onClose={sheetClosed}
+        onClick={(e) => e.target === e.currentTarget && closeSheet()}
+        style={drag ? { transform: `translateY(${drag}px)`, transition: "none" } : undefined}>
+        <div className="quiz-grab" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
+          <span aria-hidden />
+          {head}
+        </div>
+        <div className="quiz-body f-sheet-body" key={step} onPointerDown={swipeStart} onPointerUp={swipeEnd}>{body}{alert}</div>
+        {foot}
+      </dialog>
+    </>
   );
 }
 

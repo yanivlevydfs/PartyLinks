@@ -165,7 +165,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 
   return (
     <>
-      <Hero title={quiz ? t.quiz.title : heading}>
+      <Hero title={quiz ? t.quiz.title : heading} className={quiz ? "hero-quiz" : undefined}>
         {quiz && !!all && <p className="hero-pitch"><b>{all.toLocaleString(t.locale)}</b> {t.quiz.pitch}</p>}
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
         <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}

@@ -75,7 +75,7 @@ export function whenText(t: ReturnType<typeof useT>["t"], when: string) {
 
 export const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-const MOBILE = "(max-width: 760px)";
+export const MOBILE = "(max-width: 760px)";
 
 // Which drawer and family are open. Outside the components: a picked filter moves the address
 // (/genre/g_parties) and the router remounts the page, which must not close what the visitor is using.
@@ -88,7 +88,7 @@ const useDrawer = create<{
 }));
 type Panel = "area" | "genre" | "shop" | "slot" | "price";
 
-function useMedia(query: string) {
+export function useMedia(query: string) {
   const [on, setOn] = useState(() => matchMedia(query).matches);
   useEffect(() => {
     const m = matchMedia(query);

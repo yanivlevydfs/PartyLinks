@@ -232,9 +232,9 @@ const TABS: [string, keyof Strings["nav"], ReactNode][] = [
   ["/blog", "blog", <><path d="M5 4h11l3 3v13H5z" /><path d="M9 10h6M9 14h6M9 18h4" /></>],
 ];
 
-export function Hero({ title, children }: { title: string; children?: ReactNode }) {
+export function Hero({ title, children, className }: { title: string; children?: ReactNode; className?: string }) {
   return (
-    <section className="hero">
+    <section className={"hero" + (className ? ` ${className}` : "")}>
       <div className="hero-fx" aria-hidden />
       <div className="wrap">
         <h1 dir="auto">{title}</h1>
