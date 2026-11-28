@@ -112,3 +112,17 @@ def without(data: dict[str, Any], path: str) -> dict[str, Any]:
 
 def in_force() -> dict[str, Any]:
     return active()
+
+
+def newest_site(db: Database) -> Any:
+    """The ``site`` settings of the newest saved version (file + overrides + environment), without putting the
+    rest of it in force in this process: the web process shows a display change (cards per row...) at once while
+    the worker still waits for its running sources to apply the whole version."""
+    held = active()
+    try:
+        set_active(latest(db))
+        get_settings.cache_clear()
+        return get_settings().site
+    finally:
+        set_active(held)
+        get_settings.cache_clear()

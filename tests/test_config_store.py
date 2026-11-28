@@ -110,3 +110,32 @@ def test_the_home_rows_are_changed_in_the_config_tab(tmp_path: Path) -> None:
             assert get_settings().home_rails.pool == store.file_data()["home_rails"]["pool"]  # the rest of the block stays
         finally:
             _clean(db)
+
+
+def test_a_display_setting_shows_at_once_while_the_worker_is_busy(tmp_path: Path) -> None:
+    """The worker applies a version only with no source running (after a deploy: hours); site.* is in force on the
+    site at once, the rest (here retention) waits for it."""
+
+    class BusyWorker:
+        def send(self, command: str, args: object = None) -> dict:
+            return {"applied": False, "reason": "waiting for running sources: meety; apply again later"}
+
+    settings = settings_for(tmp_path)
+    settings.admin.token = SecretStr("s3cret")
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        assert isinstance(client.app, FastAPI)
+        db = client.app.state.db
+        _clean(db)
+        try:
+            before = client.app.state.settings.retention.assumed_duration_hours
+            client.app.state.worker = BusyWorker()
+            put = client.put("/admin/api/config/overrides", headers=ADMIN, json={
+                "yaml": "site:\n  web:\n    home_row_events: 20\nretention:\n  assumed_duration_hours: 9\n"})  # fmt: skip
+            assert put.status_code == 200, put.text
+            assert not put.json()["applied"] and "applied now" in put.json()["reason"]
+            assert client.get("/site").json()["web"]["home_row_events"] == 20
+            assert client.app.state.settings.retention.assumed_duration_hours == before  # waits for the worker
+            assert store.in_force() == {}  # the version itself is not in force in this process yet
+        finally:
+            client.app.state.worker = None
+            _clean(db)

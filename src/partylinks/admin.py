@@ -430,6 +430,13 @@ async def apply_config(request: Request) -> dict[str, Any]:
     if app.state.worker:
         answer = await asyncio.to_thread(_ask_worker, request, "reload")
         if not answer.get("applied"):
+            # The worker waits for its running sources (after a deploy: hours). What the site shows (site.*: cards
+            # per row, texts...) needs no scraper rebuilt: in force here now, the rest when the worker applies.
+            site = await asyncio.to_thread(config_overrides.newest_site, app.state.db)
+            if site != app.state.settings.site:
+                app.state.settings = app.state.settings.model_copy(update={"site": site})
+                log.info("admin: site settings applied now, the rest waits for the worker")
+                answer = {**answer, "reason": f"{answer.get('reason')} (site display settings are applied now)"}
             return answer
         settings = config_overrides.load(app.state.db)  # file + the admin's overrides from the database
         restart = [k for k in RESTART_KEYS if getattr(settings, k) != getattr(app.state.settings, k)]
