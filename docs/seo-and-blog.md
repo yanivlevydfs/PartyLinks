@@ -18,6 +18,13 @@ last day (a season holiday: its genre's events only), with a FAQ (`FAQPage` JSON
 breadcrumbs; its sharing picture is the drawn `web/public/holidays/<art>-og.webp` when `holiday_pages.art`
 names one, else the first event's artwork. A holiday with fewer than `holiday_pages.min_events` events has no
 page yet. `/holidays` lists the coming ones; both are in the sitemap.
+Each holiday page answers "when is it?" with its dates (the season's, for a season holiday), links its holiday
+genres' pages (`enrichment.genre_groups.g_holidays` named after it: Christmas -> `/genre/christmas`,
+`/genre/christmas_markets`, their city pages) and the other holidays, and its `ItemList` holds the events
+themselves (`seo._event_item_list`: date, place, offers, image, organizer), not their links alone. A holiday
+genre's landing page (`/genre/christmas`, `/city/jerusalem/christmas`) gets the same "when" question, the
+same full `ItemList`, and a link to its holiday's page (`holiday_pages.pages.for_genre`). `/holidays` has an
+intro, an `ItemList` of the holiday pages, a FAQ (the next holiday, each one's dates) and the genres' pages.
 
 **The home page's rows** are not in the HTML, but its `<head>` preloads them
 (`<link rel="preload" href="/events/rails?compact=true" as="fetch">`, `seo.HOME_RAILS_URL`): the download
@@ -56,7 +63,8 @@ Unknown pages, and pages of events that are over (deleted), return `410 Gone` ev
 | --- | --- |
 | `/sitemap.xml` | A sitemap index, with parts of up to 10,000 URLs at `/sitemap-<part>.xml`: upcoming events, venues, artists, landing pages and posts, with hreflang alternates |
 | `/robots.txt` | Search engines and AI crawlers allowed. Private paths disallowed (`seo.ROBOTS_PRIVATE`: `/admin`, `/admin/api/`, `/health`, `/runs`, `/sources`, `/maintenance`, `/changes`, API docs, and the account paths `/account`, `/alerts`, `/saved`, `/groups`, `/auth/`, `/api/me`), plus the trap link (`security.trap_path`, `partylinks.page_guard`). `/go/` stays allowed: Google must crawl `offers.url`, and crawlers' visits are not counted as clicks. Data harvesters disallowed and also refused by the server |
-| `/llms.txt` | A site summary, the API, and the next 400 events (`seo.llms_limit`) |
+| `/llms.txt` | A site summary, how to cite an event (its `/e/<code>` page), the holiday pages with their dates and genres' pages, the API, and the next 400 events (`seo.llms_limit`) |
+| `/llms-full.txt` | Every upcoming event, in Israel and abroad (`llms_feed.py`): an index of days with their counts, each day at `/llms/events/<YYYY-MM-DD>.md` (1,000 events a page, `?page=2`), a line per event with its page, time, venue, city, country, price, lineup, genres and ticket link. Its own cache (an hour, 32 MB); days beyond 3 years and past pages answer 404 uncached |
 
 The sitemap's URL list takes ~30 s at production size, so it is built once and reused for an hour
 (`seo.sitemap_ttl_seconds`), rebuilt in the background while the old list is served; parts hold

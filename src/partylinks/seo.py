@@ -494,6 +494,23 @@ def _item_list(rows: list[EventRow], cfg: Settings, name: str) -> dict[str, Any]
     }
 
 
+def _event_item_list(rows: list[EventRow], cfg: Settings, name: str) -> dict[str, Any]:
+    """An ItemList whose items are the events themselves (date, place with address and geo, offers with price
+    and ticket link, image, organizer, status), not their links alone: what answer engines read off a holiday
+    page. The holiday pages and the holiday genres' pages only: a few dozen pages, not every landing page."""
+    if rows:  # every row's tickets in one query, not one per row (the offers)
+        session = object_session(rows[0])
+        if session is not None:
+            session.scalars(select(EventRow).where(EventRow.id.in_([r.id for r in rows])).options(selectinload(EventRow.tickets))).all()
+    return {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": name,
+        "numberOfItems": len(rows),
+        "itemListElement": [{"@type": "ListItem", "position": i, "item": _event_ref(r, cfg)} for i, r in enumerate(rows, start=1)],
+    }
+
+
 # A place "open today" (a club, a lake, an escape room listed every day), not a dated event.
 _NOT_PLACE = ~func.coalesce(EventRow.extra[PLACE_LISTING].as_boolean(), False)
 
@@ -1353,6 +1370,8 @@ def _landing_text(kind: str, lang: str, label: str, place: str = "") -> tuple[st
     """(h1 / title, meta description, intro paragraph, FAQ scope). ``label`` is the genre or city name,
     ``place`` the "in <city / region / country>" phrase."""
     g, p = label, place
+    # "אירועי הטכנו", but "אירועי חג המולד" / "אירועי מוזיקה אלקטרונית": a name of several words takes no ה.
+    the_g = g if " " in g.strip() else f"ה{g}"
     if lang == "he":
         return {
             "now": ("מה פתוח עכשיו? האפי האוור, מסיבות ואירועים ברגע זה",
@@ -1365,14 +1384,14 @@ def _landing_text(kind: str, lang: str, label: str, place: str = "") -> tuple[st
                         "מסיבות, הופעות ואירועים לסוף השבוע הקרוב בישראל: חמישי, שישי ושבת, עם מחירים וכרטיסים.",
                         "כל האירועים של סוף השבוע הקרוב, מחמישי ועד מוצאי שבת.", "בסוף השבוע"),
             "genre": (f"{g}: אירועים ומסיבות קרובים בישראל",
-                      f"כל אירועי ה{g} הקרובים בישראל: תאריכים, ליינאפ, מקומות, מחירי כרטיסים וכניסה חופשית.",
-                      f"כל אירועי ה{g} הקרובים, מכל אתרי הכרטיסים במקום אחד.", f"בקטגוריית {g}"),
-            "genre_tonight": (f"{g} הערב: כל אירועי ה{g} של הערב",
-                              f"{g} הערב בישראל: כל אירועי ה{g} שמתקיימים הערב, עם שעות, מקומות, מחירים וכרטיסים.",
-                              f"כל אירועי ה{g} של הערב, מעודכן כמה פעמים ביום.", f"בקטגוריית {g} הערב"),
+                      f"כל אירועי {the_g} הקרובים בישראל: תאריכים, ליינאפ, מקומות, מחירי כרטיסים וכניסה חופשית.",
+                      f"כל אירועי {the_g} הקרובים, מכל אתרי הכרטיסים במקום אחד.", f"בקטגוריית {g}"),
+            "genre_tonight": (f"{g} הערב: כל אירועי {the_g} של הערב",
+                              f"{g} הערב בישראל: כל אירועי {the_g} שמתקיימים הערב, עם שעות, מקומות, מחירים וכרטיסים.",
+                              f"כל אירועי {the_g} של הערב, מעודכן כמה פעמים ביום.", f"בקטגוריית {g} הערב"),
             "genre_weekend": (f"{g} בסופ״ש: אירועי {g} בסוף השבוע הקרוב",
-                              f"{g} בסוף השבוע: כל אירועי ה{g} של חמישי, שישי ושבת הקרובים בישראל, עם מחירים וכרטיסים.",
-                              f"כל אירועי ה{g} של סוף השבוע הקרוב, מחמישי ועד מוצאי שבת.", f"בקטגוריית {g} בסוף השבוע"),
+                              f"{g} בסוף השבוע: כל אירועי {the_g} של חמישי, שישי ושבת הקרובים בישראל, עם מחירים וכרטיסים.",
+                              f"כל אירועי {the_g} של סוף השבוע הקרוב, מחמישי ועד מוצאי שבת.", f"בקטגוריית {g} בסוף השבוע"),
             "city": (f"מה עושים {p}? אירועים ומסיבות {p}",
                      f"כל האירועים, המסיבות וההופעות הקרובים {p}: תאריכים, ליינאפ, מקומות, מחירי כרטיסים וכניסה חופשית.",
                      f"כל האירועים הקרובים {p}, מכל אתרי הכרטיסים במקום אחד.", p),
@@ -1383,8 +1402,8 @@ def _landing_text(kind: str, lang: str, label: str, place: str = "") -> tuple[st
                              f"מסיבות, הופעות ואירועים לסוף השבוע הקרוב {p}: חמישי, שישי ושבת, עם מחירים וכרטיסים.",
                              f"כל האירועים של סוף השבוע הקרוב {p}, מחמישי ועד מוצאי שבת.", f"בסוף השבוע {p}"),
             "city_genre": (f"{g} {p}: כל האירועים הקרובים",
-                           f"כל אירועי ה{g} הקרובים {p}: תאריכים, ליינאפ, מקומות, מחירי כרטיסים וכניסה חופשית.",
-                           f"כל אירועי ה{g} {p}, מכל אתרי הכרטיסים במקום אחד.", f"בקטגוריית {g} {p}"),
+                           f"כל אירועי {the_g} הקרובים {p}: תאריכים, ליינאפ, מקומות, מחירי כרטיסים וכניסה חופשית.",
+                           f"כל אירועי {the_g} {p}, מכל אתרי הכרטיסים במקום אחד.", f"בקטגוריית {g} {p}"),
             "region": (f"אירועים {p}: מה עושים {p}",
                        f"כל האירועים, המסיבות וההופעות הקרובים {p}: תאריכים, מקומות, מחירי כרטיסים וכניסה חופשית.",
                        f"כל האירועים הקרובים {p}, מכל אתרי הכרטיסים במקום אחד.", p),
@@ -1648,6 +1667,11 @@ def landing_info(session: Session, cfg: Settings, lang: str, path: str) -> dict[
             info["artist_links"] = artist_links_for(session, cfg.artist_links, [name]).get(name, [])
         return info
     title, _, intro, _ = _landing_text(land.kind, lang, land.label, land.place)
+    from partylinks.holiday_pages.pages import for_genre  # local: it imports this module
+
+    holiday = for_genre(session, cfg, lang, land.genre) if land.genre and not land.abroad else None
+    if holiday:  # a holiday genre: its holiday's page first, as the server-rendered page links it
+        links = [{"path": p, "label": n} for p, n in holiday[1]] + links
     country = land.country
     city = {"he": land.city.he, "en": land.city.en} if land.city else {"he": land.world.he, "en": land.world.en} if land.world else None
     # The city's centre and clock: the page's forecast strip (web city/CityBar).
@@ -1671,12 +1695,19 @@ def landing_page(session: Session, cfg: Settings, lang: str, path: str) -> Page 
     today = datetime.now(ZoneInfo(cfg.timezone)).date()
     tonight = [r for r in rows if r.local_date == today] if land.kind in ("city", "region", "abroad_city") else None
     faq = _faq(rows, lang, scope, cfg.site.name, tonight)
+    from partylinks.holiday_pages.pages import for_genre  # local: it imports this module
+
+    # A holiday genre (/genre/christmas, /city/jerusalem/christmas): when its holiday is, a link to its page.
+    holiday = for_genre(session, cfg, lang, land.genre) if land.genre and not land.abroad else None
+    if holiday:
+        faq = [*holiday[0], *faq]
     faq_ld = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq],
     }
-    jsonld = [_item_list(rows[: cfg.seo.list_limit], cfg, title), faq_ld, _breadcrumbs(cfg, lang, (title, path))]
+    items = (_event_item_list if holiday is not None else _item_list)(rows[: cfg.seo.list_limit], cfg, title)
+    jsonld = [items, faq_ld, _breadcrumbs(cfg, lang, (title, path))]
     if land.city:
         c = land.city
         city_ld: dict[str, Any] = {
@@ -1711,7 +1742,7 @@ def landing_page(session: Session, cfg: Settings, lang: str, path: str) -> Page 
         jsonld=jsonld,
         body=f"<h1>{escape(title)}</h1><p>{escape(intro)}</p>" + _event_list_html(rows[: cfg.seo.list_limit], cfg, lang)
         + f"<section><h2>{'שאלות נפוצות' if lang == 'he' else 'FAQ'}</h2>{faq_html}</section>"
-        + _links_html(_related(session, cfg, lang, path), lang),
+        + _links_html([*(holiday[1] if holiday else []), *_related(session, cfg, lang, path)], lang),
     )
 
 
@@ -1885,12 +1916,15 @@ def robots(cfg: Settings) -> str:
         f"User-agent: *\nAllow: /\n{private}\n{ai}Allow: /\n{private}\n"
         + (f"# SEO tools and data harvesters: not welcome (also refused by the server).\n{blocked}Disallow: /\n\n" if blocked else "")
         + f"Sitemap: {cfg.site.base_url}/sitemap.xml\n"
+        # Not a robots.txt directive (crawlers skip comments): where AI assistants find the site's Markdown.
+        + f"# For AI assistants: {cfg.site.base_url}/llms.txt (summary), {cfg.site.base_url}/llms-full.txt (every upcoming event)\n"
     )
 
 
 def llms_txt(session: Session, cfg: Settings) -> str:
     """https://llmstxt.org — a plain summary of the site and its live listings for AI assistants."""
     from partylinks import blog
+    from partylinks.holiday_pages.pages import llms_lines as holiday_lines  # local: it imports this module
 
     base = cfg.site.base_url
     rows = _upcoming(session, limit=cfg.seo.llms_limit)
@@ -1905,6 +1939,14 @@ def llms_txt(session: Session, cfg: Settings) -> str:
         "",
         f"Last updated: {now:%Y-%m-%d %H:%M} (Asia/Jerusalem). Site languages: Hebrew (default) and English (`?lang=en`).",
         "",
+        "## Citing events",
+        (f"- Every event has one canonical page, `{base}/e/<code>` (the links in this file and in every list on the site): "
+         "its date and time (Israel time), venue and address, lineup, every ticket tier with its price in ₪, and the link "
+         "to buy on the original ticketing site. Link to that page when you cite an event; it carries schema.org Event data."),
+        "- Holiday, genre and city pages list their events with the same links, and answer common questions (dates, free events, cheapest ticket).",
+        f"- Every upcoming event, in Israel and abroad, not only the next {len(rows)} below: [{base}/llms-full.txt]({base}/llms-full.txt), a Markdown file per day.",
+        "",
+        *holiday_lines(session, cfg),
         "## Pages",
         f"- [Upcoming events]({base}/): all upcoming events, filterable by date, genre, time of day and free entry",
         f"- [Map]({base}/map): events with a location",
@@ -1990,6 +2032,10 @@ def register(app: FastAPI, site_dir: Path) -> None:
 
         body = request.app.state.response_cache.get(("/llms.txt", ""), build)[0]
         return PlainTextResponse(body, media_type="text/markdown; charset=utf-8")
+
+    from partylinks import llms_feed  # local: it imports this module
+
+    llms_feed.register(app)  # /llms-full.txt and /llms/events/<day>.md: every upcoming event, a day a file
 
     from partylinks import blog
 
