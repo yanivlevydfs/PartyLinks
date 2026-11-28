@@ -30,7 +30,7 @@ def _jpeg() -> bytes:
 
 def test_the_site_shows_the_stored_copy_never_a_failed_link() -> None:
     url = "https://airdrop.co.il/a.jpg"
-    assert shown_image("astrix", url, None, stored=False) == url  # not tried yet
+    assert shown_image("astrix", url, None, stored=False) is None  # not stored yet: never the site's URL
     assert shown_image("astrix", url, url, stored=False) is None  # failed: an event picture instead
     assert shown_image("astrix", url, url, stored=True) == "/artist-photos/astrix.webp"
     assert shown_image("astrix", "https://x/new.jpg", url, stored=True) == "/artist-photos/astrix.webp"
@@ -75,7 +75,7 @@ def test_photos_are_downloaded_after_a_run_and_served(tmp_path: Path, monkeypatc
     profiles = book.profiles()
     assert profiles["asher swissa"].image_url == "/artist-photos/asher%20swissa.webp"
     assert profiles["astrix"].image_url is None  # the index falls back to an event picture
-    assert profiles["abroad dj"].image_url == "https://airdrop.co.il/abroad.jpg"  # untouched
+    assert profiles["abroad dj"].image_url is None  # not downloaded (abroad): never the site's URL
     with db.session(write=False) as session:
         assert lineup_images(session, ["ASTRIX", "Asher Swissa"]) == {
             "Asher Swissa": "/artist-photos/asher%20swissa.webp"

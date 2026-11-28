@@ -67,13 +67,9 @@ def photo_path(key: str) -> str:
 
 
 def shown_image(key: str, image_url: str | None, photo_url: str | None, stored: bool) -> str | None:
-    """The picture the site shows for a profile: the stored copy; none when its download failed (the index
-    then shows one of the artist's event pictures); the site's URL only until it was tried."""
-    if stored:
-        return photo_path(key)
-    if image_url and photo_url == image_url:
-        return None
-    return image_url
+    """The picture the site shows for a profile: the stored copy only; else none (the index then shows one
+    of the artist's event pictures). Never the source site's URL (2026-11-28)."""
+    return photo_path(key) if stored else None
 
 
 def _stored_keys(session: Session) -> builtins.set[str]:

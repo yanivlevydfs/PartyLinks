@@ -108,8 +108,10 @@ def test_the_artist_dictionary_counts_and_merges(tmp_path: Path) -> None:
     book.save_profiles([ArtistProfile("DALI", "eventer", kind="dj")])  # sparser: keeps the photo and links
     assert book.load() == ({"millero", "shalos", "dali"}, {"open air"})
     assert {n: s for n, s, _ in book.rows()}["Millero"] == 3
-    assert book.profiles()["dali"] == ArtistProfile("DALI", "eventer", kind="dj", image_url="https://img/d.jpg",
+    # The photo's URL is kept for the download; the site never shows it (no stored copy yet: none)
+    assert book.profiles()["dali"] == ArtistProfile("DALI", "eventer", kind="dj", image_url=None,
                                                     links=["https://instagram.com/dali"])  # fmt: skip
+    assert book.pending_photos("goout", ["dali"], timedelta(0), None) == [("dali", "https://img/d.jpg")]
 
 
 def test_more_artists_than_one_statement_takes_are_saved(tmp_path: Path) -> None:

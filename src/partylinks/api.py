@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import base64
 import contextlib
+import functools
 import gzip
+import ipaddress
 import json
 import logging
 import os
@@ -13,9 +15,9 @@ import re
 import threading
 import time
 from collections import Counter
-from collections.abc import AsyncGenerator, Callable, Iterable, Iterator, Sequence
+from collections.abc import AsyncGenerator, Callable, Generator, Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
@@ -627,6 +629,55 @@ class CacheBusy(Exception):
     """No build slot freed within ``build_wait``: the request gets a quick 503 instead of holding a thread."""
 
 
+class BuildGate:
+    """The build slots every cache of the process shares, visitors first. One Python process builds every page on
+    one core (the GIL): each cache had slots of its own, so a crawler wave ran a dozen builds at once beside a
+    visitor's search, which took 6 s instead of under one (28.11.2026). A crawler's build never starts while a
+    visitor waits for one (it gets an older copy or a quick 503) and background refreshes let visitors go first."""
+
+    def __init__(self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10) -> None:
+        self.visitors = threading.BoundedSemaphore(visitors)
+        self.crawlers = threading.BoundedSemaphore(crawlers)
+        self.background = threading.BoundedSemaphore(background)
+        self.refresh_wait = refresh_wait  # a refresh yields to visitors at most this long, then builds anyway
+        self._visiting = 0  # visitors' builds waiting for a slot or running
+        self._quiet = threading.Condition()
+
+    @contextmanager
+    def visitor(self, wait: float) -> Generator[None]:
+        with self._quiet:
+            self._visiting += 1
+        try:
+            if not self.visitors.acquire(timeout=wait or None):
+                raise CacheBusy("visitor")
+            try:
+                yield
+            finally:
+                self.visitors.release()
+        finally:
+            with self._quiet:
+                self._visiting -= 1
+                self._quiet.notify_all()
+
+    @contextmanager
+    def crawler(self, wait: float) -> Generator[None]:
+        if self._visiting or not self.crawlers.acquire(timeout=wait or None):
+            raise CacheBusy("crawler")
+        try:
+            if self._visiting:  # a visitor came while this one waited for its slot
+                raise CacheBusy("crawler")
+            yield
+        finally:
+            self.crawlers.release()
+
+    @contextmanager
+    def refresh(self) -> Generator[None]:
+        with self.background:
+            with self._quiet:
+                self._quiet.wait_for(lambda: not self._visiting, timeout=self.refresh_wait)
+            yield
+
+
 class Uncached(Exception):
     """A builder's word that its page is no longer served at its address (an event merged into another's group
     answers 301 now): the cached copy goes, so the next request reaches the route instead of the old page."""
@@ -651,6 +702,7 @@ class ResponseCache:
         follow_writes: bool = True,
         min_fresh: float = 0,
         build_wait: float = 0,
+        gate: BuildGate | None = None,
     ) -> None:
         self.ttl, self.max_bytes, self.max_stale, self.follow_writes = ttl, max_bytes, max_stale, follow_writes
         self.min_fresh = min_fresh
@@ -664,12 +716,10 @@ class ResponseCache:
         self._lock = threading.Lock()
         self._refreshing: set[tuple[str, str]] = set()
         self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cache-refresh")
-        # A crawler opening dozens of cold pages at once builds them a few at a time, so the GIL is
-        # left for the event loop serving cached pages (a link preview gives up after a few seconds).
-        self._builds = threading.BoundedSemaphore(4)
-        # Crawlers build cold pages on slots of their own: Yandex opening dozens of long-tail pages at once took
-        # all four, and visitors behind it got 503s (2026-11-24). A visitor's page never waits on a crawler's.
-        self._crawler_builds = threading.BoundedSemaphore(2)
+        # A crawler opening dozens of cold pages at once builds them a few at a time, so the GIL is left for the
+        # event loop serving cached pages (a link preview gives up after a few seconds). Crawlers build on slots
+        # of their own (Yandex took all of them, 2026-11-24). The app's caches share one gate (BuildGate).
+        self.gate = gate or BuildGate()
 
     def peek(
         self, key: tuple[str, str], build: Callable[[], bytes | tuple[bytes, int]] | None = None
@@ -703,19 +753,25 @@ class ResponseCache:
             raise
 
     def _build(
-        self, key: tuple[str, str], build: Callable[[], bytes | tuple[bytes, int]], wait: float = 0
+        self,
+        key: tuple[str, str],
+        build: Callable[[], bytes | tuple[bytes, int]],
+        wait: float = 0,
+        background: bool = False,
     ) -> tuple[bytes, int]:
-        slots = self._crawler_builds if wait and CRAWLING.get() else self._builds  # background refreshes: shared
-        if not slots.acquire(timeout=wait or None):
-            raise CacheBusy(key[0])
+        if background:
+            slot = self.gate.refresh()
+        else:
+            slot = self.gate.crawler(wait) if wait and CRAWLING.get() else self.gate.visitor(wait)
         try:
-            changes, now = Database.changes, time.monotonic()  # read before building: a write during it wins
-            out = build()
+            with slot:
+                changes, now = Database.changes, time.monotonic()  # read before building: a write during it wins
+                out = build()
+        except CacheBusy as busy:
+            raise CacheBusy(key[0]) from busy
         except Uncached:
             self.forget(key)
             raise
-        finally:
-            slots.release()
         body, code = out if isinstance(out, tuple) else (out, 200)
         with self._lock:
             if old := self._items.pop(key, None):
@@ -796,7 +852,7 @@ class ResponseCache:
 
         def run() -> None:
             try:
-                self._build(key, build)
+                self._build(key, build, background=True)
             except Uncached:
                 pass  # forgotten: the next request is routed
             except Exception:
@@ -858,13 +914,16 @@ class CachedPages:
                     return await send({"type": "http.response.body", "body": body})
         if scope["type"] == "http":  # a page this request builds takes a crawler's slot or a visitor's
             agent = dict(scope.get("headers") or []).get(b"user-agent", b"").decode("latin-1")
-            CRAWLING.set(is_crawler(agent))
+            client = scope.get("client") or ("", 0)
+            networks = scope["app"].state.settings.api.crawler_networks
+            CRAWLING.set(is_crawler(agent) or from_crawler_network(client[0], tuple(networks)))
         await self.app(scope, receive, _body_length(send) if scope["type"] == "http" else send)
 
 
 # Set per request by CachedPages; the sync routes' threads see it (Starlette copies the context into them).
 CRAWLING: ContextVar[bool] = ContextVar("crawling", default=False)
-_CRAWLER_AGENT = re.compile(r"bot|crawl|spider|slurp|externalagent|lightpanda|headless", re.IGNORECASE)
+# "indexer": Meta's meta-webindexer, thousands of /abroad pages a day as a visitor (28.11.2026).
+_CRAWLER_AGENT = re.compile(r"bot|crawl|spider|slurp|externalagent|indexer|lightpanda|headless", re.IGNORECASE)
 # Link previews fetch a page because a person just shared it: they stay on the visitors' slots.
 _PREVIEW_AGENT = re.compile(
     r"whatsapp|telegrambot|facebookexternalhit|twitterbot|slackbot|discordbot|linkedinbot|skypeuripreview",
@@ -874,6 +933,22 @@ _PREVIEW_AGENT = re.compile(
 
 def is_crawler(agent: str) -> bool:
     return bool(_CRAWLER_AGENT.search(agent)) and not _PREVIEW_AGENT.search(agent)
+
+
+@functools.lru_cache(maxsize=1)
+def _networks(cidrs: tuple[str, ...]) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    return tuple(ipaddress.ip_network(c, strict=False) for c in cidrs)
+
+
+@functools.lru_cache(maxsize=4096)
+def from_crawler_network(host: str, cidrs: tuple[str, ...]) -> bool:
+    """A client in a cloud network that crawls with a browser's user agent (``api.crawler_networks``): its cold
+    pages build on the crawlers' slots. It is still served every cached page."""
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return any(ip in net for net in _networks(cidrs))
 
 
 def _body_length(send: Any) -> Any:
@@ -1239,6 +1314,8 @@ def create_app(
         openapi_url="/openapi.json" if docs else None,
     )
     app.state.settings = settings  # read by SecurityMiddleware before the lifespan finishes too
+    api_cfg = settings.api
+    app.state.build_gate = BuildGate(api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots)
 
     @app.exception_handler(StarletteHTTPException)
     async def _gone(request: Request, exc: StarletteHTTPException) -> Response:
@@ -1277,6 +1354,7 @@ def create_app(
     app.state.response_cache = ResponseCache(
         ttl=settings.api.cache_ttl_seconds, min_fresh=settings.api.cache_min_fresh_seconds,
         build_wait=settings.api.cache_build_wait_seconds, max_stale=settings.api.json_max_stale_seconds,
+        gate=app.state.build_gate,
     )  # fmt: skip
     app.state.home_rows = RowCache()  # each home row's cards (/events/rails), refreshed in turns
     sign_in_state(app, settings)  # innermost: only the Google sign-in routes read it
@@ -1436,7 +1514,7 @@ def _summary_extras(
     sources = _group_sources(session, rows)
     covers = _group_covers(session, rows)
     # Only with no picture of its own or its group's: a real picture always wins (artwork package).
-    # Own stored > duplicate's stored > own URL still loading > drawn card (partylinks.pictures).
+    # Own stored > duplicate's stored > drawn card; never the source's URL (partylinks.pictures).
     drawn = artwork.urls(
         session, [r.id for r in rows if not (r.cover_url or covers.get(r.group_id or "") or live_image_url(r))]
     )
@@ -1453,7 +1531,7 @@ def _summary_extras(
             "best_deal": deals.get(r.best_listing_id) if r.best_listing_id else None,
             "sources": sources[r.id],
             "cover_url": r.cover_url or covers.get(r.group_id or "") or drawn.get(r.id),
-            "image_url": live_image_url(r),  # a failed download or a logo: none
+            "image_url": live_image_url(r),  # our stored copy only; never the source site's URL
         }
         for r in rows
     }

@@ -230,11 +230,12 @@ def _cover(cfg: Settings, row: EventRow, drawn: bool = True) -> str | None:
     flagged events without "image")."""
     if row.cover_url:
         return cfg.site.base_url + row.cover_url
-    own = live_image_url(row)  # None when it failed to download or is a site logo (partylinks.pictures)
+    own = live_image_url(row)  # our stored copy; None until downloaded, failed or a logo (partylinks.pictures)
+    own = cfg.site.base_url + own if own else None
     if (session := object_session(row)) is None:
         return own
     # A duplicate listing's picture, as the cards show it (no card is drawn while one exists: 458 events had
-    # no picture at all on their page, 2026-11-10); then the own URL still loading; else the drawn card.
+    # no picture at all on their page, 2026-11-10); then its own stored copy; else the drawn card.
     from partylinks.api import _group_covers  # local: api imports this module
 
     found = _group_covers(session, [row]).get(row.group_id or "")
@@ -2092,7 +2093,7 @@ def register(app: FastAPI, site_dir: Path) -> None:
     api_cfg = app.state.settings.api
     rendered = ResponseCache(  # scrapes write all day
         ttl=app.state.settings.seo.html_ttl_seconds, max_bytes=api_cfg.html_cache_mb << 20, max_stale=api_cfg.html_max_stale_seconds,
-        follow_writes=False, build_wait=api_cfg.cache_build_wait_seconds,
+        follow_writes=False, build_wait=api_cfg.cache_build_wait_seconds, gate=getattr(app.state, "build_gate", None),
     )  # fmt: skip
     app.state.html_cache = rendered  # api.CachedPages serves hits before routing
 

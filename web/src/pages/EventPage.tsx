@@ -63,11 +63,12 @@ export default function EventPage() {
   if (isError) return <p className="msg wrap">{t.error}</p>;
   if (isPending) return <Loader progress={loaded || undefined} />;
 
-  const images = e.images.map((i) => i.stored_url ?? i.url);
+  // Our stored copies only: the browser never loads a picture from the source site.
+  const images = e.images.flatMap((i) => (i.stored_url ? [i.stored_url] : []));
   const hero = images[0] ?? e.image_url ?? e.cover_url;
   // Sites often add a tiny share-preview copy of the poster (a WhatsApp thumbnail); it isn't gallery material.
   // ponytail: size heuristic, not a content match; perceptual-hash dedup at download if real extras get dropped.
-  const gallery = e.images.slice(1).filter((i) => !i.size_bytes || i.size_bytes > 40_000).map((i) => i.stored_url ?? i.url);
+  const gallery = e.images.slice(1).filter((i) => i.stored_url && (!i.size_bytes || i.size_bytes > 40_000)).map((i) => i.stored_url as string);
   // The best offer across the duplicate listings, as on the cards: the page said "from ₪359" (tickchak) while
   // Muzi and Ticketmaster, badged "Cheapest" below it, sold from ₪199 (Berry Sakharof, 2026-11-11).
   const price = priceLabel(

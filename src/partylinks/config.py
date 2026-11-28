@@ -154,6 +154,20 @@ class ApiSettings(BaseModel):
     # A page or listing that is not cached waits at most this long for a build slot, then a 503 (Retry-After):
     # crawlers opening cold pages must not hold every thread (the site went down twice on 2026-11-12). 0: no limit.
     cache_build_wait_seconds: float = Field(8, ge=0)
+    # Page builds of the whole process (api.BuildGate, one core for all): visitors' at once, crawlers', background
+    # refreshes'. A crawler's build never starts while a visitor waits for one.
+    build_slots: int = Field(4, ge=1, le=32)
+    crawler_build_slots: int = Field(1, ge=1, le=32)
+    refresh_build_slots: int = Field(2, ge=1, le=32)
+    # Cloud networks that crawl with a browser's user agent: their cold pages build on the crawlers' slot.
+    # Alibaba Cloud: thousands of /event and /e pages a day as "Chrome" from 47.79.x / 47.82.x (28.11.2026).
+    crawler_networks: list[str] = Field(
+        default_factory=lambda: [
+            "47.74.0.0/15", "47.76.0.0/14", "47.80.0.0/13", "47.88.0.0/14",
+            "47.235.0.0/16", "47.236.0.0/14", "47.240.0.0/14", "47.244.0.0/15", "47.246.0.0/16",
+            "47.250.0.0/15", "47.252.0.0/15", "47.254.0.0/16",
+        ]
+    )  # fmt: skip
     # A stale JSON answer (a filter's counts, a list) is still served at once this long while it is rebuilt behind:
     # was an hour, so a country's filter on /abroad visited less often made its visitor wait 2-12 s (25.11.2026).
     json_max_stale_seconds: float = Field(21600, ge=0)
@@ -438,6 +452,10 @@ class EnrichmentSettings(BaseModel):
     title_genres: list[str] = Field(default_factory=list)
     # The holidays one by one: when an event's title names one of them, the others count only from the title.
     holiday_genres: list[str] = Field(default_factory=list)
+    # A holiday genre is kept only this many days around its holiday's dates ("טכנו בפורים" in November is a
+    # party's name); 0: always. The holiday key of a genre named otherwise (new_year_eve: the new_year holiday).
+    holiday_genre_days: int = Field(45, ge=0, le=180)
+    holiday_genre_keys: dict[str, str] = Field(default_factory=lambda: {"new_year_eve": "new_year"})
     # Genres that only add to an event's others (who it is for, a narrower kind): alone they still let the
     # fallback words and the source default give its kind, so a museum tour stays a tour and an exhibition.
     extra_genres: list[str] = Field(default_factory=list)

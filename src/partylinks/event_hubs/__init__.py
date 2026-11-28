@@ -169,7 +169,11 @@ def answer(row: EventRow, cfg: Settings, lang: str) -> str:
 
     he = lang == "he"
     kind = ", ".join(genre_label(g, lang) for g in (row.genres or [])[:2])
-    where = ", ".join(x for x in [row.venue_name, place_words(row, lang)] if x)
+    town = place_words(row, lang)
+    # "L1 תל אביב", not "L1 תל אביב, תל אביב": a town the venue's name already says is not said again.
+    if row.venue_name and row.city and row.city in row.venue_name:
+        town = town.removeprefix(row.city).lstrip(", ")
+    where = ", ".join(x for x in [row.venue_name, town] if x)
     when, price = _when(row, cfg, lang), _price(row, lang)
     if he:
         text = (

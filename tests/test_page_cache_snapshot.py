@@ -65,15 +65,72 @@ def test_crawlers_never_take_a_visitors_build_slot() -> None:
     from partylinks.api import CRAWLING, CacheBusy
 
     cache = ResponseCache(build_wait=0.05)
-    cache._crawler_builds.acquire()
-    cache._crawler_builds.acquire()  # a crawler burst holds both of its slots
+    cache.gate.crawlers.acquire()  # a crawler burst holds its slot
     token = CRAWLING.set(True)
     try:
         with pytest.raises(CacheBusy):
-            cache.get(("/artist/x", ""), lambda: b"x")  # the next crawler page waits on its own slots
+            cache.get(("/artist/x", ""), lambda: b"x")  # the next crawler page waits on its own slot
     finally:
         CRAWLING.reset(token)
     assert cache.get(("/", ""), lambda: b"home") == (b"home", 200)  # a visitor is built at once
+
+
+def test_a_crawler_build_never_starts_while_a_visitor_builds_on_any_cache() -> None:
+    """28.11.2026: each cache had slots of its own, so a crawler wave ran a dozen builds on the one core beside a
+    visitor's search (6 s). The caches share one gate: while a visitor's page builds, a crawler gets a quick
+    CacheBusy (an older copy where there is one) and a background refresh waits."""
+    import threading
+    import time
+
+    import pytest
+
+    from partylinks.api import CRAWLING, BuildGate, CacheBusy
+
+    gate = BuildGate(refresh_wait=5)
+    search, pages = ResponseCache(build_wait=1, gate=gate), ResponseCache(build_wait=1, gate=gate)
+    building, done = threading.Event(), threading.Event()
+
+    def slow_search() -> bytes:
+        building.set()
+        done.wait(5)
+        return b"results"
+
+    visitor = threading.Thread(target=search.get, args=(("/events", "q=x"), slow_search))
+    visitor.start()
+    building.wait(5)
+    token = CRAWLING.set(True)
+    try:
+        started = time.monotonic()
+        with pytest.raises(CacheBusy):
+            pages.get(("/e/abc", ""), lambda: b"page")  # another cache, the same gate
+        assert time.monotonic() - started < 0.5  # at once, not after build_wait
+    finally:
+        CRAWLING.reset(token)
+    refreshed: list[float] = []
+    refresh = threading.Thread(target=lambda: (pages._build(("/old", ""), lambda: b"o", background=True), refreshed.append(time.monotonic())))
+    refresh.start()
+    time.sleep(0.2)
+    assert not refreshed  # the background refresh waits for the visitor
+    finished = time.monotonic()
+    done.set()
+    visitor.join()
+    refresh.join()
+    assert refreshed and refreshed[0] >= finished
+    token = CRAWLING.set(True)
+    try:
+        assert pages.get(("/e/abc", ""), lambda: b"page") == (b"page", 200)  # no visitor building: built
+    finally:
+        CRAWLING.reset(token)
+
+
+def test_cloud_networks_that_crawl_as_chrome_count_as_crawlers() -> None:
+    from partylinks.api import from_crawler_network
+    from partylinks.config import ApiSettings
+
+    nets = tuple(ApiSettings().crawler_networks)
+    assert from_crawler_network("47.82.55.172", nets) and from_crawler_network("47.79.15.75", nets)  # Alibaba
+    assert not from_crawler_network("79.177.10.20", nets)  # an Israeli home line
+    assert not from_crawler_network("", nets) and not from_crawler_network("testclient", nets)
 
 
 def test_link_previews_count_as_visitors() -> None:
@@ -82,6 +139,7 @@ def test_link_previews_count_as_visitors() -> None:
     assert is_crawler("Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)")
     assert is_crawler("Mozilla/5.0 (compatible; meta-externalagent/1.1)")
     assert is_crawler("Lightpanda/1.0")
+    assert is_crawler("Mozilla/5.0 Chrome/145.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1)")
     assert not is_crawler("WhatsApp/2.23.20.0")
     assert not is_crawler("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)")
     assert not is_crawler("TelegramBot (like TwitterBot)")

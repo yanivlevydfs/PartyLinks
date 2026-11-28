@@ -65,3 +65,24 @@ def test_no_link_to_a_page_that_does_not_exist(tmp_path: Path) -> None:
         paths = [p for p, _ in hubs(session, settings, "he", row)]
         assert not any("techno" in p for p in paths)
         assert all(not p.startswith("/city/") or p.count("/") == 2 for p in paths)
+
+
+def test_a_venue_named_after_its_town_says_the_town_once(tmp_path: Path) -> None:
+    settings = settings_for(tmp_path)
+    db = seed(settings, [event("a", datetime.now(UTC) + timedelta(days=2), venue_name="L1 תל אביב")])
+    with db.session() as session:
+        row = session.get(EventRow, "test:a")
+        assert row and row.city == "תל אביב"
+        lead = answer(row, settings, "he")
+        assert "בL1 תל אביב ב" in lead and "תל אביב, תל אביב" not in lead
+
+
+def test_a_holiday_genre_only_near_its_holiday(tmp_path: Path) -> None:
+    from partylinks.enrichment import Enricher
+
+    settings = settings_for(tmp_path)
+    enricher = Enricher(settings.enrichment, settings.timezone)
+    november = event("a", datetime(2026, 11, 28, 20, tzinfo=UTC), title="אפטר טכנו בפורים")
+    march = event("b", datetime(2027, 3, 20, 20, tzinfo=UTC), title="אפטר טכנו בפורים")
+    assert "purim" not in enricher.genres_of(november)  # a party's name, months from Purim
+    assert "purim" in enricher.genres_of(march)  # Purim 2027: 19-24 March

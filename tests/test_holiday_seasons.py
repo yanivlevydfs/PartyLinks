@@ -43,7 +43,8 @@ def test_a_season_holiday_is_not_a_date_word_in_search() -> None:
 
 def test_the_holiday_genres_and_their_traps() -> None:
     s = get_settings()
-    enricher = Enricher(s.enrichment, s.timezone)
+    # The words alone: every title on one date, so no holiday-dates window (tests/test_event_hubs.py has it).
+    enricher = Enricher(s.enrichment.model_copy(update={"holiday_genre_days": 0}), s.timezone)
     keys = {"christmas", "christmas_markets", "hanukkah", "purim", "new_year_eve", "ramadan", "eid_al_adha"}
 
     def genres(title: str) -> set[str]:

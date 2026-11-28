@@ -11,9 +11,10 @@ import hashlib
 import math
 import re
 from collections.abc import Callable, Iterable
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from difflib import SequenceMatcher
+from functools import lru_cache
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -302,9 +303,28 @@ class Enricher:
     def genres_of(self, event: ScrapedEvent) -> list[str]:
         """The event's genres: enrich() and the stored events' re-read (ScrapeService.recompute_genres)."""
         genres = self._detect_genres(event)
+        if off := self._off_season(event, genres):
+            genres = [g for g in genres if g not in off]
         if ONLINE_GENRE not in genres and self._is_online(event):
             genres.append(ONLINE_GENRE)  # Zoom: told apart from events people go out to
         return genres
+
+    def _off_season(self, event: ScrapedEvent, genres: list[str]) -> set[str]:
+        """Holiday genres of an event far from that holiday's dates: "טכנו בפורים" on 28 November is a party's
+        name, not a Purim party (holiday_genre_days; a holiday with no known dates keeps its genre)."""
+        days = self.settings.holiday_genre_days
+        holidays = [g for g in genres if g in self.settings.holiday_genres]
+        if not holidays or not days or event.start_at is None:
+            return set()
+        start = event.start_at if event.start_at.tzinfo else event.start_at.replace(tzinfo=self.tz)
+        day = start.astimezone(self.tz).date()
+        off = set()
+        for genre in holidays:
+            spans = [_holiday_span(y, self.settings.holiday_genre_keys.get(genre, genre)) for y in (day.year - 1, day.year, day.year + 1)]
+            known = [x for x in spans if x]
+            if known and not any(a - timedelta(days=days) <= day <= b + timedelta(days=days) for a, b in known):
+                off.add(genre)
+        return off
 
     def _is_online(self, event: ScrapedEvent) -> bool:
         """An online-only event (settings ``online_*``): a Zoom place line, or a title that says Zoom."""
@@ -886,3 +906,14 @@ def _free_entry_until(event: ScrapedEvent) -> datetime | None:
     if not ends or any(end is None for end in ends):
         return None
     return max(e for e in ends if e is not None)
+
+
+@lru_cache(maxsize=512)
+def _holiday_span(year: int, key: str) -> tuple[date, date] | None:
+    """A holiday's dates in a year (the search's calendar), or None when they are not known."""
+    from partylinks.search import _holiday  # local: search imports the API's models
+
+    try:
+        return _holiday(year, key)
+    except (LookupError, AttributeError, ValueError):
+        return None

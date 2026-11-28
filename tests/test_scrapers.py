@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -114,7 +114,8 @@ def test_tickchak_artist_profiles_merge_into_artist_book(tmp_path: Path) -> None
     book.save_profiles([ArtistProfile("Balishag", "goout", image_url="https://img/b.jpg")])
     book.save_profiles([balishag])  # a sparser profile from another source keeps the photo
     stored = book.profiles()["balishag"]
-    assert stored.image_url == "https://img/b.jpg" and stored.spotify_url == balishag.spotify_url
+    assert stored.image_url is None and stored.spotify_url == balishag.spotify_url  # never the site's URL
+    assert book.pending_photos("goout", ["balishag"], timedelta(0), None) == [("balishag", "https://img/b.jpg")]
 
 
 def test_tickchak_discovers_sections_from_page_layout() -> None:

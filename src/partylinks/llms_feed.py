@@ -188,7 +188,7 @@ def register(app: FastAPI) -> None:
     api_cfg = app.state.settings.api
     cache = ResponseCache(
         ttl=TTL_SECONDS, max_bytes=CACHE_MB << 20, max_stale=api_cfg.html_max_stale_seconds, follow_writes=False,
-        build_wait=api_cfg.cache_build_wait_seconds,
+        build_wait=api_cfg.cache_build_wait_seconds, gate=getattr(app.state, "build_gate", None),
     )  # fmt: skip
 
     def cfg(request: Request) -> Settings:
