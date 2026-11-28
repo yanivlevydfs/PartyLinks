@@ -2088,6 +2088,8 @@ def _register_routes(app: FastAPI) -> None:
                 "rating": (rated.desc().nulls_last(), _START),
             }
 
+            banned = cfg.enrichment.expand_genres(cfg.home_rails.exclude_genres)
+
             def load(filters: list[ColumnElement[bool]], pool: int, sort: str = "trending") -> list[EventSummaryOut]:
                 # Not over yet (no end time: the start plus the assumed length): today's events stay listed all day,
                 # so late at night a row's pool was mostly parties already over and the page, which drops those,
@@ -2097,6 +2099,8 @@ def _register_routes(app: FastAPI) -> None:
                     *filters,
                     case((_IS_PLACE & EventRow.end_at.is_(None), EventRow.start_at + day), else_=ends) > now,
                 ]
+                if banned:  # genres no row shows (home_rails.exclude_genres): the smart and holiday rows too
+                    filters.append(not_(_json_contains(EventRow.genres, banned)))
                 where = [*filters, placecards.first_opening(filters)]  # a place is one card
                 rows = session.scalars(
                     select(EventRow)
@@ -2148,7 +2152,9 @@ def _register_routes(app: FastAPI) -> None:
                     ]
                 except Exception:  # noqa: BLE001 - an admin's bad row must not take the home page down
                     broken_home_rail(spec.key)
-            tags = {r.key: r.cache_tag(now.date()) + mourn_tag for r in specs if r.key in wheres}
+            # A change of the excluded genres rebuilds every row at once, not 15 minutes later.
+            banned_tag = ",".join(sorted(banned))
+            tags = {r.key: r.cache_tag(now.date()) + mourn_tag + banned_tag for r in specs if r.key in wheres}
             rows_cache: RowCache = request.app.state.home_rows
             if rows_cache.empty():
                 kept_cards = _kept_rails(request.app.state.response_cache, request.url.path)
@@ -2163,7 +2169,19 @@ def _register_routes(app: FastAPI) -> None:
                 with session.begin_nested():  # a failed query rolls back to here, the other rows still load
                     return load(wheres[key], cfg.home_rails.pool, sorts.get(key, "trending"))
 
-            rows = rows_cache.rows(tags, build_row, cfg.home_rails.row_ttl_seconds, cfg.home_rails.rows_per_build)
+            assumed = timedelta(hours=cfg.retention.assumed_duration_hours)
+
+            def worn(cards: list[EventSummaryOut]) -> bool:
+                """Most of the row's cards are over, by load's rule (a place without hours: its whole day)."""
+                over = sum(
+                    1
+                    for c in cards
+                    if c.start_at
+                    and _aware_utc(c.end_at or c.start_at + (timedelta(days=1) if c.place else assumed)) <= now
+                )
+                return over * 2 > len(cards)
+
+            rows = rows_cache.rows(tags, build_row, cfg.home_rails.row_ttl_seconds, cfg.home_rails.rows_per_build, worn)
 
             def add_smart() -> None:
                 out.rails.update({k: load(f, cfg.smart_rails.pool) for k, f in smart.items()})

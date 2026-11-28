@@ -27,7 +27,9 @@ class RowCache:
     ``per_build`` stale rows (the oldest first), the others serve their last cards until a later build.
 
     A row is stale after ``ttl`` seconds, and must be rebuilt at once when its settings change or when it
-    lists one day and the day changed (``tag``). Seeded from the response snapshot after a deploy (``seed``),
+    lists one day and the day changed (``tag``). A row whose cards are mostly over (``worn``: at midnight every
+    "open today" place card of yesterday, an evening's parties at night) goes before the merely old ones, still
+    within ``per_build``: a coffee carts row was empty for 15 minutes after midnight (29.11.2026). Seeded from the response snapshot after a deploy (``seed``),
     so a cold start refreshes in turns instead of building every row together.
     ponytail: per-process dict, like ResponseCache; a single uvicorn worker serves visitors.
     """
@@ -46,15 +48,27 @@ class RowCache:
     def empty(self) -> bool:
         return not self._rows
 
-    def rows(self, tags: dict[str, str], build: Callable[[str], Any], ttl: float, per_build: int) -> dict[str, Any]:
-        """{key: cards} for every key of ``tags`` (in its order) that builds; ``build(key)`` raises to skip one."""
+    def rows(
+        self,
+        tags: dict[str, str],
+        build: Callable[[str], Any],
+        ttl: float,
+        per_build: int,
+        worn: Callable[[Any], bool] = lambda _: False,
+    ) -> dict[str, Any]:
+        """{key: cards} for every key of ``tags`` (in its order) that builds; ``build(key)`` raises to skip one.
+        ``worn(cards)``: those cards are mostly over, the row is refreshed before the stale ones."""
         now = time.monotonic()
         with self._lock:
             have = dict(self._rows)
         due = [k for k in tags if k not in have or have[k][1] != tags[k]]  # new, changed or a new day: now
-        stale = sorted((k for k in tags if k not in due and now - have[k][0] >= ttl), key=lambda k: have[k][0])
+        worn_rows = [k for k in tags if k not in due and worn(have[k][2])]
+        stale = sorted(
+            (k for k in tags if k not in due and k not in worn_rows and now - have[k][0] >= ttl),
+            key=lambda k: have[k][0],
+        )
         out: dict[str, Any] = {}
-        for key in [*due, *stale[: max(per_build - len(due), 0)]]:
+        for key in [*due, *[*worn_rows, *stale][: max(per_build - len(due), 0)]]:
             try:
                 cards = build(key)
             except Exception:  # noqa: BLE001 - one bad row must not take the home page down

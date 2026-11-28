@@ -56,6 +56,32 @@ def test_row_cache_refreshes_stale_rows_in_turns(monkeypatch: pytest.MonkeyPatch
     assert list(cache.rows({"b": "1"}, build, ttl=60, per_build=1)) == ["b"]  # a row taken out is gone
 
 
+def test_row_cache_refreshes_a_worn_row_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """At midnight a row of yesterday's "open today" places is all over: rebuilt before older rows, in turn."""
+    from partylinks import home_rails
+    from partylinks.home_rails import RowCache
+
+    clock = [1000.0]
+    monkeypatch.setattr(home_rails.time, "monotonic", lambda: clock[0])
+    built: list[str] = []
+
+    def build(key: str) -> list[str]:
+        built.append(key)
+        return [f"{key}@{clock[0]:.0f}"]
+
+    cache = RowCache()
+    tags = {"old": "1", "carts": "1", "jazz": "1"}
+    cache.rows(tags, build, ttl=60, per_build=3)
+    built.clear()
+    clock[0] = 1030  # fresh, but carts' cards are over: it goes now
+    rows = cache.rows(tags, build, ttl=60, per_build=1, worn=lambda cards: cards == ["carts@1000"])
+    assert built == ["carts"] and rows["carts"] == ["carts@1030"] and rows["old"] == ["old@1000"]
+    built.clear()
+    clock[0] = 1100  # all stale and carts worn again: carts first, within per_build
+    cache.rows(tags, build, ttl=60, per_build=1, worn=lambda cards: cards[0].startswith("carts"))
+    assert built == ["carts"]
+
+
 def test_row_cache_skips_a_failing_row_and_seeds_stale_rows() -> None:
     from partylinks.home_rails import RowCache
 
