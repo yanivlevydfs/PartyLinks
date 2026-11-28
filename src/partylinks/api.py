@@ -664,7 +664,9 @@ class BuildGate:
         if self._visiting or not self.crawlers.acquire(timeout=wait or None):
             raise CacheBusy("crawler")
         try:
-            if self._visiting:  # a visitor came while this one waited for its slot
+            # A visitor came while this one waited for its slot: another thread raised the count, which a type
+            # checker reading this function alone takes for still 0.
+            if self._visiting:  # pyrefly: ignore[redundant-condition]
                 raise CacheBusy("crawler")
             yield
         finally:
