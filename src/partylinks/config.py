@@ -579,6 +579,13 @@ class MediaSettings(BaseModel):
     # many threads make the copies files from before still lack (0 = none; startup, in the background).
     webp_quality: int = Field(78, ge=1, le=100)
     variant_threads: int = Field(2, ge=0)
+    # Artist profile photos (partylinks.artist_photos): stored here as one WebP, never hotlinked (Israeli
+    # ticket sites refuse browsers abroad and the card showed a letter). Only artists with an upcoming
+    # event in Israel when israel_only; at most artist_photos_per_run downloads after each source's run.
+    artist_photos: bool = True
+    artist_photos_israel_only: bool = True
+    artist_photos_per_run: int = Field(400, ge=1)
+    artist_photo_width: int = Field(640, ge=64, le=1600)
     # Never SVG / HTML: they would run as pages on this site's origin.
     allowed_content_types: list[str] = Field(
         default_factory=lambda: ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/heic", "image/heif"]

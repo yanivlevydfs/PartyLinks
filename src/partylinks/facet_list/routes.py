@@ -142,26 +142,35 @@ def _parsed(state: Any, key: tuple[str, str], build: Callable[[], bytes]) -> Any
 
 def pictures_body(state: Any) -> bytes:
     """A picture for each artist and venue from its upcoming events (the soonest first): the index shows it when
-    the artist or venue has no photo or logo of its own. Stored pictures only, never a drawn card."""
+    the artist or venue has no photo or logo of its own. Stored pictures only, never a drawn card. An artist's
+    picture only from an event whose title names them: a lineup name is often one of many (a conference's
+    speakers, "Assaf" of a jazz trio), and another act's poster was shown as theirs (Aslan, Assaf, Nov 2026)."""
     with state.db.session(write=False) as session:
         rows = session.execute(
-            select(EventRow.lineup, EventRow.venue_name, ImageRow.id, ImageRow.url)
+            select(EventRow.lineup, EventRow.venue_name, ImageRow.id, ImageRow.url, EventRow.title)
             .join(ImageRow.event)
             .where(upcoming_filter(), EventRow.is_primary.is_(True), ImageRow.downloaded_at.is_not(None))
             .order_by(EventRow.start_at, ImageRow.position, ImageRow.id)
         ).all()
     artists: dict[str, str] = {}
     venues: dict[str, str] = {}
-    for lineup, venue, image_id, url in rows:
+    for lineup, venue, image_id, url, title in rows:
         if is_site_logo(url):
             continue
         path = f"/images/{image_id}/640.webp"
         if venue:
             venues.setdefault(venue.casefold(), path)
+        named_in = (title or "").casefold()
         for name in lineup or []:
-            if name:
-                artists.setdefault(str(name).casefold(), path)
+            key = str(name).casefold() if name else ""
+            if key and key not in artists and key in named_in and _whole(key, named_in):
+                artists[key] = path
     return json.dumps({"a": artists, "v": venues}, separators=(",", ":")).encode()
+
+
+def _whole(name: str, text: str) -> bool:
+    """``name`` as whole words of ``text`` ("assaf" is not in "assafi")."""
+    return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) is not None
 
 
 def _page(state: Any, items: list[dict[str, Any]], page: int, size: int, kind: str) -> list[dict[str, Any]]:

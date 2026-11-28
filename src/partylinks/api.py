@@ -2207,6 +2207,20 @@ def _register_routes(app: FastAPI) -> None:
             return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
         return Response(content=data, media_type="image/webp", headers=headers)
 
+    @app.get("/artist-photos/{key:path}", tags=["events"], response_class=Response)
+    def artist_photo(key: str, request: Request) -> Response:
+        """An artist's profile photo, stored here as WebP (partylinks.artist_photos)."""
+        key = key.removesuffix(".webp")
+        found = request.app.state.service.artists.photo(key)
+        if found is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no photo")
+        data, updated = found
+        etag = f'"a-{int(updated.timestamp())}"'  # one URL per artist: when it was stored is enough
+        headers = {"Cache-Control": "public, max-age=86400", "ETag": etag}
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+        return Response(content=data, media_type="image/webp", headers=headers)
+
     @app.get("/images/{image_id}", tags=["events"], response_class=Response)
     def get_image(image_id: int, request: Request, session: ReleasedSessionDep) -> Response:
         return _image_response(image_id, request, session)

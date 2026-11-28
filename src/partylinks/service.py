@@ -566,6 +566,16 @@ class ScrapeService:
                 failures,
                 self._alive_while(asyncio.to_thread(self.artists.save_profiles, scraper.artist_profiles), alive),
             )
+        media = self.settings.media
+        if scraper is not None and media.download and media.artist_photos and not self._stopping.is_set():
+            from partylinks import artist_photos  # local: only the runs need it
+
+            alive()
+            names = [p.name for p in scraper.artist_profiles or []]
+            step = artist_photos.download(
+                self.artists, self.media, self.db, media, source, names, scraper.working_http, progress=alive
+            )
+            await self._post_step(source, "artist photos", failures, step)
         if scraper is not None and scraper.venue_profiles and not self._stopping.is_set():
             alive()
             step = self._alive_while(asyncio.to_thread(self.venues.save, scraper.venue_profiles), alive)

@@ -16,10 +16,11 @@ import builtins
 import logging
 from collections import Counter
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import batched
+from urllib.parse import quote
 
-from sqlalchemy import Boolean, Integer, Text, func, select
+from sqlalchemy import Boolean, Integer, LargeBinary, Text, func, select, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from partylinks.artists import ArtistProfile
@@ -54,6 +55,29 @@ class ArtistProfileRow(Base):
     profile_url: Mapped[str | None] = mapped_column(Text)
     links: Mapped[list[str] | None] = mapped_column(NullableJSON)  # Instagram, YouTube, SoundCloud, site...
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # The stored copy of image_url (partylinks.artist_photos): photo_url is the URL last tried, photo its
+    # WebP (None when that download failed: the site shows an event picture instead), photo_at when.
+    photo_url: Mapped[str | None] = mapped_column(Text)
+    photo: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    photo_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+def photo_path(key: str) -> str:
+    return f"/artist-photos/{quote(key, safe='')}.webp"
+
+
+def shown_image(key: str, image_url: str | None, photo_url: str | None, stored: bool) -> str | None:
+    """The picture the site shows for a profile: the stored copy; none when its download failed (the index
+    then shows one of the artist's event pictures); the site's URL only until it was tried."""
+    if stored:
+        return photo_path(key)
+    if image_url and photo_url == image_url:
+        return None
+    return image_url
+
+
+def _stored_keys(session: Session) -> builtins.set[str]:
+    return set(session.scalars(select(ArtistProfileRow.key).where(ArtistProfileRow.photo.is_not(None))))
 
 
 class ArtistBook:
@@ -71,12 +95,63 @@ class ArtistBook:
     def profiles(self) -> dict[str, ArtistProfile]:
         """Curated artists by casefolded name."""
         with self.db.session(write=False) as session:
-            rows = session.scalars(select(ArtistProfileRow)).all()
+            rows = session.scalars(select(ArtistProfileRow)).all()  # photo is deferred: never loaded here
+            stored = _stored_keys(session)
         return {
-            r.key: ArtistProfile(name=r.name, source=r.source, kind=r.kind, genre=r.genre, image_url=r.image_url,
+            r.key: ArtistProfile(name=r.name, source=r.source, kind=r.kind, genre=r.genre,
+                                 image_url=shown_image(r.key, r.image_url, r.photo_url, r.key in stored),
                                  spotify_url=r.spotify_url, profile_url=r.profile_url, links=list(r.links or []))
             for r in rows
         }  # fmt: skip
+
+    def photo(self, key: str) -> tuple[bytes, datetime] | None:
+        """The stored WebP of an artist's photo, and when it was stored."""
+        with self.db.session(write=False) as session:
+            row = session.execute(
+                select(ArtistProfileRow.photo, ArtistProfileRow.photo_at).where(ArtistProfileRow.key == key)
+            ).first()
+        return (row.photo, row.photo_at or utcnow()) if row and row.photo else None
+
+    def pending_photos(
+        self, source: str, names: Iterable[str], retry_after: timedelta, wanted: builtins.set[str] | None
+    ) -> list[tuple[str, str]]:
+        """(key, image_url) of this source's profiles (its own, or named in its run) whose photo is not stored
+        for that URL yet: never tried, or failed more than ``retry_after`` ago. ``wanted``: only these keys."""
+        keys = {n.strip().casefold() for n in names if n.strip()}
+        with self.db.session(write=False) as session:
+            rows = session.execute(
+                select(ArtistProfileRow.key, ArtistProfileRow.image_url, ArtistProfileRow.photo_url,
+                       ArtistProfileRow.photo_at, ArtistProfileRow.source).where(ArtistProfileRow.image_url.is_not(None))
+            ).all()  # fmt: skip
+            stored = _stored_keys(session)
+        cutoff = utcnow() - retry_after
+        out = []
+        for r in rows:
+            if r.source != source and r.key not in keys:
+                continue
+            if wanted is not None and r.key not in wanted:
+                continue
+            if not str(r.image_url).startswith(("http://", "https://")):
+                continue
+            done = r.photo_url == r.image_url and (r.key in stored or (r.photo_at is not None and r.photo_at > cutoff))
+            if not done:
+                out.append((r.key, r.image_url))
+        return out
+
+    def save_photos(self, results: list[tuple[str, str, bytes | None]]) -> None:
+        """(key, url, webp or None when the download failed). A failure keeps an earlier stored photo."""
+        now = utcnow()
+
+        def save() -> None:
+            with self.db.session() as session:
+                for key, url, webp in sorted(results):  # key order: lock order
+                    values: dict[str, object] = {"photo_url": url, "photo_at": now}
+                    if webp is not None:
+                        values["photo"] = webp
+                    session.execute(update(ArtistProfileRow).where(ArtistProfileRow.key == key).values(**values))
+
+        if results:
+            with_db_retry("artist photos", save)
 
     def save_profiles(self, profiles: Iterable[ArtistProfile]) -> int:
         now = utcnow()
@@ -162,8 +237,10 @@ def lineup_images(session: Session, names: list[str]) -> dict[str, str]:
     if not keys:
         return {}
     rows = session.execute(
-        select(ArtistProfileRow.key, ArtistProfileRow.image_url).where(
-            ArtistProfileRow.key.in_(list(keys)), ArtistProfileRow.image_url.is_not(None)
-        )
-    ).all()
-    return {keys[k]: url for k, url in rows if url}
+        select(
+            ArtistProfileRow.key, ArtistProfileRow.image_url, ArtistProfileRow.photo_url,
+            ArtistProfileRow.photo.is_not(None).label("stored"),
+        ).where(ArtistProfileRow.key.in_(list(keys)), ArtistProfileRow.image_url.is_not(None))
+    ).all()  # fmt: skip
+    found = {keys[r.key]: shown_image(r.key, r.image_url, r.photo_url, bool(r.stored)) for r in rows}
+    return {name: url for name, url in found.items() if url}

@@ -51,7 +51,7 @@ DATA_PATHS = ("/events", "/categories", "/posts", "/ticket-sites", "/locate",
 APP_API_PATHS = ("/plans", "/api/me", "/api/promote-requests", "/api/community")  # promote: the /promote form
 # Card artwork and the site's own files: one home page draws well over a hundred, so they don't
 # count toward the general rate limit (a few reloads banned a visitor).
-STATIC_PATHS = ("/images/", "/artwork/", "/assets/", "/icons/", "/favicon")
+STATIC_PATHS = ("/images/", "/artwork/", "/assets/", "/icons/", "/favicon", "/artist-photos/")
 # Chat apps' webhooks (partylinks.bot): every user's message comes from the app's few servers, so a
 # per-IP limit would ban the app; the route checks its own secret on every request.
 WEBHOOK_PATHS = ("/bot/telegram",)
