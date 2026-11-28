@@ -35,7 +35,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
-from sqlalchemy import ColumnElement, Interval, String, and_, cast, func, literal, not_, null, or_, select
+from sqlalchemy import ColumnElement, Interval, String, and_, case, cast, func, literal, not_, null, or_, select
 from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, aliased, defer, load_only, selectinload, undefer
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -2075,6 +2075,7 @@ def _register_routes(app: FastAPI) -> None:
             # interval: a bare timedelta reached Postgres as a timestamp and the row failed).
             length = literal(timedelta(hours=cfg.retention.assumed_duration_hours), Interval())
             ends = func.coalesce(EventRow.end_at, EventRow.start_at + length)
+            day = literal(timedelta(days=1), Interval())
             # "rating" rows: the rating weighted by its reviews (a Bayesian mean toward 4.3 with 50 reviews' weight):
             # a bare rating put a park and a kids' puppet theatre with a 5.0 of a few reviews first (28.11.2026).
             reviews = func.coalesce(EventRow.extra["reviews"].as_float(), 0)
@@ -2088,8 +2089,12 @@ def _register_routes(app: FastAPI) -> None:
             def load(filters: list[ColumnElement[bool]], pool: int, sort: str = "trending") -> list[EventSummaryOut]:
                 # Not over yet (no end time: the start plus the assumed length): today's events stay listed all day,
                 # so late at night a row's pool was mostly parties already over and the page, which drops those,
-                # showed 3 of 20 (28.11.2026, 23:30).
-                filters = [*filters, ends > now]
+                # showed 3 of 20 (28.11.2026, 23:30). A place without hours ("open today", from 00:00) is open all
+                # day: a row of coffee carts was empty from 03:00. Only here: "latest" still orders by ``ends``.
+                filters = [
+                    *filters,
+                    case((_IS_PLACE & EventRow.end_at.is_(None), EventRow.start_at + day), else_=ends) > now,
+                ]
                 where = [*filters, placecards.first_opening(filters)]  # a place is one card
                 rows = session.scalars(
                     select(EventRow)

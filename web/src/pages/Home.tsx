@@ -251,8 +251,10 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
   const pins = (pool ?? []).filter((e) => e.pinned).map((e) => e.id).join();
   const items = useMemo(() => {
     const now = Date.now();
-    // No end time: over 3 hours after the start (the server's retention.assumed_duration_hours), not at the start.
-    const list = (pool ?? []).filter((e) => !e.start_at || (e.end_at ? Date.parse(e.end_at) : Date.parse(e.start_at) + 3 * 3600_000) > now);
+    // No end time: over 3 hours after the start (the server's retention.assumed_duration_hours), not at the start;
+    // a place without hours ("open today" from 00:00) at the day's end.
+    const over = (e: EventSummary) => (e.end_at ? Date.parse(e.end_at) : Date.parse(e.start_at!) + (e.place ? 24 : 3) * 3600_000);
+    const list = (pool ?? []).filter((e) => !e.start_at || over(e) > now);
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
