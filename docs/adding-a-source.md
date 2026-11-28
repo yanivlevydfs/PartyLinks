@@ -17,7 +17,7 @@ sources are never changed to make room for a new one.
 | **On the map** | Every event with a place carries `latitude` / `longitude`, or an address that geocoding can find. For a single-venue source, set the venue's coordinates in its config block (look them up in Nominatim with `geocoding.user_agent`, never a personal email). Weather comes from these coordinates. |
 | **In our categories** | `source_genres` carries the site's own categories. The keywords in `enrichment.genres` map them to site genres, and every event must end up with at least one. |
 | **In the stores** | Add the display name to `web/src/sourceNames.json` and a line to `STORES` in `web/src/pages/Stores.tsx`. |
-| **WebP images** | Pass artwork URLs only. `media.py` downloads them and stores WebP copies (640 / 1280). Never add a path that saves or serves another format. |
+| **WebP images** | Pass artwork URLs only. `media.py` downloads them and stores WebP copies (640 for cards, 960 for the event page). Never add a path that saves or serves another format. |
 | **Read what the page itself reads** | Use the site's own JSON API, `__NEXT_DATA__`, JSON-LD, sitemap or iCal feed before parsing HTML. Fewer requests is better: one listing call is best. |
 | **No scale limits** | Bandwidth and DB size are not limits. Scrape the whole catalogue, never cap by volume. |
 | **Libraries over hand-written code** | When a library covers the job, use it and add it to `pyproject.toml`, `requirements.txt` **and** `requirements.lock`. Docker installs only the lock. |
@@ -42,7 +42,7 @@ sources are never changed to make room for a new one.
    source's settings instead of writing a new scraper.
 4. **Check access, cheapest first:** 1) direct (plain request), 2) via proxy (`israel_proxy: true`)
    only if direct fails, 3) the VPN (`vpn: true`) only if both fail. Test from production for
-   Israeli sites (step 7). Configure the first mode that works. Note how the site answers:
+   Israeli sites (step 8). Configure the first mode that works. Note how the site answers:
 
    | Answer | What to use |
    | --- | --- |
@@ -56,7 +56,11 @@ sources are never changed to make room for a new one.
    slugs from every XML sitemap entry, the HTML site map page, landing pages, the home page, sibling
    subdomains and their sitemaps, the box office's own lists (an Eventer profile, a tenant) and
    sequential API ids (scan to a gap of misses past the highest known one). Write in the config comment
-   what each adds (toMix: `/sitemap/` named 132 products no category lists).
+   what each adds (toMix: `/sitemap/` named 132 products no category lists). Read every section the
+   site has (menus, sub-menus, every category / tag page, footer, sitemap, calendar) and list them in the
+   config comment (section → read / not read and why). A box office whose events can be link-only reads
+   `self.linked_urls` and sets `link_hosts` on the scraper class; a link nothing names goes in the
+   source's config (eventbuzz `extra_slugs`).
 6. **Count the requests per run.** The site's own rate limits matter; set `http.concurrency` and
    `http.request_delay_seconds` to match.
 7. **Before any probing that may be read as circumvention** (a hidden API, a blocked site),
@@ -161,7 +165,8 @@ class MySiteScraper(BaseScraper[MySiteSettings]):
    and to one family in `enrichment.genre_groups`, which the filter shows. Every genre needs a
    group. Then carry the change to every surface: filter, quiz, map, SEO pages, blog and i18n.
 4. **A site whose categories are precise** (its text names genres in passing): add it to
-   `declared_genres_only`.
+   `declared_genres_only`. A category that is a genre only as the site's own label ("מלודיק",
+   "טברנה") goes into `enrichment.declared_genres`, which is matched only against declared categories.
 5. **A site with category pages:** give each page a label in config (see `tickchak.categories`),
    so its events land in the site category.
 
@@ -193,6 +198,7 @@ Only these lines change outside the new files:
     # vpn: true                                            - only through our Israeli VPN (Railway production)
     # unlist_missing: false                                - the listing is not the full catalogue
     skip_title_words: ["קורס", "חוג"]                     # every source: titles that are classes, not events
+    # may_be_empty: true                                   - empty between editions / parties (else 0-event runs pause it)
     http:
       # impersonate: chrome                                - TLS fingerprint blocks (curl_cffi)
       concurrency: 2
@@ -234,10 +240,16 @@ not allowed for past events (see the rules).
    categories against the site genres, every event without a genre, any past event and any cron
    clash, and ends in `OK` or `FAIL`. Fix every `FAIL`, and read the coverage lines: low map or
    ticket-link coverage needs a reason.
-3. **Lint:** `python -m ruff check src tests scripts` and `python -m ruff format --check ...`.
-4. **The whole suite:** `python -m pytest -q` (about 10 minutes, on an embedded PostgreSQL it
+3. **Lint and types:** `python -m ruff check src tests scripts`, `python -m ruff format --check ...` and
+   `python -m pyrefly check <your files>` (no ERROR).
+4. **Config valid:** `python -c "from partylinks.config import get_settings; get_settings()"` (a broken
+   `settings.yaml` stops production from deploying); again after every rebase.
+5. **The static audit:** `python scripts/audit_sources.py <name>` shows `PASS` in every column: `reg`,
+   `name`, `store`, `alias`, `docs` (the row and its times), `cron`, `test`, `skip`, `subs`, `keys` (no
+   third-party key or token in `tests/fixtures/`: blank it as `key=REDACTED_THIRD_PARTY_KEY`).
+6. **The whole suite:** `python -m pytest -q` (about 10 minutes, on an embedded PostgreSQL it
    starts itself).
-5. **The website, when `web/` changed:** `cd web && npx tsc --noEmit -p .`
+7. **The website, when `web/` changed:** `cd web && npx tsc --noEmit -p .`
 
 The scheduler stays off on localhost, so never start `serve` with it on to test a source.
 
@@ -265,14 +277,24 @@ Other sessions commit to `master` at the same time:
    `200 image/webp`.
 5. **Check an event page:** `https://spotx.fun/event/<slug>` must return 200 and show the
    weather, the map pin and the ticket button.
-6. **Check the stores:** the source appears on `/ticket-sites` and in the source filter.
+6. **Check the stores:** the source appears on `/stores` (fed by `GET /ticket-sites`) and in the source filter.
 7. **Check the venue and artist pages:** they are built from the stored events, so each venue the
    source writes must open at `https://spotx.fun/venue/<venue name>` (200, with its events) and appear
    in `/venues`. Halls of one building should land under one venue (`rooms: true`, or a pin in
    `geocoding.venues`), not one page per room. When the site names artists, open one
    `/artist/<name>` page. A tenant or host added to an existing source (Smarticket, PRES, Tickchak)
    gets the same checks: it adds venues even when it adds no source.
-8. **Later runs:** `run_sources.py --report 24` the next day. A source that keeps failing gets paused,
+8. **The production audit** (read-only), after the source's first finished run:
+
+   ```bash
+   railway ssh --service web -- "PYTHONIOENCODING=utf-8 python - --db --json" < scripts/audit_sources.py > prod.txt
+   python scripts/audit_sources.py <name> --prod prod.txt
+   ```
+
+   No `FAIL` in `events`, `genre`, `city`, `map`, `art`, `ctype`, `dlerr`, `webp` (the 640 and 960 copies),
+   `run`, `pins`, `cats`, `tenant`. A low city / map the site itself causes goes into the script's
+   `REASONS` with the evidence.
+9. **Later runs:** `run_sources.py --report 24` the next day. A source that keeps failing gets paused,
    and the admins are emailed.
 
 ## 9. Done checklist
@@ -292,4 +314,4 @@ Other sessions commit to `master` at the same time:
 - [ ] Committed with only my hunks, pushed, deploy `SUCCESS`
 - [ ] Prod run `success`; events, coords, genres in the DB; `640.webp` is `image/webp`; event page 200
 - [ ] Its venues open under `/venue/<name>` and in `/venues` (one venue per building); an `/artist/` page when the site names artists
-- [ ] `python scripts/audit_sources.py <name>` all `PASS`, and after its first production run the read-only `--db` run (inside the container, see the script's docstring) shows no `FAIL` for it
+- [ ] `python scripts/audit_sources.py <name>` all `PASS`, and after its first production run the read-only `--db --json` run (`railway ssh`, script on stdin) merged with `--prod prod.txt` shows no `FAIL` for it

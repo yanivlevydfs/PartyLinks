@@ -13,8 +13,12 @@ Google sends the visitor back to `/auth/google/callback`. Authlib checks the sta
 the ID token. Only accounts with a verified email are accepted. No Google script loads on our pages, so
 the cookie banner needs no extra category.
 
+A new account needs the "I agree to the Terms and the Privacy Policy" box beside the Google / Facebook
+buttons (`/auth/google/login?terms=true`, the same for Facebook); without it the account is not created
+(`?signin=terms`) and the time of agreement is kept in `users.terms_accepted_at`.
+
 On the first sign-in the user lands on the page they came from with `?welcome=1`. Errors come back as
-`?signin=failed|unverified|blocked|taken`.
+`?signin=failed|unverified|blocked|taken|terms|noemail`.
 
 ### Fingerprint / face (passkeys)
 
@@ -45,8 +49,10 @@ their rows, and every request re-reads the user, so a block takes effect at once
 
 ## What is stored
 
-The `users` table holds the Google `sub`, email, name, picture URL, email language, role, block time,
-digest consent with its time, and sign-in dates. No IP address or user agent is stored with an account.
+The `users` table holds the Google `sub` and / or the app-scoped Facebook id, email, name, picture URL,
+email language, an optional gender answer (`male` / `female` / `none`, asked when joining a group; the
+site's wording follows it), role, block time, digest consent with its time, when the terms were accepted,
+and sign-in dates. No IP address or user agent is stored with an account.
 Deleting an account (from `/account`, or from the admin) removes the user, and everything that belongs
 to it goes with it (`ON DELETE CASCADE`).
 
@@ -136,7 +142,7 @@ A Resend account problem (key, quota, billing) stops the run and shows in the ad
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/api/me` | The signed-in user, or 401 (`Cache-Control: private, no-store`) |
-| PATCH | `/api/me` | Name, email language, weekly digest consent |
+| PATCH | `/api/me` | Name, email language, weekly digest consent, gender |
 | DELETE | `/api/me` | Delete the account |
 | POST | `/api/auth/logout` | Sign out |
 | GET | `/api/me/saved` | Saved events as cards, upcoming, soonest first |

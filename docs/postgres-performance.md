@@ -31,7 +31,7 @@ FROM pg_stat_user_tables WHERE relname IN ('events', 'ticket_tiers', 'event_imag
 
 ## שלב 2: הפעלת `pg_stat_statements` (בוצע בקוד)
 
-- **מה:** `CREATE EXTENSION IF NOT EXISTS pg_stat_statements` בתוך `create_schema`, בטרנזקציה משלו ולא fatal (כמו `_create_index`). כך זה קורה בכל deploy, בלי פעולה ידנית בשרת, ובלי לשבור localhost או tests (ב-`pgserver` המקומי אין את ה-extension בכלל, רק `plpgsql` ו-`vector`: נרשם warning והעלייה ממשיכה).
+- **מה:** `CREATE EXTENSION IF NOT EXISTS` לכל שם ב-`database.extensions` (ברירת מחדל `["pg_stat_statements"]`), ב-`Database._create_extensions` בתוך `create_schema`, בטרנזקציה משלו ולא fatal (כמו `_create_index`). כך זה קורה בכל deploy, בלי פעולה ידנית בשרת, ובלי לשבור localhost או tests (ב-`pgserver` המקומי אין את ה-extension בכלל, רק `plpgsql` ו-`vector`: נרשם warning והעלייה ממשיכה).
 - **שימוש:** Top 15 לפי `total_exec_time` אחרי שעה של עומס רגיל. התוצאה קובעת את שלב 5.
 - **אופציונלי:** כרטיס "שאילתות איטיות" במסך הניהול (קריאה מה-view). רק אם יידרש.
 - **Rollback:** `DROP EXTENSION pg_stat_statements`. אין השפעה על נתונים.
@@ -53,7 +53,7 @@ FROM pg_stat_user_tables WHERE relname IN ('events', 'ticket_tiers', 'event_imag
   ואז restart לשירות `Postgres` ב-Railway (בשביל `shared_buffers`). ה-web וה-worker מחכים לו (`database.startup_wait_s`, retry לפי SQLSTATE).
 - **מתי:** בשעה שקטה. ה-restart מנתק את כל החיבורים לכמה שניות.
 - **אישור:** שינוי בשרת ה-DB של production. מבוצע רק אחרי אישור מפורש.
-- **מדידה:** `SHOW` לכל הגדרה, זמני `/events`, ‏`/abroad/france` ו-`/health` במבחן העומס (‏`burst.py`, ‏30 במקביל).
+- **מדידה:** `SHOW` לכל הגדרה, זמני `/events`, ‏`/abroad/france` ו-`/health` במבחן העומס (‏`burst.py`, ‏30 במקביל; הסקריפט לא נמצא בריפו).
 - **Rollback:** `ALTER SYSTEM RESET <name>` לכל הגדרה, `pg_reload_conf()`, ו-restart.
 
 ## שלב 4: מחירי כרטיסים בלי כתיבה מיותרת (בוצע, `db._write_tiers`)
@@ -62,7 +62,7 @@ FROM pg_stat_user_tables WHERE relname IN ('events', 'ticket_tiers', 'event_imag
 - **התיקון:**
   1. `INSERT ... ON CONFLICT (event_id, position) DO UPDATE SET ... WHERE (עמודות) IS DISTINCT FROM (excluded)`, על `uq_ticket_tiers_event_position` הקיים. שורה שלא השתנתה לא נכתבת בכלל.
   2. `DELETE` רק ל-positions שמעבר למספר ה-tiers החדש של האירוע (‏tier שירד מהאתר).
-  3. `fillfactor` ל-`ticket_tiers` (כמו `events_fillfactor`, הגדרה ב-`database`): עדכון של `remaining`, שזז כל הזמן, נשאר HOT כי אף אינדקס לא מכסה אותו.
+  3. `fillfactor` ל-`ticket_tiers` (`database.ticket_tiers_fillfactor`, ‏85, כמו `events_fillfactor`): עדכון של `remaining`, שזז כל הזמן, נשאר HOT כי אף אינדקס לא מכסה אותו.
 - **נשמר:** `deal_changes` ממשיך לחשב שינויים מה-tiers הישנים לפני הכתיבה, כמו היום.
 - **Tests:** tier שלא השתנה לא נכתב (`xmin` לא זז), ‏tier שהשתנה מתעדכן, ‏tier שנעלם נמחק, ‏`deal_changes` זהה להיום.
 - **מדידה:** `n_dead_tup` ו-`n_tup_hot_upd` של `ticket_tiers` אחרי יום.
@@ -71,7 +71,7 @@ FROM pg_stat_user_tables WHERE relname IN ('events', 'ticket_tiers', 'event_imag
 ## שלב 5: לפי `pg_stat_statements`
 
 - השאילתות היקרות משלב 2: ‏`EXPLAIN (ANALYZE, BUFFERS)` לכל אחת, ואינדקס או שינוי שאילתה רק כשיש מדידה.
-- **אינדקסים בלי שימוש:** לבדוק שוב בעוד שבוע (2026-11-04). היום עם 0 סריקות: `ix_events_group_min_price`, ‏`ix_events_venue_slug`, ‏`ix_events_group_entry_type`, ‏`ix_deal_changes_source`, ‏`ix_deal_changes_kind`, ‏`ix_clicks_event_id`. מה שעדיין 0 יוסר מהמודל ו-`DROP INDEX CONCURRENTLY` (‏`create_schema` לא מוחק).
+- **אינדקסים בלי שימוש:** לבדוק שוב בעוד שבוע (2026-11-04). ב-28.11 כל השישה עדיין במודל (`db.py`, ‏`index=True`), ותוצאת הבדיקה החוזרת לא נרשמה. היום עם 0 סריקות: `ix_events_group_min_price`, ‏`ix_events_venue_slug`, ‏`ix_events_group_entry_type`, ‏`ix_deal_changes_source`, ‏`ix_deal_changes_kind`, ‏`ix_clicks_event_id`. מה שעדיין 0 יוסר מהמודל ו-`DROP INDEX CONCURRENTLY` (‏`create_schema` לא מוחק).
 - **החיפוש:** אינדקס `pg_trgm` לחיפוש טקסט, לפי `postgres-migration.md`, אם שאילתות החיפוש יופיעו ב-top.
 
 ## תוצאות (2026-10-28 ערב)
@@ -79,7 +79,7 @@ FROM pg_stat_user_tables WHERE relname IN ('events', 'ticket_tiers', 'event_imag
 - **שלב 3 בוצע:** שירות ה-Postgres מוגבל ל-24GB ומשתמש ב-0.26-0.65GB, וה-DB ‏204MB. לכן `shared_buffers=1GB` (מחזיק את כל ה-DB עם מקום לגדול; Railway מחייב לפי שימוש) ולא 25%, ‏`effective_cache_size=8GB`, ‏`random_page_cost=1.1`, ‏`jit=off`, ‏`work_mem=16MB`. ב-`postgresql.auto.conf`, ‏restart ל-Postgres ב-19:34 UTC, האתר ענה 200 כל הזמן.
 - **מבחן עומס** (‏50 בקשות, 30 במקביל, אחרי שהמטמון התחמם): חציון 0.31 ש', ‏p95 ‏0.47 ש', הכול ב-0.6 ש'. בבוקר: חציון 0.77 ש', ‏p95 ‏3.96 ש'.
 - **`pg_stat_statements` מצא את מקור הסריקות המלאות:** ‏`city_pages`, ‏`city_genre_counts`, ‏`region_pages` ו-`abroad_countries` ב-`seo.py`: ‏`SELECT events.city / genres / area` על כל האירועים הקרובים, כ-19,700 קריאות מ-11:24 UTC, ‏44-106ms כל אחת. כל דף SEO שאל אותן כמה פעמים, ולפעמים בלולאה.
-- **שלב 6 (בוצע):** התשובות שלהן נשמרות ל-`api.cache_ttl_seconds` (‏60 ש') ב-`cachetools.TTLCache` (`seo._facet`). הגיל הזה ממילא מותר לדף במטמון.
+- **שלב 6 (בוצע):** התשובות שלהן נשמרות ל-`api.cache_ttl_seconds` (‏60 ש') ב-`cachetools.TTLCache` (`seo._facets`). הגיל הזה ממילא מותר לדף במטמון.
 
 ## שלב 7: upsert של `events` רק כשהתוכן השתנה (בוצע)
 
@@ -88,6 +88,8 @@ FROM pg_stat_user_tables WHERE relname IN ('events', 'ticket_tiers', 'event_imag
 - **נמדד מקומית:** סריקה חוזרת של 5,000 אירועים: 7.2 ש' במקום 15.2 ש'.
 
 ## סדר ביצוע
+
+מצב ב-28.11.2026: שלבים 1, 2, 3, 4, 6 ו-7 בוצעו. שלב 5 (לפי `pg_stat_statements`, והסרת האינדקסים שלא בשימוש) עדיין פתוח. הסדר המקורי:
 
 1. שלב 1: ב-production מ-2026-10-28 20:08.
 2. שלב 2: commit קטן, deploy, ושעה של איסוף נתונים.

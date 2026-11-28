@@ -16,7 +16,7 @@ To send a source through the VPN, add one line to its block in `config/settings.
 ```
 
 - **`vpn: true`:** the source goes out only through the VPN. It does not fall back to the free proxies or the evomi pool.
-- **No `vpn` line:** the source keeps its usual path: `proxied` (evomi) or `israel_proxy` (free Israeli proxies).
+- **No `vpn` line:** the source keeps its usual path: `proxied` (evomi) or `israel_proxy` (free Israeli proxies). When `israel_vpn` is set, the VPN is appended as the last exit of that pool: a run whose proxies fail (evomi's proxy `500`) goes on through our Israeli exit (`BaseScraper._fallback_vpn`).
 - **Localhost:** `PARTYLINKS_HTTP__ISRAEL_VPN` is not set there, so a `vpn: true` source takes its usual path.
 - **Without a deploy:** you can also turn the field on or off in the admin **config** tab, which is saved in the database:
 
@@ -37,6 +37,14 @@ Use `vpn: true` when a site refuses even the free Israeli proxies. This rule is 
 | `PARTYLINKS_HTTP__ISRAEL_VPN` | our VPN: `http://vpn.railway.internal:8888` | `vpn: true` |
 
 The code is in `src/partylinks/scrapers/base.py` (`BaseScraper.__init__`). The field is `SourceSettings.vpn`, and the URL setting is `HttpSettings.israel_vpn`. The admin config view masks `israel_vpn` like the other proxy settings.
+
+## Sources on the VPN now
+
+26 sources set `vpn: true` in `config/settings.yaml` (28.11.2026): beatradar, cinematheque_tlv, eventim, goout,
+gototlv, haderamuni, haifamuni, issta, jerusalemmuni, jerusalemtheatre, livevents, matnasnet, milgammuni,
+movieland, munievents, ogo, onecity, petahtikvamuni, pres, pres_il, radical, smarticket_il, telaviv, tiuli,
+yellowsubmarine, zappa. `ogo_us` and `ogo_de` set `vpn: false`. Admin overrides may differ (unverified). The
+tables below are the history.
 
 ## Sources and results (2026-11-01)
 
@@ -76,7 +84,7 @@ Added 2026-11-14:
 
 Set in settings.yaml and, for the running server at once, as admin overrides (`sources.<name>.vpn`).
 
-eventim, zappa and holon, and barak's empty pages, need a residential Israeli IP. A VPN IP is a datacenter IP, so it will not open them.
+eventim, zappa and holon (no longer a source), and barak's empty pages, need a residential Israeli IP. A VPN IP is a datacenter IP, so it will not open them.
 
 ## Architecture
 

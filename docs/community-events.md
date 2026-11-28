@@ -21,6 +21,9 @@ listings of the same event). Code: `src/partylinks/community/`. Tests: `tests/te
 5. A rejected event shows its reason to the owner. After the owner edits it, it waits for review again.
    An event an admin took down (`take_down: true`), or one from a blocked account, is `removed` and can't be
    edited.
+6. The owner's own events: `GET /api/community/events` (and `/{id}`), `PUT /api/community/events/{id}` to edit,
+   `DELETE` to delete. The admin's routes are under `/admin/api/community` (list, `/{id}/approve`, `/{id}/reject`
+   with a reason and `take_down`, `DELETE /{id}`).
 
 ## Fields
 

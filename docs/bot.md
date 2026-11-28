@@ -114,8 +114,12 @@ hash of the chat id, never the id; `/stop` unlinks them; kept `bot.usage_days`.
 - **🔥 Top of the week and holidays** (`core/highlights.py`): a menu row with 🔥 the site's weekly top
   (`weekly_top.core.top`, the /top page's events in its order; also asked in words: "הכי חם השבוע", "what's
   hot this week") and a button for each holiday starting within `holiday_pages.rail_days` (like the home
-  page's holiday row; 🕎 for Hanukkah, 🎊 the others), with the holiday page's events (`holiday_pages.where`,
-  soonest first). No holiday that close: no button. `bot.results` cards a page; "more" carries its offset in
+  page's holiday row; its icon from `holiday_pages.icons`, 🎊 when it has none), with the holiday page's
+  events (`holiday_pages.core.where`, soonest first). A season holiday (`holiday_pages.seasons`: Christmas,
+  Ramadan, Eid al-Fitr, Eid al-Adha) lists only its own genre's events, not everything on its dates. On a day of
+  mourning (`partylinks.mourning`, the `mourning:` block: Yom HaShoah, Memorial Day, Tisha B'Av, Yom Kippur) a
+  holiday's list drops the parties (`mourning.genres`) that start in its hours, from `mourning.ahead_hours`
+  before (`mourning.core.clauses`): Independence Day's eve is Memorial Day. No holiday that close: no button. `bot.results` cards a page; "more" carries its offset in
   the button (`hl:t:<n>`, `hl:h:<key>:<n>`). Counted as `top` and `holiday` in the bot tab.
 - **🌙 Plan my evening** (`core/evening.py`): a menu button and words ("תכנן לי ערב בתל אביב", "plan an
   evening in Haifa tomorrow"). The place and date are read like any search (tonight by default); no place:
@@ -155,6 +159,8 @@ hash of the chat id, never the id; `/stop` unlinks them; kept `bot.usage_days`.
 | `core/find.py` | search through the site's filters and ranking; near me; widening |
 | `core/card.py`, `core/forecast.py` | the event card and its weather line |
 | `core/phrases.py` | everything the bot says, he / en, several ways each |
+| `core/reply.py` | a `Reply`: text, cards and buttons, independent of the chat app |
+| `core/consent.py`, `core/menu.py` | the entry screen ("I agree" / "Decline", deleting silent chats); the 🏠 menu |
 | `core/conversation.py` | message / location / button -> a `Reply` (no chat app) |
 | `core/alerts.py` | match new events, what is due, mark sent / blocked, prune |
 | `core/flood.py` | `bot.messages_per_minute` per chat |
@@ -164,7 +170,7 @@ hash of the chat id, never the id; `/stop` unlinks them; kept `bot.usage_days`.
 | `core/similar.py`, `core/calendar.py` | 🔁 similar events; 📅 the `.ics` file and Google link |
 | `core/evening.py` | 🌙 plan my evening: an event and the site's evening around it |
 | `core/daily.py` | ☀️ the daily tip: opt-in, its area and taste, tonight's picks once a day |
-| `core/highlights.py` | 🔥 the week's top and the coming holidays' events in the menu |
+| `core/highlights.py` | 🔥 the week's top and the coming holidays' events in the menu (mourning days filtered) |
 | `core/group.py`, `telegram/group.py` | 👥 groups: the intro, `/find` and mentions -> cards and a poll, removal |
 | `core/webapp.py` | 🗺 the menu button and menu row that open the site inside Telegram (`?src=tg-app`) |
 | `core/navigate.py` | 📍 the map pin, Waze / Google Maps, a place's hours, phone and booking |
@@ -211,6 +217,8 @@ a row), `tests/test_bot_conversation.py` (the conversation on a database), `test
 buttons, reminders, watches, similar, calendar, plans, follow, digest, channel, usage and the admin tab),
 `tests/test_bot_navigate.py` (📍 the pin, its links and a place's info),
 `tests/test_bot_highlights.py` (🔥 the week's top, a holiday's button and its events),
+`tests/test_bot_menu.py` (the entry screen: nothing kept before "I agree", decline, silent chats; every menu
+choice is search words and fits 64 bytes),
 `tests/test_bot_evening.py` (🌙 an evening's steps in order, another evening, the area buttons),
 `tests/test_bot_daily.py` (☀️ opt-in and out, tonight's picks sent once, nothing tonight, /stop),
 `tests/test_bot_group.py` (👥 cards and a poll with trimmed options, group chatter ignored, removal deletes

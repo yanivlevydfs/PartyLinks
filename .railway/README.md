@@ -14,6 +14,19 @@ The TypeScript file imports `railway/iac`. Install the SDK from the repository r
 npm install railway
 ```
 
+## This project
+
+- `.railway/railway.ts` describes only the `web` service and its volume: GitHub source
+  `master`, Dockerfile build, 1 replica in `europe-west4-drams3a`, a 7 CPU / 8 GB limit, healthcheck
+  `/health` (120 s), domains `spotx.fun` and `www.spotx.fun` (port 8000), the `partylinks-data` volume
+  (50 GB) at `/app/data`, and its variables as `preserve()` (no values in the file).
+- The `vpn` service and the Postgres database are not in it. `vpn` is deployed from its folder with
+  `railway up` (see [docs/vpn.md](../docs/vpn.md)). Since a whole-project apply can delete omitted
+  resources, always read `railway config plan` before an apply.
+- `railway.json` at the repository root is still there (restored in `34a045c`: without it Railway built
+  with Railpack, not the Dockerfile). It holds the same build and deploy values; change both together.
+- The SDK is pinned in the root `package.json` (`railway` 3.16.0).
+
 ## Common commands
 
 Create the configuration files:
