@@ -2086,6 +2086,10 @@ def _register_routes(app: FastAPI) -> None:
             }
 
             def load(filters: list[ColumnElement[bool]], pool: int, sort: str = "trending") -> list[EventSummaryOut]:
+                # Not over yet (no end time: the start plus the assumed length): today's events stay listed all day,
+                # so late at night a row's pool was mostly parties already over and the page, which drops those,
+                # showed 3 of 20 (28.11.2026, 23:30).
+                filters = [*filters, ends > now]
                 where = [*filters, placecards.first_opening(filters)]  # a place is one card
                 rows = session.scalars(
                     select(EventRow)
