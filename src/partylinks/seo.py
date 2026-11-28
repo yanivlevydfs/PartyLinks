@@ -40,6 +40,10 @@ from partylinks.config import CitySettings, Settings, get_settings
 from partylinks.countries import country_name, is_country
 from partylinks.db import EventRow, lineup_has, open_now_filters, upcoming_filter
 from partylinks.dedup import primary_listing
+from partylinks.event_hubs import answer as event_answer
+from partylinks.event_hubs import breadcrumbs as event_breadcrumbs
+from partylinks.event_hubs import event_type, place_words
+from partylinks.event_hubs import hubs as event_hubs
 from partylinks.event_text import blocks_html, description_layout
 from partylinks.event_text.group import group_description
 from partylinks.pictures import live_image_url
@@ -274,7 +278,8 @@ def event_faq(row: EventRow, cfg: Settings, lang: str) -> list[tuple[str, str]]:
         ("איפה מתקיים האירוע?" if he else "Where is the event?", where),
         ("מתי מתקיים האירוע?" if he else "When is the event?", _when(row, cfg, lang)),
         ("כמה עולה כרטיס?" if he else "How much is a ticket?", price),
-        ("איזה סגנון מוזיקה?" if he else "What music?", genres),
+        (("איזה סגנון מוזיקה?" if he else "What music?") if event_type(row, cfg) == "MusicEvent"
+         else ("איזה סוג אירוע?" if he else "What kind of event?"), genres),
         ("מי מופיע?" if he else "Who plays?", ", ".join((row.lineup or [])[:6])),
         (
             "מגיל כמה הכניסה?" if he else "What is the minimum age?",
@@ -434,7 +439,7 @@ def event_jsonld(
     same_as = same_as or {}
     data: dict[str, Any] = {
         "@context": "https://schema.org",
-        "@type": "MusicEvent" if row.lineup or row.genres else "Event",
+        "@type": event_type(row, cfg),  # by category: TheaterEvent, ComedyEvent, Festival... (partylinks.event_hubs)
         "@id": _url(cfg, event_path(row)) + "#event",
         "name": row.title,
         "url": _url(cfg, event_path(row)),
@@ -654,14 +659,24 @@ def event_page(session: Session, cfg: Settings, lang: str, ref: str) -> Page | N
     text = blocks_html(description_layout(own_text, cfg.event_text))
     about = f"<h2>{t['about_event']}</h2>{text}" if text else ""
     venue_link = f'<a href="/venue/{quote(row.venue_name, safe="")}">{escape(row.venue_name)}</a>' if row.venue_name else ""
-    crumbs = [(row.venue_name, f"/venue/{quote(row.venue_name, safe='')}")] if row.venue_name else []
+    # Its trail by place and category (city > genre in the city; abroad: country > city > genre there).
+    crumbs = [] if (row.extra or {}).get(PLACE_LISTING) else event_breadcrumbs(session, cfg, lang, row)
+    if not crumbs and row.venue_name:
+        crumbs = [(row.venue_name, f"/venue/{quote(row.venue_name, safe='')}")]
     place = place_seo(session, row, cfg.place_info, lang, _url(cfg, event_path(row)), _cover(cfg, row)) if (row.extra or {}).get(PLACE_LISTING) else None
     more = "" if place else _more_html(session, cfg, lang, row)
     faq = [] if place else event_faq(row, cfg, lang)
     faq_html = "".join(f"<h3>{escape(q)}</h3><p>{escape(a)}</p>" for q, a in faq)
+    # The pages it is listed on (techno in Tel Aviv, Tel Aviv, techno in Israel, its region, its country...),
+    # linked by name: the event is found through them and they through it.
+    hubs = [] if place else event_hubs(session, cfg, lang, row)
+    hubs_html = (f"<nav><h2>{'האירוע מופיע גם ב' if lang == 'he' else 'Listed in'}</h2><ul>"
+                 + "".join(f'<li><a href="{escape(p)}">{escape(n)}</a></li>' for p, n in hubs) + "</ul></nav>") if hubs else ""
+    town = place_words(row, lang)
+    lead = "" if place else f"<p>{escape(event_answer(row, cfg, lang))}</p>"
     return Page(
-        title=f"{row.title} · {_when(row, cfg, lang)} · {cfg.site.name}",
-        description=_clip(f"{summary}. {own_text or ''}", cfg.seo.event_description_chars),
+        title=" · ".join(x for x in [row.title, town if town and town not in row.title else "", _when(row, cfg, lang), cfg.site.name] if x),
+        description=_clip(f"{event_answer(row, cfg, lang) if not place else summary} {own_text or ''}", cfg.seo.event_description_chars),
         # A place open every day is a new listing (and URL) each day: one page for it, its venue page.
         path=f"/venue/{quote(row.venue_name, safe='')}" if place and row.venue_name else event_path(row),
         lang=lang,
@@ -669,11 +684,11 @@ def event_page(session: Session, cfg: Settings, lang: str, ref: str) -> Page | N
         og_type="event",
         jsonld=[place[0] if place else event_jsonld(row, cfg, artist_links_for(session, cfg.artist_links, row.lineup or []), own_text), _breadcrumbs(cfg, lang, *crumbs, (row.title, event_path(row))), *_faq_ld(faq)],
         body=(
-            f"<article><h1>{escape(row.title)}</h1><p>{escape(_when(row, cfg, lang))}</p>"
+            f"<article><h1>{escape(row.title)}</h1>{lead}<p>{escape(_when(row, cfg, lang))}</p>"
             f"<p>{venue_link} {escape(where)}</p><p>{escape(_price(row, lang))}</p>{about}"
             f"{place[1] if place else ''}{lineup}{faq_html}"
             f'<p><a href="{escape(go_path(row.id, row.code))}?at=seo" rel="nofollow noopener">{t["tickets"]} ({escape(row.source)})</a></p></article>'
-            + more
+            + hubs_html + more
         ),
     )
 

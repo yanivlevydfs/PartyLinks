@@ -1540,7 +1540,7 @@ def test_event_page_lists_more_at_its_venue(tmp_path: Path) -> None:
     db = seed(settings, [event(e, future + timedelta(hours=i), venue_name="Barby") for i, e in enumerate("abc")])
     with db.session() as session:  # a thin event page left out of Google's index: its venue's other events
         page = event_page(session, settings, "he", "test:a")
-        assert page and "עוד בBarby" in page.body and "Techno night b" in page.body and page.body.count("Techno night a") == 1
+        assert page and "עוד בBarby" in page.body and "Techno night b" in page.body and "Techno night a</a>" not in page.body  # not in its own list
         settings.site.related_events = 0
         assert "עוד ב" not in event_page(session, settings, "he", "test:a").body  # type: ignore[union-attr]
 
