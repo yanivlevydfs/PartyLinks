@@ -30,6 +30,7 @@ from partylinks.scrapers.cinematheque_tlv import JerusalemCinemathequeScraper, T
 from partylinks.scrapers.cluberim import CluberimScraper
 from partylinks.scrapers.comy import ComyScraper
 from partylinks.scrapers.concertevents import ConcertEventsScraper
+from partylinks.scrapers.cuckoo import CuckooScraper
 from partylinks.scrapers.cultureuniverse import CultureUniverseScraper
 from partylinks.scrapers.curated import CuratedScraper
 from partylinks.scrapers.dice import DiceScraper
@@ -342,6 +343,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         CuratedScraper,
         BgalilScraper,
         OldAkkoScraper,
+        CuckooScraper,
         ITravelJerusalemScraper,
         EventProScraper,
         JaffaTheatreScraper,

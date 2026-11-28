@@ -1233,6 +1233,7 @@ enrichment:
   # (TikTik / LiveEvents / TicketHouse list concerts abroad by artist name; Pres the Cameri and Habima).
   source_default_genres:
     itraveljerusalem: [culture]  # tourism board's calendar: its types label most; the rest are tours or culture
+    cuckoo: [theatre]  # a fringe theater: every dated show is a play
     oldakko: [culture]  # Old Akko's evenings, shows and holiday markets; no categories
     bgalil: [attractions]  # a tourism board's items: tours, workshops, attractions; the title names the rest
     eventimlight: [culture]  # small organisers; most declare only "sonstiges" / "freizeit"
@@ -2716,6 +2717,7 @@ search:
     livetickets: ["live tickets", "לייב טיקטס"]
     tiuli: ["טיולי"]
     itraveljerusalem: ["itraveljerusalem", "itravel jerusalem", "איטרבל ירושלים", "אי טראוול ירושלים"]
+    cuckoo: ["תיאטרון הקוקיה", "הקוקיה", "cuckoo theater", "thecuckootheater"]
     oldakko: ["akko.org.il", "החברה לפיתוח עכו העתיקה"]  # not "עכו העתיקה": a place people search
     bgalil: ["bgalil", "תיירות גליל מערבי", "תיירות הגליל המערבי", "western galilee tourism"]
     ogo: ["אוגו"]
@@ -5680,6 +5682,33 @@ sources:
       "החצר הצלבנית": {name: אולמות האבירים, address: "ויצמן 1, עכו", latitude: 32.9235884, longitude: 35.0731056}
       "חמאם": {name: חמאם אל-באשה, address: "עכו העתיקה", latitude: 32.9232, longitude: 35.0705}
     default_venue: {name: עכו העתיקה, address: "ויצמן 1, עכו", latitude: 32.9235884, longitude: 35.0731056}
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  cuckoo:
+    # The Cuckoo Theater (thecuckootheater.com, "תיאטרון הקוקיה"): an independent fringe theater; its festival
+    # pages list the dated shows ("חשיפה לצפון 2026": 5 fringe plays in the north's towns, 14-27.12.2026, tickets
+    # on Beit Gavriel, Eventbuzz and community centers). Every page of page-sitemap.xml (7 pages) + each page with
+    # shows' Elementor stylesheet (the plays' pictures): ~9 requests a run, direct.
+    # Overlap (28.11.2026): "לא מכניסה את זה הביתה" 20.12 Rosh Pina is also on bonire; the plays' other dates
+    # are on smarticket / mevalim / kupatbravo (other towns); dedup merges the same evening.
+    # sections: read: every page of the page sitemap (/, /north-2026/, /repertoire/, /about/, /contact/,
+    # /privacy-policy/, /accessibility/: only /north-2026/ has dated shows); not read: the plays
+    # (shows-sitemap.xml, 34 plays: offered to venues for booking, no dates or tickets), the play categories
+    # (cat-show-sitemap.xml: kids-family, adults-youth, archives: the same plays), courses and workshops
+    # (courses-sitemap.xml: classes), the team pages (team-sitemap.xml).
+    enabled: true
+    cron: "38 9,21 * * *"
+    may_be_empty: true  # dated shows only around a festival; between editions no page has any
+    skip_title_words: ["קורס", "סדנה", "סדנת"]
+    places:
+      # Only what the site's place line itself says (the owner, 28.11.2026: no guessed address or town)
+      "יד לבנים, עמק הירדן": {venue: "יד לבנים", city: "עמק הירדן"}
+      # Eshkol Avital is in Merom Golan: munievents lists the same play there ("אשכול אביטל מרום גולן", 23.12;
+      # the owner's choice, 28.11.2026)
+      "אשכול אביטל": {city: "מרום גולן"}
+      "ראש פינה": {city: "ראש פינה"}
+      "בית שאן": {city: "בית שאן"}
     http:
       concurrency: 2
       request_delay_seconds: 1.0

@@ -75,7 +75,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   bargiyora: ["https://bar-giyora.co.il", "venue"],
   basalon: ["https://basalon.co.il", "tickets"],
   radical: ["https://radical.org.il/calendar/", "culture"],
-  makore: ["https://www.makore.co.il", "culture"], jaffatheatre: ["https://www.jaffatheatre.org.il", "culture"], jerusalemtheatre: ["https://www.jerusalem-theatre.co.il", "culture"],
+  makore: ["https://www.makore.co.il", "culture"], jaffatheatre: ["https://www.jaffatheatre.org.il", "culture"], cuckoo: ["https://www.thecuckootheater.com/north-2026/", "culture"], jerusalemtheatre: ["https://www.jerusalem-theatre.co.il", "culture"],
   tzavta: ["https://www.tzavta.co.il/shows", "venue"],
   beershevatheatre: ["https://b7t.co.il", "culture"], nikonitai: ["https://nikonitai.smarticket.co.il", "venue"], hatarbut: ["https://www.hatarbut.co.il", "culture"], zoatlv: ["https://zoatlv.co.il", "culture"],
   habama: ["https://www.habama.co.il", "culture"], friendshist: ["https://friends-hist.co.il", "culture"],

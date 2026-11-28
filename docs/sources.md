@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 190 configured sources, 189 on. Each one has its own module in
+SPOTX collects from 191 configured sources, 190 on. Each one has its own module in
 `src/partylinks/scrapers/` and its own block under `sources:` in `config/settings.yaml`.
 
 - **Schedule:** every source runs twice a day, on its own staggered minute (Israel time, the
@@ -138,6 +138,7 @@ pagination and what the listing and the event page provide.
 | `ybz` | Yad Izhak Ben-Zvi, Jerusalem (ybz.org.il, יד יצחק בן־צבי): lectures, book evenings, conferences, study days and culture evenings at the institute, and its guided tours in Jerusalem and around the country; the calendar page (every coming item, months ahead), then each product page (artwork, text, prices, a tour's town and meeting point); Zoom lectures left out | 07:43, 19:43 | yes |
 | `buki` | Buki Naeh (buki.co.il, בוקי נאה): the crime reporter's night tours of Tel Aviv's back yard; one wp-json call (every page), each dated line of the "התאריכים הקרובים" block is one tour; no time, meeting point or price on the site (date and city only, no pin); the London / Sicily trips have no dates (sold by Natour) | 07:11, 19:11 | yes |
 | `jaffatheatre` | Jaffa Theatre (jaffatheatre.org.il): the Arab-Hebrew stage in Jaffa, via its TicketTool box office | 07:18, 19:18 | yes |
+| `cuckoo` | The Cuckoo Theater (thecuckootheater.com, "תיאטרון הקוקיה"): an independent fringe theater's festival pages ("חשיפה לצפון 2026": fringe plays in the north's towns); every page of the page sitemap, each show block (date line, place, length, ticket link) and its picture from the page's Elementor stylesheet; empty between editions | 09:38, 21:38 | yes |
 | `tzavta` | Tzavta, Tel Aviv (tzavta.co.il, צוותא): theatre, stand-up, music, children's shows, the opera and literary series and the Short Theatre Festival; every category page (ids 1..60), the board /shows and the home page, then each event page (every date, time and hall, artwork, texts) and one Smarticket /api/shows call for the buy page and prices per date | 08:32, 20:32 | yes |
 | `levontin7` | Levontin 7 (levontin7.com): live-music club in Tel Aviv | 06:46, 18:46 | yes |
 | `reading3` | Reading 3 (reading3.co.il): concert hall at the Tel Aviv port | 09:18, 21:18 | yes |
