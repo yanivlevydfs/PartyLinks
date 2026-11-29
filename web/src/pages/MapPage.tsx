@@ -361,15 +361,18 @@ const inIsrael = (p: [number, number]) => near(p, [31.4, 35], 2);
 const inCenter = ([la, ln]: [number, number]) => la > 31.15 && la < 32.95 && ln > 34.55 && ln < 35.45;
 // A country-wide fit further out than this frames Egypt, Jordan and the sea more than Israel.
 const CLOSE_ZOOM = 9;
-// Degrees of longitude a wide map shows at most around the middle: the coast to the Jordan, little else.
-const CENTER_SPAN = 3.5;
+// A wide map's fallback view: centred on the coastal plain (Tel Aviv's metro area), its east edge at the
+// Jordan River at most; a little sea on the west, under the buttons. Centred on the pins (35.0) at 3.5 degrees
+// wide it showed the West Bank and Jordan up to Amman (29.11.2026).
+const COAST: [number, number] = [32.05, 34.9];
+const JORDAN_RIVER_LNG = 35.55;
 const FIT_PAD: L.PointExpression = [30, 30];
 
 /** Zoom to the pins when the filter changes. Only then: a background refetch (tab back in focus,
  *  new events scraped) used to refit the map, jumping away and closing the open popup.
  *  A phone fits the Tel Aviv pins first (else Israel's), so a few abroad don't zoom it out to Europe.
  *  A wider screen fits Israel's pins; when Metula..Eilat only fits that far out (a wide, short map:
- *  zoom 7 showed Cairo to Iraq, 29.11.2026), it fits the dense middle, Haifa..Beer Sheva, instead. */
+ *  zoom 7 showed Cairo to Iraq, 29.11.2026), it shows the coastal plain around Tel Aviv, sea to the Jordan, instead. */
 function FitTo({ filter, points }: { filter: string; points: [number, number][] }) {
   const map = useMap();
   const fitted = useRef<string | null>(null);
@@ -384,10 +387,11 @@ function FitTo({ filter, points }: { filter: string; points: [number, number][] 
     } else if (il.length && map.getBoundsZoom(L.latLngBounds(il), false, L.point(FIT_PAD)) < CLOSE_ZOOM) {
       const center = il.filter(inCenter);
       if (center.length) {
-        // A wide, short map fits even the middle's height only far out: no wider than CENTER_SPAN then.
-        const box = L.latLngBounds(center);
-        const wide = Math.log2((map.getSize().x * 360) / (256 * CENTER_SPAN));
-        map.setView(box.getCenter(), Math.min(15, Math.max(map.getBoundsZoom(box, false, L.point(FIT_PAD)), wide)));
+        // A wide, short map fits even the middle's height only far out: close enough that it ends at the Jordan.
+        const span = 2 * (JORDAN_RIVER_LNG - COAST[1]);
+        const wide = Math.log2((map.getSize().x * 360) / (256 * span));
+        const middle = map.getBoundsZoom(L.latLngBounds(center), false, L.point(FIT_PAD));
+        map.setView(COAST, Math.min(15, Math.max(middle, wide)));
         return;
       }
     }
