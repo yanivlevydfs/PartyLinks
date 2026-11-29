@@ -191,3 +191,20 @@ def box_offices(session: Session, sources: dict[str, SourceSettings]) -> list[Bo
                 events=n,
             )
     return sorted(offices.values(), key=lambda o: (-o.events, o.name))
+
+
+def empty_offices(session: Session, source: str, settings: SourceSettings) -> list[str]:
+    """Hosts of the configured tenants / sites of one multi-store source with no upcoming event, leaving out
+    the sites whose events other sources sell (``sold_by``): after a run, a site that went quiet shows up in
+    the log instead of as a 0 on the stores page (29.11.2026: 69 municipal sites, found by the owner). One
+    query of the source's own upcoming events, no HTTP."""
+    claimed = sold_by(settings)
+    hosts = [h for h, _, _ in _hosts(settings) if h not in claimed]
+    if not hosts or not settings.enabled:
+        return []
+    wanted = {f"https://{h}" for h in hosts}
+    return [
+        o.url.removeprefix("https://")
+        for o in box_offices(session, {source: settings})
+        if o.url in wanted and not o.events
+    ]

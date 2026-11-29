@@ -103,6 +103,8 @@ class RunHealth:
             log.exception("health check of %s failed", result.source)
             return
         source = result.source
+        if result.status in ("success", "partial"):
+            self.warn_empty_sites(source)
         if reason is None:
             with self._lock:
                 self._strikes.pop(source, None)
@@ -125,6 +127,25 @@ class RunHealth:
         self.set_paused(source, True)
         log.error("source %s paused after %d bad runs: %s", source, strikes, reason)
         self._email(source, strikes, reason, result.run_id)
+
+    def warn_empty_sites(self, source: str) -> list[str]:
+        """A multi-store source's tenants / sites left with no upcoming event (``box_offices.empty_offices``):
+        one warning line per run, not a bad run (a quiet council is no broken scraper)."""
+        from partylinks.box_offices import empty_offices  # local: it pulls in the scrapers
+        from partylinks.scrapers import source_settings
+
+        try:
+            if source not in self.settings.sources:
+                return []
+            settings = source_settings(source, self.settings)
+            with self.db.session(write=False) as session:
+                empty = empty_offices(session, source, settings)
+        except Exception:
+            log.exception("empty-site check of %s failed", source)
+            return []
+        if empty:
+            log.warning("source %s: %d sites with no upcoming events: %s", source, len(empty), ", ".join(empty))
+        return empty
 
     def _retry(self, source: str) -> None:
         try:  # on a timer thread: an error here would vanish from the log

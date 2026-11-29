@@ -186,3 +186,11 @@ def test_startup_runs_get_their_slots_when_the_scheduler_starts() -> None:
     retime_startup(scheduler, settings)
     first, second = (scheduler.get_job(n).next_run_time for n in ("never_ran", "long_resumed"))
     assert first > datetime.now(UTC) and second > first  # from now, in their order
+
+
+def test_a_runs_empty_sites_are_logged_not_a_bad_run(monkeypatch, caplog) -> None:
+    h = _health(monkeypatch, [])
+    empty = h.warn_empty_sites("munievents")  # the test database has no munievents events
+    assert "www.nzc.org.il" in empty and "www.yavne.muni.il" not in empty  # Yavne's events: sold_by its halls
+    assert "sites with no upcoming events" in caplog.text
+    assert h.warn_empty_sites("goout") == []  # one site: nothing to list

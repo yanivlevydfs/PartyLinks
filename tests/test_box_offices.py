@@ -169,3 +169,21 @@ def test_configured_sold_by_hosts_are_box_offices_we_read() -> None:
     assert claimed, "no sold_by in config"
     missing = {h: x for h, hosts in claimed.items() for x in hosts if x.lower().removeprefix("www.") not in stores}
     assert not missing
+
+
+def test_empty_sites_of_a_source_leave_out_sites_sold_elsewhere() -> None:
+    """The after-run check: configured sites with no upcoming event, except those ``sold_by`` another source."""
+    from partylinks.box_offices import empty_offices
+    from partylinks.scrapers.munievents import MuniEventsSettings, MuniSite
+
+    muni = MuniEventsSettings(
+        cron="2 * * * *",
+        sites=[
+            MuniSite(url="https://www.yavne.muni.il", city="יבנה", sold_by=["yavne-matnasim.smarticket.co.il"]),
+            MuniSite(url="https://www.nzc.org.il", city="נס ציונה"),
+            MuniSite(url="https://www.beer-tuvia.org.il", city="באר טוביה"),
+        ],
+    )
+    rows = [("g1", "https://beer-tuvia.org.il/899/")]
+    assert empty_offices(_Session(rows, "munievents"), "munievents", muni) == ["www.nzc.org.il"]  # type: ignore[arg-type]
+    assert empty_offices(_Session([]), "smarticket", SETTINGS.model_copy(update={"enabled": False})) == []  # type: ignore[arg-type]
