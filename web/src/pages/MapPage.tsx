@@ -164,8 +164,9 @@ export default function MapPage() {
         )}
       </div>
       <div className={"wrap map-wrap" + (panel ? " has-panel" : "") + (panel?.kind === "view" ? " has-side" : "")}>
-      {/* A phone pinches to zoom: the +/- buttons only covered pins there. */}
-      <MapContainer center={link.at ? [link.at[0], link.at[1]] : ISRAEL} zoom={link.at?.[2] ?? 8} className="map" scrollWheelZoom zoomControl={!TOUCH}>
+      {/* A phone pinches to zoom: the +/- buttons only covered pins there. Quarter zoom steps, so the
+          first fit frames Israel closely instead of snapping out a whole level. */}
+      <MapContainer center={link.at ? [link.at[0], link.at[1]] : ISRAEL} zoom={link.at?.[2] ?? 8} zoomSnap={0.25} className="map" scrollWheelZoom zoomControl={!TOUCH}>
         {showTiles && <Tiles lang={lang} />}
         <Credit label={lang === "he" ? "קרדיט המפה" : "Map credits"} />
         <Watch onMap={setMap} onBounds={setBounds} onEmptyClick={() => setSpotKey(null)} />
@@ -355,22 +356,42 @@ const near = ([la, ln]: [number, number], [cla, cln]: [number, number], deg: num
   Math.abs(la - cla) < deg && Math.abs(ln - cln) < deg;
 const TEL_AVIV: [number, number] = [32.08, 34.78];
 
+const inIsrael = (p: [number, number]) => near(p, [31.4, 35], 2);
+// The dense middle, Haifa to Beer Sheva (with Jerusalem).
+const inCenter = ([la, ln]: [number, number]) => la > 31.15 && la < 32.95 && ln > 34.55 && ln < 35.45;
+// A country-wide fit further out than this frames Egypt, Jordan and the sea more than Israel.
+const CLOSE_ZOOM = 9;
+// Degrees of longitude a wide map shows at most around the middle: the coast to the Jordan, little else.
+const CENTER_SPAN = 3.5;
+const FIT_PAD: L.PointExpression = [30, 30];
+
 /** Zoom to the pins when the filter changes. Only then: a background refetch (tab back in focus,
  *  new events scraped) used to refit the map, jumping away and closing the open popup.
- *  A phone fits the Tel Aviv pins first (else Israel's), so a few abroad don't zoom it out to Europe. */
+ *  A phone fits the Tel Aviv pins first (else Israel's), so a few abroad don't zoom it out to Europe.
+ *  A wider screen fits Israel's pins; when Metula..Eilat only fits that far out (a wide, short map:
+ *  zoom 7 showed Cairo to Iraq, 29.11.2026), it fits the dense middle, Haifa..Beer Sheva, instead. */
 function FitTo({ filter, points }: { filter: string; points: [number, number][] }) {
   const map = useMap();
   const fitted = useRef<string | null>(null);
   useEffect(() => {
     if (!points.length || fitted.current === filter) return;
     fitted.current = filter;
-    let fit = points;
+    const il = points.filter(inIsrael);
+    let fit = il.length ? il : points;
     if (window.matchMedia("(max-width: 760px)").matches) {
       const tlv = points.filter((p) => near(p, TEL_AVIV, 0.2));
-      const il = points.filter((p) => near(p, [31.4, 35], 2));
-      fit = tlv.length ? tlv : il.length ? il : points;
+      if (tlv.length) fit = tlv;
+    } else if (il.length && map.getBoundsZoom(L.latLngBounds(il), false, L.point(FIT_PAD)) < CLOSE_ZOOM) {
+      const center = il.filter(inCenter);
+      if (center.length) {
+        // A wide, short map fits even the middle's height only far out: no wider than CENTER_SPAN then.
+        const box = L.latLngBounds(center);
+        const wide = Math.log2((map.getSize().x * 360) / (256 * CENTER_SPAN));
+        map.setView(box.getCenter(), Math.min(15, Math.max(map.getBoundsZoom(box, false, L.point(FIT_PAD)), wide)));
+        return;
+      }
     }
-    map.fitBounds(fit, { padding: [30, 30], maxZoom: 15 });
+    map.fitBounds(fit, { padding: FIT_PAD, maxZoom: 15 });
   }, [filter, points.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
