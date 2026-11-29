@@ -91,3 +91,52 @@ def test_run_reads_the_groups_the_event_search_and_each_long_group_list_once() -
     ids = [e.source_event_id for e in events]
     assert ids and len(ids) == len(set(ids))
     assert {"317520097", "317285900", "jklsstyjcqbdc", "316958546"} <= set(ids)  # groups, group list, search
+
+
+def test_an_open_ended_series_is_read_up_to_the_horizon() -> None:
+    """A weekly series with no end date lists its dates for years (Think_Big ran past 2029, Nov 2026):
+    the group list stops at the page past group_days_ahead, and later dates are dropped."""
+    scraper = build_scraper("meetup", Settings())
+    scraper.http.request_delay_seconds = 0
+    today = datetime.now(zone(TZ)).replace(hour=19, minute=0, second=0, microsecond=0)
+    lists: list[str | None] = []
+
+    def weekly(page: int) -> dict:
+        nodes = [
+            {
+                **NODES["316958546"],
+                "id": f"w{page}-{i}",
+                "dateTime": (today + timedelta(weeks=page * 50 + i)).isoformat(),
+            }
+            for i in range(50)
+        ]
+        return {"pageInfo": {"hasNextPage": True, "endCursor": f"c{page + 1}"}, "edges": [{"node": n} for n in nodes]}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        query, variables = body["query"], body.get("variables") or {}
+        if "topicCategories" in query:
+            return httpx.Response(200, json=CATEGORIES)
+        if "groupSearch" in query:
+            group = {
+                "urlname": "think-big",
+                "country": "il",
+                "events": {"pageInfo": {"hasNextPage": True}, "edges": []},
+            }
+            return httpx.Response(200, json={"data": {"groupSearch": {"pageInfo": {}, "edges": [{"node": group}]}}})
+        if "recommendedEvents" in query:
+            return httpx.Response(200, json={"data": {"recommendedEvents": {"pageInfo": {}, "edges": []}}})
+        lists.append(variables.get("after"))
+        page = int((variables.get("after") or "c0")[1:])
+        return httpx.Response(200, json={"data": {"groupByUrlname": {"events": weekly(page)}}})
+
+    async def go() -> list:
+        async with scraper:
+            scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            return [e async for e in scraper.events()]
+
+    events = asyncio.run(go())
+    horizon = today + timedelta(days=scraper.settings.group_days_ahead)
+    assert lists == [None, "c1"]  # 50 weeks, then the page that runs past a year: no third
+    assert events and all(e.start_at is not None and e.start_at <= horizon for e in events)
+    assert len(events) == 53  # weeks 0-52: day 364 is within the year

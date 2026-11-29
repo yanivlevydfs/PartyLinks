@@ -12,7 +12,9 @@ header the site sends: without it 403 since 28.11.2026), in three passes, each e
    series (``doConsolidateEvents: false``), window by window (``window_days`` up to ``days_ahead``):
    the search only reaches ~45 days ahead, whatever the range.
 3. Each group with more upcoming events than one page (weekly series a year ahead), or met only in
-   pass 2: its whole upcoming list (``groupByUrlname``), cursor-paged to the end.
+   pass 2: its upcoming list (``groupByUrlname``, by date), cursor-paged up to ``group_days_ahead``. Since
+   Nov 2026 a series with no end date lists its dates for years (one weekly group ran past 2029 after
+   6 pages and went on), so the list is cut at the horizon; events past it are dropped in every pass.
 
 Only venues in Israel are kept (the radius reaches Jordan and Lebanon); events with no venue (place
 sent to members) or online are dropped. Each event gives title, start/end, markdown description,
@@ -101,14 +103,19 @@ class MeetupSettings(SourceSettings):
     window_days: int = Field(30, ge=1)
     days_ahead: int = Field(120, ge=1)
     page_size: int = Field(50, ge=1, le=50)
+    # Events up to this far ahead (group lists stop paging past it: open-ended series go on for years).
+    group_days_ahead: int = Field(365, ge=1)
 
 
 class MeetupScraper(BaseScraper[MeetupSettings]):
     name = "meetup"
     settings_model = MeetupSettings
+    _horizon = datetime.max.replace(tzinfo=zone("Asia/Jerusalem"))  # set per run in scrape()
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s, seen = self.settings, set[str]()
+        start = datetime.now(zone(self.timezone)).replace(hour=0, minute=0, second=0, microsecond=0)
+        self._horizon = start + timedelta(days=s.group_days_ahead)
         done, todo = set[str](), list[str]()  # groups whose whole upcoming list was read / still to read
         for category in await self._categories():
             async for node in self._pages(GROUPS, "groupSearch", lat=s.latitude, lon=s.longitude,
@@ -124,7 +131,6 @@ class MeetupScraper(BaseScraper[MeetupSettings]):
                 else:
                     done.add(node["urlname"])
         points = [Center(latitude=s.latitude, longitude=s.longitude, radius_km=s.radius_km), *s.centers]
-        start = datetime.now(zone(self.timezone)).replace(hour=0, minute=0, second=0, microsecond=0)
         for offset in range(0, s.days_ahead, s.window_days):
             begin = start + timedelta(days=offset)
             for point in points:
@@ -137,7 +143,7 @@ class MeetupScraper(BaseScraper[MeetupSettings]):
                         if group and group not in done and group not in todo:
                             todo.append(group)
         for group in todo:
-            async for node in self._pages(GROUP, "groupByUrlname", urlname=group):
+            async for node in self._pages(GROUP, "groupByUrlname", urlname=group, until=self._horizon):
                 if event := self._event(node, seen):
                     yield event
 
@@ -152,16 +158,22 @@ class MeetupScraper(BaseScraper[MeetupSettings]):
             raise ParseError("meetup: no topic categories")
         return ids
 
-    async def _pages(self, query: str, field: str, **variables: Any) -> AsyncIterator[dict[str, Any]]:
-        """Every node of a cursor-paged connection, to its last page."""
+    async def _pages(
+        self, query: str, field: str, until: datetime | None = None, **variables: Any
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Every node of a cursor-paged connection, to its last page (a list by date: to the page past ``until``)."""
         cursor, cursors = None, set[str]()
         while True:
             data = await self._ask(query, {**variables, "first": self.settings.page_size, "after": cursor})
             page = data.get(field) or {}
             if field == "groupByUrlname":
                 page = page.get("events") or {}
-            for edge in page.get("edges") or []:
-                yield edge.get("node") or {}
+            nodes = [edge.get("node") or {} for edge in page.get("edges") or []]
+            for node in nodes:
+                yield node
+            last = parse_iso(nodes[-1].get("dateTime"), self.timezone) if until and nodes else None
+            if last and until and last > until:
+                return
             info = page.get("pageInfo") or {}
             cursor = info.get("endCursor")
             if not info.get("hasNextPage") or not cursor or cursor in cursors:
@@ -180,7 +192,8 @@ class MeetupScraper(BaseScraper[MeetupSettings]):
         if not node.get("id") or node["id"] in seen:
             return None
         seen.add(node["id"])
-        return parse_event(node, self.timezone)
+        event = parse_event(node, self.timezone)
+        return None if event and event.start_at and event.start_at > self._horizon else event
 
 
 def parse_event(node: dict[str, Any], timezone: str) -> ScrapedEvent | None:
