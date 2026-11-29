@@ -157,7 +157,8 @@ def parse_movie_day(
             {"start": t.isoformat(), "id": r.get("id"), "hall_type": r.get("venueTypeId")} for t, r in shows
         ],
         "trailer": clean_str(feature.get("trailer")),
-        RELEASED: None if live else release_day(feature.get("dateStarted")),  # opening day in Israel
+        # Opening day in Israel; a feature with no category is a live show (רעותי, מותק Forever: 30.11.2026), not a film.
+        RELEASED: None if live or not any(categories) else release_day(feature.get("dateStarted")),
     }
     return ScrapedEvent(
         source=CinemaCityScraper.name,

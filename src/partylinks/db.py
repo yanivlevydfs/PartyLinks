@@ -1045,6 +1045,7 @@ import partylinks.bot.models
 import partylinks.community.models
 import partylinks.config_store.models
 import partylinks.contact.models
+import partylinks.films.store
 import partylinks.home_pins.models
 import partylinks.mail.models
 import partylinks.page_codes

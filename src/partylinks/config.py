@@ -35,6 +35,7 @@ from partylinks.config_store.source import OverridesSource
 from partylinks.contact.config import ContactSettings
 from partylinks.evening.config import EveningSettings
 from partylinks.event_text.config import EventTextSettings
+from partylinks.films.config import FilmsSettings
 from partylinks.hebrew_places import HebrewPlacesSettings
 from partylinks.holiday_pages.config import HolidayPagesSettings
 from partylinks.home_rails.config import HomeRailsSettings
@@ -952,6 +953,7 @@ class Settings(BaseSettings):
     bot: BotSettings = Field(default_factory=BotSettings)  # the chat bot (partylinks.bot)
     popularity: PopularitySettings = Field(default_factory=PopularitySettings)  # likes / views / watching now
     home_rails: HomeRailsSettings = Field(default_factory=HomeRailsSettings)  # home rows (partylinks.home_rails)
+    films: FilmsSettings = Field(default_factory=FilmsSettings)  # new films' dates (partylinks.films)
     smart_rails: SmartRailsSettings = Field(default_factory=SmartRailsSettings)  # home rows (partylinks.smartrails)
     evening: EveningSettings = Field(default_factory=EveningSettings)  # plan the evening (partylinks.evening)
     event_text: EventTextSettings = Field(default_factory=EventTextSettings)  # how a description reads (partylinks.event_text)

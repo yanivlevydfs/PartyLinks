@@ -124,3 +124,13 @@ def test_live_show_declares_the_site_show_label_and_the_whole_feed_is_read() -> 
     assert show is not None and "stand_up" in show.genres and "cinema" not in show.genres
     kids_film = enricher.enrich(film)
     assert kids_film is not None and kids_film.genres == ["cinema"]
+
+
+def test_a_feature_with_no_category_is_not_dated() -> None:
+    """Cinema City's live shows carry no category ("רעותי הילדה הישראלית – תעלומה בשכונה", dateStarted 30.11.2026):
+    no release date, so no new-films row calls them a new film."""
+    rows = [dict(r) for r in LISTING["presentations"] if r["featureId"] == 6462][:1]
+    rows[0].update(featureCategoryName=None, featureName="רעותי הילדה הישראלית – תעלומה בשכונה")
+    features = [dict(f, dateStarted="2026-10-22", categoryName=None) for f in FEATURES if f["id"] == 6462]
+    (show,) = parse_presentations({"presentations": rows}, features, SETTINGS, TZ, date(2026, 10, 22))
+    assert "released" not in show.extra

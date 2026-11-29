@@ -209,6 +209,9 @@ def build_scheduler(settings: Settings, service: ScrapeService) -> AsyncIOSchedu
     from partylinks.placeinfo.jobs import schedule as schedule_place_info
 
     schedule_place_info(scheduler, settings, service)  # places' Ontopo venues and own websites
+    from partylinks.films.jobs import schedule as schedule_films
+
+    schedule_films(scheduler, settings, service)  # every film's release date and kids' flag (new-films rows)
     from partylinks.bot.telegram.jobs import schedule as schedule_bot
 
     schedule_bot(scheduler, settings, service)  # the Telegram bot's alerts
