@@ -163,6 +163,20 @@ def test_phone_after_a_bar_is_no_place() -> None:
     assert _split_place("מרכז מטאור, אלתרמן 33 | 050-9166345") == ("מרכז מטאור", "אלתרמן 33")
     assert _split_place("היכל התרבות | 09-9591234 | אולם ב'") == ("היכל התרבות | אולם ב'", None)
     assert _split_place('מתנ"ס נווה עמל | מרכז יד התשעה') == ('מתנ"ס נווה עמל | מרכז יד התשעה', None)
+def test_show_cube_grid_date_hour_poster_and_badge() -> None:
+    # Ma'ale Adumim (Nov 2026): the ".date" badge has no year ("29/11"), the hour has seconds ("18:00:00"),
+    # the poster is the .pic background under the site's uploads path (404 there); the Smarticket card is skipped.
+    url = "https://www.maale-adummim.muni.il"
+    cards = parse_listing(_read("maale_adummim_events.html"), url, TZ, date(2026, 11, 29))
+    assert [(c.event_id, c.start.isoformat() if c.start else None) for c in cards] == [
+        ("127", "2026-11-29T18:00:00+02:00"),
+        ("125", "2026-12-06T12:00:00+02:00"),
+    ]
+    assert cards[0].place == "Make.space- מצפה הכוכבים" and cards[0].tags == ["אירועי עירייה"]
+    assert cards[0].image == "https://mama.smarticket.co.il/uploads/upld695a684e2741e301561171.png"
+    assert parse_listing(_read("maale_adummim_events.html"), url, TZ, date(2026, 12, 1))[0].event_id == "125"
+
+
     assert _split_place("הבית הקהילתי|הרצוג 14|0522742205") == ("הבית הקהילתי", "הרצוג 14")
     assert _split_place("מרכז נינא, דוד אלרואי 1 (מול בר כוכבא 90) | 09-9707900") == (
         "מרכז נינא",

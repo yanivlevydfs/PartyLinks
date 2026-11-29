@@ -51,7 +51,8 @@ from partylinks.scrapers.text_prices import says_free
 _DATE = re.compile(r"(\d{1,2})[./](\d{1,2})[./](\d{4})")
 _MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
 _HEB_DATE = re.compile(r"(\d{1,2})\s+ב?(" + "|".join([*_MONTHS, "מרס"]) + r")(?:\s+(\d{4}))?")
-_CLOCK = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])")
+# "18:00" or "18:00:00" (the show_cube grid: "29/11/2026 בשעה 18:00:00", Ma'ale Adumim, Nov 2026).
+_CLOCK = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?::\d{2})?(?![\d:])")
 _PRICE = re.compile(r"(\d+(?:\.\d+)?)\s*₪")
 # Prices and free entry written in the text ("מחיר לתושב 15 ש\"ח", "הכניסה חופשית"); "50 ש\"ח הנחה" is no price.
 _TEXT_PRICE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:₪|ש[\"״]ח|שקלים)(?!\s*הנחה)")
@@ -59,6 +60,8 @@ _LEFT = re.compile(r"נותרו רק (\d+)")
 _EVENT_ID = re.compile(r"/events/(\d+)/?$")
 _HEBREW = re.compile(r"[א-ת]")
 _BG_URL = re.compile(r"url\(['\"]?([^'\")]+)")
+# A box office's poster under the site's uploads path (Ma'ale Adumim's show_cube grid, Nov 2026): the inner URL.
+_NESTED_URL = re.compile(r"./(https?://.+)$")
 
 
 EMPTY_MONTHS = 3  # month pages in a row adding no event: the month view's end (Tamra: Dec 1, Jan 0, Feb 1, Nov 2026)
@@ -354,7 +357,8 @@ def parse_listing(page_html: str, base: str, timezone: str, today: date | None =
             [_text(n) for n in date_nodes] + [n.attributes.get("title") or "" for n in date_nodes]
         ) or _text(card)
         undated = date_text.startswith(("עד", "ללא תאריך"))
-        days = [] if undated else _days(date_text, today)
+        # A ".date" badge without the year ("29/11" on the show_cube grid): the card's full date elsewhere.
+        days = [] if undated else _days(date_text, today) or _days(_text(card), today)
         clock_text = " ".join(
             _text(n.parent if "fa" in (n.attributes.get("class") or "") else n)
             for n in card.css(".time, .fa-clock, .fa-clock-o")
@@ -369,7 +373,12 @@ def parse_listing(page_html: str, base: str, timezone: str, today: date | None =
         place = card.css_first(".place, .location")
         marker = card.css_first(".fa-map-marker, .fa-location-arrow, .fa-location-dot")
         img = card.css_first(".pic img, img")
-        tag_nodes = card.css(".tags .badge, .category, .info > div:not([class]), a.event > div:not([class])")
+        src = img.attributes.get("src") if img else None
+        if not src and (bg := card.css_first(".pic[style]")):  # show_cube: the poster is the background
+            src = m.group(1) if (m := _BG_URL.search(bg.attributes.get("style") or "")) else None
+        if src and (nested := _NESTED_URL.search(src)):  # "uploads/n/https://mama.smarticket.co.il/...": 404
+            src = nested.group(1)
+        tag_nodes = card.css(".badge, .category, .info > div:not([class]), a.event > div:not([class])")
         tags = [t.lstrip("#") for t in (_text(n) for n in tag_nodes) if t and len(t) <= 40 and not _days(t, today)]
         cards[link[0]] = Card(
             url=link[0],
@@ -378,7 +387,7 @@ def parse_listing(page_html: str, base: str, timezone: str, today: date | None =
             start=start,
             end=end,
             place=clean_str(_text(place) or (_text(marker.parent) if marker and marker.parent else "")),
-            image=urljoin(base + "/", img.attributes["src"] or "") if img and img.attributes.get("src") else None,
+            image=urljoin(base + "/", src) if src else None,
             tags=list(dict.fromkeys(tags)),
             ribbon=clean_str(_text(card.css_first(".ribbon"))),
             last_day=max(days) if days else None,
