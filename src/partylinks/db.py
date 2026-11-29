@@ -731,6 +731,17 @@ class Database:
         return {source: (started, status) for source, started, status in rows}
 
     @contextmanager
+    def long_read(self) -> Generator[Session]:
+        """A read session for a whole-table read (~300k rows) beside running sources: the statement and the
+        idle-in-transaction cut-offs are ``long_read_timeout_ms`` instead of the 2 / 5 minutes. Read-only: it
+        holds no row locks, so a slow one blocks no writer."""
+        with self.session(write=False) as session:
+            ms = int(self.options.long_read_timeout_ms)
+            session.execute(text(f"SET LOCAL statement_timeout = {ms}"))
+            session.execute(text(f"SET LOCAL idle_in_transaction_session_timeout = {ms}"))
+            yield session
+
+    @contextmanager
     def session(self, write: bool = True) -> Generator[Session]:
         """``write=False`` for page requests: they read beside a writer and never queue behind one."""
         if not (write and self.serialize_writes):

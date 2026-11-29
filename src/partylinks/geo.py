@@ -18,11 +18,12 @@ import re
 import threading
 import time
 from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import cache
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any
 
 import httpx
 from sqlalchemy import delete, select, text
@@ -31,9 +32,6 @@ from partylinks.config import CitySettings, GeocodingSettings
 from partylinks.db import Database, EventRow, GeoCacheRow, bulk_update_by_id, upcoming_filter, utcnow, with_db_retry
 from partylinks.enrichment import UNKNOWN_COUNTRY, AreaMatcher, meters
 from partylinks.places import city_point, israeli_places
-
-if TYPE_CHECKING:
-    from sqlalchemy.engine import CursorResult
 
 log = logging.getLogger(__name__)
 
@@ -340,15 +338,23 @@ class Geocoder:
     def _from_duplicates(self) -> int:
         """An upcoming listing with no point takes its duplicate's (one group: the same event at the same place),
         the group's primary first. 665 such events on 2026-11-12 (the bot's 📍, the map and the weather lacked them).
-        One UPDATE on the indexed group_id."""
-        with self.db.session() as session:
-            done = session.execute(text("""
-                UPDATE events e SET latitude = g.latitude, longitude = g.longitude
-                FROM (SELECT DISTINCT ON (group_id) group_id, latitude, longitude FROM events
+        Read first, then written by id: one UPDATE over the whole table, under the writer lock, waited on the
+        rows the running sources were saving and hit the statement / lock cut-offs (leaan 28.11.2026); most
+        passes find none and write nothing."""
+        with self.db.long_read() as session:
+            rows = session.execute(text("""
+                SELECT e.id, g.latitude, g.longitude FROM events e
+                JOIN (SELECT DISTINCT ON (group_id) group_id, latitude, longitude FROM events
                       WHERE latitude IS NOT NULL AND group_id IS NOT NULL ORDER BY group_id, is_primary DESC) g
-                WHERE e.group_id = g.group_id AND e.latitude IS NULL AND e.start_at > now()
-            """))  # fmt: skip
-            return cast("CursorResult[Any]", done).rowcount or 0  # an UPDATE's result has a row count
+                  ON e.group_id = g.group_id
+                WHERE e.latitude IS NULL AND e.start_at > now()
+            """)).all()  # fmt: skip
+        updates = [{"id": r.id, "latitude": r.latitude, "longitude": r.longitude} for r in rows]
+        if updates:
+            # ponytail: a row placed or purged meanwhile gets the duplicate's point / is skipped (by id).
+            with self.db.session() as session:
+                bulk_update_by_id(session, EventRow, updates)
+        return len(updates)
 
     def locate_missing(self, network: bool = True, stop: threading.Event | None = None) -> GeoStats:
         """Fill coordinates of upcoming events that have none. Safe to call any time."""
@@ -361,8 +367,8 @@ class Geocoder:
             stats.lookups = self._lookup_new(stop)
         stats.located += self._locate_abroad(network, stop)
         # Matched outside the write lock (after a full scrape ~18k rows, minutes); written in one short session.
-        with self.db.session(write=False) as session:
-            known_venue, known_street = self._known(session)
+        with self.db.long_read() as session:
+            known_rows = self._placed_rows(session)
             cache = {c.query: c for c in session.scalars(select(GeoCacheRow).where(GeoCacheRow.found.is_(True)))}
             missing = session.execute(
                 select(*_PLACE_COLUMNS).where(
@@ -373,6 +379,8 @@ class Geocoder:
                 select(EventRow.venue_name, EventRow.address, EventRow.latitude, EventRow.longitude)
                 .where(EventRow.latitude.is_not(None), EventRow.country.is_(None))
             ).all()  # fmt: skip
+        known_venue, known_street = self._known(known_rows)
+        del known_rows
         stats.missing = len(missing)
         # Only points drop_bad_points would keep: a point it clears was placed again by the next pass, every
         # pass (the same 188 events dropped as "region" and placed back, many times an hour, Oct 2026).
@@ -526,11 +534,15 @@ class Geocoder:
         local = self._city_pins.get(row.city or "", {})
         return next(((k, tuple(v)) for pins in (local, self._pins) for k, v in pins.items() if k in text), None)  # type: ignore[misc]
 
-    def _known(self, session: object) -> tuple[Known, Known]:
-        """Placed venues and streets per city; a point outside its own city teaches nothing."""
-        rows = session.execute(  # type: ignore[attr-defined]
-            select(*_PLACE_COLUMNS).where(EventRow.latitude.is_not(None))
-        ).all()
+    @staticmethod
+    def _placed_rows(session: Any) -> Sequence[Any]:
+        """Every event with a point (~300k rows): read in the session, judged by ``_known`` after it closes."""
+        return session.execute(select(*_PLACE_COLUMNS).where(EventRow.latitude.is_not(None))).all()
+
+    def _known(self, rows: Iterable[Any]) -> tuple[Known, Known]:
+        """Placed venues and streets per city; a point outside its own city teaches nothing. Computed outside
+        any session: ~5 s over 300k rows, minutes with 8 sources on one core, and a session open that long
+        was killed by the idle-in-transaction cut-off (_lookup_new, ganeyyehoshua 29.11.2026)."""
         venues: Known = {}
         streets: Known = {}
         for row in rows:
@@ -570,26 +582,32 @@ class Geocoder:
         """Ask Nominatim for events still without a place: per event, candidates in order,
         stopping at the first trusted answer. Misses are cached and retried after a while."""
         retry_before = utcnow() - timedelta(days=self.settings.retry_failed_days)
-        with self.db.session() as session:
-            known_venue, known_street = self._known(session)
+        # Read only (a write session held the writer lock through the judging), judged after it closes.
+        with self.db.long_read() as session:
+            placed = self._placed_rows(session)
             cache = {c.query: c for c in session.scalars(select(GeoCacheRow))}
-            pending = [
-                row
-                for row in session.scalars(
+            unplaced = list(
+                session.scalars(
                     select(EventRow).where(upcoming_filter(), EventRow.latitude.is_(None), EventRow.country.is_(None))
                 )
-                # A known point _bad() rejects is no point: asking Nominatim is the only way left (65 of
-                # Movieland Afula's shows waited forever behind one, Nov 2026).
-                if not any(
-                    p and self._bad(row, p) is None
-                    for p in (
-                        self._pin(row),
-                        _venue_match(known_venue, row.venue_name, row.city),
-                        _in_city(known_street.get(street_key(row.address) or ""), row.city),
-                    )
-                )
-            ]
+            )
             session.expunge_all()
+        known_venue, known_street = self._known(placed)
+        del placed
+        pending = [
+            row
+            for row in unplaced
+            # A known point _bad() rejects is no point: asking Nominatim is the only way left (65 of
+            # Movieland Afula's shows waited forever behind one, Nov 2026).
+            if not any(
+                p and self._bad(row, p) is None
+                for p in (
+                    self._pin(row),
+                    _venue_match(known_venue, row.venue_name, row.city),
+                    _in_city(known_street.get(street_key(row.address) or ""), row.city),
+                )
+            )
+        ]
         budget = self.settings.max_lookups_per_run
         asked = 0
         with httpx.Client(

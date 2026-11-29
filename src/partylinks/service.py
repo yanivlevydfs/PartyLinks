@@ -264,8 +264,9 @@ class ScrapeService:
         target = next(
             (c for c in self.settings.enrichment.cities if c.en == self.settings.enrichment.target_city.name), None
         )
-        # Read and compute outside the write lock (a whole-table pass); write only the changed rows.
-        with self.db.session(write=False) as session:
+        # Read and compute outside the write lock (a whole-table pass); write only the changed rows. A long read:
+        # ~300k rows read slowly beside 8 sources hit the 2-minute statement cut-off (after dice, 29.11.2026).
+        with self.db.long_read() as session:
             rows = session.execute(select(
                 EventRow.id, EventRow.source, EventRow.venue_name, EventRow.address, EventRow.city,
                 EventRow.latitude, EventRow.longitude, EventRow.area, EventRow.in_target_city, EventRow.country,

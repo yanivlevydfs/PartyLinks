@@ -1434,7 +1434,8 @@ def test_a_point_its_own_text_contradicts_teaches_no_other_event(tmp_path: Path)
         settings.geocoding, enricher.areas, settings.enrichment.target_city.aliases, db, settings.enrichment.cities
     )
     with db.session(write=False) as session:
-        known, _ = geo._known(session)
+        rows = geo._placed_rows(session)
+    known, _ = geo._known(rows)
     assert _venue_match(known, "היכל התרבות מנשה בגן שמואל", None) is None
 
 

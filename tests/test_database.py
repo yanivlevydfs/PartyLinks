@@ -54,6 +54,16 @@ def test_queries_run_without_parallel_workers(tmp_path: Path) -> None:
         assert session.scalar(text("SHOW max_parallel_workers_per_gather")) == "0"
 
 
+def test_a_long_read_gets_the_long_timeouts_and_a_session_keeps_the_short_ones(tmp_path: Path) -> None:
+    # recompute_areas' whole-table read hit the 2-minute statement cut-off beside 8 running sources (29.11.2026).
+    db = seed(settings_for(tmp_path), [])
+    with db.long_read() as session:
+        assert session.scalar(text("SHOW statement_timeout")) == "10min"
+        assert session.scalar(text("SHOW idle_in_transaction_session_timeout")) == "10min"
+    with db.session(write=False) as session:
+        assert session.scalar(text("SHOW statement_timeout")) == "2min"
+
+
 def test_a_long_id_and_a_nul_character_never_cost_an_event(tmp_path: Path) -> None:
     settings = settings_for(tmp_path)
     start = datetime.now(UTC) + timedelta(days=1)
