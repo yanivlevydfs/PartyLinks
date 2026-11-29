@@ -1,12 +1,17 @@
 """Plus Party (plusparty.co.il, "מסיבות פלוס") - a guide to parties, shows and festivals across Israel.
 
 robots.txt allows all but ``/admin``, ``/auth``, ``/account``, ``/nearby``, ``/api/`` and tracking
-query strings; none of those is read. One request a run: ``/events`` is server-rendered (TanStack
-Start) and embeds the query cache it was built from (``dehydratedData.queryClientState``, a JSON
-string). Its ``events`` query is every upcoming event (~160; the site drops past ones itself), as
-full rows: uuid, slug, title, description, kind (party / show / festival / wine), start and end in
-UTC, venue, street, city, coordinates on a few, min/max price, sold-out status, minimum age,
-organizer, performers and the poster. The page's JSON-LD ``ItemList`` holds the same events but
+query strings; none of those is read. Pages are server-rendered (TanStack Start) and embed the query
+cache they were built from (``dehydratedData.queryClientState``, a JSON string). ``/events`` holds
+every upcoming event (~180; the site drops past ones itself) as cards only (``["events", {"shape":
+"card"}]``: uuid, slug, title, kind, dates, venue, city, poster; no price, street, coordinates, age,
+organizer, performers or description since Nov 2026). Every event page holds the full rows of all of
+them (``["events", {}]``) beside its own (``["event", <slug>]``), so a run reads ``/events`` and one
+event page (2 requests); an event the full rows lack is read from its own page. Full rows: uuid,
+slug, title, description, kind (party / show / festival / wine), the site's genres, start and end in
+UTC, venue, street, city, coordinates, min/max price, sold-out status, minimum age, organizer,
+performers and the poster. A 0 minimum price is free entry only when the description says so ("הרשמה
+חינם בהגעה עד 23:30"); otherwise it is no price. The page's JSON-LD ``ItemList`` holds the same events but
 without the kind, and with "location to be announced" text in the city, so the state is read.
 The sitemap's other ~160 event pages are past events and are not fetched.
 What the site lacks: the seller's link. Its ticket button is gated behind a sign-up
@@ -51,6 +56,8 @@ class PlusPartySettings(SourceSettings):
         default_factory=lambda: ["לוקיישן", "יפורסם", "שיפורסם", "יישלח", "יימסר", "מיקום סודי", "המיקום המדויק"]
     )
     sold_out_status: str = "sold_out"
+    # Description words that make a 0 minimum price real free entry.
+    free_words: list[str] = Field(default_factory=lambda: ["חינם", "ללא עלות", "כניסה חופשית", "ללא תשלום"])
 
 
 class PlusPartyScraper(BaseScraper[PlusPartySettings]):
@@ -59,8 +66,18 @@ class PlusPartyScraper(BaseScraper[PlusPartySettings]):
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
-        rows = listing_rows(await self.get_text(s.site_url + s.listing_path), s)
-        self.log.debug("listed %d events", len(rows))
+        cards = listing_rows(await self.get_text(s.site_url + s.listing_path), s)
+        self.log.debug("listed %d events", len(cards))
+        full: dict[str, dict[str, Any]] = {}
+        for card in cards[:1]:  # any event page holds every event's full row
+            page = await self.optional(f"event {card.get('slug')}", self.get_text(self._event_url(card)))
+            full = {str(r["id"]): r for r in full_rows(page or "", s) if r.get("id")}
+        for card in cards:
+            if str(card.get("id")) not in full and card.get("slug"):
+                page = await self.optional(f"event {card['slug']}", self.get_text(self._event_url(card)))
+                if own := event_row(page or "", str(card["slug"])):
+                    full[str(card.get("id"))] = own
+        rows = [card | full.get(str(card.get("id")), {}) for card in cards]
         for row in rows:
             try:
                 event = parse_event(row, s, self.timezone)
@@ -70,19 +87,49 @@ class PlusPartyScraper(BaseScraper[PlusPartySettings]):
             if event and is_current(event.start_at, event.end_at, _RETENTION, self.timezone):
                 yield event
 
+    def _event_url(self, row: dict[str, Any]) -> str:
+        return self.settings.site_url + self.settings.event_path.format(slug=row["slug"])
+
+
+def _queries(page_html: str) -> list[tuple[list[Any], Any]]:
+    """(queryKey, data) of every query in the page's cache; ParseError without one."""
+    match = _STATE.search(page_html)
+    if not match:
+        raise ParseError("page has no queryClientState")
+    state = json.loads(json.loads(match.group(1)))
+    return [
+        (q.get("queryKey") or [], (q.get("state") or {}).get("data"))
+        for q in state.get("queries") or []
+        if isinstance(q, dict)
+    ]
+
 
 def listing_rows(page_html: str, s: PlusPartySettings) -> list[dict[str, Any]]:
     """The event rows of the page's cached ``events`` query."""
-    match = _STATE.search(page_html)
-    if not match:
-        raise ParseError("listing has no queryClientState")
-    state = json.loads(json.loads(match.group(1)))
-    for query in state.get("queries") or []:
-        key = query.get("queryKey") or []
-        data = (query.get("state") or {}).get("data")
+    for key, data in _queries(page_html):
         if key and key[0] == s.query_key and isinstance(data, list):
             return [row for row in data if isinstance(row, dict)]
     raise ParseError(f"listing has no {s.query_key!r} query")
+
+
+def full_rows(page_html: str, s: PlusPartySettings) -> list[dict[str, Any]]:
+    """An event page's full rows of every event (``[query_key, {}]``); [] when it has none."""
+    if not page_html:
+        return []
+    for key, data in _queries(page_html):
+        if len(key) == 2 and key[0] == s.query_key and key[1] == {} and isinstance(data, list):
+            return [row for row in data if isinstance(row, dict)]
+    return []
+
+
+def event_row(page_html: str, slug: str) -> dict[str, Any] | None:
+    """An event page's own full row (``["event", slug]``); None without it."""
+    if not page_html:
+        return None
+    for key, data in _queries(page_html):
+        if key == ["event", slug] and isinstance(data, dict):
+            return data
+    return None
 
 
 def _squash(text: str) -> str:
@@ -130,6 +177,10 @@ def parse_event(row: dict[str, Any], s: PlusPartySettings, timezone: str) -> Scr
     if low is None:
         low = to_decimal(row.get("price"))
     high = to_decimal(row.get("price_max")) or low
+    text = clean_str(row.get("description")) or ""
+    if low == 0 and not any(w in text for w in s.free_words):  # a 0 is not free unless the site says so
+        low = high or None  # the paid price is the lowest one; a listing of only 0s has no price
+        high = high or None
     images = [u for u in (clean_str(row.get(k)) for k in ("image_url", "og_image")) if u and u.startswith("http")]
     return ScrapedEvent(
         source=PlusPartyScraper.name,
@@ -145,7 +196,14 @@ def parse_event(row: dict[str, Any], s: PlusPartySettings, timezone: str) -> Scr
         city=city,
         latitude=lat if lat and lng else None,
         longitude=lng if lat and lng else None,
-        source_genres=[s.kinds.get(kind, kind).lower()] if kind else [],
+        source_genres=list(
+            dict.fromkeys(
+                [
+                    *([s.kinds.get(kind, kind).lower()] if kind else []),
+                    *(g.lower() for g in (clean_str(x) for x in row.get("genres") or [] if isinstance(x, str)) if g),
+                ]
+            )
+        ),
         artists=[n for n in (clean_str(p) for p in row.get("performers") or [] if isinstance(p, str)) if n],
         organizer=clean_str(row.get("organizer_name")),
         min_age=to_int(row.get("age_limit")),
