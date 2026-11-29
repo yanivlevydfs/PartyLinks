@@ -190,6 +190,7 @@ class Deduplicator:
         self._kind = {g: kind for kind, genres in settings.kinds.items() for g in genres}
         self._filler = {w.lower() for w in settings.title_filler}
         self._box_offices = set(settings.box_office_sources)
+        self._guides = set(settings.guide_sources)
         self._city_pages = set(settings.place_sources)
         self._tenants = set(settings.tenant_sources)
         self._kind_pairs = [tuple(p) for p in settings.compatible_kinds if len(p) == 2]
@@ -479,30 +480,36 @@ class Deduplicator:
         top, votes = hours.most_common(1)[0] if hours else (None, 0)
         agreed = votes > 1 and votes * 2 > hours.total()
         primary = min(members, key=lambda m: (m.sold_out, not m.timed, agreed and m.start != top, *self._primary_rank(m)))
+        # A guide's free entry or ₪0 is no price while a seller in the group sells it: guides repeat other sites,
+        # and a "0" there is often "no price" (Funzing's ₪330 workshop free on OGO and Tickster, 29.11.2026).
+        sold = any(m.source not in self._guides and m.min_price and not m.has_free_entry for m in members)
+        prices = [
+            m for m in members if not (sold and m.source in self._guides and (m.has_free_entry or m.min_price == 0))
+        ] or members
         # Prices and entry type of what can still be bought; a fully sold-out event keeps its own.
-        selling = [m for m in members if not m.sold_out] or members
-        priced = [m for m in selling if m.min_price is not None] or [m for m in members if m.min_price is not None]
+        selling = [m for m in prices if not m.sold_out] or prices
+        priced = [m for m in selling if m.min_price is not None] or [m for m in prices if m.min_price is not None]
         # A tierless listing's price far under the box office's own is a typo there, not a deal (0 = free: kept).
         tiered = [m.min_price for m in priced if m.tiers and m.min_price]
         floor = min(tiered) * Decimal(str(self.settings.secondhand_price_min_ratio)) if tiered else 0
         priced = [m for m in priced if m.tiers or not m.min_price or m.min_price >= floor] or priced
         best = min(priced, key=lambda m: (m.min_price, self._primary_rank(m))) if priced else primary
         kinds = {k for m in selling for k in _KINDS.get(m.entry_type, ())} or {
-            k for m in members for k in _KINDS.get(m.entry_type, ())
+            k for m in prices for k in _KINDS.get(m.entry_type, ())
         }
         entry_type = (
             "free_and_paid" if kinds == {"free", "paid"} else next(iter(kinds)) if kinds else "unknown"
         )
         maxima = [m.max_price for m in selling if m.max_price is not None] or [
-            m.max_price for m in members if m.max_price is not None
+            m.max_price for m in prices if m.max_price is not None
         ]
         shared = {
             "group_id": primary.id,
             "group_size": len(members),
             "group_min_price": best.min_price,
             "group_max_price": max(maxima) if maxima else None,
-            "group_has_free_entry": any(m.has_free_entry for m in members),
-            "group_free_entry_until": _latest_free_until(members),
+            "group_has_free_entry": any(m.has_free_entry for m in prices),
+            "group_free_entry_until": _latest_free_until(prices),
             "group_entry_type": entry_type,
             "best_listing_id": best.id,
         }

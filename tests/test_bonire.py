@@ -123,3 +123,24 @@ def test_enrichment_gives_site_genres() -> None:
     for event in events:
         enriched = enricher.enrich(event)
         assert enriched is not None and enriched.genres, event.title
+
+
+def test_a_zero_price_without_price_is_free_is_no_price() -> None:
+    """The guide's 0 is "no price": 96 of its "free" dates were paid at the seller (29.11.2026)."""
+    row = _rows()["5846f26c-536e-495b-a48c-e8d840fb934d"]
+
+    def priced(**fields: Any) -> dict[str, Any]:  # an occurrence's own fields win over the row's
+        return row | fields | {"occurrences": [o | fields for o in row.get("occurrences") or []]}
+
+    (event,) = grid_events(priced(priceMinAmount=0, priceMaxAmount=0, priceIsFree=False), {"parties"}, {}, SETTINGS, TZ)
+    assert event.min_price is None and event.max_price is None
+    (free,) = grid_events(priced(priceMinAmount=0, priceMaxAmount=0, priceIsFree=True), {"parties"}, {}, SETTINGS, TZ)
+    assert free.min_price == Decimal(0)
+
+
+def test_a_sites_own_card_or_logo_is_not_artwork() -> None:
+    """OGO's afisha-og.jpg and SVG logos came in as artwork (29.11.2026)."""
+    row = _rows()["5846f26c-536e-495b-a48c-e8d840fb934d"]
+    urls = ["https://www.ogo.co.il/images/afisha-og.jpg", "https://cdn.x/logo.svg", "/api/images/real.jpg"]
+    (event,) = grid_events(row | {"imageUrls": urls}, {"parties"}, {}, SETTINGS, TZ)
+    assert [str(i) for i in event.images] == ["https://bonire.live/api/images/real.jpg"]

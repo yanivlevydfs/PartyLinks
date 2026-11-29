@@ -39,6 +39,7 @@ from partylinks.community.models import CommunityUploadRow
 from partylinks.config import HttpSettings, MediaSettings, get_settings, project_path
 from partylinks.db import Database, EventRow, ImageRow, bulk_update_by_id, utcnow, with_db_retry
 
+_BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 log = logging.getLogger(__name__)
 
 
@@ -550,14 +551,20 @@ class MediaStore:
             # PRES's storage labels plain JPEGs "Content-Encoding: base64": curl (the Chrome-impersonating
             # client) refuses them with error 61, plain httpx ignores the header (cinematheque_tlv: 72 of
             # 142 pictures, Nov 2026). Only that error is retried, with a plain client.
-            if "(61)" not in str(exc) and "content encoding" not in str(exc).lower():
+            # The shared proxy fails some pictures (ProxyError 500) and some image hosts refuse its addresses
+            # (img.makore.app: 403 for 165 Bonire and all 35 Jerusalem Cinematheque pictures, yet 200 direct,
+            # 29.11.2026): those are tried once more, directly.
+            refused = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (403, 407, 502)
+            if not (refused or isinstance(exc, httpx.ProxyError)) and (
+                "(61)" not in str(exc) and "content encoding" not in str(exc).lower()
+            ):
                 raise
             async with self._plain_client(client.timeout) as plain:
                 return await self._fetch_with(plain, url)
 
     @staticmethod
     def _plain_client(timeout: httpx.Timeout) -> httpx.AsyncClient:
-        return httpx.AsyncClient(timeout=timeout, follow_redirects=True)
+        return httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers={"User-Agent": _BROWSER_UA})
 
     async def _fetch_with(self, client: httpx.AsyncClient, url: str) -> tuple[bytes, str]:
         async with client.stream("GET", url) as response:

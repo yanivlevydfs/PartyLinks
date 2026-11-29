@@ -82,6 +82,33 @@ Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill o
     embed key, analytics IDs with secrets, any `key=` / `token=` value). Blank each one
     (`key=REDACTED_THIRD_PARTY_KEY`) before the commit: GitHub secret scanning flagged tarbut.events'
     Maps key (`6c06079`). The audit's `keys` column greps `tests/fixtures` for them.
+- **Prices: a 0 is not "free" (the owner's rule, 29.11.2026).** A paid ₪330 Funzing workshop showed as
+  free: Funzing's own page says `"price": "0"`, and Tickster, OGO, Makore copied it. The same "0 = no
+  price" was found in Bonire, Airdrop, HappyTLV parties, Bar Giyora's store, Leaan, Eventbrite, a
+  Tickchak page (seller_page) and a Shotgun tier named "10 £ ON THE DOOR". So:
+  - Never `is_free=price == 0` on a bare 0. Free only when the site says so: `isAccessibleForFree`, its own
+    flag (`priceIsFree`, `isFree`, `is_free`, `pricing.kind == "free"`), or the tier / text naming it
+    ("חינם", "כניסה חופשית", "ללא עלות", "free"). Otherwise the price is `None` (unknown), never 0.
+  - A 0 tier whose name carries a price ("$15 GA", "10 £ ON THE DOOR") is that price, `pay_at_door`.
+  - A store / guide that lists a show it does not sell (a venue's WooCommerce at ₪0, a guide's "0") is
+    "no price"; the seller's own listing sets it.
+  - A guide (a site that repeats other sites' events: the stores page's `guide` kind) goes into
+    `dedup.guide_sources`: its free / ₪0 never makes an event free while a seller in the group sells it.
+  - Check after the first production run: `railway ssh --service web -- "PYTHONIOENCODING=utf-8 python -
+    <name>" < scripts/audit_free_prices.py`: `contra` must be 0, or each case a stated reason (a members'
+    free tier, a Meetup RSVP).
+  - A test per source: a 0 without the free signal gives no price; with it, free.
+- **Place cards ("open today", one per day: `venues.PLACE_LISTING`) must be true on that day:**
+  - Only with the place's real hours, or for what is open every day (parks, beaches, streets). A museum,
+    gallery, market or amusement park without hours is not listed (the Tel Aviv Museum is closed on
+    Sundays; markets on Saturdays): read the hours from the site (tamuseum reads its visit page) or skip.
+  - A club is open on its party nights only: no daily card without hours (happytlv `hours_only`,
+    secrettelavivplaces `event_night_kinds`); its parties come as events.
+  - A kosher place has no Saturday card (secrettelavivplaces `shabbat_weekday`).
+  - Never a party's poster as a place's picture: the Art Club card wore the "6+1=12" poster and read as
+    that party on another date. No picture is better than another event's.
+- **Home rows:** genres in `home_rails.exclude_genres` (now `[cinema]`, the owner's rule) never show in any
+  home row. A new source of movies needs no change; a new genre the owner bans goes in that list.
 - **Config valid before every push (and after every rebase):**
   `python -c "import yaml; yaml.safe_load(open('config/settings.yaml',encoding='utf-8'))"` and
   `python -c "from partylinks.config import get_settings; get_settings()"`. A broken settings.yaml

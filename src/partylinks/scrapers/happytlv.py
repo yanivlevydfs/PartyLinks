@@ -30,7 +30,7 @@ import re
 from collections.abc import AsyncIterator
 from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
-from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from pydantic import Field
 
@@ -59,9 +59,8 @@ _PLACES = {"barorpub", "restaurant", "foodestablishment", "cafeorcoffeeshop", "l
 # Some attractions carry their Google rating as the street: "4.6 (10230 ביקורות)".
 _RATING = re.compile(r"^\s*\d(?:\.\d)?\s*\(")
 _NOT_A_PLACE = {"itemlist", "breadcrumblist", "faqpage", "question", "webpage", "website", "collectionpage", "event"}
-# Party posters on a place page (/img/parties/1783590637808.webp): a club's own parties. Not /img/venues/:
-# on a place page those are other places ("more like this").
-_POSTERS = re.compile(r'<img[^>]+src="(/img/parties/[^"]+)"')
+# A party's poster (/img/parties/1783590637808.webp): never a place's picture.
+_PARTY_POSTER = re.compile(r"/img/parties/")
 _SITE_IMAGE = re.compile(r"/og-[a-z]+\.(?:jpe?g|png|webp)$")  # og-home.jpg, og-default.jpg
 HAPPY_HOUR = "happy hour"
 KOSHER = "kosher"  # declared genre word (enrichment.declared_genres.kosher)
@@ -78,6 +77,9 @@ class HappyTlvSettings(SourceSettings):
     places: dict[str, str] = Field(default_factory=dict)
     # A place becomes one event per day it is open, this many days ahead (today included).
     place_days: int = Field(7, ge=1, le=31)
+    # Categories whose places are listed only with their opening hours: a club without hours is not open every
+    # day (only on its party nights, which come as events): "Art Club, tonight" on a night with no party (29.11.2026).
+    hours_only: list[str] = Field(default_factory=list)
     max_pages: int = Field(2000, ge=1)
 
 
@@ -91,7 +93,9 @@ class HappyTlvScraper(BaseScraper[HappyTlvSettings]):
         parties, bars, places = split_sitemap(await self.get_text(s.site_url + s.sitemap_path), s, today)
         pages = nearest_first(parties, [*bars, *places], today)
         # The hub's tags ("דייט", "קוקטיילים"): one request for every bar.
-        cards = happytlv_cards(await self.optional("hub", self.get_text(s.site_url + s.happy_hours_path.rstrip("/"))) or "")
+        cards = happytlv_cards(
+            await self.optional("hub", self.get_text(s.site_url + s.happy_hours_path.rstrip("/"))) or ""
+        )
         party_pages = set(parties)
         if len(pages) > s.max_pages:
             self.log.warning("listing truncated at max_pages=%d (%d found)", s.max_pages, len(pages))
@@ -105,7 +109,9 @@ class HappyTlvScraper(BaseScraper[HappyTlvSettings]):
                 party = parse_party(page, url, self.timezone)
                 return [party] if party else []
             if url in places:
-                return parse_place(page, url, self.timezone, today, s.place_days, places[url])
+                category = places[url]
+                hours_only = category in s.hours_only
+                return parse_place(page, url, self.timezone, today, s.place_days, category, hours_only)
             events = parse_happy_hours(page, url, self.timezone, today, s.happy_hour_days)
             for event in events:
                 event.extra |= cards.get(unquote(url).rsplit("/", 1)[-1], {})
@@ -174,6 +180,10 @@ def parse_party(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     address = _dict(place.get("address"))
     offer = next((o for o in _list(event.get("offers")) if isinstance(o, dict)), {})
     price = to_decimal(offer.get("price"))
+    # A 0 is the guide's "no price" (19 of its 34 "free" parties were paid at the seller, 29.11.2026): free
+    # entry only when the page says so.
+    if price == 0 and event.get("isAccessibleForFree") not in ("true", "True", True):
+        price = None
     age = re.match(r"\s*(\d+)", str(event.get("typicalAgeRange") or ""))
     return ScrapedEvent(
         source=HappyTlvScraper.name,
@@ -275,9 +285,11 @@ def parse_happy_hours(page_html: str, url: str, timezone: str, today: date, days
     ]
 
 
-def parse_place(page_html: str, url: str, timezone: str, today: date, days: int, category: str) -> list[ScrapedEvent]:
+def parse_place(
+    page_html: str, url: str, timezone: str, today: date, days: int, category: str, hours_only: bool = False
+) -> list[ScrapedEvent]:
     """One event per day the place is open, ``days`` days from ``today`` (all day when its page gives
-    no hours), under ``category``; [] for hub pages."""
+    no hours; none at all with ``hours_only``), under ``category``; [] for hub pages."""
     place = next(
         (
             n
@@ -295,19 +307,21 @@ def parse_place(page_html: str, url: str, timezone: str, today: date, days: int,
     street = clean_str(address.get("streetAddress"))
     tz = zone(timezone)
     hours = _list(place.get("openingHoursSpecification"))
+    if hours_only and not hours:
+        return []
     openings: list[tuple[datetime, datetime | None]] = (
         list(_open_days(hours, today, days, tz))
         if hours
         else [(datetime.combine(today + timedelta(days=n), time(), tz), None) for n in range(days)]
     )
     key = hashlib.sha1(url.encode()).hexdigest()[:10]
-    # A club's page has no image of its own, only its parties' posters: the first one stands for it.
     # A chef restaurant's page has its photo as og:image only (/img/dining/bella-1.webp); og-home.jpg and
-    # og-default.jpg are the site's own.
+    # og-default.jpg are the site's own. Never a party poster (/img/parties/): it is one dated party, and the
+    # club's everyday card wearing it read as that party on another day (Art Club / "6+1=12", 29.11.2026).
     own = og_image(page_html)
-    images = [i for i in _list(place.get("image")) if isinstance(i, str)] or [
-        urljoin(url, src) for src in _POSTERS.findall(page_html)[:1]
-    ] or ([own] if own and not _SITE_IMAGE.search(own) else [])
+    images = [i for i in _list(place.get("image")) if isinstance(i, str) and not _PARTY_POSTER.search(i)] or (
+        [own] if own and not _SITE_IMAGE.search(own) and not _PARTY_POSTER.search(own) else []
+    )
     website = next((u for u in _list(place.get("sameAs")) if isinstance(u, str) and u.startswith("http")), None)
     kosher = [KOSHER] if is_kosher(page_html) else []
     return [

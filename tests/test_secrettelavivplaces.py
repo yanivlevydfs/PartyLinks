@@ -176,3 +176,19 @@ def test_rows_without_slug_name_or_branch_are_skipped() -> None:
     assert parse_restaurant(RESTAURANT | {"id": "nowhere"}, LOOKUPS, S, TZ, TODAY) == []
     no_site = parse_restaurant(RESTAURANT | {"book_a_table_link": "https://instagram.com/x"}, LOOKUPS, S, TZ, TODAY)
     assert "website" not in no_site[0].extra
+
+
+def test_a_club_gets_no_daily_card_a_restaurant_club_stays_a_restaurant() -> None:
+    nights = S.model_copy(update={"event_night_kinds": ["Club"]})
+    club = RESTAURANT | {"restaurant_category": None}
+    assert parse_restaurant(club, LOOKUPS, nights, TZ, TODAY) == []  # open on party nights only
+    both = parse_restaurant(RESTAURANT, LOOKUPS, nights, TZ, TODAY)
+    assert both and both[0].source_genres == ["restaurants", "kosher"]
+
+
+def test_a_kosher_place_has_no_shabbat_card() -> None:
+    week = S.model_copy(update={"place_days": 7})
+    kosher = parse_restaurant(RESTAURANT, LOOKUPS, week, TZ, TODAY)  # Sunday 29.11 to Saturday 5.12, two branches
+    assert {e.start_at.weekday() for e in kosher if e.start_at} == {0, 1, 2, 3, 4, 6}  # no Saturday (5)
+    plain = parse_restaurant(RESTAURANT | {"kosher": False}, LOOKUPS, week, TZ, TODAY)
+    assert len(plain) == 2 * 7 and len(kosher) == 2 * 6

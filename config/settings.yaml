@@ -1676,6 +1676,14 @@ dedup:
   # Venues' own box offices (Smarticket tenants are each a venue's): when one lists a show once on a date,
   # other sites' copies of it there (same name) take its hour - Mevalim's "14:00" for Shablul's 20:30.
   box_office_sources: [smarticket, barby, grayclub, nikonitai]
+  # Guides (the stores page's "guide" kind, plus Makore, Tickster and OGO abroad): their free entry or ₪0 is not
+  # the event's price while a seller in the group sells it (OGO's "free" ₪125 lecture, Funzing's ₪330
+  # workshop free on OGO and Tickster, 29.11.2026).
+  guide_sources: [airdrop, beatradar, bgalil, bonire, buki, cluberim, concertevents, curated, efokulam, festivalim,
+                  gototlv, happeningnext, happytlv, hypd, inperson, itraveljerusalem, kaspit, kolsadna, kzattarbut,
+                  liveisrael, makore, meety, mugics, music80s, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty,
+                  salsavida, secrettelaviv, secrettelavivapp, secrettelavivplaces, stayhappening, tarbut, tickster,
+                  tiuli, yotzim]
   # Broad kinds of event: two listings whose genres share no kind (a kids' show and a lecture) are
   # different events unless their titles are near-identical (strong_title_similarity; genre tags are
   # noisy). Ambiguous tags (israeli, lgbt, culture...) belong to no kind.
@@ -1731,6 +1739,8 @@ geocoding:
   # checked by hand; venues OSM does not know precisely are left off the map, not guessed.
   #   "venue or address keyword": [lat, lon]
   venues:
+    "שכונת נחלאות ומחנה יהודה": [31.7848056, 35.2123717]  # iTravelJerusalem tours' meeting place: Mahane Yehuda market (OSM marketplace), 29.11.2026
+    "כיכר השעון, תל אביב-יפו": [32.0550660, 34.7562701]   # Jaffa Clock Square (OSM clock tower), Basalon's venue, 29.11.2026
     "דבלין הרצליה": [32.1605654, 34.8091309]             # Dublin Irish pub, Aryeh Shenkar 4, Herzliya Pituach (OSM; Concert names it alone)
     "room 48": [32.0743905, 34.7758641]                 # ROOM 48, King George 48, Tel Aviv (Ozen Bar's club; Airdrop / Makore name it alone)
     "בויילר 02": [31.7665868, 35.2251920]                # Boiler 02 (Airdrop club), Derech Hevron 28, Jerusalem: JVP Media Quarter, as Zappa there
@@ -3139,6 +3149,7 @@ sources:
     # Ticketing site (shows, stand-up, kids, sport). The homepage __NEXT_DATA__ search index lists
     # ~all events in one request; sitemap ids missing from it are read from their event page.
     enabled: true
+    skip_title_words: ["קורס"]  # courses, not events (not "חוג": a "חוג בית" is a house concert)
     cron: "17 7,19 * * *"
     site_url: https://www.leaan.co.il
     listing_path: /
@@ -3894,21 +3905,21 @@ sources:
     skip_title_words: ["סגור לצמיתות", "נסגר", "permanently closed"]
     happy_hour_days: 7
     place_days: 7
-    # Place categories that are outings -> genre word; not read: Hospital, School, Station, Government,
-    # Place of Worship, Community Center, Library, Shopping Center, Convention Center, Stadium, Other,
-    # and Theater / Cinema (their shows come from the box offices, not as an all-day place).
+    # Place categories that are outings and open every day -> genre word. The site has no opening hours, so
+    # an "open today" card is only true of what never closes. Not read: Museum, Gallery, Market, Amusement
+    # Park (closed some days: the Tel Aviv Museum on Sundays, the markets on Saturdays, Luna Park in winter;
+    # museums come from their own sources), Hospital, School, Station, Government, Place of Worship,
+    # Community Center, Library, Shopping Center, Convention Center, Stadium, Other, Theater / Cinema (their
+    # shows come from the box offices).
     place_categories:
-      Museum: museums
-      Gallery: exhibitions
-      Market: שווקים
       Park: attractions
       Beach: attractions
-      Amusement Park: attractions
       Port: attractions
       Historic Site: attractions
       Squares and Streets: attractions
-    bar_genres:
-      Club: nightclubs
+    # Clubs open on their party nights only (no hours on the site): no daily card; a restaurant-club keeps its
+    # restaurant card. Their parties come from the box offices as events (29.11.2026).
+    event_night_kinds: [Club]
 
   inperson:
     # inperson (inperson.social): Tel Aviv social-meetup app (tables of six, matchmaking evenings, yoga,
@@ -3968,6 +3979,7 @@ sources:
     # categories), /hanukkah and /weekly (picks / a newsletter of the same events), /performers and
     # /venues (directories), api.makore.co.il/v1/events (the same catalogue; API terms bar commercial use).
     enabled: true
+    skip_title_words: ["קורס"]  # courses, not events (not "חוג": a "חוג בית" is a house concert)
     # Direct, no proxy: from Railway a page answers in ~0.1 s; through the proxy runs slowed to ~14k
     # events in 3 h (20k in 41 min before). 120 pages 4 at once, all 200 (2026-11-11).
     proxied: false
@@ -4303,6 +4315,7 @@ sources:
     # countries the city pages cover), then each event's schema.org JSON-LD: ~13,000 requests a run
     # (~7,000 events, ~40 min). Events abroad go to the abroad section. robots.txt allows everything.
     enabled: true
+    skip_title_words: ["קורס"]  # courses, not events (not "חוג": a "חוג בית" is a house concert)
     # Direct, no proxy: from Railway each page answers in 0.1-0.2 s, through the proxy ~3 s (13,000
     # requests: over 3 h). 120 pages 2 at once, all 200, no 429 (2026-11-11). The pace slows it on a 429.
     proxied: false
@@ -5030,6 +5043,7 @@ sources:
     # the deal and its weekly hours, made into one event per day over `happy_hour_days`, under the
     # happy_hour category. Hub pages are skipped. robots.txt allows all but /_api/.
     enabled: true
+    skip_title_words: ["קורס"]  # courses, not events (not "חוג": a "חוג בית" is a house concert)
     cron: "13 5,17 * * *"
     site_url: https://www.happytlv.com
     sitemap_path: /sitemap.xml
@@ -5042,6 +5056,9 @@ sources:
     # no address, so no map pin. Not read: /post/ (articles) and /tel-aviv-party/ (the same parties
     # again). City and theme hubs inside a section are skipped by the parser.
     place_days: 7
+    # A club's page without opening hours: no daily "open today" card (it is open on its party nights only, and
+    # those come as events): Art Club showed as open "tonight" on a night with no party (29.11.2026).
+    hours_only: [nightclubs]
     places:
       /escape-rooms/: escape rooms
       /attractions/: attractions
@@ -5395,6 +5412,7 @@ sources:
     # prod 12 upcoming, 23.11.2026); not read: its pages (home, about: no events), layers_tag (6 tags, 0 posts), the
     # main site feelbeit.com (redirects to /underconstruction/; its wp-json pages and blog last edited Jan 2026, past).
     enabled: true
+    may_be_empty: true  # a small programme: 1-12 events a run (Nov 2026), some days none upcoming
     cron: "22 6,18 * * *"
     site_url: https://feelbeit.com/layers2026
     venue_name: FeelBeit
@@ -6327,6 +6345,7 @@ sources:
     # tenders and the footer (no events).
     enabled: true
     vpn: true  # bet-shean.org.il: no answer to production directly or via the proxies, 200 via our VPN (Nov 2026)
+    may_be_empty: true  # a town of a few events a month: 0 upcoming on every run since 25.11.2026, the site empty
     cron: "32 6,18 * * *"
     sites:
       - {url: https://bet-shean.org.il, city: בית שאן}
@@ -7262,6 +7281,9 @@ sources:
     cron: "53 7,19 * * *"
     skip_title_words: ["קורס", "חוג"]  # courses and weekly classes, not events
     venue_name: מוזיאון תל אביב לאמנות
+    # The museum's week when /en/visit/ cannot be read (Sunday closed), 29.11.2026; the page is read every run.
+    opening_hours: {monday: "10:00-18:00", tuesday: "10:00-21:00", wednesday: "10:00-18:00", thursday: "10:00-21:00",
+                    friday: "10:00-14:00", saturday: "10:00-18:00"}
     address: "שדרות שאול המלך 27"
     city: תל אביב-יפו
     latitude: 32.0775956   # the geocoding pin "מוזיאון תל אביב"
@@ -7335,7 +7357,10 @@ sources:
     longitude: 35.2238491
     may_be_empty: true      # a small programme: some weeks list only online lectures
     skip_title_words: ["קורס", "סדנת כתיבה", "השתלמות"]
+    # 403 to our client from 28.11.2026 (three failed runs), 200 as Chrome; direct, as it answers Railway.
+    proxied: false
     http:
+      impersonate: chrome
       concurrency: 1
       request_delay_seconds: 1.0
 
@@ -7475,6 +7500,9 @@ sources:
     # bookings), publications and the shop. Zoom lectures are not imported. Answers direct; robots.txt allows it.
     enabled: true
     cron: "43 7,19 * * *"
+    # Direct: the shared proxy answered 502 and every run stalled ("stuck: no progress for 900 s", 24-28.11.2026);
+    # the site answers Railway in ~2.5 s.
+    proxied: false
     venue_name: יד יצחק בן-צבי
     address: "אבן גבירול 14, רחביה"
     city: ירושלים
@@ -7717,6 +7745,7 @@ sources:
     # over Israel, from the JSON API its own pages read (api-il.funzing.com/api/v2).
     # sections: the whole dated search (funz/search.json, no all=true, to total_pages: 32 pages, 316 experiences on 23.11.2026; all=true was cut at its first dateless page and missed e.g. the Florentin graffiti tour, 21 dated experiences absent in prod) = every category box (lectures, food-and-drink, tours, independent-tours, workshops, family-and-kids, wellness, outdoors, night-out, new-experiences, funzing-boutique: the API ignores a category filter, all are in this one listing), every date of each (funz/<id>/events, no day cap: was 120 days, ~2,700 dates up to May 2027 dropped); not read: online experiences (10, skipped), the ~410 dateless pages of all=true, the sitemap (the same funz pages), gift cards / blog (no events).
     enabled: true
+    skip_title_words: ["קורס"]  # multi-session courses, not events: 624 listings (3.9%) in the audit, 29.11.2026
     cron: "19 7,19 * * *"
     http:
       concurrency: 4

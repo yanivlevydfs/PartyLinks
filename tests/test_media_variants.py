@@ -444,3 +444,33 @@ def test_an_image_curl_refuses_for_its_content_encoding_is_fetched_with_a_plain_
 
     data, content_type = asyncio.run(run())
     assert data == jpeg and content_type == "image/jpeg"
+
+
+def test_an_image_the_proxy_fails_or_is_refused_is_tried_once_directly(tmp_path: Path) -> None:
+    """img.makore.app answers 403 to the shared proxy and 200 directly; the proxy itself fails some (29.11.2026)."""
+    _, _, media, _ = stored(tmp_path, picture((100, 100)))
+    jpeg = picture((120, 80))
+    media._plain_client = lambda timeout: httpx.AsyncClient(  # type: ignore[method-assign]
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, content=jpeg))
+    )
+
+    def through(answer: object) -> tuple[bytes, str]:
+        def handle(request: httpx.Request) -> httpx.Response:
+            if isinstance(answer, Exception):
+                raise answer
+            return httpx.Response(answer, request=request)  # type: ignore[arg-type]
+
+        async def run() -> tuple[bytes, str]:
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+                return await media._fetch(client, "https://img.makore.app/public/cover.jpg")
+
+        return asyncio.run(run())
+
+    assert through(403)[0] == jpeg
+    assert through(httpx.ProxyError("500 Internal Server Error"))[0] == jpeg
+    try:
+        through(404)  # gone: no second try
+    except httpx.HTTPStatusError as exc:
+        assert exc.response.status_code == 404
+    else:
+        raise AssertionError("a 404 is not retried")

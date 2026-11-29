@@ -20,6 +20,8 @@ sources are never changed to make room for a new one.
 | **WebP images** | Pass artwork URLs only. `media.py` downloads them and stores WebP copies (640 for cards, 960 for the event page). Never add a path that saves or serves another format. |
 | **Read what the page itself reads** | Use the site's own JSON API, `__NEXT_DATA__`, JSON-LD, sitemap or iCal feed before parsing HTML. Fewer requests is better: one listing call is best. |
 | **No scale limits** | Bandwidth and DB size are not limits. Scrape the whole catalogue, never cap by volume. |
+| **A 0 is not free** | Free only when the site says so (`isAccessibleForFree`, its own free flag, a tier named "חינם" / "free"); a bare 0 is `None`, a 0 tier named "10 £ ON THE DOOR" is that price at the door. A guide goes into `dedup.guide_sources`. After the first run, `scripts/audit_free_prices.py` (production, on stdin) shows `contra` 0. |
+| **Place cards are true that day** | "Open today" cards only with real hours, or for what never closes (parks, beaches); clubs only through their parties, kosher places not on Shabbat, never a party poster as a place picture. |
 | **Libraries over hand-written code** | When a library covers the job, use it and add it to `pyproject.toml`, `requirements.txt` **and** `requirements.lock`. Docker installs only the lock. |
 
 ## 1. Look at the site first
@@ -307,6 +309,8 @@ Other sessions commit to `master` at the same time:
 - [ ] `skip_title_words` set in the config block for the site's classes / courses / rentals (every source has it)
 - [ ] Every event on the map (coordinates or a geocodable address; venue coords for single-venue sites)
 - [ ] Every event has a site genre (`check_source.py` shows no `NO GENRE`)
+- [ ] No 0-as-free: a bare 0 is no price (a test for it); a guide is in `dedup.guide_sources`; after the first run `scripts/audit_free_prices.py <name>` shows `contra` 0
+- [ ] Place cards only with hours or for always-open places; no club daily cards, no Shabbat card for kosher, no party poster on a place
 - [ ] Purchase links kept, social profiles dropped; artwork URLs passed
 - [ ] `SCRAPERS`, config block on a free cron slot, `sourceNames.json`, `Stores.tsx`, `search.source_aliases`
 - [ ] `docs/sources.md` row and count; `postgres-migration.md` if the DB changed

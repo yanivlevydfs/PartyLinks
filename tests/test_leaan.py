@@ -53,3 +53,10 @@ def test_leaan_event_page_tiers() -> None:
 
 def test_leaan_sitemap_ids() -> None:
     assert leaan.sitemap_event_ids(_read("sitemap.xml"), "/events/{slug}/{event_id}") == ["7957", "7694"]
+
+
+def test_a_zero_starting_price_is_no_price() -> None:
+    """Dov Navon was ₪0 on one date, ₪129 on the other (29.11.2026): the box office sells, 0 is "no price"."""
+    raw = next(r for r in leaan.listing_events(_read("home.html")) if str(r["id"]) == "7694")
+    event = leaan.parse_event(raw | {"starting_price": "0"}, URL, TZ, NOW)
+    assert event is not None and event.min_price is None

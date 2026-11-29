@@ -325,6 +325,10 @@ def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
         raise ParseError(f"{url}: Event without name or start")
     offer = next((o for o in _list(event.get("offers")) if isinstance(o, dict)), {})
     low = to_decimal(offer.get("lowPrice") if "lowPrice" in offer else offer.get("price"))
+    # A 0 is the guide's "no price" (every one of its 6 "free" parties was paid at the seller, 29.11.2026),
+    # free entry only when the page says so.
+    if low == 0 and event.get("isAccessibleForFree") not in ("true", "True", True):
+        low = None
     high = to_decimal(offer.get("highPrice")) or low
     sold_out = str(offer.get("availability") or "").endswith("SoldOut")
     performers = [p for p in _list(event.get("performer")) if isinstance(p, dict) and clean_str(p.get("name"))]

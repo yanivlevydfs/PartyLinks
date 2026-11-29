@@ -198,3 +198,13 @@ def test_club_night_gets_site_genres() -> None:
     settings = Settings()
     enriched = Enricher(settings.enrichment, settings.timezone).enrich(e)
     assert enriched is not None and enriched.genres
+
+
+def test_a_zero_price_is_no_price_unless_the_page_says_free() -> None:
+    """Every one of the guide's 6 "free" parties was paid at the seller (29.11.2026)."""
+    html = (FIXTURES / "justloveit-fullmoon.html").read_text("utf-8").replace('"price":134.1', '"price":0')
+    e = parse_event(html, f"{SITE}/justloveit-fullmoon", TZ)
+    assert e is not None and e.min_price is None and not e.tickets
+    free = html.replace('"@type":"MusicEvent"', '"@type":"MusicEvent","isAccessibleForFree":true', 1)
+    e = parse_event(free, f"{SITE}/justloveit-fullmoon", TZ)
+    assert e is not None and e.min_price == Decimal(0)

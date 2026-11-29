@@ -38,6 +38,7 @@ from partylinks.scrapers.base import BaseScraper, SourceBlockedError, SourceSett
 from partylinks.scrapers.chillz import EVENT_TYPES, parse_page
 from partylinks.scrapers.posh import rsc_text
 
+_NAMED_PRICE = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*[£€$]|[£€$]\s*(\d+(?:[.,]\d{1,2})?)")
 _LINK = r'href="(?:https://shotgun\.live)?(/(?:[a-z]{{2}}/)?{kind}/[a-z0-9][a-z0-9-]*)"'
 _EVENT_LINK = re.compile(_LINK.format(kind="events"), re.IGNORECASE)
 _VENUE_LINK = re.compile(_LINK.format(kind="venues"), re.IGNORECASE)
@@ -168,7 +169,20 @@ def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     update: dict[str, Any] = {"source": ShotgunScraper.name, "country": abroad}
     if not event.tickets and event.min_price is None and (tiers := page_deals(page_html)):
         update |= {"tickets": tiers, "currency": tiers[0].currency}
+    tickets = update.get("tickets", event.tickets)
+    if any(t.price == 0 and _NAMED_PRICE.search(t.name) for t in tickets):
+        update["tickets"] = [door_priced(t) for t in tickets]
     return event.model_copy(update=update)
+
+
+def door_priced(tier: TicketTier) -> TicketTier:
+    """A 0 tier named with its price ("EARLY BEFORE 11:30PM 10 £ ON THE DOOR") is paid at the door, not free
+    (Afroheat London, £17 on Dice, 29.11.2026)."""
+    named = _NAMED_PRICE.search(tier.name) if tier.price == 0 else None
+    if not named:
+        return tier
+    amount = to_decimal((named.group(1) or named.group(2)).replace(",", "."))
+    return tier.model_copy(update={"price": amount, "is_free": False, "pay_at_door": True})
 
 
 def page_deals(page_html: str) -> list[TicketTier]:

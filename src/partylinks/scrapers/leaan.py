@@ -102,6 +102,8 @@ def parse_event(raw: dict[str, Any], page_url_template: str, timezone: str, now:
     if not event_id or not title:
         raise ParseError("event id/name missing")
     price = to_decimal(raw.get("starting_price"))
+    # A 0 starting price is "no price" (Dov Navon, ₪129 on its other date, 29.11.2026): the box office sells.
+    price = None if price == 0 else price
     start = from_unix(raw.get("event_start"))
     if (
         to_int(raw.get("subscription"))

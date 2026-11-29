@@ -766,7 +766,12 @@ class Enricher:
             if not text:
                 continue
             hits = [(m.start(), name) for name, p in self._cities for m in p.finditer(text.lower())]
-            if hits or (towns and (hits := self._places.find(text))):
+            if not hits and towns:
+                hits = self._places.find(text)
+            # "שדרות נורדיה" opening a part is a boulevard, not the town Sderot: Basalon's Nordia post office went
+            # to Sderot (51 events, 29.11.2026). Sderot itself ends a part or stands alone ("מתנ״ס שדרות").
+            hits = [(at, name) for at, name in hits if not _boulevard(text, at, name)]
+            if hits:
                 return max(hits)[1]
         # A venue that ends with its town ("היכל התרבות עפולה"): the town, so the event gets a forecast and
         # a city filter. Only at the end: "מגדל המים" starts with the town מגדל but is a building.
@@ -917,3 +922,10 @@ def _holiday_span(year: int, key: str) -> tuple[date, date] | None:
         return _holiday(year, key)
     except (LookupError, AttributeError, ValueError):
         return None
+
+
+def _boulevard(text: str, at: int, town: str) -> bool:
+    """The town "שדרות" (Sderot) named at the start of ``text`` with more words after it: a boulevard
+    ("שדרות נורדיה", "שדרות בן גוריון 5"), not the town."""
+    rest = text.strip()
+    return town == "שדרות" and at <= len(text) - len(text.lstrip()) and rest.startswith("שדרות ") and len(rest.split()) > 1

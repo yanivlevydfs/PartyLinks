@@ -41,3 +41,14 @@ def test_bargiyora_listing_and_products() -> None:
     bare = bargiyora.parse_event(cards[0], None, cfg, TZ)
     assert bare is not None and bare.min_price is None and not bare.tickets
     assert bargiyora.parse_event({**cards[0], "date": ""}, None, cfg, TZ) is None
+
+
+def test_a_zero_priced_product_is_no_price_unless_it_says_free() -> None:
+    """Tickets sold elsewhere: the store lists the show at ₪0 (the Kaveret tribute, ₪91-120 elsewhere, 29.11.2026)."""
+    cfg = bargiyora.BarGiyoraSettings.model_validate(Settings().sources["bargiyora"])
+    card = bargiyora.parse_listing((FIXTURES / "tickets.html").read_text(encoding="utf-8"))[0]
+    zero = {"prices": {"price": "0", "regular_price": "0"}, "description": "<p>מופע מחווה</p>"}
+    event = bargiyora.parse_event(card, zero, cfg, TZ)
+    assert event is not None and event.min_price is None and not event.tickets
+    free = bargiyora.parse_event(card, zero | {"description": "<p>הכניסה חופשית</p>"}, cfg, TZ)
+    assert free is not None and free.min_price == 0 and free.tickets[0].is_free

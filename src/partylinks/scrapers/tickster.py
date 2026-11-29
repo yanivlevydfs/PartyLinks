@@ -98,6 +98,10 @@ def parse_event_page(page_html: str, url: str, timezone: str) -> ScrapedEvent | 
     venue = None if not hall or hall == city or street else hall
     offer = node.get("offers") if isinstance(node.get("offers"), dict) else {}
     price = to_decimal(offer.get("price"))
+    # "0" is the site's "no price" (it copies Funzing's offer, "0" for a ₪330 workshop), not free entry: free
+    # only when the page says so (29.11.2026: 51 paid workshops were listed as free).
+    if price == 0 and node.get("isAccessibleForFree") not in (True, "true", "True"):
+        price = None
     buy = clean_str(offer.get("url"))
     extra: dict[str, Any] = {}
     if buy and buy.startswith(("http://", "https://")):

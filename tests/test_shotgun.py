@@ -71,7 +71,9 @@ def test_no_israeli_pages_yet_is_an_empty_run_not_a_failure() -> None:
 
 def _scraper(answer, **settings: object) -> ShotgunScraper:  # type: ignore[no-untyped-def]
     scraper = ShotgunScraper(
-        ShotgunSettings(cron="0 * * * *", site_url=SITE, country_path="/en/venues/-/israel", proxied=False, **settings),
+        ShotgunSettings.model_validate(
+            {"cron": "0 * * * *", "site_url": SITE, "country_path": "/en/venues/-/israel", "proxied": False, **settings}
+        ),
         HttpSettings(max_retries=0),
         "Asia/Jerusalem",
     )
@@ -189,3 +191,14 @@ def test_ticket_types_of_the_page_when_the_json_ld_has_no_offers() -> None:
         ("Invitations", Decimal(0), "EUR", True),
     ]
     assert page_deals("<html></html>") == []
+
+
+def test_a_zero_tier_named_with_its_price_is_paid_at_the_door() -> None:
+    """"EARLY BEFORE 11:30PM 10 £ ON THE DOOR" at 0 was listed as free (Afroheat London, 29.11.2026)."""
+    from partylinks.models import TicketTier
+    from partylinks.scrapers.shotgun import door_priced
+
+    door = door_priced(TicketTier(name="EARLY BEFORE 11:30PM 10 £ ON THE DOOR", price=Decimal(0), is_free=True))
+    assert (door.price, door.is_free, door.pay_at_door) == (Decimal(10), False, True)
+    rsvp = TicketTier(name="Free RSVP", price=Decimal(0), is_free=True)
+    assert door_priced(rsvp) is rsvp

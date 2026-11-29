@@ -126,3 +126,12 @@ def test_fill_keeps_the_guides_data_and_gives_up_on_empty_hosts() -> None:
     assert scraper.asked == ["https://cityhall.example/e/0", "https://cityhall.example/e/1"]
     off = SellerLookup(scraper, SellerLookupSettings(seller_lookup=False))  # type: ignore[arg-type]
     assert asyncio.run(off.fill(_event("https://cityhall.example/e/9"))).min_price is None
+
+
+def test_a_zero_price_on_a_seller_page_is_no_price_unless_it_says_free() -> None:
+    """Funzing's pages give "0" for every paid experience: OGO / Makore listed them as free (29.11.2026)."""
+    event = {"@type": "Event", "name": "פיסול בחוט ברזל", "startDate": "2026-11-29T10:00:00+02:00",
+             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ILS"}}  # fmt: skip
+    assert page_offer(_ld(event), "https://il.funzing.com/funz/x", TZ)[0] == []
+    tiers, _ = page_offer(_ld(event | {"isAccessibleForFree": True}), "https://seller/free", TZ)
+    assert [t.price for t in tiers] == [Decimal(0)] and tiers[0].is_free

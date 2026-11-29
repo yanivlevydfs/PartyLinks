@@ -93,14 +93,22 @@ def bookit_images(product: dict[str, Any]) -> list[str]:
 
 def page_offer(page_html: str, url: str, timezone: str) -> tuple[list[TicketTier], list[str]]:
     """Tiers and pictures of the one schema.org Event on a seller page (none for a page of many)."""
-    if sum(1 for n in jsonld_nodes(page_html) if schema_types(n) & EVENT_TYPES and n.get("name")) != 1:
+    nodes = [n for n in jsonld_nodes(page_html) if schema_types(n) & EVENT_TYPES and n.get("name")]
+    if len(nodes) != 1:
         return [], []
     found = parse_page(page_html, url, timezone)
     if found is None:
         return [], []
     og = LexborHTMLParser(page_html).css_first('meta[property="og:image"]')
     og_url = og.attributes.get("content") if og else None
-    tiers = [t.model_copy(update={"sale_start": None, "sale_end": None}) for t in found.tickets if t.price is not None]
+    # A price of 0 is free only when the page says so (isAccessibleForFree): Funzing's pages give "0" for every
+    # paid experience (a ₪330 workshop), and OGO / Makore listed it as free (29.11.2026). Otherwise: no price.
+    free = nodes[0].get("isAccessibleForFree") in (True, "true", "True")
+    tiers = [
+        t.model_copy(update={"sale_start": None, "sale_end": None})
+        for t in found.tickets
+        if t.price is not None and (t.price > 0 or free)
+    ]
     return tiers, [i for i in found.images if i != og_url]
 
 

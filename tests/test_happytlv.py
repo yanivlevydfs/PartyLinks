@@ -125,14 +125,21 @@ def test_place_hubs_are_skipped() -> None:
     )
 
 
-def test_place_without_its_own_image_takes_its_first_party_poster() -> None:
+def test_place_without_its_own_image_never_takes_a_party_poster() -> None:
     url = f"{SITE}/tel-aviv-clubs/x"
     place = '<script type="application/ld+json">{"@type": "NightClub", "name": "X", "telephone": "03"}</script>'
     others = '<img src="/img/venues/other-place.webp">'  # another place's photo: never this one's
     poster = '<img src="/img/parties/1783590637808.webp">'
     club = happytlv.parse_place(place + others + poster, url, "Asia/Jerusalem", date(2026, 10, 22), 1, "nightclubs")
-    assert club[0].images == [f"{SITE}/img/parties/1783590637808.webp"]
-    assert happytlv.parse_place(place + others, url, "Asia/Jerusalem", date(2026, 10, 22), 1, "nightclubs")[0].images == []
+    assert club[0].images == []  # a dated party's poster read as that party on the club's other days
+    og_poster = '<meta property="og:image" content="https://www.happytlv.com/img/parties/1783590637808.webp">'
+    assert (
+        happytlv.parse_place(og_poster + place, url, "Asia/Jerusalem", date(2026, 10, 22), 1, "nightclubs")[0].images
+        == []
+    )
+    assert (
+        happytlv.parse_place(place + others, url, "Asia/Jerusalem", date(2026, 10, 22), 1, "nightclubs")[0].images == []
+    )
     # A chef restaurant's menu page: its photo is the og:image alone; the site's og-home.jpg is no one's.
     own = '<meta property="og:image" content="https://www.happytlv.com/img/dining/bella-1.webp">'
     menu = happytlv.parse_place(own + place + others, url, "Asia/Jerusalem", date(2026, 10, 22), 1, "fine dining")
@@ -157,10 +164,36 @@ def test_kosher_from_the_place_faq() -> None:
     bar = page("bar.html") + _faq("האם פועה כשר?", "כן.")
     events = happytlv.parse_happy_hours(bar, BAR, "Asia/Jerusalem", date(2026, 10, 22), 7)
     assert events and all(e.source_genres == ["happy hour", "kosher"] for e in events)
-    assert "kosher" in Enricher(Settings().enrichment, "Asia/Jerusalem").enrich(events[0]).genres
+    enriched = Enricher(Settings().enrichment, "Asia/Jerusalem").enrich(events[0])
+    assert enriched is not None and "kosher" in enriched.genres
 
 
 def test_price_level() -> None:
     assert happytlv.price_level({"priceRange": "₪₪₪₪"}) == 4 and happytlv.price_level({}) is None
     events = happytlv.parse_happy_hours(page("bar.html"), BAR, "Asia/Jerusalem", date(2026, 10, 22), 7)
     assert events[0].extra["price_level"] == 2  # the bar's page: "priceRange": "₪₪"
+
+
+def test_a_club_without_hours_gets_no_daily_card() -> None:
+    url = f"{SITE}/tel-aviv-clubs/art-club"
+    club = '<script type="application/ld+json">{"@type": "NightClub", "name": "Art Club", "telephone": "03"}</script>'
+    day = date(2026, 11, 29)
+    assert happytlv.parse_place(club, url, "Asia/Jerusalem", day, 7, "nightclubs", hours_only=True) == []
+    assert (
+        len(happytlv.parse_place(club, url, "Asia/Jerusalem", day, 7, "nightclubs")) == 7
+    )  # all day, unless hours_only
+    hours = club.replace('"telephone": "03"', '"telephone": "03", "openingHoursSpecification": [{"dayOfWeek": '
+                         '"https://schema.org/Thursday", "opens": "23:00", "closes": "05:00"}]')  # fmt: skip
+    listed = happytlv.parse_place(hours, url, "Asia/Jerusalem", day, 7, "nightclubs", hours_only=True)
+    assert [e.start_at.date() for e in listed if e.start_at] == [date(2026, 12, 3)]  # its Thursday night only
+
+
+def test_a_party_priced_zero_is_no_price_unless_the_page_says_free() -> None:
+    """19 of the guide's 34 "free" parties were paid at the seller (29.11.2026)."""
+    url = f"{SITE}/tel-aviv-parties/jimmy-who-2026-10-29-30756"
+    zero = page("party.html").replace('"price":79', '"price":0')
+    party = happytlv.parse_party(zero, url, "Asia/Jerusalem")
+    assert party is not None and not party.tickets
+    free = zero.replace('"@type":"Event"', '"@type":"Event","isAccessibleForFree":true', 1)
+    party = happytlv.parse_party(free, url, "Asia/Jerusalem")
+    assert party is not None and [t.is_free for t in party.tickets] == [True]

@@ -423,3 +423,14 @@ def test_abroad_a_series_date_is_read_up_to_the_city_next_read():
         return [e async for e in scraper.scrape()]
 
     assert sorted(e.source_event_id for e in asyncio.run(run())) == ["90", "91"]
+
+
+def test_a_lone_zero_on_an_event_not_called_free_is_no_price():
+    listed = {"id": "3", "name": "Comedy", "url": "https://www.eventbrite.com/e/x-3", "start_date": "2099-01-01",
+              "timezone": "America/New_York", "primary_venue": {"name": "V", "address": {"country": "US"}}}  # fmt: skip
+    zero = {"lowPrice": "0.00", "priceCurrency": "USD"}
+    assert eventbrite.parse_event(listed, {"basicInfo": {"status": "live"}}, zero, CFG).min_price is None  # type: ignore[union-attr]
+    free = eventbrite.parse_event(listed, {"basicInfo": {"status": "live", "isFree": True}}, zero, CFG)
+    assert free is not None and free.min_price == 0
+    tiered = eventbrite.parse_event(listed, {"basicInfo": {"status": "live"}}, zero | {"highPrice": "25.00"}, CFG)
+    assert tiered is not None and tiered.min_price == 0  # a free tier under a paid one

@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, aliased
 
 from partylinks.config import Settings
 from partylinks.db import DealChangeRow, EventRow, in_person
+from partylinks.placecards import IS_PLACE
 from partylinks.popularity.models import EventViewRow
 from partylinks.saved.models import SavedEventRow
 
@@ -94,26 +95,37 @@ def rail_filters(
     sold_out = aliased(EventRow)
     sold_somewhere = select(sold_out.group_id).where(sold_out.group_id.is_not(None), sold_out.is_sold_out.is_(True))
     group = func.coalesce(EventRow.group_id, EventRow.id)
+    # A place ("open today": a café, a park) neither starts, sells out nor changes price: rows about those are
+    # events only. "Starting soon" at 02:30 was coffee carts opening at 05:30 (29.11.2026), and a new place
+    # source would fill "revealed today" with its whole catalogue on its first day.
+    event = ~IS_PLACE
     return {
         "now": filters(open_now=True),
         "starting_soon": [
             *filters(sold_out=False, date_from=now, date_to=now + timedelta(hours=s.soon_hours)),
             EventRow.time_known.is_(True),
+            event,
         ],
         **_weather_rails(cfg, now, filters, slots),
         "free_now": [
             *filters(free_entry=True, date_to=free_until),
             EventRow.group_free_entry_until.is_not(None),
             EventRow.group_free_entry_until <= free_until,
+            event,
         ],
         "popular": [*filters(**month), group.in_(_popular_groups(cfg, now))],
         "most_saved": [*filters(**month), group.in_(_saved_groups(cfg))],
-        "price_down": [*filters(**month), func.coalesce(EventRow.group_id, EventRow.id).in_(_changed_groups(cfg, now))],
-        "new_today": [*filters(**month), EventRow.first_seen_at >= now - timedelta(hours=s.new_hours)],
+        "price_down": [
+            *filters(**month),
+            func.coalesce(EventRow.group_id, EventRow.id).in_(_changed_groups(cfg, now)),
+            event,
+        ],
+        "new_today": [*filters(**month), EventRow.first_seen_at >= now - timedelta(hours=s.new_hours), event],
         # Selling out: its free tickets are gone, or another site sold out while this one still sells.
         "last_tickets": [
             *filters(sold_out=False, **month),
             or_(EventRow.free_sold_out.is_(True), EventRow.group_id.in_(sold_somewhere)),
+            event,
         ],
     }
 

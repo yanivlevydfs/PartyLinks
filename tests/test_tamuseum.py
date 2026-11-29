@@ -14,7 +14,9 @@ from partylinks.scrapers.tamuseum import (
     TaMuseumSettings,
     exhibition_events,
     listing_event,
+    opening_hours,
     page_details,
+    parse_week,
 )
 from partylinks.venues import PLACE_LISTING
 
@@ -99,7 +101,7 @@ def test_walk_steps_past_total_count_until_a_page_adds_nothing() -> None:
     assert asked == [0, 16, 32, 48]
 
 
-def test_exhibition_is_an_all_day_place_each_day_it_is_on() -> None:
+def test_exhibition_is_a_place_card_each_open_day_with_the_museums_hours() -> None:
     item = {
         "id": 4264,
         "title": "מרים קאהן: פקודת חלום",
@@ -113,18 +115,29 @@ def test_exhibition_is_an_all_day_place_each_day_it_is_on() -> None:
             {"media_rule": "", "url": "https://storage.googleapis.com/tama-static/images/l.jpg"},
         ],
     }
-    events = exhibition_events(item, SETTINGS, TZ, date(2026, 12, 11))  # opens on the 4th day of the 7
-    assert [e.start_at.date().isoformat() for e in events if e.start_at] == [
-        "2026-12-14",
-        "2026-12-15",
-        "2026-12-16",
-        "2026-12-17",
-    ]
+    week = parse_week({"monday": "10:00-18:00", "tuesday": "10:00-21:00", "friday": "10:00-14:00"})
+    events = exhibition_events(item, SETTINGS, TZ, date(2026, 12, 11), week)  # opens Monday 14.12
+    # The museum's open days only, from the opening (Monday 14, Tuesday 15; Friday 18 is past the 7 days).
+    assert [e.start_at.date().isoformat() for e in events if e.start_at] == ["2026-12-14", "2026-12-15"]
     e = events[0]
     assert str(e.url) == "https://www.tamuseum.org.il/he/exhibition/miriam-cahn-dream-command/"
-    assert e.start_at and (e.start_at.hour, e.start_at.minute) == (0, 0) and e.end_at is None
+    assert e.start_at and e.end_at and (e.start_at.hour, e.end_at.hour) == (10, 18)  # Monday's hours
     assert e.source_genres == ["תערוכה", "לכל המשפחה"] and e.extra[PLACE_LISTING] is True
     assert e.images == ["https://storage.googleapis.com/tama-static/images/l.jpg"]  # the largest size
     assert "purchase_url" not in e.extra  # one admission ticket for all: it would merge them in dedup
-    assert exhibition_events(item, SETTINGS, TZ, date(2027, 6, 1)) == []  # over
-    assert exhibition_events(item | {"end_date": "soon"}, SETTINGS, TZ, date(2026, 12, 14)) == []
+    assert exhibition_events(item, SETTINGS, TZ, date(2027, 6, 1), week) == []  # over
+    assert exhibition_events(item | {"end_date": "soon"}, SETTINGS, TZ, date(2026, 12, 14), week) == []
+    assert exhibition_events(item, SETTINGS, TZ, date(2026, 12, 14), {}) == []  # no hours known: none
+
+
+def test_visit_page_hours_closed_days_left_out() -> None:
+    page = (
+        "<html><body><h2>Opening hours — Museum</h2><p>Sunday</p><p>Closed</p><p>Monday</p><p>10:00-18:00</p>"
+        "<p>Tuesday</p><p>10:00–21:00</p><p>Wednesday</p><p>10:00–18:00</p><p>Thursday</p><p>10:00–21:00</p>"
+        "<p>Friday</p><p>10:00–14:00</p><p>Saturday</p><p>10:00–18:00</p><h2>Art Library</h2><p>Sunday</p>"
+        "<p>10:00-16:00</p></body></html>"
+    )
+    week = opening_hours(page, "Opening hours — Museum")
+    assert sorted(week) == [0, 1, 2, 3, 4, 5]  # Sunday (6) closed, not the library's Sunday below
+    assert (week[1][1].hour, week[4][1].hour) == (21, 14)
+    assert opening_hours("<html><body>nothing</body></html>", "Opening hours — Museum") == {}

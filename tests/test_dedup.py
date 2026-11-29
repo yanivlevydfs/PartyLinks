@@ -760,3 +760,20 @@ def test_url_key_pres_booking_link_is_its_order_page() -> None:
 
     booking = "https://tickets.kupat.co.il/booking/features/3122?display=list&prsntId=56872&utm_source=spotx"
     assert url_key(booking) == url_key("https://tickets.kupat.co.il/order/56872") == "tickets.kupat.co.il/order/56872"
+
+
+def test_a_guides_free_is_not_the_price_while_a_seller_sells_it(tmp_path: Path) -> None:
+    """OGO listed a Mitchell College lecture as free; the city's box office sells it at ₪125 (29.11.2026)."""
+    free = [TicketTier(name="Ticket", price=Decimal(0), is_free=True)]
+    settings, groups = grouped(tmp_path, [
+        listing("smarticket", "a", "MITCHELL COLLEGE: PRETTY WOMAN", tickets=[TicketTier(name="Entry", price=Decimal(125))]),
+        listing("ogo", "b", "MITCHELL COLLEGE: PRETTY WOMAN", tickets=free),
+        listing("ogo", "c", "OPEN AIR CONCERT IN THE PARK", start=START + timedelta(days=1), tickets=free),
+    ])  # fmt: skip
+    assert groups["smarticket:a"][0] == groups["ogo:b"][0]
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        lecture = client.get("/events/smarticket:a").json()
+        assert (lecture["group_min_price"], lecture["group_has_free_entry"], lecture["group_entry_type"]) == (
+            125.0, False, "paid",
+        )  # fmt: skip
+        assert client.get("/events/ogo:c").json()["group_has_free_entry"] is True  # no seller: the guide's word stands

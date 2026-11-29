@@ -166,7 +166,11 @@ def _clock(value: Any) -> time | None:
 
 
 def _image(media: Any) -> str | None:
-    return clean_str(media.get("url")) if isinstance(media, dict) else None
+    """A picture's URL; None for a video (the site's "preview" is sometimes an .mp4 highlight, 29.11.2026)."""
+    if not isinstance(media, dict) or str(media.get("mime") or "").startswith("video/"):
+        return None
+    url = clean_str(media.get("url"))
+    return None if url and url.lower().rsplit("?", 1)[0].endswith((".mp4", ".mov", ".webm", ".m4v")) else url
 
 
 def parse_event(event: dict[str, Any], card: Card, s: ITravelJerusalemSettings, timezone: str) -> list[ScrapedEvent]:

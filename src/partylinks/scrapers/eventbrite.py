@@ -700,6 +700,10 @@ def parse_event(
     low, high = to_decimal(offers.get("lowPrice") or offers.get("price")), to_decimal(offers.get("highPrice"))
     if low is None and info.get("isFree"):
         low = Decimal(0)
+    # A lone 0 (no paid tier above it) on an event Eventbrite does not call free is its "no price": 50 such
+    # events were paid on another site (29.11.2026). A 0 under a paid high price is a free tier: kept.
+    if low == 0 and not info.get("isFree") and not high:
+        low = None
     sale = clean_str((context.get("salesStatus") or {}).get("salesStatus")) or ""
     sold_out = sale == "sold_out" or "soldout" in str(offers.get("availability", "")).lower()
     artists, profiles = lineup(context, EventbriteScraper.name)

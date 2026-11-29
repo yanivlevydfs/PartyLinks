@@ -21,7 +21,7 @@ JSONLD = """<script type="application/ld+json">{"@context": "https://schema.org"
 
 def test_coing_price_row() -> None:
     tiers = seller_tiers(COING_ROW.format('190 ש"ח(תושב 165 ש"ח)'))
-    assert sorted(t.price for t in tiers) == [Decimal(165), Decimal(190)]
+    assert sorted(t.price for t in tiers if t.price is not None) == [Decimal(165), Decimal(190)]
     free = seller_tiers(COING_ROW.format("ללא עלות, בהרשמה מראש"))
     assert [(t.price, t.is_free) for t in free] == [(Decimal(0), True)]
 
@@ -62,3 +62,13 @@ def test_jsonld_of_the_page_event_only() -> None:
     # A listing page ("/shows") whose one JSON-LD event is some other show: not this event's price.
     one = f'<script type="application/ld+json">{other}</script>'
     assert seller_tiers(one, "https://www.comedyquiz.net/shows") == []
+
+
+def test_a_zero_offer_is_free_only_when_the_page_or_tier_says_so() -> None:
+    """A Tickchak page gave "0" for both tiers of a ₪109-129 show (Glatticket, 29.11.2026)."""
+    zero = JSONLD.replace('"4390.00"', '"0"').replace('"2195.00"', '"0"')
+    assert seller_tiers(zero) == []
+    named = zero.replace('"יחיד"', '"כניסה חופשית"')
+    assert [(t.name, t.is_free) for t in seller_tiers(named)] == [("כניסה חופשית", True)]
+    said = zero.replace('"name": "נופש",', '"name": "נופש", "isAccessibleForFree": true,')
+    assert len(seller_tiers(said)) == 2

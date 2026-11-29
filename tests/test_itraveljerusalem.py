@@ -77,3 +77,12 @@ def test_english_page_url_has_no_prefix() -> None:
     event = _events()["hanukkah-of-journeys"]
     (first, *_) = parse_event(event, Card(id=299084, slug="hanukkah-of-journeys", locale="en"), SETTINGS, TZ)
     assert first.url.unicode_string() == "https://www.itraveljerusalem.com/event/hanukkah-of-journeys"
+
+
+def test_a_video_is_not_a_picture() -> None:
+    """The site's "preview" is sometimes an .mp4 highlight: it was stored as artwork and failed (29.11.2026)."""
+    from partylinks.scrapers.itraveljerusalem import _image
+
+    assert _image({"url": "https://assets.itraveljerusalem.com/HIGHLIGHT_HE_f896d8ccbe.mp4"}) is None
+    assert _image({"url": "https://assets.itraveljerusalem.com/clip", "mime": "video/mp4"}) is None
+    assert _image({"url": "https://assets.itraveljerusalem.com/tower.jpg"}) == "https://assets.itraveljerusalem.com/tower.jpg"

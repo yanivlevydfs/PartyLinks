@@ -22,6 +22,7 @@ from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import clean_str, html_to_text, to_decimal, zone
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 
+_FREE = re.compile(r"חינם|כניסה חופשית|ללא תשלום|free entry", re.IGNORECASE)
 _DATE = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})")
 _TIME = re.compile(r"(\d{1,2}):(\d{2})")
 _IMAGE = re.compile(r"url\(([^)]+)\)")
@@ -134,6 +135,11 @@ def parse_event(
     product = product or {}
     prices = product.get("prices") or {}
     price = to_decimal(prices.get("price"))
+    # A ₪0 product is a show whose tickets are sold elsewhere (Eventer, Culture Universe), not free entry: the
+    # Kaveret tribute was "free" here at ₪91-120 elsewhere (29.11.2026). Free only when its text says so.
+    text = f"{card['title']} {html_to_text(product.get('description')) or ''}"
+    if price == 0 and not _FREE.search(text):
+        price = None
     images = [card["image"], *((i or {}).get("src") for i in product.get("images") or [])]
     return ScrapedEvent(
         source=BarGiyoraScraper.name,

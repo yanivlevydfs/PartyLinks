@@ -574,3 +574,12 @@ def test_public_tenders_are_not_events() -> None:
     # Ashdod's municipal company sells tender documents through OGO / Smarticket (Nov 2026).
     assert ENRICHER.enrich(make(title="מכרז פומבי מס' 10/2026")) is None
     assert ENRICHER.enrich(make(title="כנס תורת המכרזים")) is not None
+
+
+def test_a_sderot_boulevard_is_a_street_not_the_town() -> None:
+    """Basalon's "דואר נורדיה, שדרות נורדיה, נורדיה" (moshav Nordia) was filed under Sderot (29.11.2026)."""
+    city = ENRICHER.canonical_city
+    assert city(None, "דואר נורדיה, שדרות נורדיה, נורדיה", None) != "שדרות"
+    assert city(None, "שדרות רוטשילד 12, תל אביב", None) == "תל אביב"
+    assert city(None, "שדרות בן גוריון 5, שדרות", None) == "שדרות"  # the town ends the address
+    assert city(None, 'מתנ"ס שדרות', None) == city("שדרות", None, None) == "שדרות"

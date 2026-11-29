@@ -548,6 +548,9 @@ class DedupSettings(BaseModel):
     # Venues' own box offices: one session of a show there on a date sets the hour other sites' copies of
     # it (same venue, same name) group by - a guide's "14:00" for the venue's 20:30 is a typo, not a matinee.
     box_office_sources: list[str] = Field(default_factory=list)
+    # Guides (sites that list other sites' events): their "free" does not make an event free while a seller in
+    # the same group sells it (OGO's "free" Mitchell College lecture, ₪125 at the city's own box office).
+    guide_sources: list[str] = Field(default_factory=list)
     kinds: dict[str, list[str]] = Field(default_factory=dict)
 
 

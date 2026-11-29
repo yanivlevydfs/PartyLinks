@@ -69,3 +69,18 @@ def test_weather_row_follows_tonights_forecast() -> None:
     assert "outside" in rows(24, 0.0)
     assert not {"rainy", "outside"} & rows(10, 0.0)  # dry but cold: neither
     assert not {"rainy", "outside"} & set(rail_filters(cfg, now, lambda **kw: [], []))  # no forecast cached
+
+
+def test_places_stay_out_of_the_rows_about_events(tmp_path: Path) -> None:
+    """At 02:30 "starting soon" held coffee carts opening at 05:30 (29.11.2026): a place does not start."""
+    settings = settings_for(tmp_path)
+    now = datetime.now(UTC).replace(microsecond=0)
+    cart = {"extra": {"happy_hour": True}, "source_genres": ["coffee carts"], "tickets": []}
+    seed(settings, [
+        event("party", now + timedelta(hours=1), title="Party soon"),
+        event("cart", now + timedelta(hours=1), title="Coffee cart", end_at=now + timedelta(hours=10), **cart),
+    ])  # fmt: skip
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        rails = {k: {e["title"] for e in v} for k, v in client.get("/events/rails").json()["rails"].items()}
+    assert rails["starting_soon"] == {"Party soon"}
+    assert "Coffee cart" not in rails.get("new_today", set())

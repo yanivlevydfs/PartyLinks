@@ -14,10 +14,12 @@ office's robots.txt disallows everything, so it is linked, never read. One venue
 
 Exhibitions: ``/api/v2/he/exhibitions/filter/`` (one request, every current and coming exhibition, ~12:
 title, page, start / end date, ``for_children`` "family", artwork sizes). An exhibition has no hours of
-its own (the museum's): like a place it is one all-day listing (midnight, no end) per day it is on over
-the next ``exhibition_days`` days, flagged as a place listing (one card per exhibition page, see
-partylinks.placecards), under the "תערוכה" category. No purchase link: every exhibition is the same
-admission ticket, and a shared link would merge them in dedup.
+its own: the museum's, read from the visit page's "Opening hours — Museum" table (``visit_path``, one
+request; ``opening_hours`` when it cannot be read). Like a place it is one listing per day the museum is
+open and the exhibition is on, over the next ``exhibition_days`` days, from opening to closing time (none
+on Sundays, when the museum is closed: "open today" on a closed day was wrong, 29.11.2026), flagged as a
+place listing (one card per exhibition page, see partylinks.placecards), under the "תערוכה" category. No
+purchase link: every exhibition is the same admission ticket, and a shared link would merge them in dedup.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ import re
 from collections.abc import AsyncIterator
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from itertools import pairwise
 from typing import Any
 
 from pydantic import Field
@@ -41,6 +44,8 @@ from partylinks.venues import PLACE_LISTING
 _TICKETS = re.compile(r"https://tickets\.tamuseum\.org\.il/show/(\d+)")
 _SHEKELS = re.compile(r"₪\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*₪")
 _PRICE_ROW = "מחיר"
+_WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]  # date.weekday() order
+_HOURS = re.compile(r"(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})")
 EXHIBITION = "תערוכה"  # the events' own category word for exhibitions (enrichment.genres.exhibitions)
 FAMILY = "לכל המשפחה"  # an exhibition for children (enrichment.genres.kids)
 
@@ -55,6 +60,11 @@ class TaMuseumSettings(SourceSettings):
     exhibitions_path: str = "/api/v2/he/exhibitions/filter/"
     # An exhibition becomes one all-day listing per day it is on, this many days ahead (today included).
     exhibition_days: int = Field(7, ge=1, le=31)
+    visit_path: str = "/en/visit/"
+    hours_heading: str = "Opening hours — Museum"
+    # The museum's week (English weekday -> "HH:MM-HH:MM", a day left out is closed) when the visit page
+    # cannot be read.
+    opening_hours: dict[str, str] = Field(default_factory=dict)
     venue_name: str
     address: str
     city: str
@@ -99,13 +109,17 @@ class TaMuseumScraper(BaseScraper[TaMuseumSettings]):
             yield event
 
         shows = await self.optional("exhibitions", self.get_json(s.site_url + s.exhibitions_path, expect=dict))
+        visit = await self.optional("opening hours", self.get_text(s.site_url + s.visit_path))
+        week = opening_hours(visit or "", s.hours_heading) or parse_week(s.opening_hours)
+        if not week:
+            self.log.warning("no opening hours (visit page nor config): exhibitions not listed")
         today = datetime.now(zone(self.timezone)).date()
         seen_ids: set[str] = set()
         for item in (shows or {}).get("items") or []:
             if not isinstance(item, dict) or str(item.get("id")) in seen_ids:
                 continue
             seen_ids.add(str(item.get("id")))
-            for exhibition in exhibition_events(item, s, self.timezone, today):
+            for exhibition in exhibition_events(item, s, self.timezone, today, week):
                 if is_current(exhibition.start_at, exhibition.end_at, RetentionSettings(), self.timezone):
                     yield exhibition
 
@@ -141,8 +155,43 @@ def _largest_image(value: Any) -> list[str]:
     return [u for u in urls[-1:] if u.startswith("http")]
 
 
-def exhibition_events(item: dict[str, Any], s: TaMuseumSettings, timezone: str, today: date) -> list[ScrapedEvent]:
-    """One all-day listing per day the exhibition is on, ``exhibition_days`` days from ``today``."""
+Week = dict[int, tuple[time, time]]  # date.weekday() -> (opens, closes); a missing day is closed
+
+
+def parse_week(hours: dict[str, str]) -> Week:
+    """{"monday": "10:00-18:00", ...} -> Week (bad or missing days are closed)."""
+    week: Week = {}
+    for name, span in hours.items():
+        m = _HOURS.search(span or "")
+        if m and name.lower() in _WEEKDAYS:
+            week[_WEEKDAYS.index(name.lower())] = (time(int(m[1]) % 24, int(m[2])), time(int(m[3]) % 24, int(m[4])))
+    return week
+
+
+def opening_hours(page_html: str, heading: str) -> Week:
+    """The visit page's table under ``heading``: "Sunday / Closed / Monday / 10:00-18:00 ..." (the first
+    seven weekdays after it); {} when the page has no such table."""
+    body = LexborHTMLParser(page_html).body if page_html else None
+    text = body.text(separator="\n") if body else ""
+    at = text.find(heading)
+    if at < 0:
+        return {}
+    lines = [line.strip() for line in text[at + len(heading) :].splitlines() if line.strip()]
+    found: dict[str, str] = {}
+    for name, value in pairwise(lines):
+        day = name.lower()
+        if day in _WEEKDAYS and day not in found:
+            found[day] = value
+        if len(found) == 7:
+            break
+    return parse_week(found) if len(found) == 7 else {}
+
+
+def exhibition_events(
+    item: dict[str, Any], s: TaMuseumSettings, timezone: str, today: date, week: Week
+) -> list[ScrapedEvent]:
+    """One listing per day the exhibition is on and the museum open (its hours), ``exhibition_days`` days
+    from ``today``."""
     title, path = clean_str(html_to_text(item.get("title") or "")), clean_str(item.get("url"))
     try:
         opens = date.fromisoformat(str(item.get("start_date") or ""))
@@ -162,7 +211,8 @@ def exhibition_events(item: dict[str, Any], s: TaMuseumSettings, timezone: str, 
             url=s.site_url + path,
             title=title,
             description=subtitle,
-            start_at=datetime.combine(day, time(), tz),
+            start_at=datetime.combine(day, week[day.weekday()][0], tz),
+            end_at=datetime.combine(day, week[day.weekday()][1], tz),
             venue_name=s.venue_name,
             address=s.address,
             city=s.city,
@@ -174,7 +224,7 @@ def exhibition_events(item: dict[str, Any], s: TaMuseumSettings, timezone: str, 
             extra={PLACE_LISTING: True, "until": closes.isoformat()},
         )
         for day in days
-        if opens <= day <= closes
+        if opens <= day <= closes and day.weekday() in week
     ]
 
 

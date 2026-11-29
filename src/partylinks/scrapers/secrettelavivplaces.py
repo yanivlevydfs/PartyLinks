@@ -12,9 +12,10 @@ here the same way, one request per entity (8 a run):
 - ``HappyHour`` (~160, /HappyHoursHome): a restaurant's weekly deal: days (0 = Sunday), start and end
   ("end_time_type: close" with the closing hour as ``end_time``), the deal text.
 - ``Place`` (~300, /place/<slug>): landmarks by ``place_category``. Only the categories in
-  ``place_categories`` are outings (museums, galleries, beaches, parks...); hospitals, schools,
-  stations, government offices, places of worship, theatres and cinemas (their shows come from the
-  box offices) are not read.
+  ``place_categories`` are read: outings open every day (parks, beaches, the port, historic sites,
+  squares). With no hours on the site, "open today" is not true of a museum, gallery, market or
+  amusement park (closed some days); hospitals, schools, stations, offices, places of worship,
+  theatres and cinemas are no outing.
 - ``Location`` (every branch of a restaurant / place: address in Hebrew, coordinates, city and
   neighbourhood ids), ``Cities`` and ``Neighborhoods`` (their Hebrew names), ``Categories`` (category
   id -> name).
@@ -64,11 +65,16 @@ class SecretTelAvivPlacesSettings(SourceSettings):
     # ahead (today included).
     happy_hour_days: int = Field(7, ge=1, le=31)
     place_days: int = Field(7, ge=1, le=31)
+    # A kosher place is closed on Shabbat: no "open today" card that day (date.weekday(): 5 = Saturday).
+    shabbat_weekday: int = Field(5, ge=0, le=6)
     # Place categories (English name) that are outings -> the genre word they are declared under; the
     # others (hospitals, schools, stations...) are skipped.
     place_categories: dict[str, str] = Field(default_factory=dict)
-    # Bar kinds (English name) that are also another genre: a club is a nightclub.
+    # Bar kinds (English name) that are also another genre.
     bar_genres: dict[str, str] = Field(default_factory=dict)
+    # Bar kinds open on their event nights only (a club): no daily all-day card, the site has no hours; their
+    # parties come as events. A row that is also a restaurant keeps its card, as a restaurant.
+    event_night_kinds: list[str] = Field(default_factory=list)
     # Links that are a profile, not the place's website.
     social_hosts: list[str] = Field(
         default_factory=lambda: ["instagram.com", "facebook.com", "fb.me", "linktr.ee", "wa.me", "t.me", "tiktok.com"]
@@ -217,6 +223,8 @@ def _all_day(today: date, days: int, timezone: str) -> list[datetime]:
 def restaurant_genres(row: dict[str, Any], lookups: Lookups, s: SecretTelAvivPlacesSettings) -> list[str]:
     """The genre words a restaurant / bar is declared under (no cuisine names: "Israeli", "Russian" are genres)."""
     bar = _category(row.get("bar_category"), lookups)
+    if clean_str(bar.get("category_name_english")) in s.event_night_kinds:
+        bar = {}  # a restaurant-club: listed as the restaurant (its club nights come as events)
     words = [RESTAURANTS] if row.get("restaurant_category") or not bar else []
     if bar:
         words.append(BARS)
@@ -261,6 +269,9 @@ def parse_restaurant(
     branches = lookups.locations.get(row.get("id") or "") or []
     if not slug or not name or not branches:
         return []
+    bar_kind = clean_str(_category(row.get("bar_category"), lookups).get("category_name_english"))
+    if bar_kind in s.event_night_kinds and not row.get("restaurant_category"):
+        return []  # a club is not open every day: "open today" every night was false (29.11.2026)
     genres = restaurant_genres(row, lookups, s)
     url = s.site_url + s.restaurant_path.format(slug=slug)
     extra = _restaurant_extra(row, lookups, s)
@@ -283,6 +294,7 @@ def parse_restaurant(
         )
         for n, loc in enumerate(branches)
         for start in _all_day(today, s.place_days, timezone)
+        if not (row.get("kosher") and start.weekday() == s.shabbat_weekday)
     ]
 
 

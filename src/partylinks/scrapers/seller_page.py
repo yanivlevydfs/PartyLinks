@@ -26,6 +26,7 @@ from partylinks.scrapers.text_prices import text_tickets
 if TYPE_CHECKING:
     from partylinks.scrapers.base import BaseScraper
 
+_FREE_TIER = re.compile(r"חינם|חופשי|ללא עלות|ללא תשלום|free", re.IGNORECASE)
 _GONE = ("soldout", "outofstock", "discontinued")
 log = logging.getLogger(__name__)
 
@@ -70,9 +71,12 @@ def jsonld_tiers(page_html: str, url: str | None = None) -> list[TicketTier]:
     """One tier per JSON-LD offer of the page's event that states a price."""
     tiers = []
     event = _page_event(page_html, url)
+    said_free = bool(event) and event.get("isAccessibleForFree") in (True, "true", "True")
     for offer in _offers(event.get("offers")) if event else []:
         price = to_decimal(offer.get("price") if offer.get("price") is not None else offer.get("lowPrice"))
-        if price is None:
+        # A 0 is free only when the page or the tier says so: a Tickchak page gave "0" for both tiers of a
+        # ₪109-129 show (Glatticket, 29.11.2026).
+        if price is None or (price == 0 and not said_free and not _FREE_TIER.search(offer.get("name") or "")):
             continue
         availability = str(offer.get("availability") or "").rsplit("/", 1)[-1].replace("_", "").lower()
         tiers.append(

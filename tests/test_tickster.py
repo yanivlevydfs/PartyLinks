@@ -84,3 +84,15 @@ def test_run_reads_the_sitemap_then_each_page() -> None:
     assert not scraper.failures
     starts = [e.start_at.timestamp() for e in events if e.start_at]
     assert starts == sorted(starts)
+
+
+def test_a_zero_price_is_no_price_unless_the_page_says_free() -> None:
+    """Tickster copies Funzing's offer, "0" for a paid workshop: not free entry (29.11.2026)."""
+    zero = FUNZING.replace('"price":"300"', '"price":"0"', 1)
+    assert zero != FUNZING
+    event = parse_event_page(zero, "https://www.tickster.co.il/events/y", TZ)
+    assert event is not None and event.min_price is None and not event.tickets
+    free = zero.replace('"@type":"Event"', '"@type":"Event","isAccessibleForFree":true', 1)
+    assert free != zero
+    event = parse_event_page(free, "https://www.tickster.co.il/events/y", TZ)
+    assert event is not None and event.min_price == Decimal(0)

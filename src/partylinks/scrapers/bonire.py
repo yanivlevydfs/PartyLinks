@@ -42,6 +42,8 @@ from partylinks.parsing import clean_str, jsonld_nodes, parse_iso, schema_types,
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 
+# A site's own card, not the event's artwork: OGO's afisha-og.jpg, logos as SVG (29.11.2026).
+_NOT_ARTWORK = re.compile(r"\.svg(?:\?|$)|/(?:afisha-og|og-default|og-image|default-og)[^/]*$", re.IGNORECASE)
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _EVENT_LINK = re.compile(r"/event/[a-z0-9-]*?(" + _UUID + r")")
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
@@ -250,7 +252,11 @@ def grid_events(
     artists = [
         n for n in (_he(a.get("nameI18n"), a.get("name")) for a in row.get("artists") or [] if isinstance(a, dict)) if n
     ]
-    images = [urljoin(s.site_url, p) for p in row.get("imageUrls") or [] if isinstance(p, str) and "_thumb" not in p]
+    images = [
+        url
+        for p in row.get("imageUrls") or []
+        if isinstance(p, str) and "_thumb" not in p and not _NOT_ARTWORK.search(url := urljoin(s.site_url, p))
+    ]
     route = row.get("showRoute") if isinstance(row.get("showRoute"), dict) else None
     show_url = (
         s.site_url + s.show_page_path.format(slug=route["slug"], public_id=route["publicId"])
@@ -272,6 +278,10 @@ def grid_events(
         url = show_url or event_urls.get(occ_id) or s.site_url + s.event_page_path.format(id=occ_id)
         low, high = _price(merged.get("priceMinAmount")), _price(merged.get("priceMaxAmount"))
         free = bool(merged.get("priceIsFree"))
+        # 0 without priceIsFree is the guide's "no price", not free entry: 96 of its "free" dates were paid
+        # on the seller's own site (29.11.2026).
+        low = None if low == 0 and not free else low
+        high = None if high == 0 and not free else high
         seller = clean_str(merged.get("ticketUrl")) or clean_str(merged.get("sourcePostUrl"))
         out.append(
             ScrapedEvent(
@@ -352,11 +362,15 @@ def page_events(html: str, page_url: str, s: BonireSettings, timezone: str) -> l
         for o in offers:
             spec = o.get("priceSpecification") if isinstance(o.get("priceSpecification"), dict) else {}
             prices += [p for p in (_price(spec.get("minPrice")), _price(spec.get("maxPrice"))) if p is not None]
+        if node.get("isAccessibleForFree") not in ("true", "True", True):
+            prices = [p for p in prices if p > 0]  # a 0 is the guide's "no price" unless it says free
         prices.sort()
         seller = next((clean_str(o.get("url")) for o in offers if clean_str(o.get("url"))), None)
         images = node.get("image")
         images = [
-            i for i in (images if isinstance(images, list) else [images]) if isinstance(i, str) and i.startswith("http")
+            i
+            for i in (images if isinstance(images, list) else [images])
+            if isinstance(i, str) and i.startswith("http") and not _NOT_ARTWORK.search(i)
         ]
         performers = node.get("performer")
         performers = performers if isinstance(performers, list) else [performers]
