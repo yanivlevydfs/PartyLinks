@@ -376,6 +376,7 @@ export function Card({ e }: { e: EventSummary }) {
           {e.place && e.end_at && e.time_known !== false && `–${when(e, t, { hour: "2-digit", minute: "2-digit" }, e.end_at)}`}</p>
         {/* A Zoom talk is not "on" anywhere to go: it is streaming. */}
         {isOn(e) && <p className="meta now">{e.place ? t.now : e.genres?.includes("online") ? t.onlineNow : t.happeningNow}</p>}
+        {e.released && <p className="meta released">{t.inCinemasSince(new Date(e.released + "T12:00:00Z").toLocaleDateString(t.locale, { timeZone: TZ, day: "numeric", month: "numeric" }))}</p>}
         {e.deal && <p className="meta deal" dir="auto">🥂 {e.deal}</p>}
         {e.place && !!e.price_level && <p className="meta">{"₪".repeat(e.price_level)}</p>}
         {e.place && <PlaceLine e={e} />}

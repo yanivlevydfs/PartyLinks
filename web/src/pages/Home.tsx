@@ -255,7 +255,8 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
     // a place without hours ("open today" from 00:00) at the day's end.
     const over = (e: EventSummary) => (e.end_at ? Date.parse(e.end_at) : Date.parse(e.start_at!) + (e.place ? 24 : 3) * 3600_000);
     const list = (pool ?? []).filter((e) => !e.start_at || over(e) > now);
-    for (let i = list.length - 1; i > 0; i--) {
+    // The new-films row keeps the server's order, the newest release first (home_rails.films); the others shuffle.
+    if (!list.some((e) => e.released)) for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }

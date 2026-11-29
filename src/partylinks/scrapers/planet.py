@@ -23,6 +23,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
+from partylinks.films import RELEASED, release_day
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import ParseError, clean_str, parse_iso, to_float, to_int, zone
 from partylinks.scrapers.base import BaseScraper, SourceSettings
@@ -209,6 +210,7 @@ def parse_film_day(
             "formats": formats,
             "languages": languages,
             "release_year": film.get("releaseYear"),
+            RELEASED: release_day(film.get("releaseDate")),  # opening day in Israel
             "trailer_url": film.get("videoLink"),
         },
     )

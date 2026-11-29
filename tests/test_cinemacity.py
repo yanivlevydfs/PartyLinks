@@ -36,6 +36,7 @@ def test_one_event_per_movie_branch_day_within_days_ahead() -> None:
     assert e.description is not None and e.description.endswith("הקרנות: 11:50, 14:25, 17:00, 19:00, 21:30, 00:00")
     assert (e.venue_name, e.address, e.city) == ("סינמה סיטי חדרה", 'צה"ל 35', "חדרה")
     assert e.source_genres == ["קולנוע"] and e.extra["movie_genres"]
+    assert e.extra["released"] == "2026-10-22"  # dateStarted: its release in Israel (the new-films home row)
     assert str(e.url) == "https://www.cinema-city.co.il/movie/6462"
     assert e.image_url and e.image_url.startswith("https://cdn.presglobal.pro/")
 

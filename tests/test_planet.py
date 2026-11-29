@@ -23,6 +23,7 @@ def test_screenings_grouped_per_film_and_business_day() -> None:
     assert loves.extra["showtimes"][-1] == "2026-10-23T00:00:00+03:00"
     assert loves.description == "הקרנות: 14:30, 17:00, 19:30, 22:05, 00:00"
     assert loves.min_age == 12 and loves.extra["movie_genres"] == ["drama", "israeli"]
+    assert loves.extra["released"] == "2026-10-15"  # releaseDate: its release in Israel (the new-films home row)
     assert str(loves.url) == "https://www.planetcinema.co.il/films/our-loves/8590s2r"
 
 

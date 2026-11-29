@@ -553,6 +553,7 @@ select option { background: var(--panel-solid); color: var(--text); }
   .trending .meta { font-size: 14px; }
   .trending .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .trending .meta:nth-of-type(n + 2), .trending .tags .tag { display: none; }
+  .trending .meta.released { display: block; } /* a new film's release date: the new-films row's point */
   .trending .tag { font-size: 13px; }
   .trending .date-badge b { font-size: 20px; }
   .trending .date-badge span, .trending .date-badge span.wx { font-size: 12px; }

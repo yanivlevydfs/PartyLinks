@@ -36,6 +36,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from partylinks.films import RELEASED, release_day
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import ParseError, clean_str, html_to_text, parse_iso, to_int, zone
 from partylinks.scrapers.base import BaseScraper, SourceSettings
@@ -156,6 +157,7 @@ def parse_movie_day(
             {"start": t.isoformat(), "id": r.get("id"), "hall_type": r.get("venueTypeId")} for t, r in shows
         ],
         "trailer": clean_str(feature.get("trailer")),
+        RELEASED: None if live else release_day(feature.get("dateStarted")),  # opening day in Israel
     }
     return ScrapedEvent(
         source=CinemaCityScraper.name,

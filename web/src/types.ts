@@ -70,6 +70,8 @@ export interface EventSummary {
   was_price?: number | null;
   pinned?: boolean; // pinned by the owner to the home rows: shown first (partylinks.home_pins)
   is_sponsored?: boolean; // paid right now (events.is_sponsored): pinned or a sponsored placement
+  /** A film's release date in Israel, "2026-11-26": on the new-films home row only (home_rails.films). */
+  released?: string | null;
   /** A weekly line (partylinks.lines): its weekday, "thursday". */
   weekly?: string | null;
   /** Free entry until then (any listing of the event). */

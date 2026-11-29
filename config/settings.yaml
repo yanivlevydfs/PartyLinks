@@ -207,6 +207,13 @@ home_rails:
       places: true
       sort: latest
       exclude: [volunteering, work_spaces]
+    # New in cinemas (the owner's ask, 30.11.2026): films released in Israel in the last 4 weeks (Seret's "new in
+    # cinemas" weeks 1-4), one card per film, the newest release first (home_rails.films). Films only: the one row
+    # exclude_genres leaves its cinema; what cinema halls also host (live shows, talks, operas, matches) is out.
+    - key: new_films
+      new_films: 28
+      exclude: [theatre, live_show, stand_up, lectures, classical_opera, festival, sport, conference, workshops,
+                online, circus_magic, drag_cabaret, karaoke, quiz_games]
     - {key: weekend, weekend: true, days: 7}
     - {key: parties_weekend, weekend: true, days: 7, genre: [g_parties], exclude: [kids, lectures, workshops, conference]}
     - {key: live_weekend, weekend: true, days: 7, genre: [live_show]}

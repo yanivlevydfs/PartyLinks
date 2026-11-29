@@ -49,10 +49,14 @@ class HomeRail(BaseModel):
     min_reviews: int | None = Field(None, ge=1)  # a place's Google reviews, at least
     min_price_level: int | None = Field(None, ge=1, le=4)  # a place's ₪ to ₪₪₪₪ as 1-4
     max_price_level: int | None = Field(None, ge=1, le=4)
+    # New films (home_rails.films): films released in Israel in the last this many days, one card per film, the
+    # newest release first. Cinema only (`genre` is ignored; `exclude` still applies), and the one row
+    # exclude_genres does not empty.
+    new_films: int | None = Field(None, ge=1, le=120)
 
     def cache_tag(self, today: date) -> str:
         """Its settings, and the day for a row whose dates move with it: either changing rebuilds it at once."""
-        daily = self.today or self.weekend or self.holiday or self.month
+        daily = self.today or self.weekend or self.holiday or self.month or self.new_films
         return self.model_dump_json() + (today.isoformat() if daily else "")
 
     def window(self, today: date, seasons: Mapping[str, HolidaySeason] | None = None) -> tuple[date, date] | None:

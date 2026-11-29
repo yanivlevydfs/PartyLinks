@@ -76,7 +76,7 @@ from partylinks.event_text.group import group_description
 from partylinks.holiday_pages import core as holiday_pages
 from partylinks.holiday_pages.routes import HolidayOut
 from partylinks.home_pins import rails as home_pins
-from partylinks.home_rails import RowCache
+from partylinks.home_rails import RowCache, films
 from partylinks.home_rails import log_once as broken_home_rail
 from partylinks.home_rails.config import HomeRail
 from partylinks.lines.weekly import weekly as lines_weekly
@@ -269,6 +269,7 @@ class EventSummaryOut(_Out):
     hood: str | None = None  # its neighbourhood, "הצפון הישן"
     bookable: bool = False  # matched to an Ontopo venue (partylinks.placeinfo)
     was_price: float | None = None  # the price before a recent drop (partylinks.smartrails)
+    released: date | None = None  # a film's release date in Israel, on the new-films home row only (home_rails.films)
     pinned: bool = False  # pinned by the owner to the home rows: shown first (partylinks.home_pins)
     is_sponsored: bool = (
         False  # paid right now: pinned or a sponsored placement (events.is_sponsored, partylinks.ads.paid)
@@ -1609,7 +1610,8 @@ def _home_row_filters(
     night_end = next((s.end_hour for s in cfg.enrichment.time_slots if s.name == "night"), 6)
     day = now.date() - timedelta(days=1) if spec.sort == "latest" and now.hour < night_end else now.date()
     filters = filters_of(
-        date_to=now + timedelta(days=366 if window else spec.days), genre=spec.genre or None,
+        date_to=now + timedelta(days=366 if window else spec.days),
+        genre=["cinema"] if spec.new_films else spec.genre or None,  # the new-films row: films only
         time_slot=spec.time_slot or None, free_entry=spec.free_entry or None,
         on_date=day if spec.today else None, weekend=spec.weekend or None,
         abroad=spec.abroad or None, discount=spec.discount or None, max_price=spec.max_price,
@@ -1637,6 +1639,8 @@ def _home_row_filters(
         filters.append(placecards.PRICE_LEVEL <= spec.max_price_level)
     if spec.exclude:
         filters.append(not_(_json_contains(EventRow.genres, cfg.enrichment.expand_genres(spec.exclude))))
+    if spec.new_films:
+        filters.append(films.recent(now.date(), spec.new_films))
     return filters
 
 
@@ -2112,7 +2116,9 @@ def _register_routes(app: FastAPI) -> None:
 
             banned = cfg.enrichment.expand_genres(cfg.home_rails.exclude_genres)
 
-            def load(filters: list[ColumnElement[bool]], pool: int, sort: str = "trending") -> list[EventSummaryOut]:
+            def load(
+                filters: list[ColumnElement[bool]], pool: int, sort: str = "trending", film_row: bool = False
+            ) -> list[EventSummaryOut]:
                 # Not over yet (no end time: the start plus the assumed length): today's events stay listed all day,
                 # so late at night a row's pool was mostly parties already over and the page, which drops those,
                 # showed 3 of 20 (28.11.2026, 23:30). A place without hours ("open today", from 00:00) is open all
@@ -2121,18 +2127,28 @@ def _register_routes(app: FastAPI) -> None:
                     *filters,
                     case((_IS_PLACE & EventRow.end_at.is_(None), EventRow.start_at + day), else_=ends) > now,
                 ]
-                if banned:  # genres no row shows (home_rails.exclude_genres): the smart and holiday rows too
+                # Genres no row shows (home_rails.exclude_genres): the smart and holiday rows too, all but the
+                # new-films row (home_rails.films), the films' own.
+                if banned and not film_row:
                     filters.append(not_(_json_contains(EventRow.genres, banned)))
                 where = [*filters, placecards.first_opening(filters)]  # a place is one card
-                rows = session.scalars(
-                    select(EventRow)
-                    .where(*where, nearest_show(where))  # and so is a show, whatever its dates
-                    .order_by(*orders[sort], EventRow.id)
-                    .limit(pool)
-                    .options(selectinload(EventRow.images), defer(EventRow.description), defer(EventRow.extra))
+                if film_row:  # one card per film (any version, branch or chain), the newest release first
+                    query = select(EventRow, films.released()).where(*where, films.one_per_film(where))
+                    query = query.order_by(films.released().desc().nulls_last(), *orders[sort], EventRow.id)
+                else:  # and so is a show, whatever its dates
+                    query = select(EventRow, null()).where(*where, nearest_show(where))
+                    query = query.order_by(*orders[sort], EventRow.id)
+                found = session.execute(
+                    query.limit(pool).options(
+                        selectinload(EventRow.images), defer(EventRow.description), defer(EventRow.extra)
+                    )
                 ).all()
+                rows = [r for r, _ in found]
                 extras = _summary_extras(session, rows, cfg)
-                return [EventSummaryOut.model_validate(r).model_copy(update=extras[r.id]) for r in rows]
+                return [
+                    EventSummaryOut.model_validate(r).model_copy(update={**extras[r.id], "released": day})
+                    for r, day in found
+                ]
 
             # Rows only we can make (open now, price dropped, the weather...): after smart_rails.after.
             city = next((c for c in cfg.enrichment.cities if c.key == cfg.smart_rails.weather_city and c.center), None)
@@ -2186,10 +2202,11 @@ def _register_routes(app: FastAPI) -> None:
                     )
 
             sorts = {r.key: r.sort for r in specs}
+            film_rows = {r.key for r in specs if r.new_films}
 
             def build_row(key: str) -> list[EventSummaryOut]:
                 with session.begin_nested():  # a failed query rolls back to here, the other rows still load
-                    return load(wheres[key], cfg.home_rails.pool, sorts.get(key, "trending"))
+                    return load(wheres[key], cfg.home_rails.pool, sorts.get(key, "trending"), key in film_rows)
 
             assumed = timedelta(hours=cfg.retention.assumed_duration_hours)
 
