@@ -11,13 +11,14 @@ by the owner's choice.
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections import Counter, defaultdict
 from collections.abc import AsyncIterator
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import cast
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import geonamescache
 import httpx
@@ -37,6 +38,10 @@ _EVENT_URL = re.compile(
 )
 
 
+_FOREIGN_RETRIES = 2  # a sitemap the shared cache served from another OGO site: asked again this many times
+_FOREIGN_PAUSE_SECONDS = 60.0
+
+
 class OgoAbroadSettings(OgoSettings):
     country: str  # ISO code of the host's country, as in the event paths ("US", "DE")
     default_zone: str  # the zone of a city local_zone does not know
@@ -50,17 +55,43 @@ class _OgoAbroadScraper(OgoScraper):
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = cast(OgoAbroadSettings, self.settings)  # settings_model above; OgoScraper types it as OgoSettings
         today = datetime.now(zone(s.default_zone)).date()
-        index = await self.get_text(s.site_url + s.sitemap_path)
-        sitemaps = [xml for url in ogo._locs(index) if (xml := await self._sitemap(url)) is not None]
+        host = urlsplit(s.site_url).netloc
+        index = await self._own_sitemap(s.site_url + s.sitemap_path, host)
+        # The index's sitemaps on this host: one the cache served from another site names that site's.
+        paths = [urlsplit(u).path for u in ogo._locs(index or "")]
+        sitemaps = [xml for p in paths if (xml := await self._own_sitemap(s.site_url + p, host)) is not None]
         # No lower bound: the URL's date is the first one, and weekly classes and long exhibitions dated
         # months back still run (Nov 2026: all 35 of us.ogo.events' older URLs). The sitemap lists only
         # live events, and one that is over is dropped before it is stored.
-        urls = upcoming_event_urls(sitemaps, s.locale, date.min, today + timedelta(days=s.days_ahead))
+        urls = upcoming_event_urls(sitemaps, s.locale, date.min, today + timedelta(days=s.days_ahead), host)
         if len(urls) > s.max_events:
             self.log.warning("listing truncated at max_events=%d (%d found)", s.max_events, len(urls))
         self._sellers = SellerLookup(self, s)
         async for event in self.stream_isolated(urls[: s.max_events], self._fetch_event, label=lambda u: u):
             yield event
+
+    async def _own_sitemap(self, url: str, host: str) -> str | None:
+        """A sitemap of this host, asked again while the site's cache answers another host's.
+
+        OGO's three sites (ogo.co.il, us. and de.ogo.events) are one Next.js app whose server cache is
+        shared: from 26.11.2026 ogo_us and ogo_de were served www.ogo.co.il's sitemaps, read its ~19,000
+        pages (403 from abroad) for 4 hours a run and found none of their own events. A query string does
+        not get past that cache, so it is asked again after a pause; still foreign, its own links only."""
+        xml: str | None = None
+        foreign: set[str] = set()
+        for attempt in range(_FOREIGN_RETRIES + 1):
+            xml = await self._sitemap(url)
+            if xml is None:
+                return None
+            foreign = {h for u in ogo._locs(xml) if (h := urlsplit(u).netloc) != host}
+            if not foreign:
+                return xml
+            if attempt < _FOREIGN_RETRIES:
+                await asyncio.sleep(_FOREIGN_PAUSE_SECONDS)
+        self.log.warning(
+            "%s still lists %s after %d tries: its own links only", url, sorted(foreign), _FOREIGN_RETRIES + 1
+        )
+        return xml
 
     async def _fetch_event(self, url: str) -> ScrapedEvent | None:
         try:
@@ -85,11 +116,16 @@ class OgoDeScraper(_OgoAbroadScraper):
     name = "ogo_de"
 
 
-def upcoming_event_urls(sitemaps: list[str], locale: str, first: date, last: date) -> list[str]:
-    """Event pages dated ``first``..``last`` in ``locale``, each once, soonest first."""
+def upcoming_event_urls(
+    sitemaps: list[str], locale: str, first: date, last: date, host: str | None = None
+) -> list[str]:
+    """Event pages dated ``first``..``last`` in ``locale``, each once, soonest first; only ``host``'s when given
+    (another OGO site's pages, served by the shared cache, are not this source's)."""
     found: dict[str, date] = {}
     for url in (u for xml in sitemaps for u in ogo._locs(xml)):
         match = _EVENT_URL.match(url)
+        if host is not None and (match is None or urlsplit(match.group(1)).netloc != host):
+            continue
         if match and first <= (day := date(*map(int, match.group(5, 6, 7)))) <= last:
             found.setdefault(f"{match.group(1)}/{locale}{match.group(2)}", day)
     return sorted(found, key=found.__getitem__)

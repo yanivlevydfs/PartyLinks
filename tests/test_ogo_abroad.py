@@ -6,8 +6,11 @@ import asyncio
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from partylinks.config import HttpSettings, Settings
 from partylinks.enrichment import Enricher
+from partylinks.scrapers import ogo_abroad
 from partylinks.scrapers.ogo_abroad import OgoAbroadSettings, OgoUsScraper, parse_event, upcoming_event_urls, us_zone
 
 FIXTURES = Path(__file__).parent / "fixtures" / "ogo"
@@ -83,6 +86,41 @@ def test_scrape_keeps_urls_dated_before_today() -> None:
         return [e.source_event_id async for e in scraper.scrape()]
 
     assert asyncio.run(run()) == ["xnGgs5FWzgbbqgweE227fm"]
+
+
+def test_another_ogo_sites_sitemaps_from_the_shared_cache_are_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 26-29.11.2026: us. and de.ogo.events were served www.ogo.co.il's sitemaps (one Next.js cache) and read
+    # its ~19,000 pages (403 from abroad) instead of their own.
+    monkeypatch.setattr(ogo_abroad, "_FOREIGN_PAUSE_SECONDS", 0.0)
+    url = f"{US}/new-york/2026/05/29/yonat-barak-on-ur-number-7-world-champion-comedy-xnGgs5FWzgbbqgweE227fm"
+    israeli = "https://www.ogo.co.il/he/event/il/tel-aviv/2021/09/19/special-exhibit-7DAtfnQpfZh3CnFDhWRacS"
+    settings = OgoAbroadSettings(
+        cron="0 * * * *", site_url="https://us.ogo.events", sitemap_path="/sitemap.xml", days_ahead=730,
+        country="US", default_zone="America/New_York", currency="USD",
+    )  # fmt: skip
+    scraper = OgoUsScraper(settings, HttpSettings(), "America/New_York")
+    answers = {
+        # The index served from ogo.co.il: its paths are read on this host.
+        "https://us.ogo.events/sitemap.xml": ["<loc>https://www.ogo.co.il/sitemap/0.xml</loc>"],
+        # Foreign first, this host's on the next try.
+        "https://us.ogo.events/sitemap/0.xml": [f"<loc>{israeli}</loc>", f"<loc>{israeli}</loc><loc>{url}</loc>"],
+        url: [_read("event.html")],
+    }
+    asked: list[str] = []
+
+    async def fake_get_text(url: str, **_: object) -> str:
+        asked.append(url)
+        queue = answers[url]
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+    scraper.get_text = fake_get_text  # type: ignore[method-assign]
+
+    async def run() -> list[str]:
+        return [e.source_event_id async for e in scraper.scrape()]
+
+    assert asyncio.run(run()) == ["xnGgs5FWzgbbqgweE227fm"]
+    assert not any("ogo.co.il" in u for u in asked)
+    assert asked.count("https://us.ogo.events/sitemap/0.xml") == 3  # foreign, still foreign (mixed), kept own only
 
 
 def test_enrich_gives_site_genre() -> None:
