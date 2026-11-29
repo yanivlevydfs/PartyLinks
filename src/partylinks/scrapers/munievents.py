@@ -246,13 +246,20 @@ def _unescape(value: Any) -> str | None:
     return clean_str(text)
 
 
-def _local_event(href: str | None, base: str) -> tuple[str, str] | None:
-    """(absolute url, id) of a link to one of the site's own event pages."""
+def _local_event(href: str | None, base: str, feed_id: Any = None) -> tuple[str, str] | None:
+    """(absolute url, id) of a link to one of the site's own event pages. The site with or without "www."
+    is one site. A feed row (``feed_id``) may link a page of the site that is no /events/<id>/ page: Be'er
+    Tuvia's feed links https://beer-tuvia.org.il/899/ (its own og:url) from www.beer-tuvia.org.il; the row's
+    id names it. Listing anchors never do: every menu link would be an event."""
     url = urljoin(base + "/", href or "")
-    found = _EVENT_ID.search(urlsplit(url).path)
-    if not found or urlsplit(url).netloc != urlsplit(base).netloc:
+    parts = urlsplit(url)
+    if not href or parts.netloc.lower().removeprefix("www.") != urlsplit(base).netloc.lower().removeprefix("www."):
         return None
-    return url, found.group(1)
+    if found := _EVENT_ID.search(parts.path):
+        return url, found.group(1)
+    if feed_id is not None and str(feed_id).strip() and parts.path.strip("/"):
+        return url, str(feed_id)
+    return None
 
 
 def _iso(value: Any, tz: Any) -> datetime | None:
@@ -282,7 +289,7 @@ def parse_feed(rows: list[Any], base: str, categories: dict[str, str], timezone:
     cards: dict[str, Card] = {}
     dated = [(start, r) for r in rows if isinstance(r, dict) and (start := _iso(r.get("start"), tz))]
     for start, row in sorted(dated, key=lambda x: x[0]):
-        link = _local_event(row.get("url"), base)
+        link = _local_event(row.get("url"), base, row.get("id"))
         title = _unescape(row.get("title"))
         if not link or not title or link[0] in cards or str(row.get("cancelled") or "0") not in ("0", ""):
             continue

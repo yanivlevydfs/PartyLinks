@@ -93,6 +93,28 @@ def test_feed_keeps_upcoming_own_events_once() -> None:
     assert season.tags == ['מתנ"ס'] and season.place == 'מרכז "הדר"'  # double-escaped feed text
 
 
+def test_feed_link_without_www_or_events_path_is_the_sites_own() -> None:
+    """Be'er Tuvia's feed (29.11.2026) links its one event to beer-tuvia.org.il/899/ (no "www.", no /events/):
+    the site's own page, named by the row's id; a row on another host is still left out."""
+    row = {"id": 402, "title": "הרצאה - &quot;גאולה מרצון&quot;", "start": "2026-11-30T20:00:00+02:00",
+           "end": "2026-11-30T23:59:59+02:00", "url": "https://beer-tuvia.org.il/899/", "cancelled": "",
+           "locationName": "מועדון, מושב עזר", "category": 0, "categoryName": ""}  # fmt: skip
+    rows = [
+        row,
+        {**row, "id": 403, "url": "https://BEER-TUVIA.org.il/events/403/"},
+        {**row, "id": 404, "url": "https://tarbut.smarticket.co.il/event/9"},  # a box office: not the site's
+        {**row, "id": 405, "url": "https://beer-tuvia.org.il/"},  # the home page names no event
+    ]
+    cards = parse_feed(rows, "https://www.beer-tuvia.org.il", {}, TZ, date(2026, 11, 29))
+    assert [(c.event_id, c.url) for c in cards] == [
+        ("402", "https://beer-tuvia.org.il/899/"),
+        ("403", "https://BEER-TUVIA.org.il/events/403/"),
+    ]
+    assert cards[0].title == 'הרצאה - "גאולה מרצון"'
+    listed = parse_listing('<a href="https://beer-tuvia.org.il/899/">גאולה</a>', "https://www.beer-tuvia.org.il", TZ)
+    assert listed == []  # a listing's menu links are no events: only /events/<id>/ there
+
+
 def test_feed_event_with_page() -> None:
     card = _feed("kfar_saba_feed.json", KFAR, today=date(2026, 10, 22))["6914"]
     e = build_event(card, _read("kfar_saba_detail.html"), KFAR, TZ)
