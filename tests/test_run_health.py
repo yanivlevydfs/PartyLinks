@@ -221,3 +221,26 @@ def test_a_runs_empty_sites_are_logged_not_a_bad_run(monkeypatch, caplog) -> Non
     assert "www.yavne.muni.il" not in empty and "www.nzc.org.il" not in empty
     assert "sites with no upcoming events" in caplog.text
     assert h.warn_empty_sites("goout") == []  # one site: nothing to list
+
+
+def test_a_cron_time_skipped_while_the_source_still_runs_is_info_not_a_warning() -> None:
+    """After a deploy the long resumed runs (makore, posh, eventbrite) wait for a slot past their cron time;
+    APScheduler's "skipped: maximum number of running instances reached" is by design (29.11.2026)."""
+    import logging
+
+    import partylinks.scheduler  # noqa: F401  (installs the filter)
+
+    seen: list[logging.LogRecord] = []
+
+    class Keep(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            seen.append(record)
+
+    logger, handler = logging.getLogger("apscheduler.scheduler"), Keep()
+    logger.addHandler(handler)
+    try:
+        logger.warning('Execution of job "%s" skipped: maximum number of running instances reached (%d)', "x", 1)
+        logger.warning("some other warning")
+    finally:
+        logger.removeHandler(handler)
+    assert [r.levelname for r in seen] == ["INFO", "WARNING"]

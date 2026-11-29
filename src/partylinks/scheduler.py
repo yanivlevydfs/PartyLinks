@@ -33,6 +33,20 @@ class _ShutdownIsNotAnError(logging.Filter):
 
 logging.getLogger("apscheduler.executors.default").addFilter(_ShutdownIsNotAnError())
 
+
+class _StillRunningIsNotAWarning(logging.Filter):
+    """A cron time that comes while the source's last run still goes (or waits for a slot: the long resumed runs
+    after a deploy, makore / posh / eventbrite 29.11.2026) is skipped by design (max_instances=1, the run reads
+    everything anyway); APScheduler logs it as a WARNING. An info line instead, like SourceBusyError."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.levelno == logging.WARNING and "maximum number of running instances reached" in str(record.msg):
+            record.levelno, record.levelname = logging.INFO, "INFO"
+        return True
+
+
+logging.getLogger("apscheduler.scheduler").addFilter(_StillRunningIsNotAWarning())
+
 RETENTION_JOB_ID = "retention"
 
 
