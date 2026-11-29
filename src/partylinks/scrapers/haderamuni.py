@@ -294,6 +294,11 @@ def parse_event(
     tree = LexborHTMLParser(page_html)
     root = tree.css_first('[data-elementor-type="single-post"]')
     if root is None:
+        # A post in WordPress's plain template ("בוקר מינגלינג וכיף ביקבי התשבי", 29.11.2026): free text and a
+        # poster, no event block and so no date or place to read - undated, skipped like one. Every run was
+        # partial for it. A page with no post content at all is still broken.
+        if tree.css_first("main.site-main .page-content") is not None:
+            return None
         raise ParseError(f"{url}: no event block")
     body = tree.css_first("body")
     post_id = _POST_ID.search(body.attributes.get("class") or "") if body else None

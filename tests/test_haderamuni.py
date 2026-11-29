@@ -10,6 +10,7 @@ import pytest
 
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
+from partylinks.models import ScrapedEvent
 from partylinks.parsing import zone
 from partylinks.scrapers.haderamuni import (
     HaderaMuniSettings,
@@ -32,10 +33,29 @@ def page(post_id: str) -> str:
     return (FIXTURES / f"{post_id}.html").read_text("utf-8")
 
 
-def event(post_id: str, lastmod: datetime = LASTMOD, settings: HaderaMuniSettings = S):
-    found = parse_event(page(post_id), f"{SITE}/muni_events/{post_id}/", lastmod, settings, TZ)
+def event(
+    post_id: str, lastmod: datetime = LASTMOD, settings: HaderaMuniSettings = S
+) -> tuple[ScrapedEvent, list[str]]:
+    return parsed(page(post_id), f"{SITE}/muni_events/{post_id}/", lastmod, settings)
+
+
+def parsed(
+    html: str, url: str = f"{SITE}/x/", lastmod: datetime = LASTMOD, settings: HaderaMuniSettings = S
+) -> tuple[ScrapedEvent, list[str]]:
+    found = parse_event(html, url, lastmod, settings, TZ)
     assert found is not None
     return found
+
+
+def year(e: ScrapedEvent) -> int:
+    assert e.start_at is not None
+    return e.start_at.year
+
+
+def genres(enricher: Enricher, e: ScrapedEvent) -> list[str]:
+    enriched = enricher.enrich(e)
+    assert enriched is not None
+    return enriched.genres
 
 
 def test_sitemap_keeps_recent_pages_only() -> None:
@@ -108,12 +128,12 @@ def test_place_without_a_street() -> None:
 def test_year_from_lastmod_when_the_text_has_none() -> None:
     # 52912's text gives no year: "2 דצמבר" is taken nearest the page's last change.
     e, _ = event("52912", lastmod=datetime(2027, 1, 10, tzinfo=zone(TZ)))
-    assert e.start_at.year == 2026
+    assert year(e) == 2026
     e, _ = event("52912", lastmod=datetime(2027, 10, 1, tzinfo=zone(TZ)))
-    assert e.start_at.year == 2027
+    assert year(e) == 2027
     # A "29.11.2026" in the text wins over the lastmod.
     e, _ = event("52914", lastmod=datetime(2027, 10, 1, tzinfo=zone(TZ)))
-    assert e.start_at.year == 2026
+    assert year(e) == 2026
 
 
 def test_smarticket_box_office_sale_is_skipped() -> None:
@@ -129,6 +149,17 @@ def test_undated_page_is_skipped_and_broken_page_raises() -> None:
     assert parse_event(html, f"{SITE}/x/", LASTMOD, S, TZ) is None
     with pytest.raises(Exception, match="no event block"):
         parse_event("<html><body></body></html>", f"{SITE}/x/", LASTMOD, S, TZ)
+
+
+def test_a_plain_template_post_is_undated_not_broken() -> None:
+    """A muni_events post in WordPress's plain template has no event block, date or place (29.11.2026):
+    skipped like an undated page, not a failed one."""
+    html = (
+        '<html><body class="single single-muni_events postid-53006"><main id="content" class="site-main">'
+        '<header class="page-header"><h1 class="entry-title">בוקר מינגלינג וכיף ביקבי התשבי</h1></header>'
+        '<div class="page-content"><p>טעימות יין, גבינות וארוחת בוקר.</p></div></main></body></html>'
+    )
+    assert parse_event(html, f"{SITE}/muni_events/x/", LASTMOD, S, TZ) is None
 
 
 def test_term_classes_and_names() -> None:
@@ -162,12 +193,12 @@ def test_every_event_gets_a_site_genre() -> None:
     enricher = Enricher(settings.enrichment, settings.timezone)
     for post_id in ("52910", "52911", "52912", "52914"):
         e, _ = event(post_id)
-        assert enricher.enrich(e).genres, post_id
+        assert genres(enricher, e), post_id
     e, _ = event("52914")
-    assert "theatre" in enricher.enrich(e).genres  # "הצגה" in the title
+    assert "theatre" in genres(enricher, e)  # "הצגה" in the title
     e, _ = event("52911")
     sport = apply_terms(e, ["events_category-401"], {"events_category-401": "ספורט"}, S)
-    assert "sport" in enricher.enrich(sport).genres
+    assert "sport" in genres(enricher, sport)
 
 
 def test_run_reads_recent_pages_only_and_names_their_categories() -> None:
@@ -226,7 +257,8 @@ def test_run_reads_recent_pages_only_and_names_their_categories() -> None:
     e = events["52912"]
     assert e.start_at.date() == soon.date() and e.start_at.hour == 17
     assert e.source_genres == ["לכל המשפחה", "ספורט"]
-    assert ("52914" in events) == (now.date() <= datetime(2026, 11, 29).date())
+    # 52914 is on 29.11.2026, 19:00-21:00: listed until it ends (the date alone failed at 22:47 that evening).
+    assert ("52914" in events) == (now < datetime(2026, 11, 29, 21, tzinfo=zone(TZ)))
 
 
 @pytest.mark.parametrize(
@@ -252,7 +284,7 @@ def test_place_line_splits_hall_and_street(line: str, expected: tuple) -> None:
 
 def test_street_only_place_is_the_address_not_the_venue() -> None:
     html = page("52912").replace("באולם הספורט של בית הספר צפרירים", "").replace("האלון 28, חדרה", "יצחק רבין 13, חדרה")
-    e, _ = parse_event(html, f"{SITE}/x/", LASTMOD, S, TZ)
+    e, _ = parsed(html)
     assert (e.venue_name, e.address) == (None, "יצחק רבין 13")
 
 
@@ -260,19 +292,19 @@ def test_place_line_with_its_date_and_a_street_in_the_text() -> None:
     html = page("52912").replace(
         "באולם הספורט של בית הספר צפרירים", "מרכז הפנאי בית אליעזר, חדרה I יום שלישי, 01.12.2026"
     )
-    e, _ = parse_event(html, f"{SITE}/x/", LASTMOD, S, TZ)
+    e, _ = parsed(html)
     assert (e.venue_name, e.address) == ("מרכז הפנאי בית אליעזר", "האלון 28")
 
 
 def test_dotted_title_is_cleaned_and_oktoberfest_is_a_festival() -> None:
     html = page("52912").replace("טורניר שווים במגרש</h2>", ".אוקטוברפסט.</h2>")
-    e, tokens = parse_event(html, f"{SITE}/x/", LASTMOD, S, TZ)
+    e, tokens = parsed(html)
     assert e.title == "אוקטוברפסט"
     # The catch-all "כנסים" category is no conference on a title that does not say so.
     named = apply_terms(e, tokens, {tokens[0]: "כנסים"}, S)
     assert "כנסים" not in named.source_genres
     settings = Settings()
-    genres = Enricher(settings.enrichment, settings.timezone).enrich(named).genres
-    assert "festival" in genres and "conference" not in genres
+    found = genres(Enricher(settings.enrichment, settings.timezone), named)
+    assert "festival" in found and "conference" not in found
     talk = apply_terms(e.model_copy(update={"title": "כנס עסקים"}), tokens, {tokens[0]: "כנסים"}, S)
     assert "כנסים" in talk.source_genres
