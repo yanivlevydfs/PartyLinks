@@ -51,8 +51,11 @@ def resolve(
         signs += [kids_of.signals("", f.genres) for f in seret_of.get(film, [])]
         ages = [x.max_age for x in listed if x.max_age is not None]
         is_kids = kids_of.is_kids(signs, max(ages) if ages else None)
+        # The card's name: a plain Hebrew title, else any Hebrew one that is no foreign dub, else any Hebrew one.
         names = [x for x in listed if titles.is_hebrew(x.title)]
-        plain = [x for x in names if not titles.foreign_dub(x.title)]
+        plain = [x for x in names if titles.plain_name(x.title)] or [
+            x for x in names if not titles.foreign_dub(x.title)
+        ]
         shown = {x.key for x in (plain or names)}
         out += [
             Resolved(x.key, film, released, dated_by, is_kids, x.key in shown, x.title, sorted(x.sources))

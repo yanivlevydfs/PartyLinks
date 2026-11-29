@@ -1640,7 +1640,7 @@ def _home_row_filters(
     if spec.exclude:
         filters.append(not_(_json_contains(EventRow.genres, cfg.enrichment.expand_genres(spec.exclude))))
     if spec.new_films:
-        filters.append(films.recent(now.date(), spec.new_films))
+        filters.append(films.recent(now.date(), spec.new_films, kids=spec.kids_films))
     return filters
 
 

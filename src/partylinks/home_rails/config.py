@@ -53,6 +53,8 @@ class HomeRail(BaseModel):
     # newest release first. Cinema only (`genre` is ignored; `exclude` still applies), and the one row
     # exclude_genres does not empty.
     new_films: int | None = Field(None, ge=1, le=120)
+    # With new_films: kids' and family films only (partylinks.films.kids).
+    kids_films: bool = False
 
     def cache_tag(self, today: date) -> str:
         """Its settings, and the day for a row whose dates move with it: either changing rebuilds it at once."""

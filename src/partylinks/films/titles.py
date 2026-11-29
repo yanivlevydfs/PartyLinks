@@ -67,6 +67,13 @@ def foreign_dub(title: str) -> bool:
     return any((m.group("lang") or "עברית") not in ("עברית", "עברי") for m in DUB.finditer(_clean(title)))
 
 
+def plain_name(title: str) -> bool:
+    """A Hebrew title that names the film alone: no foreign dub, second title in Arabic / Cyrillic or the
+    cinematheque's "(ה"ק)" ("לאן" rather than HOT's "לאן لوين")."""
+    text = _clean(title)
+    return is_hebrew(title) and not foreign_dub(title) and not _OTHER_SCRIPT.search(text) and not _REGULAR.search(text)
+
+
 def _contains(small: str, big: str) -> bool:
     """``small``'s words (three or more) are all in ``big``, which adds no number."""
     few, many = small.split(), big.split()
@@ -125,4 +132,4 @@ def group(items: Sequence[tuple[Hashable, str, Iterable[str | None]]]) -> dict[H
     return film
 
 
-__all__ = ["DUB", "english_key", "foreign_dub", "group", "is_hebrew", "key"]
+__all__ = ["DUB", "english_key", "foreign_dub", "group", "is_hebrew", "key", "plain_name"]

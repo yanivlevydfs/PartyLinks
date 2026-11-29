@@ -214,6 +214,13 @@ home_rails:
       new_films: 28
       exclude: [theatre, live_show, stand_up, lectures, classical_opera, festival, sport, conference, workshops,
                 online, circus_magic, drag_cabaret, karaoke, quiz_games]
+    # New kids' films (the owner's ask, 30.11.2026): the same, kids' and family films only (partylinks.films.kids:
+    # the chains' kids / family / animation categories, a Hebrew dub, Seret's genres). A film may be in both rows.
+    - key: new_kids_films
+      new_films: 28
+      kids_films: true
+      exclude: [theatre, live_show, stand_up, lectures, classical_opera, festival, sport, conference, workshops,
+                online, circus_magic, drag_cabaret, karaoke, quiz_games]
     - {key: weekend, weekend: true, days: 7}
     - {key: parties_weekend, weekend: true, days: 7, genre: [g_parties], exclude: [kids, lectures, workshops, conference]}
     - {key: live_weekend, weekend: true, days: 7, genre: [live_show]}

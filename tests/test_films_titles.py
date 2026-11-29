@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from partylinks.films.titles import english_key, foreign_dub, group, is_hebrew, key
+from partylinks.films.titles import english_key, foreign_dub, group, is_hebrew, key, plain_name
 
 
 def test_key_drops_versions_dubs_and_second_titles() -> None:
@@ -66,3 +66,9 @@ def test_group_across_chains() -> None:
     assert film["cc-bride"] == film["seret-bride"] == film["cc-bride-fr"] == "פגוש את הכלה"
     assert film["hot-boys3"] != film["boys"]
     assert film["odd"] == "odd"
+
+
+def test_plain_name() -> None:
+    assert plain_name("לאן") and plain_name("סודות פארק הדינוזאורים-מדובב") and plain_name("שרק - חגיגות 25 שנה!")
+    assert not plain_name("לאן لوين") and not plain_name('לראות את הכל  (ה"ק)')
+    assert not plain_name("פגוש את הכלה-מדובב לרוסית") and not plain_name("СКРУДЖ - Ebenezer")
