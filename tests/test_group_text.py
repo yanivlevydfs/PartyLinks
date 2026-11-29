@@ -24,6 +24,7 @@ def test_an_event_without_text_shows_its_duplicates_text(tmp_path: Path) -> None
     db = seed(settings, [event("talk", SOON, title="מדע על הבר", description=None)])
     with db.session() as s:
         talk = s.get(EventRow, "test:talk")
+        assert talk is not None
         s.add(EventRow(**{c: getattr(talk, c) for c in ("start_at", "title")}, id="muni:talk", source="muni",
                        source_event_id="talk", url="https://m.example/talk", group_id=talk.group_id,
                        is_primary=False, description=LECTURE))  # fmt: skip
@@ -53,6 +54,7 @@ def test_a_clubs_daily_card_never_lends_its_text_to_the_party(tmp_path: Path) ->
     db = seed(settings, [event("party", SOON, title="Sixx Paxx", description=None)])
     with db.session() as s:
         party = s.get(EventRow, "test:party")
+        assert party is not None
         s.add(EventRow(**{c: getattr(party, c) for c in ("start_at",)}, id="happytlv:pl-x", source="happytlv",
                        source_event_id="pl-x", url="https://h.example/clubs/reading-3", title="Reading 3",
                        group_id=party.group_id, is_primary=False, extra={"happy_hour": True},
