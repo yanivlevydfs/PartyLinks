@@ -5927,6 +5927,9 @@ sources:
       - {url: https://www.kyair.org.il, city: כוכב יאיר צור יגאל, organizer: מועצה מקומית כוכב יאיר צור יגאל}
       - {url: https://www.alfe-menashe.muni.il, city: אלפי מנשה, organizer: מועצה מקומית אלפי מנשה}
       - {url: https://www.ramat-yishay.com, city: רמת ישי, organizer: מועצה מקומית רמת ישי}
+      # The council's own feed is empty; its community centre (same Bina CMS) holds the programme:
+      # 31 upcoming events in a prod dry run, 29.11.2026 (shows, Hanukkah, lectures, trips).
+      - {url: https://www.matnasry.co.il, city: רמת ישי, organizer: המרכז הקהילתי רמת ישי}
       - {url: https://www.efrat.muni.il/he, city: אפרת, organizer: מועצה מקומית אפרת, feed: false}
       - {url: https://www.bin-ada.co.il, city: בנימינה-גבעת עדה, organizer: מועצה מקומית בנימינה-גבעת עדה}  # ticks.co.il rows skipped
       - {url: https://www.baitisraeli.co.il, city: מועצה אזורית גוש עציון, regional: true, feed: false}
