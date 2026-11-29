@@ -60,3 +60,18 @@ def test_event_id_link_cancelled_and_empty_page() -> None:
     assert parse_event(ITEM | {"eventStatus": "https://schema.org/EventCancelled"}, PAGE_URL, "Asia/Jerusalem") is None
     with pytest.raises(ParseError):
         parse_listing("<html></html>")
+
+
+def test_an_event_whose_sale_has_not_opened_is_kept_by_its_own_page() -> None:
+    # MEGA AFTERNOON PARTY TLV (30.1.2027): "the sale opens soon", no box office link; skipped as a failure
+    # until 29.11.2026. Its Event twin has its page on the site; the MusicEvent twin has neither.
+    page = "https://80smusic.co.il/pages/events/mega-afternoon-haoman-3001.html"
+    soon = {k: v for k, v in ITEM.items() if k != "offers"} | {"name": "MEGA AFTERNOON PARTY TLV"}
+    event = parse_event(soon | {"@type": "Event", "url": page}, PAGE_URL, "Asia/Jerusalem")
+    assert event is not None
+    assert event.source_event_id == "pages/events/mega-afternoon-haoman-3001.html"
+    assert str(event.url) == page
+    assert "purchase_url" not in event.extra
+    assert parse_event(soon, PAGE_URL, "Asia/Jerusalem") is None  # the twin with no page: not a failure
+    with pytest.raises(ParseError):
+        parse_event(ITEM | {"startDate": None}, PAGE_URL, "Asia/Jerusalem")

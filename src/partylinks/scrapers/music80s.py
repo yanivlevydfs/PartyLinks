@@ -83,10 +83,17 @@ def parse_event(item: dict[str, Any], page_url: str, timezone: str) -> ScrapedEv
     title, start = clean_str(item.get("name")), parse_iso(item.get("startDate"), timezone)
     offer = item.get("offers") if isinstance(item.get("offers"), dict) else {}
     link = clean_str(offer.get("url"))
-    if not title or not start or not link:
-        raise ParseError("event without name, start or box office link")
+    own_page = clean_str(item.get("url"))  # the Event twin's page on the site; the MusicEvent twin has none
+    if not title or not start:
+        raise ParseError("event without name or start")
+    if not link and not own_page:
+        # Sale not open yet ("המכירה תיפתח בקרוב": MEGA AFTERNOON PARTY TLV, 30.1.2027) and no page of its own:
+        # the MusicEvent twin of an Event node that has its page, which carries the event.
+        return None
     start = start.replace(tzinfo=zone(timezone))  # the clock is local; the offset is wrong in winter
-    parsed = urlparse(link)
+    # An event whose sale has not opened yet is known by its own page until the box office link appears.
+    known_by = link or own_page or ""
+    parsed = urlparse(known_by)
     location = item.get("location") if isinstance(item.get("location"), dict) else {}
     address = location.get("address") if isinstance(location.get("address"), dict) else {}
     city = clean_str(address.get("addressLocality"))
@@ -98,8 +105,8 @@ def parse_event(item: dict[str, Any], page_url: str, timezone: str) -> ScrapedEv
     price = to_decimal(offer.get("price"))
     return ScrapedEvent(
         source=Music80sScraper.name,
-        source_event_id=(parsed.path.strip("/") + ("?" + parsed.query if parsed.query else "")) or link,
-        url=page_url,
+        source_event_id=(parsed.path.strip("/") + ("?" + parsed.query if parsed.query else "")) or known_by,
+        url=page_url if link else known_by,
         title=title,
         start_at=start,
         time_known=has_time(item.get("startDate")),
@@ -112,5 +119,5 @@ def parse_event(item: dict[str, Any], page_url: str, timezone: str) -> ScrapedEv
         min_price=price,
         max_price=price,
         is_sold_out=str(offer.get("availability") or "").endswith("SoldOut"),
-        extra={"purchase_url": link},
+        extra={"purchase_url": link} if link else {},
     )
