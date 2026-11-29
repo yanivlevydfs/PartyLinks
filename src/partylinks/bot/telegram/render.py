@@ -65,7 +65,7 @@ async def send_card(bot: Bot, chat_id: int | str, card: Card) -> None:
             await bot.send_photo(chat_id, card.photo_url, caption=caption(card), parse_mode=ParseMode.HTML, reply_markup=markup)
             return
         except BadRequest as exc:  # Telegram could not fetch the picture: the card as text
-            log.info("bot: photo of %s not sent (%s), sent as text", card.event_id, exc.message)
+            log.debug("bot: photo of %s not sent (%s), sent as text", card.event_id, exc.message)
     await bot.send_message(chat_id, caption(card), parse_mode=ParseMode.HTML, reply_markup=markup, link_preview_options=NO_PREVIEW)
 
 
@@ -102,7 +102,7 @@ async def send(bot: Bot, chat_id: int | str, reply: Reply, lang: str) -> None:
             await bot.send_photo(chat_id, reply.photo, caption=_html(reply), parse_mode=ParseMode.HTML, reply_markup=under_text)
             sent = True
         except BadRequest as exc:
-            log.info("bot: banner not sent (%s), sent as text", exc.message)
+            log.debug("bot: banner not sent (%s), sent as text", exc.message)
     if sent:
         if reply.ask_location:  # the keyboard under the typing box needs a message of its own
             await bot.send_message(chat_id, escape(reply.after or "👇"), reply_markup=main_keyboard(lang))

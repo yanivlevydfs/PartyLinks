@@ -158,7 +158,7 @@ class _Reader:
                         break
         except (httpx.HTTPError, httpx.InvalidURL, OSError) as exc:  # OSError: a name that doesn't resolve
             self.failures += 1
-            log.info("place info: %s: %s", url, exc)
+            log.debug("place info: %s: %s", url, exc)
             return None
         self.failures = 0
         return bytes(body)
@@ -280,7 +280,7 @@ def read_sites(db: Database, cfg: PlaceInfoSettings, stop: threading.Event, plac
             try:
                 details = site_details(html.decode("utf8", "replace"))
             except (ValueError, AttributeError, TypeError) as exc:  # anyone's markup
-                log.info("place info: %s: %s", place.site, exc)
+                log.debug("place info: %s: %s", place.site, exc)
         found += bool(details)
         _upsert(db, PlaceInfoRow, [{"url": place.url, "site": details, "site_checked_at": utcnow()}], ["url"])
     return found

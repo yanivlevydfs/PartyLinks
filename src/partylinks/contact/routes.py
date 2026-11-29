@@ -45,7 +45,7 @@ def contact(body: ContactIn, request: Request, session: SessionDep) -> dict[str,
     if not cfg.contact.enabled:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "the contact form is closed")
     if body.website:
-        log.info("contact message dropped: the hidden field was filled")
+        log.debug("contact message dropped: the hidden field was filled")
         return {"id": 0}
     if len(body.message) > cfg.contact.message_max:
         raise HTTPException(

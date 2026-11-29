@@ -239,7 +239,7 @@ class EventbriteScraper(BaseScraper[EventbriteSettings]):
         s, now = self.settings, datetime.now(UTC)
         due = cities_due(s.cities, now, s.rotation_hours, s.cycle_runs)
         self.stats.cities = due
-        self.log.info(
+        self.log.debug(
             "rotation slot %d of %d: %s",
             rotation_slot(now, s.rotation_hours, s.cycle_runs),
             s.cycle_runs,
@@ -259,7 +259,7 @@ class EventbriteScraper(BaseScraper[EventbriteSettings]):
             self.log.debug("%s: %d new events listed", place, len(listed))
             async for event in self._read(listed):
                 yield event
-        self.log.info(
+        self.log.debug(
             "%d events listed, %d other dates, %d read (%d discovery pages, %d still empty after retries), %d venues",
             self.stats.listed, self.stats.dates, self.stats.events, self.stats.pages, self.stats.empty,
             len(self._venues),
@@ -354,7 +354,7 @@ class EventbriteScraper(BaseScraper[EventbriteSettings]):
             ))  # fmt: skip
             return
         if overflows(first):
-            self.log.info("%s %s: more than %d pages in one day", path, window, pages)
+            self.log.debug("%s %s: more than %d pages in one day", path, window, pages)
         for page in await asyncio.gather(*(self._more(path, p, window) for p in range(2, pages + 1))):
             self._keep(page, events, keep)
 
@@ -374,7 +374,7 @@ class EventbriteScraper(BaseScraper[EventbriteSettings]):
                 self.stats.pages += 1
                 return found
         self.stats.empty += 1
-        self.log.info("%s page %d: no results after %d tries", path, page, s.empty_retries + 1)
+        self.log.debug("%s page %d: no results after %d tries", path, page, s.empty_retries + 1)
         return None
 
     def _keep(self, found: dict[str, Any] | None, events: dict[str, dict[str, Any]], keep: Any) -> None:

@@ -594,7 +594,7 @@ class Database:
             try:
                 with self.engine.connect() as conn:
                     version = conn.scalar(text("SHOW server_version"))
-                log.info("database: PostgreSQL %s ready", version)
+                log.debug("database: PostgreSQL %s ready", version)
                 return
             except DBAPIError as exc:
                 if time.monotonic() + delay > deadline:
@@ -629,7 +629,7 @@ class Database:
                 current = conn.scalar(text(f"SELECT reloptions FROM pg_class WHERE oid = '{table}'::regclass")) or []
                 if f"fillfactor={fillfactor}" not in current:
                     conn.execute(text(f"ALTER TABLE {table} SET (fillfactor = {fillfactor})"))
-                    log.info("schema: %s fillfactor set to %d", table, fillfactor)
+                    log.debug("schema: %s fillfactor set to %d", table, fillfactor)
 
     def _create_extensions(self) -> None:
         for name in self.options.extensions:

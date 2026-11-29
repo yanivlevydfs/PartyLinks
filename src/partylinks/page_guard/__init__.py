@@ -46,7 +46,7 @@ async def real_crawler(ip: str, agent: str, cfg: SecuritySettings) -> bool:
     if ip not in _verified:
         ok = await anyio.to_thread.run_sync(_lookup, ip, tuple(cfg.verified_crawler_domains))
         _verified[ip] = ok
-        log.info("crawler check %s (%s): %s", ip, agent[:60], "verified" if ok else "NOT verified")
+        log.debug("crawler check %s (%s): %s", ip, agent[:60], "verified" if ok else "NOT verified")
     return _verified[ip]
 
 

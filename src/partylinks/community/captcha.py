@@ -35,7 +35,7 @@ def verify(cfg: CommunitySettings, token: str, ip: str | None, hostname: str | N
         log.warning("community: captcha check failed: %s", type(exc).__name__)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "captcha: could not be checked, try again") from exc
     if not answer.get("success"):
-        log.info("community: captcha refused (%s)", ",".join(answer.get("error-codes") or []) or "-")
+        log.debug("community: captcha refused (%s)", ",".join(answer.get("error-codes") or []) or "-")
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "captcha: not solved, try again")
     solved_on = answer.get("hostname")
     if hostname and hostname not in ("localhost", "127.0.0.1") and solved_on and solved_on != hostname:

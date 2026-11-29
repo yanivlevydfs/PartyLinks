@@ -221,7 +221,7 @@ class ZappaScraper(EventimScraper):
         have = {_event_id(url) for url in urls}
         extra = [page for event_id, (page, item) in listed.items() if event_id not in have and _at_zappa(page, item, s)]
         if extra:
-            self.log.info("%d Zappa shows from the API that the sitemaps lack", len(extra))
+            self.log.debug("%d Zappa shows from the API that the sitemaps lack", len(extra))
         return urls + extra
 
 

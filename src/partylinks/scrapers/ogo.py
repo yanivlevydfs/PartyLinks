@@ -117,7 +117,7 @@ class OgoScraper(BaseScraper[OgoSettings]):
         if self.fresh_ids:  # a run after an interrupted one: pages read since then are not read again
             kept = [u for u in urls if (m := _EVENT_URL.match(u)) is None or m.group(7) not in self.fresh_ids]
             self.fresh_skipped = len(urls) - len(kept)
-            self.log.info("resumed: %d pages read since the interrupted run skipped", self.fresh_skipped)
+            self.log.debug("resumed: %d pages read since the interrupted run skipped", self.fresh_skipped)
             urls = kept
         if len(urls) > s.max_events:
             self.log.warning("listing truncated at max_events=%d (%d found)", s.max_events, len(urls))
@@ -128,7 +128,7 @@ class OgoScraper(BaseScraper[OgoSettings]):
             # A page dated in the past that is not recurring is over.
             if is_current(event.start_at, event.end_at, retention, self.timezone):
                 yield event
-        self.log.info("seller filled %s", dict(self._sellers.filled))
+        self.log.debug("seller filled %s", dict(self._sellers.filled))
 
     async def _sitemap(self, url: str) -> str | None:
         """One sitemap of the index; None when the index lists one the site has dropped (404, Nov 2026)."""
@@ -137,7 +137,7 @@ class OgoScraper(BaseScraper[OgoSettings]):
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code != 404:
                 raise
-            self.log.info("sitemap gone: %s", url)
+            self.log.debug("sitemap gone: %s", url)
             return None
 
     async def _fetch_event(self, url: str) -> ScrapedEvent | None:

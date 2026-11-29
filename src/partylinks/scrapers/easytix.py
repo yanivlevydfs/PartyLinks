@@ -89,7 +89,7 @@ class EasytixScraper(BaseScraper[EasytixSettings]):
             )
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 400 and "not_found" in exc.response.text:
-                self.log.info("gone: event %s of account %s", handler, account_id)
+                self.log.debug("gone: event %s of account %s", handler, account_id)
                 return None
             raise
 

@@ -118,7 +118,7 @@ class MakoreScraper(BaseScraper[MakoreSettings]):
             soonest_first(incomplete), lambda e: self._complete(e, sellers), label=lambda e: str(e.url)
         ):
             yield event
-        self.log.info(
+        self.log.debug(
             "listed %d events (%d series, %d series dates); %d without a price or picture, seller filled %s",
             len(seen),
             len(series),

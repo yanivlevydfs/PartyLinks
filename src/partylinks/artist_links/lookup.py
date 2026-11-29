@@ -245,7 +245,7 @@ def run_pass(
             except Unavailable as exc:  # not stored: asked again next pass, so not an error on its own
                 failures += 1
                 stats.errors += 1
-                log.info("artist links: MusicBrainz request for %r failed, asked again next pass: %s", name, exc)
+                log.debug("artist links: MusicBrainz request for %r failed, asked again next pass: %s", name, exc)
                 continue
             failures = 0
             stats.hits += mbid is not None

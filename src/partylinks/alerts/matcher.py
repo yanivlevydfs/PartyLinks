@@ -166,7 +166,7 @@ def run(settings: Settings, db: Database) -> int:
             select(EventRow.source, func.count()).where(EventRow.id.in_(new_ids))
             .group_by(EventRow.source).order_by(func.count().desc()).limit(8)
         ).all()  # fmt: skip
-        log.info("alerts: new events by source: %s", ", ".join(f"{src} {n}" for src, n in by_source))
+        log.debug("alerts: new events by source: %s", ", ".join(f"{src} {n}" for src, n in by_source))
         alerts = session.execute(
             select(AlertRow.id, AlertRow.user_id, AlertRow.criteria, AlertRow.criteria_hash)
             .join(UserRow, UserRow.id == AlertRow.user_id)

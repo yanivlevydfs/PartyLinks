@@ -102,7 +102,7 @@ def create(
     if not cfg.promote.enabled:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "promotion requests are closed")
     if body.website:
-        log.info("promote request dropped: the hidden field was filled")
+        log.debug("promote request dropped: the hidden field was filled")
         return {"id": 0}
     ids = list(dict.fromkeys(body.event_ids))
     if len(ids) > cfg.promote.max_events:

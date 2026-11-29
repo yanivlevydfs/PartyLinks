@@ -178,7 +178,7 @@ class Handlers:
             try:
                 await context.bot.send_message(update.effective_chat.id, say("error", lang))
             except TelegramError:  # the apology itself failed (blocked, network): logged above already
-                log.info("bot: apology to chat %s not sent", tag)
+                log.debug("bot: apology to chat %s not sent", tag)
 
 
 def reply_lang(reply: Reply, fallback: str) -> str:

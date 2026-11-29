@@ -216,7 +216,7 @@ class Conversation:
             return await navigate.press(self, chat_id, lang, action.removeprefix(navigate.NAVIGATE))
         if (reply := await event_actions.press(self, chat_id, lang, action)) is not None:
             return reply
-        log.info("bot: unknown button %r", action[:40])
+        log.debug("bot: unknown button %r", action[:40])
         return Reply(say("greeting", lang), buttons=self._starters(lang))
 
     async def inline(self, text: str, lang_hint: str) -> list[Card]:

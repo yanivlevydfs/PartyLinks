@@ -123,7 +123,7 @@ def backfill(db: Database, batch: int = 2000, max_batches: int = 1000, pause: fl
                 written += len(codes)
             time.sleep(pause)
         except IntegrityError:  # a scrape stored one of these codes meanwhile: the next pass picks again
-            log.info("shortlinks: a code was taken meanwhile, retrying the batch")
+            log.debug("shortlinks: a code was taken meanwhile, retrying the batch")
             continue
     if written:
         log.info("shortlinks: %d events got a short code", written)

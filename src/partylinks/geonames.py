@@ -68,7 +68,7 @@ def _cities() -> dict[str, list[dict[str, Any]]]:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
         tmp.replace(path)
-        log.info("geonames: cached %d Israeli and %d world cities in %s", len(data["israel"]), len(data["world"]), path)
+        log.debug("geonames: cached %d Israeli and %d world cities in %s", len(data["israel"]), len(data["world"]), path)
     except OSError as exc:  # a read-only disk: works, just reads the library again next start
         log.warning("geonames: cache not written (%s)", exc)
     return data

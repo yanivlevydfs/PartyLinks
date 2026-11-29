@@ -45,7 +45,7 @@ async def start(app: FastAPI) -> Application | None:
     settings: Settings = app.state.settings
     cfg = settings.bot
     if not cfg.enabled or cfg.telegram_token is None:
-        log.info("bot: Telegram off (bot.enabled false or no PARTYLINKS_BOT__TELEGRAM_TOKEN)")
+        log.debug("bot: Telegram off (bot.enabled false or no PARTYLINKS_BOT__TELEGRAM_TOKEN)")
         return None
     secret = cfg.telegram_webhook_secret
     if secret is None or not strong(secret):

@@ -145,7 +145,7 @@ class DiceScraper(BaseScraper[DiceSettings]):
         known = known_slugs(self.linked_urls, s.site_url)
         slot = rotation_slot(now, s.rotation_hours, s.cycle_runs)
         plan, why = plan_run(listed, known, now, slot, s)
-        self.log.info(
+        self.log.debug(
             "catalogue %d upcoming pages (%d stored); slot %d of %d; reading %d: %s",
             len(listed), len(known & {e.slug for e in listed}), slot, s.cycle_runs, len(plan), why,
         )  # fmt: skip
@@ -214,7 +214,7 @@ class DiceScraper(BaseScraper[DiceSettings]):
         s = self.settings
         due = [(vid, slug) for vid, slug in self.venues_seen.items() if stable_slot(vid, s.cycle_runs) == slot]
         due = due[: s.venue_pages_per_run]
-        self.log.info("%d venues in this run's events, %d due for their page", len(self.venues_seen), len(due))
+        self.log.debug("%d venues in this run's events, %d due for their page", len(self.venues_seen), len(due))
 
         async def read(item: tuple[str, str]) -> VenueProfile | None:
             data = await self._data(s.venue_data_path, item[1])

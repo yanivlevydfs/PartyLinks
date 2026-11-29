@@ -244,7 +244,7 @@ def _build(engine: Engine, concurrently: bool) -> None:
                     if state is False:
                         conn.execute(text(f"DROP INDEX {how}IF EXISTS {name}"))
                     conn.execute(text(f"CREATE INDEX {how}IF NOT EXISTS {name} {spec}"))
-                    log.info("search index: %s built, %.0f s in", name, time.monotonic() - started)
+                    log.debug("search index: %s built, %.0f s in", name, time.monotonic() - started)
             finally:
                 conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": LOCK_KEY})
     except DBAPIError as exc:  # the search stays on its ILIKE matching; retried at the next start

@@ -131,5 +131,10 @@ async def status_loop(cfg: Settings, db: Database, scheduler: AsyncIOScheduler |
             log.warning("status: %s", exc)
 
 
+def log_ready(cfg: Settings) -> None:
+    """The one line that says the server came up: startup passed, the first request is served next."""
+    log.info("===== %s up and serving (started in %s) =====", cfg.site.name, _uptime())
+
+
 def log_shutdown(cfg: Settings) -> None:
     log.info("===== %s stopping after %s =====", cfg.site.name, _uptime())

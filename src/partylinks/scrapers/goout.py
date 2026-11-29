@@ -143,7 +143,7 @@ class GoOutScraper(BaseScraper[GoOutSettings]):
         )
         data = next_data(page_html)
         if is_removed(data):
-            self.log.info("gone %s: removed from GO-OUT", url_id)
+            self.log.debug("gone %s: removed from GO-OUT", url_id)
             return None
         return parse_event(data, page_url, self.timezone, tickets, s.image_url_templates)
 

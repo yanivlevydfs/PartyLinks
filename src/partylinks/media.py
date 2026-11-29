@@ -146,7 +146,7 @@ def make_variants(path: Path, quality: int, targets: dict[int, Path] | None = No
     except UnidentifiedImageError:
         # Not a picture after all (a cut-off or empty body through a proxy: img.makore.app via the VPN,
         # 2026-11-17). The caller deletes it and downloads it again after the cooldown: no warning.
-        log.info("artwork copies of %s: not a readable image, fetched again later", path)
+        log.debug("artwork copies of %s: not a readable image, fetched again later", path)
         return False
     except Exception as exc:  # noqa: BLE001 - a broken picture keeps its original only
         log.warning("artwork copies of %s failed: %s: %s", path, type(exc).__name__, exc)
@@ -320,7 +320,7 @@ class MediaStore:
                 # The host says slow down: the rest wait for the next batch, not marked failed for hours
                 # (posh, 2026-11-08: a 6,800-image backlog in one burst, 4,284 refused, kept as errors).
                 if any("429" in (r.get("error") or "") for r in failed):
-                    log.info("%s artwork: 429 from the image host, %d left for later", source, len(pending) - stored_count - failed_count)
+                    log.debug("%s artwork: 429 from the image host, %d left for later", source, len(pending) - stored_count - failed_count)
                     break
         log.debug("%s artwork: %d stored, %d failed", source, stored_count, failed_count)
         return stored_count, failed_count
@@ -471,7 +471,7 @@ class MediaStore:
         ]
         if not todo:
             return 0, 0
-        log.info("artwork copies: shrinking %d copies to %d wide, %d threads", len(todo), VARIANT_WIDTHS[-1], threads)
+        log.debug("artwork copies: shrinking %d copies to %d wide, %d threads", len(todo), VARIANT_WIDTHS[-1], threads)
         started = time.monotonic()
 
         def one(item: tuple[str, Path]) -> bool | None:
@@ -492,7 +492,7 @@ class MediaStore:
                 if ok is not None:
                     shrunk, failed = shrunk + ok, failed + (not ok)
                 if done % 5000 == 0:
-                    log.info("artwork copies: %d/%d shrunk (%d kept at 1280), %.0fs", done, len(todo), failed, time.monotonic() - started)
+                    log.debug("artwork copies: %d/%d shrunk (%d kept at 1280), %.0fs", done, len(todo), failed, time.monotonic() - started)
         log.info(
             "artwork copies: %s, %d shrunk to %d wide, %d kept at 1280, %.0fs",
             "stopped" if self._stop.is_set() else "done", shrunk, VARIANT_WIDTHS[-1], failed, time.monotonic() - started,

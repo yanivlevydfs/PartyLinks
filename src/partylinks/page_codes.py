@@ -180,7 +180,7 @@ def fill(db: Database, kind: Kind = "venue", verified_only: bool = False, batch:
                 session.execute(dialect_insert(session, row).values(rows).on_conflict_do_nothing())
                 given += len(rows)
         except IntegrityError:  # another process gave one of these meanwhile: the next fill picks again
-            log.info("%s codes: a code was taken meanwhile, next pass retries", kind)
+            log.debug("%s codes: a code was taken meanwhile, next pass retries", kind)
     if given:
         log.info("%s codes: %d got a short code", kind, given)
     return given

@@ -600,7 +600,7 @@ class ScrapeService:
             await step
         except Exception as exc:
             if isinstance(exc, RuntimeError) and "after shutdown" in str(exc):  # a deploy closed the thread pool
-                log.info("source %s: %s skipped, service shutting down", source, what)
+                log.debug("source %s: %s skipped, service shutting down", source, what)
                 return
             log.exception("source %s: %s failed", source, what)
             failures.append(f"{what}: {type(exc).__name__}: {exc}"[:500])

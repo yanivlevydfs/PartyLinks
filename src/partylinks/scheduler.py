@@ -45,7 +45,7 @@ async def _scheduled_run(service: ScrapeService, source: str) -> None:
             log.info("scheduled %s run while paused: probing whether the site is back", source)
         await service.run_source(source, trigger="probe" if paused else "schedule")
     except SourceBusyError:
-        log.info("skipping scheduled %s run: previous run still in progress", source)
+        log.debug("skipping scheduled %s run: previous run still in progress", source)
     except asyncio.CancelledError:
         log.info("scheduled %s run stopped: server shutting down (recorded as interrupted)", source)
     except Exception:

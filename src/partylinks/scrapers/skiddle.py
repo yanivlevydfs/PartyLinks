@@ -185,7 +185,7 @@ class SkiddleScraper(BaseScraper[SkiddleSettings]):
         cities = await self._cities()
         slot = int(datetime.now(UTC).timestamp() // (s.rotation_hours * 3600))
         chosen = rotation(cities, s.pages_per_run, slot)
-        self.log.info("rotation slot %d: %s of %d cities (%s)", slot, len(chosen), len(cities), ", ".join(chosen))
+        self.log.debug("rotation slot %d: %s of %d cities (%s)", slot, len(chosen), len(cities), ", ".join(chosen))
         read = 0
         for i, city in enumerate(chosen):
             if i and s.page_gap_seconds:
@@ -214,7 +214,7 @@ class SkiddleScraper(BaseScraper[SkiddleSettings]):
                 self.record_failure(url, exc)
                 continue
             read += 1
-            self.log.info("%s: %d rows of %d listed (%s)", city, len(rows), sum(counts.values()), counts)
+            self.log.debug("%s: %d rows of %d listed (%s)", city, len(rows), sum(counts.values()), counts)
             for venue in venues:
                 if profile := venue_profile(venue, None):
                     self._add_venue(profile)
@@ -237,7 +237,7 @@ class SkiddleScraper(BaseScraper[SkiddleSettings]):
                 try:
                     response = await self.request("GET", profile.logo_url)
                 except httpx.HTTPError as exc:  # some pictures are gone (403 on the CDN): the profile keeps its text
-                    self.log.info("venue picture %s skipped: %s", profile.logo_url, exc)
+                    self.log.debug("venue picture %s skipped: %s", profile.logo_url, exc)
                     continue
                 if response.headers.get("content-type", "").startswith("image/"):
                     profile.logo = response.content

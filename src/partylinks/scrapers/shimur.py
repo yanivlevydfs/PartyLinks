@@ -107,7 +107,7 @@ class ShimurScraper(BaseScraper[ShimurSettings]):
                     try:
                         sites[page.site_url] = site_point(await self.get_text(page.site_url))
                     except httpx.HTTPError as exc:  # the point only: the event is still placed by its site's name
-                        self.log.info("site page %s: %s", page.site_url, exc)
+                        self.log.debug("site page %s: %s", page.site_url, exc)
                         sites[page.site_url] = (None, None)
                 point = sites[page.site_url]
             return build_event(card, page, point, s, self.timezone)

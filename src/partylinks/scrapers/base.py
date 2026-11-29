@@ -553,7 +553,7 @@ class BaseScraper[S: SourceSettings](ABC):
         if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (404, 410):
             # The site removed that page (a stale sitemap entry, a cancelled show): not a scraper fault, so not a
             # partial run (leaan event 8419 made every run partial, Nov 2026). A source whose listing 404s still fails.
-            self.log.info("gone %s: %d", what, exc.response.status_code)
+            self.log.debug("gone %s: %d", what, exc.response.status_code)
             return
         message = f"{what}: {type(exc).__name__}: {first_line(exc)}"[:500]
         self.failures.append(message)

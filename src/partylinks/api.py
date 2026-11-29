@@ -903,7 +903,7 @@ def snapshot_caches(app: Any, settings: Settings, action: str) -> None:
         except Exception:
             log.exception("cache snapshot: %s of %s failed", action, name)
             continue
-        log.info("cache snapshot: %s %d %s entries in %.1fs", action, count, name, time.monotonic() - started)
+        log.debug("cache snapshot: %s %d %s entries in %.1fs", action, count, name, time.monotonic() - started)
 
 
 class CachedPages:
@@ -1311,6 +1311,7 @@ def create_app(
             beat = asyncio.create_task(server_status.status_loop(settings, db, scheduler, app.state.worker))
             app.state.tasks.add(beat)
             beat.add_done_callback(app.state.tasks.discard)
+        server_status.log_ready(settings)
         try:
             yield
         finally:
@@ -1352,7 +1353,7 @@ def create_app(
     async def _bad_value(request: Request, exc: DataError) -> JSONResponse:
         # A value PostgreSQL refuses (a NUL byte in a string, a number past bigint): the request's
         # fault, whichever route took it in; 400, not a 500 that reads as the site being down.
-        log.info("request: %s %s refused by the database: %s", request.method, request.url.path, exc.orig)
+        log.debug("request: %s %s refused by the database: %s", request.method, request.url.path, exc.orig)
         return JSONResponse({"detail": "invalid value"}, status_code=status.HTTP_400_BAD_REQUEST)
 
     @app.exception_handler(RequestValidationError)

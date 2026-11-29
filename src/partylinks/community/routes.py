@@ -239,7 +239,7 @@ def create(body: SubmitIn, request: Request, user: UserDep) -> dict[str, Any]:
     """Post an event: live at once for a trusted account, else waiting for an admin."""
     cfg = _cfg(request)
     if body.website:
-        log.info("community event dropped: the hidden field was filled")
+        log.debug("community event dropped: the hidden field was filled")
         return {"id": 0, "status": "pending"}
     captcha.verify(cfg, body.captcha_token, _ip(request), _host(request))
     with request.app.state.db.session() as session:

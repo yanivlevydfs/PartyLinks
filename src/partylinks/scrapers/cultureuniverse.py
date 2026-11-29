@@ -121,7 +121,7 @@ class CultureUniverseScraper(BaseScraper[CultureUniverseSettings]):
                     misses = 0 if i in hits or i in categories else misses + 1
             highest = max([highest, *hits])
             event_id += s.batch
-        self.log.info("listed %d events (%d performances); id scan added %d performances", listed, found, scanned)
+        self.log.debug("listed %d events (%d performances); id scan added %d performances", listed, found, scanned)
 
     async def _batch(self, ids: list[int], read: Any, tz: Any) -> AsyncIterator[ScrapedEvent]:
         events: list[ScrapedEvent] = []

@@ -69,7 +69,7 @@ def store(media: MediaStore, cfg: CommunitySettings, user_id: str, data: bytes) 
     except BaseException:
         media.delete_files([relative])  # the original and any copy written: no row claims them
         raise
-    log.info("community upload %s from user %s: %dx%d, %d bytes", token, user_id, width, height, len(data))
+    log.debug("community upload %s from user %s: %dx%d, %d bytes", token, user_id, width, height, len(data))
     return CommunityUploadRow(id=token, user_id=user_id, local_path=relative, width=width, height=height,
                               size_bytes=len(data))  # fmt: skip
 

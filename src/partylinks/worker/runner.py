@@ -127,7 +127,7 @@ class Worker:
 
     # ------------------------------------------------------------------ commands
     def _execute(self, command: str, args: dict[str, Any]) -> dict[str, Any]:
-        log.info("worker: command %s %s", command, args or "")
+        log.debug("worker: command %s %s", command, args or "")
         try:
             if command == "pause":
                 self.scheduler.pause()

@@ -96,7 +96,7 @@ class Pace:
             asyncio.get_running_loop().call_soon(self._wake)
         else:
             return
-        self.log.info("pace: %d answers without a throttle, faster: %d at once, %.2fs apart", self.settings.up_after, self.limit, self.delay)
+        self.log.debug("pace: %d answers without a throttle, faster: %d at once, %.2fs apart", self.settings.up_after, self.limit, self.delay)
 
     def _wake(self) -> None:
         async def notify() -> None:
