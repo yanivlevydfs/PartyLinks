@@ -44,6 +44,9 @@ source's upcoming events (``db.upcoming_filter``):
           genre: FAIL; unmapped values whose events got a genre from the text: WARN
   tenant  a tenant / host with 5+ events, over half without a city, no city in its config block, and its
           other events all in one city: FAIL (add that city); none in any city: FAIL; several: WARN
+  sites   configured tenants / hosts / sites with no upcoming event: WARN at any, FAIL above 25% of them (29.11.2026:
+          a "partial" munievents run hid 69 of 109 sites at 0). A site whose events another source's box office
+          sells (``sold_by``) is left out. The worker logs the same list after every run (``RunHealth``).
 
 Stated reasons (``REASONS`` below) turn a low ``city`` / ``map`` into a PASS with the reason printed.
 """
@@ -77,6 +80,7 @@ WEBP_FAIL = 10.0  # % of the sample without both WebP copies
 RUN_MAX_AGE = timedelta(hours=26)  # two runs a day: a day and a bit
 PIN_MIN = 10  # upcoming events at one venue with no pin
 TENANT_MIN = 5
+EMPTY_FAIL = 25.0  # % of a source's tenants / sites with no upcoming event
 # Title words of classes, courses and rentals (whole words; not English "course": a "four-course dinner"). With
 # --db, a source without skip_title_words FAILs `skip` when CLASS_FAIL % of its titles hold them, else WARNs.
 CLASS_WORDS = ["קורס", "קורסים", "חוג", "חוגי", "חוגים", "השכרת", "שיעור פרטי", "weekly class"]
@@ -95,7 +99,7 @@ SECRET_PATTERNS = {
     "key= / token= value": r"(?i)[?&;](?:api[_-]?key|apikey|key|access[_-]?token|token|secret|client_secret|sig|signature)"
     r"=(?=[0-9A-Za-z_-]*\d)(?=[0-9A-Za-z_-]*[A-Za-z])[0-9A-Za-z_-]{20,}",
 }
-PROD = ["events", "genre", "city", "map", "art", "ctype", "dlerr", "webp", "run", "pins", "cats", "tenant"]
+PROD = ["events", "genre", "city", "map", "art", "ctype", "dlerr", "webp", "run", "pins", "cats", "tenant", "sites"]
 SUB_ID = ("host", "url", "domain", "key")  # what names a tenant / host / site
 SUB_PLACE = ("city", "venue_name", "venue", "address", "latitude")
 # Stated reasons (docs: "city below 100% or map below ~90% needs a fix or a stated reason"): why a source's
@@ -686,6 +690,24 @@ def prod_checks(
             r.set("skip", "FAIL" if share >= CLASS_FAIL and p["class_titles"] >= 3 else "WARN",
                   f"no skip_title_words, {p['class_titles']} titles ({share:.1f}%) with class words: {examples}")  # fmt: skip
         tenant_checks(r, block, p)
+        empty_site_checks(r, block, p)
+
+
+def empty_site_checks(r: Result, block: dict[str, Any], p: dict[str, Any]) -> None:
+    subs = [s for v in sub_sources(block).values() for s in v if s.get("enabled", True) and not s.get("sold_by")]
+    if not subs:
+        r.cells["sites"] = "-"
+        return
+    busy = {h for h, n, *_ in p.get("hosts", []) if n}
+    hosts = {h for s in subs if (h := sub_host(s, block))}
+    empty = sorted(hosts - busy)
+    if not empty:
+        r.set("sites", "PASS")
+        return
+    share = _pct(len(empty), len(hosts))
+    r.set("sites", "FAIL" if share > EMPTY_FAIL else "WARN",
+          f"{len(empty)}/{len(hosts)} sites ({share:.0f}%) with no upcoming event (sold by another source's box "
+          f"office: set sold_by): {', '.join(empty)}")  # fmt: skip
 
 
 def tenant_checks(r: Result, block: dict[str, Any], p: dict[str, Any]) -> None:
