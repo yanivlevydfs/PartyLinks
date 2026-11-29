@@ -1,6 +1,7 @@
 """Meetup (meetup.com) - community meetups: tech talks, developer groups, startup and social events.
 
-robots.txt only blocks feeds. GraphQL (``POST /gql2``, no login), in three passes, each event kept once:
+robots.txt only blocks feeds. GraphQL (``POST /gql2``, no login, with the ``apollographql-client-name``
+header the site sends: without it 403 since 28.11.2026), in three passes, each event kept once:
 
 1. Groups: ``groupSearch`` near Tel Aviv (150 km covers Israel) for each of the site's topic
    categories (read from ``topicCategories``, 20 in Nov 2026), each group with its upcoming events.
@@ -31,6 +32,10 @@ from pydantic import BaseModel, Field
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import ParseError, clean_str, parse_iso, to_decimal, to_float, zone
 from partylinks.scrapers.base import BaseScraper, SourceSettings
+
+# Since 28.11.2026 gql2 answers 403 (empty body) to a request without an Apollo client name, whatever
+# the UA, IP or cookies; the site's own pages send this one (any value passes).
+CLIENT = {"apollographql-client-name": "nextjs-web"}
 
 EVENT = """fragment E on Event {
   id title dateTime endTime eventUrl eventType status description
@@ -165,7 +170,7 @@ class MeetupScraper(BaseScraper[MeetupSettings]):
 
     async def _ask(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         body = await self.post_json(
-            self.settings.graphql_url, expect=dict, json={"query": query, "variables": variables}
+            self.settings.graphql_url, expect=dict, headers=CLIENT, json={"query": query, "variables": variables}
         )
         if body.get("errors"):
             raise ParseError(f"meetup graphql: {str(body['errors'])[:300]}")

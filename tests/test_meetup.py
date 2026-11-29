@@ -55,6 +55,8 @@ def test_run_reads_the_groups_the_event_search_and_each_long_group_list_once() -
     asked: list[tuple[str, dict]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
+        # gql2 answers 403 to a request without an Apollo client name (28.11.2026).
+        assert request.headers.get("apollographql-client-name")
         body = json.loads(request.content)
         field = next(
             f for f in ("topicCategories", "groupSearch", "recommendedEvents", "groupByUrlname") if f in body["query"]
