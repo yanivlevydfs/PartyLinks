@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 195 configured sources, 194 on. Each one has its own module in
+SPOTX collects from 196 configured sources, 195 on. Each one has its own module in
 `src/partylinks/scrapers/` and its own block under `sources:` in `config/settings.yaml`.
 
 - **Schedule:** every source runs twice a day, on its own staggered minute (Israel time, the
@@ -186,6 +186,7 @@ many of them free.
 | `matnaslehavim` | Lehavim community centre (matnaslehavim.org.il): its own site's events page (one request, every upcoming card), prices from its Tickchak white label's JSON-LD or the card's free badge; services (storeroom, library delivery, playroom) left out; Crawl-delay 10 s | 09:25, 21:25 | yes |
 | `onecity` | OneCity municipal sites (WordPress + GeoDirectory: Karmiel, Even Yehuda, ...) | 04:17, 16:17 | yes |
 | `paykal` | Paykal (paykal.co.il): the OneCity WooCommerce shops councils sell through; per shop the Store API, the product sitemaps and each dated product's FooEvents tab; tenders, fees, rent, subscriptions and courses left out; Israeli VPN | 03:26, 15:26 | yes |
+| `coing` | Coing (coing.co and its white labels: events.kehilatayim.org.il, community.ganeytikva.org.il): the community platform of Tel Aviv-Yafo's centres, Bat Yam, Giv'atayim, Ganei Tikva, Netanya, Holon and more; every community and its child communities, each one's event list (the `/site/communities/groups` XHR robots.txt disallows, read by the owner's choice, one request at a time); ongoing activities and class catalogues left out | 02:15, 14:15 | yes |
 | `milgammuni` | Metropolinet city multisite (WordPress + Elementor: Bet She'an): events grid, then event pages until 3 past in a row; Israeli VPN | 06:32, 18:32 | yes |
 | `ogo` | OGO (ogo.co.il): a human-moderated guide to cultural events across Israel | 06:27, 18:27 | yes |
 | `tickettailor` | Ticket Tailor (tickettailor.com): organizers' own box offices in Israel and abroad; the configured organizers plus every one another source links, each box office page and its event pages' schema.org Event per date (country, zone, offers) | 07:05, 19:05 | yes |

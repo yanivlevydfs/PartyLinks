@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from partylinks.db import EventRow, upcoming_filter
+from partylinks.scrapers.coing import CoingSettings
 from partylinks.scrapers.eventpro import EventProSettings
 from partylinks.scrapers.grayclub import GrayclubSettings
 from partylinks.scrapers.matnasnet import MatnasnetSettings
@@ -114,10 +115,12 @@ def _same_town(a: str, b: str) -> bool:
 
 def _path_offices(settings: SourceSettings) -> list[tuple[str, str, str | None]]:
     """(URL prefix, name, city) of stores told apart by their path on one host: a Ticket Tailor organizer, a
-    Paykal shop."""
+    Paykal shop, a Coing community."""
     if isinstance(settings, TicketTailorSettings):
         return [(f"{settings.site_url}/events/{o}/", o, settings.organizer_cities.get(o)) for o in settings.organizers]
     if isinstance(settings, PaykalSettings):  # a council's shop: paykal.co.il/<shop>/
+        return [(f"{t.url.rstrip('/')}/", t.name, t.city) for t in settings.tenants]
+    if isinstance(settings, CoingSettings):  # a community: coing.co/<community>/ (or its white label's)
         return [(f"{t.url.rstrip('/')}/", t.name, t.city) for t in settings.tenants]
     return []
 
@@ -177,7 +180,9 @@ def box_offices(session: Session, sources: dict[str, SourceSettings]) -> list[Bo
                     url=settings.site_url + branch.path,
                     events=len({g for g, _, c, _ in events if c and _same_town(c, branch.city)}),
                 )
-        own = _site_hosts(settings) | {h for h, _, _ in hosts}
+        # A host whose paths are configured stores (a Coing white label, Netanya's Paykal) is no extra store.
+        paths = {_bare(urlsplit(prefix).hostname) for prefix, _, _ in _path_offices(settings)}
+        own = _site_hosts(settings) | {h for h, _, _ in hosts} | paths
         brands = {_brand(h)[0] for h in own}
         for host, n in counts.items():
             if not host or n < SELLER_HOST_MIN_EVENTS:

@@ -28,6 +28,7 @@ from partylinks.scrapers.chillz import ChillzScraper
 from partylinks.scrapers.cinemacity import CinemaCityScraper
 from partylinks.scrapers.cinematheque_tlv import JerusalemCinemathequeScraper, TelAvivCinemathequeScraper
 from partylinks.scrapers.cluberim import CluberimScraper
+from partylinks.scrapers.coing import CoingScraper
 from partylinks.scrapers.comy import ComyScraper
 from partylinks.scrapers.concertevents import ConcertEventsScraper
 from partylinks.scrapers.cuckoo import CuckooScraper
@@ -302,6 +303,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         MatnasnetScraper,
         OneCityScraper,
         PaykalScraper,
+        CoingScraper,
         MilgamMuniScraper,
         HabamaScraper,
         FriendsHistScraper,
