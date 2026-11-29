@@ -97,3 +97,25 @@ def test_calendars_of_the_discovery_bring_their_other_events() -> None:
     assert sorted(fetched) == sorted(["evt-80NFgdyIp4er616", *listed_ids(page)])
     calendars = [a for a in asked if a.startswith("/calendar/get-items")]
     assert len(calendars) == 3  # each calendar once, though every center lists it
+
+
+def test_a_members_only_calendar_is_skipped_without_a_failure() -> None:
+    page = _load("page.json")
+    scraper = build_scraper("luma", Settings())
+    scraper.http.request_delay_seconds = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/discover/get-paginated-events":
+            return httpx.Response(200, json=page)
+        if request.url.path == "/calendar/get-items":  # "access_level": "member-only" (cal-7IoIXl0xffbPwtX, Nov 2026)
+            return httpx.Response(401, json={"message": "Unauthorized"})
+        name = request.url.params["event_api_id"]
+        return httpx.Response(200, json=_load(f"{name}.json") if (FIXTURES / f"{name}.json").exists() else {})
+
+    async def go() -> list:
+        async with scraper:
+            scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            return [e async for e in scraper.scrape()]
+
+    events = asyncio.run(go())
+    assert events and not scraper.failures  # the discovery's events are kept; a private calendar is no failure

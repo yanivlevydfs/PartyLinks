@@ -19,6 +19,7 @@ from collections.abc import AsyncIterator
 from decimal import Decimal
 from typing import Any
 
+import httpx
 from pydantic import BaseModel, Field
 
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
@@ -74,7 +75,15 @@ class LumaScraper(BaseScraper[LumaSettings]):
             params: dict[str, Any] = {"calendar_api_id": calendar, "period": "future", "pagination_limit": s.page_size}
             if cursor:
                 params["pagination_cursor"] = cursor
-            page = await self.get_json(s.api_url + "/calendar/get-items", expect=dict, params=params)
+            try:
+                page = await self.get_json(s.api_url + "/calendar/get-items", expect=dict, params=params)
+            except httpx.HTTPStatusError as exc:
+                # A members-only calendar ("access_level": "member-only", the gay olim community's, Nov 2026)
+                # answers 401: nothing public to read there, and its featured events came from the discovery.
+                if exc.response.status_code not in (401, 403):
+                    raise
+                self.log.debug("calendar %s is members-only (%d)", calendar, exc.response.status_code)
+                break
             pages.append(page)
             cursor = page.get("next_cursor")
             if not page.get("has_more") or not cursor:
