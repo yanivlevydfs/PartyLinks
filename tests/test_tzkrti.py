@@ -58,3 +58,16 @@ def test_checkout_page_event_and_probe_filter() -> None:
     assert not probe_wanted({**found, "sale_status": "On Hold"}, SETTINGS)
     assert not probe_wanted({**found, "country_iso": "JO"}, SETTINGS)
     assert not probe_wanted({**found, "cancelled": 1}, SETTINGS)
+
+
+def test_price_in_shekels_whatever_the_visitors_currency() -> None:
+    """lowest_price follows the visitor's IP ("$36" in production for a 120 ₪ ticket): starting_from's ILS wins,
+    and a lowest_price in another currency is no price. The slug page guides link is a page alias."""
+    from partylinks.models import PAGE_ALIASES
+
+    item = {**ITEM, "lowest_price": "$36", "starting_from": {"USD": 36.04, "ILS": 120}, "slug": "1012-krysmas-markt-hyfa"}
+    event = parse_event(item, SETTINGS, TZ)
+    assert event is not None and event.min_price == Decimal(120)
+    assert event.extra[PAGE_ALIASES] == ["https://tzkrti.com/en/event/1012-krysmas-markt-hyfa"]
+    event = parse_event({**ITEM, "lowest_price": "€33", "starting_from": None}, SETTINGS, TZ)
+    assert event is not None and event.min_price is None

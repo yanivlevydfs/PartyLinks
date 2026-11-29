@@ -831,3 +831,20 @@ def test_a_one_word_name_joins_a_long_title_only_at_its_minute_and_place(tmp_pat
     assert groups["goout:d"][0] == groups["plusparty:d"][0]
     assert groups["goout:x"][0] != groups["plusparty:x"][0]
     assert groups["goout:t"][0] != groups["plusparty:t"][0]
+
+
+def test_link_to_a_box_offices_other_address_of_the_event_merges(tmp_path: Path) -> None:
+    """OGO links Tzkrti's "/en/event/<slug>", Tzkrti's row is "/en/checkout/<id>" (كريسماس ماركت حيفا 10.12: pins
+    2 km apart, two hall names, 29.11.2026); the slug page is in the row's page aliases. Its 11.12 stays apart."""
+    slug = "https://tzkrti.com/en/event/{}-krysmas-markt-hyfa"
+    _, groups = grouped(tmp_path, [
+        listing("ogo", "x", "كريسماس ماركت حيفا", venue_name="Carmel events Haifa", where=(32.8035, 34.9851),
+                extra={"purchase_url": slug.format("1012")}),
+        listing("tzkrti", "5017", "10.12 كريسماس ماركت حيفا", url="https://tzkrti.com/en/checkout/5017",
+                venue_name="قاعة الكرمل حيفا", where=(32.8206, 34.9734),
+                extra={"purchase_url": "https://tzkrti.com/en/checkout/5017", "page_aliases": [slug.format("1012")]}),
+        listing("tzkrti", "5066", "11.12 كريسماس ماركت حيفا", url="https://tzkrti.com/en/checkout/5066",
+                venue_name="قاعة الكرمل حيفا", where=(32.8206, 34.9734), start=START + timedelta(days=1),
+                extra={"purchase_url": "https://tzkrti.com/en/checkout/5066", "page_aliases": [slug.format("1112")]}),
+    ])  # fmt: skip
+    assert groups["ogo:x"][0] == groups["tzkrti:5017"][0] != groups["tzkrti:5066"][0]

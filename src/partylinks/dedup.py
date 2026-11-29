@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 
 from partylinks.config import DedupSettings
 from partylinks.db import EventRow, TicketRow, bulk_update_by_id
+from partylinks.models import PAGE_ALIASES
 from partylinks.venues import PLACE_LISTING
 
 log = logging.getLogger(__name__)
@@ -86,7 +87,13 @@ class _Listing:
     abroad: bool = False
     house_numbers: frozenset[str] = frozenset()
     named_link: tuple[str, str] | None = None  # (box office host, title_key) of a link to a show by its name
+    aliases: frozenset[str] = frozenset()  # url_keys of its other addresses on its site (models.PAGE_ALIASES)
     refers: str | None = None  # the first link in its text: "למידע מלא: https://www.herzliya.muni.il/events/14246/"  # numbers in the address ("Ben Gurion Blvd 32" / "בן גוריון 32")
+
+
+def _pages(item: _Listing) -> frozenset[str]:
+    """Every url_key of the listing's own page: its url and its aliases."""
+    return item.aliases | {item.url_key} if item.url_key else item.aliases
 
 
 def title_key(title: str | None, stopwords: set[str]) -> str:
@@ -262,9 +269,10 @@ class Deduplicator:
         if self._night_typo(a, b):
             return True
         # A page several listings share (a site's generic "central" page) is not one event's page.
-        if a.links_to and a.links_to == b.url_key and b.url_key not in shared_urls:
+        # Tzkrti's "/en/checkout/5017" is also its "/en/event/1012-krysmas-markt-hyfa", the page OGO links.
+        if a.links_to and a.links_to in _pages(b) and a.links_to not in shared_urls:
             return True
-        if b.links_to and b.links_to == a.url_key and a.url_key not in shared_urls:
+        if b.links_to and b.links_to in _pages(a) and b.links_to not in shared_urls:
             return True
         # Two guides sending to one box office page ("Eric Clapton Special" / "מחווה לאריק קלפטון"): one show.
         if a.links_to and a.links_to == b.links_to and a.source != b.source and a.links_to not in shared_urls:
@@ -619,6 +627,9 @@ class Deduplicator:
                 core=frozenset(title.split()) - self._filler, timed=r.time_known is not False, abroad=bool(r.country),
                 house_numbers=frozenset(_NUMBER.findall(r.address or "")),
                 refers=url_key(r.text_link) or None,
+                aliases=frozenset(
+                    k for u in extra.get(PAGE_ALIASES) or [] if isinstance(u, str) and (k := url_key(u))
+                ),
                 named_link=named_link(_str(extra.get("purchase_url")), self._stopwords),
             )  # fmt: skip
             # An unlisted row stands alone: as a group's primary it would hide its listed copies.
@@ -630,7 +641,7 @@ class Deduplicator:
         # A page is no one event's page when several listings are that page (a site's generic "central"
         # page), or several listings of one site link to it (a venue's tickets page).
         everyone = [item for day in by_day.values() for item in day]
-        keys = Counter(item.url_key for item in everyone if item.url_key)
+        keys = Counter(key for item in everyone for key in _pages(item))
         # Several copies of one event on one site (OGO's three "RISING DUST • TEL AVIV" pages at 22:30, each sending
         # to one Eventer page, 29.11.2026) are one event's copies, not a venue page: only listings that differ in
         # hour or name make a page shared.

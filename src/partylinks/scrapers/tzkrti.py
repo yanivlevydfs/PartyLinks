@@ -20,13 +20,14 @@ import json
 import re
 from collections.abc import AsyncIterator
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 import httpx
 from pydantic import Field
 
 from partylinks.config import RetentionSettings
-from partylinks.models import ScrapedEvent
+from partylinks.models import PAGE_ALIASES, ScrapedEvent
 from partylinks.parsing import clean_str, html_to_text, parse_iso, to_decimal, to_float, zone
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
@@ -42,6 +43,7 @@ class TzkrtiSettings(SourceSettings):
         default_factory=lambda: {"city": "all", "country": "il", "category": "events"}
     )
     event_page_path: str = "/en/checkout/{id}"
+    slug_page_path: str = "/en/event/{slug}"  # what guides link (it redirects in a loop: never the url)
     image_prefix: str = "/storage/"
     max_pages: int = Field(30, ge=1)
     # Categories that are not events (a course of lessons).
@@ -169,9 +171,11 @@ def parse_event(item: dict[str, Any], s: TzkrtiSettings, timezone: str) -> Scrap
     place = item.get("place_obj") or {}
     city = place.get("city") or {}
     lat, lng = to_float(place.get("latitude")), to_float(place.get("longitude"))
-    price = _PRICE.search(str(item.get("lowest_price") or "").replace(",", ""))
     image = clean_str(item.get("image"))
     url = s.site_url + s.event_page_path.format(id=item["id"])
+    # Guides link the event by its slug page ("/en/event/1012-krysmas-markt-hyfa", OGO): the same event.
+    slug = clean_str(item.get("slug"))
+    aliases = [s.site_url + s.slug_page_path.format(slug=slug)] if slug else []
     return ScrapedEvent(
         source=TzkrtiScraper.name,
         source_event_id=str(item["id"]),
@@ -187,7 +191,19 @@ def parse_event(item: dict[str, Any], s: TzkrtiSettings, timezone: str) -> Scrap
         longitude=lng if lat is not None and lng is not None else None,
         source_genres=[g for g in (label, clean_str(names.get("ar"))) if g],
         images=[s.site_url + s.image_prefix + image] if image else [],
-        min_price=to_decimal(price.group(1)) if price else None,
+        min_price=shekel_price(item),
         is_sold_out=str(item.get("sale_status") or "").lower() == "sold out",
-        extra={"purchase_url": url},
+        extra={"purchase_url": url, **({PAGE_ALIASES: aliases} if aliases else {})},
     )
+
+
+def shekel_price(item: dict[str, Any]) -> Decimal | None:
+    """The lowest price in shekels. ``lowest_price`` is in the visitor's currency by IP ("$36" in production,
+    "€33" from Germany, for the 120 ₪ ticket of "كريسماس ماركت حيفا", 29.11.2026); ``starting_from`` holds it
+    in every currency. ``lowest_price`` counts only in shekels."""
+    prices = item.get("starting_from")
+    if isinstance(prices, dict) and (shekels := to_decimal(prices.get("ILS"))) is not None:
+        return shekels
+    lowest = str(item.get("lowest_price") or "").replace(",", "")
+    price = _PRICE.search(lowest) if "₪" in lowest else None
+    return to_decimal(price.group(1)) if price else None

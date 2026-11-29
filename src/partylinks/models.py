@@ -23,6 +23,9 @@ from partylinks.parsing import TidyText, is_site_logo
 # The genre of an online-only event (Zoom, a webinar): no place to go out to, so never "open now", on the map
 # or in a weather row (enrichment.Enricher._is_online, settings enrichment.online_*).
 ONLINE_GENRE = "online"
+# extra key: the event's other addresses on its own site (Tzkrti's "/en/event/<slug>" for "/en/checkout/<id>"),
+# so a guide's link to one of them finds it (dedup).
+PAGE_ALIASES = "page_aliases"
 
 
 def without_nul(value: Any) -> Any:
