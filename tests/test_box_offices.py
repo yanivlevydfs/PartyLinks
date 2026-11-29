@@ -128,3 +128,44 @@ def test_brand_front_doors_and_tenants() -> None:
     assert _brand("eventbrite.com.au") == ("eventbrite", True)
     assert _brand("tickchak.co.il") == _brand("live.tickchak.co.il") == ("tickchak", True)
     assert _brand("gveret-rabia.tickchak.co.il") == ("tickchak", False)  # a producer's own box office
+
+
+def test_city_site_sold_by_another_sources_box_office() -> None:
+    """Yavne's calendar links every event to the Smarticket halls (``sold_by``), which munievents skips: the
+    store counts those halls' events, each group once, not a misleading 0. "www." or not: one host."""
+    from partylinks.scrapers.munievents import MuniEventsSettings, MuniSite
+
+    muni = MuniEventsSettings(
+        cron="2 * * * *",
+        sites=[
+            MuniSite(
+                url="https://www.yavne.muni.il", city="יבנה", sold_by=["htk.smarticket.co.il", "www.htyavne.co.il"]
+            ),
+            MuniSite(url="https://www.beer-tuvia.org.il", city="באר טוביה"),
+        ],
+    )
+    rows: list[Any] = [
+        ("smarticket", "g1", "https://htk.smarticket.co.il/event/1", None, None),
+        ("smarticket", "g2", "https://htk.smarticket.co.il/event/2", None, None),
+        ("smarticket", "g2", "https://htyavne.co.il/event/2", None, None),  # the same group on the other hall
+        ("smarticket", "g3", "https://tickets.raanana.muni.il/event/3", None, None),  # not Yavne's
+        ("munievents", "g4", "https://beer-tuvia.org.il/899/", None, None),  # the feed's link has no "www."
+    ]
+    offices = {o.url: o for o in box_offices(_Session(rows), {"smarticket": SETTINGS, "munievents": muni})}  # type: ignore[arg-type]
+    assert offices["https://www.yavne.muni.il"].events == 2
+    assert offices["https://htk.smarticket.co.il"].events == 2  # the hall keeps its own count
+    assert offices["https://www.beer-tuvia.org.il"].events == 1
+
+
+def test_configured_sold_by_hosts_are_box_offices_we_read() -> None:
+    """Every ``sold_by`` host is a store another enabled source reads (a typo would count nothing)."""
+    from partylinks.box_offices import _hosts, sold_by
+    from partylinks.config import get_settings
+    from partylinks.scrapers import configured_sources
+
+    sources = {n: s for n, s in configured_sources(get_settings()).items() if s.enabled}
+    stores = {h.lower().removeprefix("www.") for s in sources.values() for h, _, _ in _hosts(s)}
+    claimed = {h: hosts for s in sources.values() for h, hosts in sold_by(s).items()}
+    assert claimed, "no sold_by in config"
+    missing = {h: x for h, hosts in claimed.items() for x in hosts if x.lower().removeprefix("www.") not in stores}
+    assert not missing

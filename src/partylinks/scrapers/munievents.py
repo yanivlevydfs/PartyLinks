@@ -77,6 +77,10 @@ class MuniSite(BaseModel):
     organizer: str | None = None  # default "עיריית <city>"
     feed: bool = True  # false where /events/json/ is missing (500 / HTML): read the listing page only
     category: str = "קהילה"  # for events the site files under no category
+    # Hosts of the box offices its calendar links every event to, which another source reads (yavne.muni.il ->
+    # yavne-matnasim.smarticket.co.il): off-site links are skipped here, so the stores page counts those
+    # hosts' upcoming events for this site instead of a misleading 0, and the empty-site check passes it.
+    sold_by: list[str] = Field(default_factory=list)
 
 
 class MuniEventsSettings(SourceSettings):

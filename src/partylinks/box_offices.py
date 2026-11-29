@@ -69,6 +69,18 @@ def _hosts(settings: SourceSettings) -> list[tuple[str, str, str | None]]:
 SELLER_HOST_MIN_EVENTS = 10
 
 
+def sold_by(settings: SourceSettings) -> dict[str, list[str]]:
+    """Store host -> the hosts of the box offices other sources read that sell its events (``sold_by``):
+    a municipal calendar whose every event links to the city's Smarticket hall."""
+    if isinstance(settings, MuniEventsSettings):
+        return {h: x.sold_by for x in settings.sites if x.sold_by and (h := urlsplit(x.url).hostname)}
+    return {}
+
+
+def _bare(host: str | None) -> str:
+    return (host or "").lower().removeprefix("www.")
+
+
 def _site_hosts(settings: SourceSettings) -> set[str]:
     """The source's own hosts: every ``*url`` setting (site_url, base_url, api_url ...)."""
     hosts = set()
@@ -123,14 +135,25 @@ def box_offices(session: Session, sources: dict[str, SourceSettings]) -> list[Bo
     offices: dict[str, BoxOfficeOut] = {}
     # Every source's own site is its store already: Comy's shows at Gray Club are no "grayclub.co.il" office.
     every_site = {h for s in enabled.values() for h in _site_hosts(s)}
+    # Event groups per host without "www." (a site's feed may link either), of every source: a store that
+    # other sources' box offices sell for (``sold_by``) counts their events.
+    every_group: dict[tuple[str, str], set[Any]] = defaultdict(set)  # (source, bare host) -> groups
+    for source, events in by_source.items():
+        for group, url, _, _ in events:
+            every_group[source, _bare(urlsplit(url).hostname)].add(group)
+    any_source: dict[str, set[Any]] = defaultdict(set)
+    for (_, bare), groups in every_group.items():
+        any_source[bare] |= groups
     for source, settings in enabled.items():
         events = by_source.get(source, [])
         hosts = _hosts(settings)
         counts = Counter(h for _, h in {(g, urlsplit(u).hostname) for g, u, _, _ in events})
+        sellers = sold_by(settings)
         for host, name, city in hosts:
-            offices[host] = BoxOfficeOut(
-                source=source, name=name, city=city, url=f"https://{host}", events=counts.get(host, 0)
-            )
+            groups = set(every_group.get((source, _bare(host)), set()))
+            for seller in sellers.get(host, []):
+                groups |= any_source.get(_bare(seller), set())
+            offices[host] = BoxOfficeOut(source=source, name=name, city=city, url=f"https://{host}", events=len(groups))
         for prefix, slug, city in _path_offices(settings):
             mine = [(g, o) for g, u, _, o in events if u.lower().startswith(prefix.lower())]
             names = Counter(o for _, o in mine if o)
