@@ -22,6 +22,7 @@ from partylinks.scrapers.grayclub import GrayclubSettings
 from partylinks.scrapers.matnasnet import MatnasnetSettings
 from partylinks.scrapers.munievents import MuniEventsSettings
 from partylinks.scrapers.onecity import OneCitySettings
+from partylinks.scrapers.paykal import PaykalSettings
 from partylinks.scrapers.pres import PresSettings
 from partylinks.scrapers.smarticket import SmarticketSettings, tenant_host
 from partylinks.scrapers.tickettailor import TicketTailorSettings
@@ -112,9 +113,12 @@ def _same_town(a: str, b: str) -> bool:
 
 
 def _path_offices(settings: SourceSettings) -> list[tuple[str, str, str | None]]:
-    """(URL prefix, name, city) of stores told apart by their path on one host: a Ticket Tailor organizer."""
+    """(URL prefix, name, city) of stores told apart by their path on one host: a Ticket Tailor organizer, a
+    Paykal shop."""
     if isinstance(settings, TicketTailorSettings):
         return [(f"{settings.site_url}/events/{o}/", o, settings.organizer_cities.get(o)) for o in settings.organizers]
+    if isinstance(settings, PaykalSettings):  # a council's shop: paykal.co.il/<shop>/
+        return [(f"{t.url.rstrip('/')}/", t.name, t.city) for t in settings.tenants]
     return []
 
 

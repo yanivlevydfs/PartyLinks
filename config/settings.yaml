@@ -1276,6 +1276,7 @@ enrichment:
     tiuli: [attractions]  # trips guide; categories "מיוחד" and "פסטיבל" (keyword), some cards none
     pres_il: [culture]  # IPO chamber series ("מיוחד קאמרי") and Lessin specials name no genre
     onecity: [culture]  # municipal community events tagged only by audience ("גיל שלישי", "סטודנטים")
+    paykal: [culture]  # councils' shops: events filed under "אירועים" alone (a lecture, a show, a happening)
     milgammuni: [culture]  # municipal programme; the site's topic filter is not on its event pages
     holon: [culture]
     megatickets: [nightclubs]  # party promoter's box office ("Fraternity Tel Aviv")
@@ -2747,6 +2748,7 @@ search:
     muzi: ["מוזי"]
     standupist: ["סטנדאפיסט פורטל", "פורטל סטנדאפיסט"]
     onecity: ["one city", "וואן סיטי"]
+    paykal: ["paykal", "פייקל", "פיי קל"]
     milgammuni: ["עיריית בית שאן", "bet shean municipality", "beit shean municipality"]
     petahtikvamuni: ["עיריית פתח תקווה", "עיריית פתח תקוה"]
     haderamuni: ["עיריית חדרה", "hadera municipality"]
@@ -6371,6 +6373,68 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 0.5
+
+  paykal:
+    # Paykal (paykal.co.il): the OneCity WooCommerce multisite councils sell through, one shop per path.
+    # Per shop: the Store API /wp-json/wc/store/v1/products (100 a page, X-WP-Total), its product sitemaps
+    # (lastmod; hidden products), then the page of each candidate for the FooEvents tab "פרטי האירוע"
+    # (date, hours, place). An event = one date (FooEvents', else exactly one full date in its text);
+    # tenders, fees, rent, subscriptions, courses and series left out (paykal.py). ~35 shops x 3-9 requests +
+    # ~100 product pages a run. robots.txt: only cart / admin paths disallowed.
+    # sections: read: every product of each shop (the Store API lists all categories at once: events,
+    # culture, workshops, education, library, business...), product-sitemap*.xml (Nov 2026: +57 hidden br7
+    # products, all past; +1 omer), other sources' links to paykal.co.il (linked_urls). Not read: the
+    # category / tag archives (subsets of the Store API list), the shop and cart pages, page / post sitemaps
+    # (no products). Shops (robots.txt names 88, 29.11.2026) not configured: never an event product, only
+    # fees, tenders, permits, planning committees (sng, tayibe, mig, haifa, sajur, ganeytikva, jaljulye,
+    # galilimerkazi, kiryatono, al-maghar, qiryat-gat, vaadahabaron, bnei-brak, arara-banegev, bet-shean,
+    # mz-hasharon, maale-hermon, ashdod, eilat, bethakerem, givat-alonim, vgm, rechescarmel, mavo,
+    # mordotcarmel, mgn, shfelat-hagalil, hod-hasharon, oryehuda, mnf, sharonim, bat-yam, kfarcana, kabul,
+    # kafr-yasif, nahef, yavneel, abu-sinan, kafar-qara, jisr-az-zarqa, lachish, zemer, ganyavne, tefen,
+    # shaar-hanegev, deiralasad, kaabiyye-tabbash, yaffa, einknia, yanuh-jat, jat, kfar-vradim, savyon);
+    # play (Paykal's own test shop: "אירוע בדיקה", "example"); aleh (עמותת על"ה: members of its
+    # single-parent family centres) and netanya (the welfare department's shop: its centres' families):
+    # closed audiences. Overlap: munievents / onecity read some of these councils' calendars; dedup merges.
+    enabled: true
+    vpn: true  # 403 abroad and from the container's own IP; our Israeli VPN answers (Nov 2026)
+    cron: "26 3,15 * * *"
+    skip_title_words: ["קורס", "קבוצת", "סדנאות התפתחות", "מחנה", "הטבת", "אמירנט", "מועדון יולדות", "אימוני", "חוג"]
+    tenants:
+      - {url: https://www.paykal.co.il/nzc, name: עיריית נס ציונה, city: נס ציונה}
+      - {url: https://www.paykal.co.il/mregion, name: מועצה אזורית חבל מודיעין, city: מועצה אזורית חבל מודיעין, regional: true}
+      - {url: https://www.paykal.co.il/rishon, name: עיריית ראשון לציון, city: ראשון לציון}
+      - {url: https://www.paykal.co.il/yoqneam, name: עיריית יקנעם עילית, city: יקנעם}
+      - {url: https://www.paykal.co.il/ganrave, name: מועצה אזורית גן רווה, city: מועצה אזורית גן רווה, regional: true}
+      - {url: https://www.paykal.co.il/omer, name: מועצה מקומית עומר, city: עומר}
+      - {url: https://www.paykal.co.il/beitdagan, name: מועצה מקומית בית דגן, city: בית דגן}
+      - {url: https://www.paykal.co.il/tiratcarmel, name: עיריית טירת כרמל, city: טירת כרמל}
+      - {url: https://www.paykal.co.il/dimona, name: עיריית דימונה, city: דימונה}
+      - {url: https://www.paykal.co.il/ofakim, name: עיריית אופקים, city: אופקים}
+      - {url: https://www.paykal.co.il/br7, name: עיריית באר שבע, city: באר שבע}
+      - {url: https://www.paykal.co.il/mrg, name: מועצה אזורית מרום הגליל, city: מועצה אזורית מרום הגליל, regional: true}
+      - {url: https://www.paykal.co.il/ashkelon, name: עיריית אשקלון, city: אשקלון}
+      - {url: https://www.paykal.co.il/elyakhin, name: מועצה מקומית אליכין, city: אליכין}
+      - {url: https://www.paykal.co.il/hagilboa, name: מועצה אזורית הגלבוע, city: מועצה אזורית הגלבוע, regional: true}
+      - {url: https://netanya.paykal.co.il, name: עיריית נתניה, city: נתניה}  # /netanya-city/ redirects here
+      - {url: https://www.paykal.co.il/ktivon, name: מועצה מקומית קריית טבעון, city: קריית טבעון}
+      - {url: https://www.paykal.co.il/kyair, name: מועצה מקומית כוכב יאיר צור יגאל, city: כוכב יאיר צור יגאל}
+      - {url: https://www.paykal.co.il/karmiel, name: עיריית כרמיאל, city: כרמיאל}
+      - {url: https://www.paykal.co.il/raanana, name: עיריית רעננה, city: רעננה}
+      - {url: https://www.paykal.co.il/ramat-hasharon, name: עיריית רמת השרון, city: רמת השרון}
+      - {url: https://www.paykal.co.il/ramat-yishay, name: מועצה מקומית רמת ישי, city: רמת ישי}
+      - {url: https://www.paykal.co.il/givat-zeev, name: מועצה מקומית גבעת זאב, city: גבעת זאב}
+      - {url: https://www.paykal.co.il/betshemesh, name: עיריית בית שמש, city: בית שמש}
+      - {url: https://www.paykal.co.il/givatayim, name: עיריית גבעתיים, city: גבעתיים}
+      - {url: https://www.paykal.co.il/m-haemeq, name: עיריית מגדל העמק, city: מגדל העמק}
+      - {url: https://www.paykal.co.il/ariel, name: עיריית אריאל, city: אריאל}
+      - {url: https://www.paykal.co.il/tiberias, name: עיריית טבריה, city: טבריה}
+      - {url: https://www.paykal.co.il/tira, name: עיריית טירה, city: טירה}
+      - {url: https://www.paykal.co.il/kfarvradim, name: מועצה מקומית כפר ורדים, city: כפר ורדים}
+      - {url: https://www.paykal.co.il/nazareth, name: עיריית נצרת, city: נצרת}
+      - {url: https://www.paykal.co.il/reine, name: מועצה מקומית ריינה, city: ריינה}
+    http:
+      concurrency: 3
+      request_delay_seconds: 0.3
 
   milgammuni:
     # Metropolinet's city multisite (WordPress + Elementor; REST API 401, no feed): the events grid page

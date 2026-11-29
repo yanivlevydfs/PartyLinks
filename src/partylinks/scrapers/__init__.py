@@ -131,6 +131,7 @@ from partylinks.scrapers.onecity import OneCityScraper
 from partylinks.scrapers.ozen import OzenScraper
 from partylinks.scrapers.parks import ParksScraper
 from partylinks.scrapers.parties247 import Parties247Scraper
+from partylinks.scrapers.paykal import PaykalScraper
 from partylinks.scrapers.peoplecomputers import PeopleComputersScraper
 from partylinks.scrapers.petahtikvamuni import PetahTikvaMuniScraper
 from partylinks.scrapers.planet import PlanetScraper, RavHenScraper
@@ -257,8 +258,8 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         ZappaScraper,
         BeerShevaTheatreScraper,
         NikoNitaiScraper,
-        ArenasScraper,
         MatnasLehavimScraper,
+        ArenasScraper,
         PlanetScraper,
         RavHenScraper,
         CinemaCityScraper,
@@ -300,6 +301,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         MuziScraper,
         MatnasnetScraper,
         OneCityScraper,
+        PaykalScraper,
         MilgamMuniScraper,
         HabamaScraper,
         FriendsHistScraper,
