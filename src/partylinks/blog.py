@@ -71,6 +71,7 @@ class Post(BaseModel):
     category: str = "guides"
     image: str | None = None
     author: str | None = None
+    keywords: list[str] = []  # what people search for it ("מסיבות סילבסטר 2026"): JSON-LD keywords
     draft: bool = False
     faq: list[Faq] = []
     body: str = ""
@@ -414,6 +415,13 @@ def post_page(session: Any, cfg: Settings, lang: str, slug: str) -> seo.Page | N
         "image": [image] if image else None,
         "author": {"@type": "Organization", "name": post.author or cfg.site.name, "url": cfg.site.base_url + "/"},
         "publisher": {"@id": cfg.site.base_url + "/#org"},
+        "isPartOf": {"@type": "Blog", "@id": cfg.site.base_url + "/blog#blog", "name": _title(post.lang)},
+        "keywords": ", ".join(post.keywords) or None,
+        "isAccessibleForFree": True,
+        # Voice assistants read the headline and the answer-first lede aloud.
+        "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["article h1", "article .lede"]},
+        # The same post as Markdown, for AI assistants (llms.txt links it too).
+        "encoding": {"@type": "MediaObject", "encodingFormat": "text/markdown", "contentUrl": seo._url(cfg, _md_path(post), post.lang)},
     }
     jsonld: list[dict[str, Any]] = [
         {k: v for k, v in article.items() if v is not None},
@@ -439,15 +447,68 @@ def post_page(session: Any, cfg: Settings, lang: str, slug: str) -> seo.Page | N
         image=image,
         og_type="article",
         jsonld=jsonld,
+        markdown=_href(_md_path(post), post.lang),
         body=(
             f'<article lang="{post.lang}" dir="{"rtl" if he else "ltr"}"><h1>{escape(post.title)}</h1>'
+            # Answer first: the summary search engines and AI assistants quote, before the story.
+            f'<p class="lede">{escape(post.description)}</p>'
             f'<p><a href="{_href(f"/blog/category/{post.category}", post.lang)}">{escape(category)}</a> · '
             f'<time datetime="{post.date.isoformat()}">{post.date:%d/%m/%Y}</time> · '
-            f"{post.read_minutes} {'דקות קריאה' if he else 'min read'}</p>"
+            + (f'{"עודכן" if he else "Updated"} <time datetime="{post.modified.isoformat()}">{post.modified:%d/%m/%Y}</time> · '
+               if post.modified != post.date else "")
+            + f"{post.read_minutes} {'דקות קריאה' if he else 'min read'}</p>"
             f"{body}{faq_html}</article>"
             + (f"<aside><h2>{'עוד במגזין' if he else 'More from the magazine'}</h2>{_posts_html(more)}</aside>" if more else "")
         ),
     )
+
+
+def _md_path(post: Post) -> str:
+    return f"/blog/{post.slug}.md"
+
+
+def _markdown_text(html: str, cfg: Settings) -> str:
+    """A post's HTML as plain Markdown: headings, list items, bold, absolute links, paragraphs."""
+
+    def link(m: re.Match[str]) -> str:
+        href = m[1] if m[1].startswith("http") else cfg.site.base_url + m[1]
+        return f"[{m[2]}]({href})"
+
+    md = re.sub(r'<a [^>]*href="([^"]*)"[^>]*>(.*?)</a>', link, html, flags=re.DOTALL)
+    md = re.sub(r"<h2[^>]*>(.*?)</h2>", r"\n\n## \1\n\n", md, flags=re.DOTALL)
+    md = re.sub(r"<h3[^>]*>(.*?)</h3>", r"\n\n### \1\n\n", md, flags=re.DOTALL)
+    md = re.sub(r"<li[^>]*>(.*?)</li>", lambda m: "\n- " + " ".join(m[1].split()), md, flags=re.DOTALL)
+    md = re.sub(r"</?(?:strong|b)>", "**", md)
+    md = re.sub(r"</?(?:em|i)>", "*", md)
+    md = re.sub(r"</p>|<br\s*/?>", "\n\n", md)
+    md = unescape(re.sub(r"<[^>]+>", "", md))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(line.strip() for line in md.splitlines())).strip()
+
+
+def post_markdown(session: Any, cfg: Settings, lang: str, slug: str) -> str | None:
+    """The post as Markdown for AI assistants (llms.txt links here), its live lists written out as events."""
+    post = next((p for p in load_posts(cfg, lang=lang) if p.slug == slug), None)
+    if post is None:
+        return None
+    he = post.lang == "he"
+    parts: list[str] = []
+    last = 0
+    for m in EMBED.finditer(post.body):
+        parts.append(_markdown_text(post.body[last : m.start()], cfg))
+        rows = _embed_rows(session, embed_params(m[1], cfg), cfg)
+        parts.append("\n".join(
+            f"- [{r.title}]({cfg.site.base_url}{seo.event_path(r)}) · {seo._summary(r, cfg, post.lang)}" for r in rows
+        ))  # fmt: skip
+        last = m.end()
+    parts.append(_markdown_text(post.body[last:], cfg))
+    meta = (f"{'פורסם' if he else 'Published'}: {post.date.isoformat()} · {'עודכן' if he else 'Updated'}: "
+            f"{post.modified.isoformat()} · {CATEGORIES[post.category][0 if he else 1]} · "
+            f"{seo._url(cfg, _path(post), post.lang)}")  # fmt: skip
+    faq = [f"### {f.q}\n\n{f.a}" for f in post.faq]
+    blocks_ = [f"# {post.title}", f"> {post.description}", meta, *(p for p in parts if p.strip())]
+    if faq:
+        blocks_ += [f"## {'שאלות נפוצות' if he else 'FAQ'}", *faq]
+    return "\n\n".join(blocks_) + "\n"
 
 
 def rss(cfg: Settings) -> str:
@@ -510,6 +571,21 @@ def register(app: FastAPI, page: Any) -> None:
     @app.get("/blog/rss.xml", include_in_schema=False)
     def feed(request: Request) -> Response:
         return Response(rss(cfg(request)), media_type="application/rss+xml")
+
+    @app.get("/blog/{slug}.md", include_in_schema=False)
+    def post_md(slug: str, request: Request, lang: str = "he") -> Response:
+        """The post as Markdown, for AI assistants and LLM crawlers (llms.txt, <link rel=alternate>)."""
+
+        def body() -> bytes:
+            with request.app.state.db.session(write=False) as session:
+                text = post_markdown(session, cfg(request), lang, slug)
+            if text is None:
+                raise HTTPException(404, "post not found")
+            return text.encode()
+
+        # Not the request's own key: api.CachedPages serves those before routing, as JSON.
+        text = request.app.state.response_cache.get(("text:" + request.url.path, request.url.query), body)[0]
+        return Response(text, media_type="text/markdown; charset=utf-8")
 
     if page is None:
         return

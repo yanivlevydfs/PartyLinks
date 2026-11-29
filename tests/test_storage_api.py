@@ -492,10 +492,21 @@ def test_blog_posts_pages_feed_and_live_embeds(tmp_path: Path, monkeypatch: pyte
         assert client.get("/posts/later").status_code == 410
         assert client.get("/posts/guide?lang=en").json()["toc"] == [{"id": "the-best", "title": "The best"}]
         assert "מדריך טכנו" in client.get("/blog/rss.xml").text
-        assert "/blog/guide" in client.get("/sitemap-1.xml").text and "/blog/guide" in client.get("/llms.txt").text
+        assert "/blog/guide" in client.get("/sitemap-1.xml").text and "/blog/guide.md" in client.get("/llms.txt").text
+        assert client.get("/llms.txt").headers["content-type"].startswith("text/markdown")  # a cache hit too, not JSON
+        for _ in range(2):  # built, then from the cache: Markdown both times
+            md = client.get("/blog/guide.md")
+            assert md.status_code == 200 and md.headers["content-type"].startswith("text/markdown")
+        assert md.text.startswith("# מדריך טכנו\n\n> תיאור") and "## הכי טוב" in md.text
+        assert "- [Techno night 0](http" in md.text  # the live list, written out with absolute links
+        assert "### שאלה?\n\nתשובה." in md.text
+        assert client.get("/blog/guide.md?lang=en").text.startswith("# Techno guide")
+        assert client.get("/blog/nothing.md").status_code == 410  # nothing here: gone, like every 404
         page = client.get("/blog/guide")
         if page.status_code != 410:  # server-rendered pages need the React build (web/dist)
             assert '"BlogPosting"' in page.text and '"FAQPage"' in page.text
+            assert '"speakable"' in page.text and '<p class="lede">תיאור</p>' in page.text
+            assert 'type="text/markdown" href="/blog/guide.md"' in page.text
             assert "Techno night 0" in page.text and 'hreflang="en"' in page.text
             assert "Techno guide" in client.get("/blog/guide?lang=en").text
 

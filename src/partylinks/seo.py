@@ -191,6 +191,7 @@ class Page:
     status: int = 200
     og_type: str = "website"
     langs: tuple[str, ...] = ("he", "en")  # languages the content exists in (untranslated blog posts: Hebrew only)
+    markdown: str | None = None  # path of the page's Markdown twin (a blog post's .md), for AI assistants
 
 
 # --------------------------------------------------------------------------- helpers
@@ -1849,6 +1850,7 @@ def render(template: str, page: Page, cfg: Settings, alt: Page | None = None) ->
         '<meta name="geo.region" content="IL" />',
         '<meta name="geo.placename" content="Israel" />',
         '<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />',
+        *([f'<link rel="alternate" type="text/markdown" href="{escape(page.markdown)}" />'] if page.markdown else []),
         f'<link rel="alternate" type="application/rss+xml" title="{escape(cfg.site.name)}" href="/blog/rss.xml" />',
         *(_jsonld_tag(d) for d in page.jsonld),
     ]
@@ -1999,8 +2001,8 @@ def llms_txt(session: Session, cfg: Settings) -> str:
         *(f"- [{en}]({base}{p}?lang=en): upcoming events, with an FAQ (free events, cheapest ticket)"
           for p, _, en in _landing_paths(session, cfg)),
         "",
-        "## Magazine (guides with live event lists; Hebrew, English with `?lang=en`)",
-        *(f"- [{p.title}]({base}/blog/{p.slug}{'?lang=en' if p.lang == 'en' else ''}): {p.description}"
+        "## Magazine (guides with live event lists, as Markdown; the page itself without `.md`; English with `?lang=en`)",
+        *(f"- [{p.title}]({base}/blog/{p.slug}.md{'?lang=en' if p.lang == 'en' else ''}): {p.description}"
           for p in blog.load_posts(cfg, lang="en")),
         "",
         "## Data (JSON API, no key needed)",
@@ -2074,7 +2076,8 @@ def register(app: FastAPI, site_dir: Path) -> None:
             with request.app.state.db.session(write=False) as session:
                 return llms_txt(session, cfg(request)).encode()
 
-        body = request.app.state.response_cache.get(("/llms.txt", ""), build)[0]
+        # Not the request's own key: api.CachedPages serves those before routing, as JSON.
+        body = request.app.state.response_cache.get(("text:/llms.txt", ""), build)[0]
         return PlainTextResponse(body, media_type="text/markdown; charset=utf-8")
 
     from partylinks import llms_feed  # local: it imports this module
