@@ -431,7 +431,9 @@ class Geocoder:
         city and points shared by several different venues; the pass then places those events
         from their venue or address like any other. ponytail: runs after every scrape, so a source
         that re-sends a bad point shows it on the map until that source's geocode step."""
-        with self.db.session(write=False) as session:  # read and judge outside the write lock
+        # A whole-table read (every Israeli point, ~250k rows): the 2-minute statement cut-off cancelled it
+        # beside 8 running sources (jerusalemmuni 29.11.2026), so it reads in a long read session.
+        with self.db.long_read() as session:  # read and judge outside the write lock
             # Abroad points are city centres shared by every venue there (_locate_abroad): not placeholders.
             rows = session.execute(
                 select(*_PLACE_COLUMNS, EventRow.source).where(
@@ -710,7 +712,7 @@ class Geocoder:
                 moves[query] = None
         if not moves:
             return 0
-        with self.db.session(write=False) as session:
+        with self.db.long_read() as session:  # every placed event abroad: a whole-table read
             rows = session.execute(
                 select(EventRow.id, EventRow.city, EventRow.country, EventRow.latitude, EventRow.longitude).where(
                     upcoming_filter(), EventRow.country.is_not(None), EventRow.latitude.is_not(None)
