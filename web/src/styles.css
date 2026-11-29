@@ -884,8 +884,9 @@ em.soon {
 .ev-toggle:hover, .ev-toggle[aria-expanded="true"] { border-color: var(--line-hot); }
 .ev-toggle b { font: 800 16px/1.2 var(--display); }
 .ev-toggle small { color: var(--muted); flex: 1; }
-.ev-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-.ev-cards::-webkit-scrollbar { display: none; }
+.ev-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 10px; }
+/* The site's thin pink scrollbar (styles.css top) shows under the row: on desktop there is no swipe, and a long
+   "this week at the venue" row had no hint that more cards hide past the edge. */
 .ev-card { display: grid; gap: 4px; align-content: start; color: var(--text); text-decoration: none; }
 .ev-card .ev-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); transition: border-color .2s; }
 .ev-card .ev-img.noimg { display: grid; place-items: center; padding: 8px; font-size: 12px; overflow: hidden; }
