@@ -106,6 +106,26 @@ def test_a_run_deploys_keep_cutting_is_still_resumed() -> None:
     assert "shotgun" not in db.interrupted_sources(3)
 
 
+def test_a_source_deploys_kill_19_times_in_a_row_is_still_resumed() -> None:
+    # Most deploys kill the process before its clean stop: bonire stopped resuming after 2-3 (29.11.2026).
+    from partylinks.config import SchedulerSettings
+
+    limit = SchedulerSettings().resume_max_in_a_row
+    assert limit == 20
+    db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
+    db.create_schema()
+    died = "process stopped before the run finished"
+    runs = {"bonire": limit - 1, "hangar11": limit}
+    with db.session() as session:
+        for source, n in runs.items():
+            session.add_all(
+                ScrapeRunRow(source=source, trigger="schedule", status="interrupted", error=died) for _ in range(n)
+            )
+    resumed = db.interrupted_sources(limit)
+    assert "bonire" in resumed
+    assert "hangar11" not in resumed
+
+
 def test_a_scheduled_run_a_restart_dropped_from_the_queue_starts_at_startup() -> None:
     from datetime import datetime, timedelta
     from types import SimpleNamespace

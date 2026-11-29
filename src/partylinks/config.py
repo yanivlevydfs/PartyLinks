@@ -192,8 +192,10 @@ class SchedulerSettings(BaseModel):
     enabled: bool = True
     run_on_startup: bool = False
     # A source whose last run a restart interrupted runs again at startup, unless this many of its last runs
-    # died with the process (a deploy's clean stop does not count).
-    resume_max_in_a_row: int = Field(3, ge=1)
+    # died with the process (a deploy's clean stop does not count). 20, not 3: most deploys kill the
+    # process before its clean stop, so each counted as a death and bonire (never one finished run since
+    # 26.11.2026, ~2 h each) stopped resuming after 2-3 deploys; the owner's call, 29.11.2026.
+    resume_max_in_a_row: int = Field(20, ge=1)
     # A run that follows an interrupted one skips the pages of events already read since that streak began, up
     # to this many hours back (sources that support it: BaseScraper.fresh_ids). ogo's ~17k pages take hours and
     # deploys restarted it from the top every 30-60 min, so it never got past the first ~2k (Nov 2026).
