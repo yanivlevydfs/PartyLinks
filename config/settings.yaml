@@ -6448,9 +6448,10 @@ sources:
     # /site/communities/groups?cid=&type=regular (4 cards a page, to the empty page; robots.txt disallows
     # /site/: read by the owner's choice, 29.11.2026, one request at a time), and its child communities
     # (type=subcommunities / marked_subcommunities), each new one read too, its parent's town inherited.
-    # ~1,300 requests a run (~260 communities x 2-3 + the event pages); 1,780 cards on 29.11.2026, 1,085 events
-    # once the classes are out. Card data is complete (Unix start/end, Google place, price, tags, artwork):
-    # no event page is read, but for links other sources hold that no list shows (coing.co/u/<code>).
+    # ~1,300 requests a run (~260 communities x 2-3 + the list pages), ~35 min; 1,780 cards on 29.11.2026, 1,066
+    # events once the classes are out (a dry run in production). Card data is complete (Unix start / end,
+    # Google place, price, tags, artwork): no event page is read, but for links other sources hold that no
+    # list shows (coing.co/u/<code>).
     # sections: read: every community's "כל האירועים" list (type=regular) and its child-community lists
     # (the communities are found there: 259 from the 46 other sources link, 29.11.2026). Not read: type=checking
     # ("בשבילכם, באזורכם": WhatsApp groups, calls, camps, no dates), the calendar / map views (the same

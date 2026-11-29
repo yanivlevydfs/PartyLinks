@@ -108,7 +108,9 @@ class CoingSettings(SourceSettings):
     )
     # Tags the site adds for its own filters, not the event's.
     internal_tags: list[str] = Field(default_factory=lambda: ["today", "tomorrow", "week", "weekend", "month"])
-    sold_out_words: list[str] = Field(default_factory=lambda: ["האירוע מלא", "הפעילות מלאה", "אזל", "sold out"])
+    sold_out_words: list[str] = Field(
+        default_factory=lambda: ["האירוע מלא", "הפעילות מלאה", "לא נשאר מקום", "אזל", "sold out"]
+    )
     free_tags: list[str] = Field(default_factory=lambda: ["חינם", "ללא עלות", "כניסה חופשית"])
     page_limit: int = 2000  # a guard against a list that never ends, far above any community's (55, Nov 2026)
 

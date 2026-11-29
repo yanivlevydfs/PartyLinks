@@ -81,6 +81,9 @@ def test_google_place_gives_the_pin_and_the_venue() -> None:
     assert event.city == "גני תקווה"
     assert event.is_sold_out  # "הפעילות מלאה"
     assert "הפעילות מלאה" not in event.source_genres
+    oops = CARDS["gantik_place"].replace("הפעילות מלאה", "אופס! לא נשאר מקום")
+    event = parse_card(oops, Community(url=GANTIK.url, tenant=GANTIK, title=GANTIK.name), SETTINGS, TZ)
+    assert event is not None and event.is_sold_out and "אופס! לא נשאר מקום" not in event.source_genres
 
 
 def test_sold_out_badge_and_two_prices() -> None:
