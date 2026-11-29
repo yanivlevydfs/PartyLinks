@@ -107,9 +107,17 @@ def retime_startup(scheduler: AsyncIOScheduler, settings: Settings) -> None:
     had passed misfire_grace_seconds by then, and every resumed and overdue run was dropped unrun."""
     first = datetime.now(ZoneInfo(settings.timezone)) + timedelta(seconds=settings.scheduler.startup_delay_seconds)
     stagger = timedelta(seconds=settings.scheduler.startup_stagger_seconds)
-    for slot, name in enumerate(_STARTUP.get(scheduler, [])):
+    startup = _STARTUP.get(scheduler, [])
+    for slot, name in enumerate(startup):
         if scheduler.get_job(name) is not None:
             scheduler.modify_job(name, next_run_time=first + slot * stagger)
+    # The other jobs' first runs (artist links, place info, artwork, alerts: "in 5 minutes" when built) had
+    # passed too, and APScheduler dropped them ("was missed by 0:13:59", 29.11.2026): place info waited a day.
+    now = datetime.now(UTC)
+    for job in scheduler.get_jobs():
+        nxt = getattr(job, "next_run_time", None)
+        if job.id not in startup and nxt is not None and nxt < now:
+            scheduler.modify_job(job.id, next_run_time=first)
 
 
 def build_scheduler(settings: Settings, service: ScrapeService) -> AsyncIOScheduler:

@@ -200,12 +200,17 @@ def test_startup_runs_get_their_slots_when_the_scheduler_starts() -> None:
     settings = Settings()
     scheduler = AsyncIOScheduler(timezone=settings.timezone)
     stale = datetime.now(UTC) - timedelta(minutes=30)  # built half an hour ago
-    for name in ("never_ran", "long_resumed"):
+    for name in ("never_ran", "long_resumed", "place-info"):
         scheduler.add_job(lambda: None, "interval", hours=12, id=name, next_run_time=stale)
+    later = datetime.now(UTC) + timedelta(hours=3)
+    scheduler.add_job(lambda: None, "interval", hours=12, id="retention", next_run_time=later)
     _STARTUP[scheduler] = ["never_ran", "long_resumed"]
     retime_startup(scheduler, settings)
     first, second = (scheduler.get_job(n).next_run_time for n in ("never_ran", "long_resumed"))
     assert first > datetime.now(UTC) and second > first  # from now, in their order
+    # Another job's first run that passed during the startup steps is not dropped (29.11.2026) ...
+    assert scheduler.get_job("place-info").next_run_time == first
+    assert scheduler.get_job("retention").next_run_time == later  # ... and one still ahead keeps its time
 
 
 def test_a_runs_empty_sites_are_logged_not_a_bad_run(monkeypatch, caplog) -> None:
