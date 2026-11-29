@@ -304,6 +304,16 @@ class HttpSettings(BaseModel):
     # Our own Israeli exit (vpn/: CyberGhost on Railway's private network), used alone by sources with `vpn: true` (no free
     # proxies, no pool). Set on Railway production only: PARTYLINKS_HTTP__ISRAEL_VPN=http://vpn.railway.internal:8888
     israel_vpn: str | None = None
+    # One paid static Israeli proxy (http://user:pass@host:port; a comma list is a pool) for the municipal sites every
+    # other route fails on (`municipal_proxy: true` in a source's block, or on a munievents site): tried first, with
+    # the source's own route kept behind it. Paid by the byte: nothing else uses it. A secret, set on Railway only:
+    # PARTYLINKS_HTTP__MUNICIPAL_PROXY=http://user:pass@host:port
+    municipal_proxy: str | None = None
+    # On it, a site that never answers gives way to the source's own route after this long (the read timeout; the
+    # connect one is connect_timeout_seconds); and the proxy itself found down (407, its address refusing) is
+    # left for this long by every source, which use their own route meanwhile.
+    municipal_proxy_timeout_seconds: float = Field(20, gt=0)
+    municipal_proxy_dead_seconds: float = Field(1800, ge=0)
     # Speak as this browser at the TLS/HTTP2 level (curl_cffi, e.g. "chrome"), for sites whose bot
     # check refuses Python's handshake. The browser's own User-Agent replaces `user_agent`.
     impersonate: str | None = None

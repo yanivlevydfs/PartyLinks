@@ -81,6 +81,10 @@ class MuniSite(BaseModel):
     # yavne-matnasim.smarticket.co.il): off-site links are skipped here, so the stores page counts those
     # hosts' upcoming events for this site instead of a misleading 0, and the empty-site check passes it.
     sold_by: list[str] = Field(default_factory=list)
+    # Every other route fails on the site (ariel, nahariya, lod..., Nov 2026): its feed, listing and event pages go
+    # through the paid `http.municipal_proxy` first, this source's own route (the VPN) behind it. Off-site seller
+    # pages stay on the own route: the one paid IP carries these sites only.
+    municipal_proxy: bool = False
 
 
 class MuniEventsSettings(SourceSettings):
@@ -126,11 +130,14 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
         work: list[tuple[Card, Callable[[Card], Awaitable[ScrapedEvent | None]]]] = []
         sites_broken: list[tuple[str, dict[str, int]]] = []
         for site in self.settings.sites:
+            # The site's own requests: through the municipal proxy where it is set (a route per site, so one
+            # dead site moving to the VPN leaves the next on the proxy), else on this source's route.
+            net = (self.via_municipal_proxy() if site.municipal_proxy else None) or self
             feed_url = f"{site.url}/events/json/?{window}"
             feed = None
             if site.feed:
                 try:
-                    feed = await self.get_json(feed_url, expect=list)
+                    feed = await net.get_json(feed_url, expect=list)
                 except SourceBlockedError:
                     raise
                 except httpx.TransportError as exc:
@@ -140,10 +147,10 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
                     continue
                 except Exception as exc:  # noqa: BLE001 - a broken feed: the listing page instead
                     self.record_failure(f"{site.url} feed", exc)
-            page = await self.optional(f"{site.url} listing", self.get_text(site.url + "/events/")) or ""
+            page = await self.optional(f"{site.url} listing", net.get_text(site.url + "/events/")) or ""
             listed = parse_listing(page, site.url, self.timezone, today)
             if not feed:
-                listed += await self._later_months(page, site, today)
+                listed += await self._later_months(page, site, today, net)
             if feed:
                 cards = parse_feed(feed, site.url, parse_categories(page), self.timezone, today)
                 tags = {c.url: c.tags for c in listed}  # the grid's #tags add to the feed's category
@@ -158,13 +165,15 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
             # Until one page answers, one at a time: parallel requests would all be sent before the first 500.
             broken, probe = {"in_a_row": 0, "listing_only": 0, "answered": 0}, asyncio.Lock()
 
-            async def page_of(card: Card, broken: dict[str, int] = broken, probe: asyncio.Lock = probe) -> str | None:
+            async def page_of(
+                card: Card, broken: dict[str, int] = broken, probe: asyncio.Lock = probe, net: BaseScraper[Any] = net
+            ) -> str | None:
                 async with probe if not broken["answered"] else contextlib.nullcontext():
                     if broken["in_a_row"] >= BROKEN_PAGES:
                         broken["listing_only"] += 1
                         return None
                     try:
-                        detail = await self.get_text(card.url)
+                        detail = await net.get_text(card.url)
                     except SourceBlockedError:
                         raise
                     except Exception as exc:  # noqa: BLE001 - the event is still kept from its card
@@ -201,7 +210,7 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
                 self.log.warning("%s: event pages answer 5xx; %d events kept from the listing only", url, broken["listing_only"])
 
 
-    async def _later_months(self, page: str, site: MuniSite, today: date) -> list[Card]:
+    async def _later_months(self, page: str, site: MuniSite, today: date, net: BaseScraper[Any]) -> list[Card]:
         """A month-view listing (Givat Shmuel, Eshkol, Tamra, Sha'ar HaNegev: "חודש הבא") shows this month only:
         the next months' pages, up to ``feed_days`` ahead, until EMPTY_MONTHS in a row add no event."""
         seen = {c.url for c in parse_listing(page, site.url, self.timezone, today)}
@@ -211,7 +220,7 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
             url = next_month(page, site.url)
             if not url or empty >= EMPTY_MONTHS:
                 break
-            page = await self.optional(f"{url} listing", self.get_text(url)) or ""
+            page = await self.optional(f"{url} listing", net.get_text(url)) or ""
             new = [c for c in parse_listing(page, site.url, self.timezone, today) if c.url not in seen]
             seen |= {c.url for c in new}
             cards += new

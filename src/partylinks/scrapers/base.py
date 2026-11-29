@@ -108,6 +108,9 @@ class SourceSettings(BaseModel):
     israel_proxy: bool = False
     # Go out only through our Israeli VPN (http.israel_vpn, Railway production): no free proxies, no pool.
     vpn: bool = False
+    # Every other route fails on the site (holon.muni.il, Nov 2026): go out through the paid `http.municipal_proxy`
+    # first, with the route above kept as the fallback. Unset (local, tests): no change.
+    municipal_proxy: bool = False
     # A seasonal / small site with nothing listed now: a run with 0 events is healthy (no retries, no pause).
     may_be_empty: bool = False
     # Titles holding any of these words (case-insensitive) are not events: classes, courses, rentals.
@@ -140,6 +143,59 @@ class _Throttled(httpx.TransportError):
 def _proxy_500(exc: Exception | None) -> bool:
     """The proxy itself answered 500: its exit could not reach the site (evomi), not a dead proxy."""
     return isinstance(exc, httpx.ProxyError) and "500" in str(exc)
+
+
+_CREDENTIALS = re.compile(r"(\w+://)[^/@\s]+@")
+
+
+def redact(text: str) -> str:
+    """``text`` without a proxy's user and password (``http://user:pass@host`` -> ``http://***@host``)."""
+    return _CREDENTIALS.sub(r"\1***@", text)
+
+
+def proxy_list(value: str | None) -> list[str]:
+    """A proxy setting's comma-separated URLs."""
+    return [p.strip() for p in (value or "").split(",") if p.strip()]
+
+
+def _scrub(exc: BaseException) -> None:
+    """Take proxy credentials out of an exception and its causes, in place: their text reaches the log and the runs
+    table (an HTTP library may echo the proxy URL in its message)."""
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if current.args and isinstance(current.args[0], str) and (clean := redact(current.args[0])) != current.args[0]:
+            current.args = (clean, *current.args[1:])
+        current = current.__cause__ or current.__context__
+
+
+# Municipal proxies found down themselves (monotonic time), shared by every source: left alone for
+# http.municipal_proxy_dead_seconds. ponytail: in memory, a restart tries it again.
+_municipal_dead: dict[str, float] = {}
+DIRECT = "direct"  # in a pool: no proxy (a direct source's own route behind the municipal proxy)
+_municipal_lock = threading.Lock()
+
+
+# The proxy's own address does not take the connection: no TCP, no DNS (a TLS failure past the tunnel is the site's).
+_UNREACHABLE = re.compile(
+    r"refused|getaddrinfo|name or service|nodename|no route|unreachable|errno 111|winerror 1006[01]", re.IGNORECASE
+)
+
+
+def _proxy_down(exc: Exception | None) -> bool:
+    """The proxy itself failed, whatever the site: its credentials refused (407), or its address refusing the connection.
+    Not its 500 / 502 / 504 or a CONNECT timeout: that one site does not answer it (holon.muni.il: CONNECT 500 after
+    10 s on 30.11.2026 ~00:20, kfar-saba 200 at the same minute)."""
+    if isinstance(exc, httpx.ProxyError):
+        return "407" in str(exc)
+    return isinstance(exc, httpx.ConnectError) and bool(_UNREACHABLE.search(str(exc)))
+
+
+def _municipal_alive(proxies: list[str], dead_for: float) -> list[str]:
+    now = time.monotonic()
+    with _municipal_lock:
+        return [p for p in proxies if now - _municipal_dead.get(p, -dead_for) >= dead_for]
 
 
 def _is_retryable(exc: BaseException) -> bool:
@@ -249,9 +305,17 @@ class BaseScraper[S: SourceSettings](ABC):
             # Server Error": its exit cannot reach the site), the run goes on through our Israeli exit.
             pool.append(vpn)
             self._fallback_vpn = vpn
+        # The paid municipal proxy before everything else, the source's own route behind it (where switched on).
+        # One found down lately is left out: the source starts on its own route, as without the setting.
+        municipal = proxy_list(http.municipal_proxy) if settings.municipal_proxy else []
+        self._municipal = set(municipal)
+        own_route = bool(pool)
+        if alive := _municipal_alive(municipal, http.municipal_proxy_dead_seconds):
+            # A direct source (proxied: false, no VPN) falls back to its direct connection.
+            pool = [*alive, *((p for p in pool if p not in self._municipal) if pool else [DIRECT])]
         self._spare_proxies = pool[1:] if pool and "proxy" not in overrides else []
         # Direct by choice (proxied: false), with the proxy kept in reserve for when the site rations our IP.
-        self._reserve = [] if pool or "proxy" in overrides else [p.strip() for p in (http.source_proxy or "").split(",") if p.strip()]
+        self._reserve = [] if own_route or alive or "proxy" in overrides else [p.strip() for p in (http.source_proxy or "").split(",") if p.strip()]
         self._proxy = overrides.get("proxy") or (pool[0] if pool else None)  # the client's current proxy
         self._pool_size = 1 + len(self._spare_proxies)
         if pool:
@@ -298,6 +362,22 @@ class BaseScraper[S: SourceSettings](ABC):
         self._probe: asyncio.Task[None] | None = None  # the Israeli pool's one parallel check (see _probe_israeli)
         self._reached = False  # the site answered at least once this run (any status), on whatever route
         self._backoff = wait_exponential(multiplier=self.http.backoff_seconds, max=self.http.backoff_max_seconds)
+        self._source_http = http  # the global block, for a sibling on another route (via_municipal_proxy)
+        self._siblings: list[BaseScraper[S]] = []  # opened by via_municipal_proxy, closed with this one
+
+    def via_municipal_proxy(self) -> Self | None:
+        """This source again, on the municipal proxy first and its own route behind it, for the few sites of a
+        multi-site source that need it (munievents' ``sites``): its own client, pace and proxy state, open at once
+        and closed with this one. None when ``http.municipal_proxy`` is unset: the caller stays on its own route."""
+        http = self._source_http
+        if not _municipal_alive(proxy_list(http.municipal_proxy), http.municipal_proxy_dead_seconds):
+            return None  # unset, or down lately: the own route
+        settings = cast(Any, self.settings.model_copy(update={"municipal_proxy": True}))
+        sibling = type(self)(settings, http, self.timezone)
+        sibling.progress = lambda: self.progress()
+        sibling._client = sibling._new_client(sibling.http.proxy)
+        self._siblings.append(sibling)
+        return sibling
 
     # ----------------------------------------------------------------- lifecycle
     async def __aenter__(self) -> Self:
@@ -305,21 +385,28 @@ class BaseScraper[S: SourceSettings](ABC):
         return self
 
     async def __aexit__(self, *exc_info: object) -> None:
+        for sibling in self._siblings:
+            await sibling.__aexit__(*exc_info)
         for client in [*self._retired_clients, self._client]:
             if client is not None:
                 await client.aclose()
-        self._client, self._retired_clients = None, []
+        self._client, self._retired_clients, self._siblings = None, [], []
 
     def _new_client(self, proxy: str | None) -> httpx.AsyncClient:
+        proxy = None if proxy == DIRECT else proxy
         impersonate, connect = self.http.impersonate, min(self.http.connect_timeout_seconds, self.http.timeout_seconds)
+        # On the municipal proxy a site that never answers gives way to the source's own route soon (ReadTimeout).
+        read = self.http.timeout_seconds
+        if proxy in self._municipal:
+            read = min(read, self.http.municipal_proxy_timeout_seconds)
         return httpx.AsyncClient(
             # A dead proxy fails on connect: give up on it in 10 s instead of the full timeout, so a
             # pool of free proxies is walked in minutes. Reads keep the full timeout.
-            timeout=httpx.Timeout(self.http.timeout_seconds, connect=connect),
+            timeout=httpx.Timeout(read, connect=connect),
             follow_redirects=True,
             event_hooks={"response": [_one_location]},
             proxy=None if impersonate else proxy,
-            transport=_ImpersonatingTransport(impersonate, proxy, (connect, self.http.timeout_seconds)) if impersonate else None,
+            transport=_ImpersonatingTransport(impersonate, proxy, (connect, read)) if impersonate else None,
             headers={
                 **({} if impersonate else {"User-Agent": self.http.user_agent}),
                 "Accept-Language": self.http.accept_language,
@@ -334,6 +421,8 @@ class BaseScraper[S: SourceSettings](ABC):
         if failed is not self._client:
             return True
         global _israel_good
+        if exc is not None and self._proxy in self._municipal and _proxy_down(exc):
+            self._municipal_down(self._proxy, exc)
         with _israel_lock:
             if exc is not None and self._proxy is not None and self._proxy in self._israeli:
                 _israel_dead[self._proxy] = time.monotonic()  # fails to connect: the others skip it
@@ -346,14 +435,30 @@ class BaseScraper[S: SourceSettings](ABC):
         dead_for = self.http.israel_proxy_dead_seconds
         alive = [p for p in self._spare_proxies if now - dead.get(p, -dead_for) >= dead_for]
         proxy = good if good in self._spare_proxies else (alive or self._spare_proxies)[0]
-        if self._fallback_vpn in self._spare_proxies and _proxy_500(exc):
+        if self._fallback_vpn in self._spare_proxies and _proxy_500(exc) and self._proxy not in self._municipal:
             proxy = self._fallback_vpn  # the next exit of the same provider meets the same wall: straight to the VPN
         self._spare_proxies.remove(proxy)
-        why = f"{type(exc).__name__}: {first_line(exc)[:160]}" if exc else "refused by the site"
-        self.log.warning("proxy failed (%s): switching to %s", why, proxy.rpartition("@")[2])
+        why = f"{type(exc).__name__}: {redact(first_line(exc))[:160]}" if exc else "refused by the site"
+        # The municipal proxy down is said once (_municipal_down); leaving a dead one is no news.
+        dead_for = self.http.municipal_proxy_dead_seconds
+        quiet = self._proxy in self._municipal and (exc is None or _proxy_down(exc)) and not _municipal_alive([self._proxy], dead_for)
+        say = self.log.debug if quiet else self.log.warning
+        say("proxy failed (%s): switching to %s", why, proxy.rpartition("@")[2])
         self._retired_clients.append(failed)
         self._client, self._proxy = self._new_client(proxy), proxy
         return True
+
+    def _municipal_down(self, proxy: str, exc: Exception) -> None:
+        """Mark the municipal proxy down for every source, with one WARNING (the first to find it)."""
+        with _municipal_lock:
+            now, dead_for = time.monotonic(), self.http.municipal_proxy_dead_seconds
+            fresh = now - _municipal_dead.get(proxy, -dead_for) >= dead_for
+            _municipal_dead[proxy] = now
+        if fresh:
+            self.log.warning(
+                "municipal proxy %s is down (%s: %s): every source uses its own route for %d min",
+                proxy.rpartition("@")[2], type(exc).__name__, redact(first_line(exc))[:120], dead_for // 60,
+            )
 
     def _to_reserve(self, failed: httpx.AsyncClient) -> None:
         """Leave our own IP for the reserve proxy, at the configured pace again (a new IP, a new ration)."""
@@ -369,7 +474,8 @@ class BaseScraper[S: SourceSettings](ABC):
     def working_http(self) -> HttpSettings:
         """``http`` on the proxy the run ended on. ``http.proxy`` stays the pool's first entry, which for an
         Israeli pool is a random free proxy, mostly dead: artwork downloaded through it all failed."""
-        return self.http.model_copy(update={"proxy": self._proxy or self.http.proxy})
+        proxy = self._proxy or self.http.proxy
+        return self.http.model_copy(update={"proxy": None if proxy == DIRECT else proxy})
 
     def is_blocked(self, response: httpx.Response) -> bool:
         """Sources override this to recognise their site's access-denied responses."""
@@ -403,6 +509,13 @@ class BaseScraper[S: SourceSettings](ABC):
 
     async def request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         try:
+            return await self._request_routed(method, url, **kwargs)
+        except Exception as exc:
+            _scrub(exc)  # no proxy credentials in what the scraper logs or the run records
+            raise
+
+    async def _request_routed(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        try:
             return await self._request(method, url, **kwargs)
         except _RefusedByProxyIP as exc:
             raise SourceBlockedError(f"{self.name}: access denied by the site on every proxy ({exc})") from exc
@@ -412,7 +525,7 @@ class BaseScraper[S: SourceSettings](ABC):
             # Once the site has answered, a failed page stays the plain error the scraper may skip.
             if self._israeli and self._proxy not in self._israeli and not self._reached:
                 raise SourceBlockedError(
-                    f"{self.name}: no Israeli proxy answers, and the other routes cannot reach the site ({type(exc).__name__}: {first_line(exc)[:120]})"
+                    f"{self.name}: no Israeli proxy answers, and the other routes cannot reach the site ({type(exc).__name__}: {redact(first_line(exc))[:120]})"
                 ) from exc
             raise
 
@@ -455,15 +568,24 @@ class BaseScraper[S: SourceSettings](ABC):
             self._client, self._proxy = self._new_client(pool[0]), pool[0]
         self._spare_proxies = pool[1:]
 
-    async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
-        global _israel_good
-        if self._israeli and self._client is not None:
-            # On the shared working proxy (another source found it): no check. None yet, or it died: find
-            # the next one that works, across the whole list at once.
+    def _off_a_dead_municipal(self) -> None:
+        """Still on the municipal proxy another request or source found down: on to the own route, quietly."""
+        dead = self._proxy in self._municipal and not _municipal_alive([self._proxy], self.http.municipal_proxy_dead_seconds)
+        if dead and self._client is not None:
+            self._next_proxy(self._client, None)
+
+    async def _israeli_checked(self, url: str) -> None:
+        """On the shared working proxy (another source found it): no check. None yet, or it died: find the next
+        one that works, across the whole list at once. On the municipal proxy: none either, it goes first; the
+        check runs on the attempt that left it for the free proxies (walked one by one, they took the run)."""
+        if self._israeli and self._client is not None and self._proxy not in self._municipal:
             if self._probe is None and (_israel_good is None or self._proxy != _israel_good):
                 self._probe = asyncio.ensure_future(self._probe_israeli(url))
             if self._probe is not None:
                 await asyncio.shield(self._probe)  # parallel requests wait for the one check
+
+    async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        global _israel_good
         # The usual retries, plus one for each move to another proxy of the pool: a site that refuses
         # one proxy IP gets the next one, but a plain timeout is not retried pool-size times over.
         switches = [0]
@@ -478,6 +600,8 @@ class BaseScraper[S: SourceSettings](ABC):
             reraise=True,
         ):
             with attempt:
+                self._off_a_dead_municipal()
+                await self._israeli_checked(url)
                 async with self._pace:  # a slot and the pause, per attempt, never while backing off
                     client = self._client
                     if client is None:
@@ -489,6 +613,10 @@ class BaseScraper[S: SourceSettings](ABC):
                         raise
                     except (httpx.RemoteProtocolError, httpx.ReadError) as exc:  # cut off mid-answer: a free proxy, mostly
                         if self._proxy is not None:
+                            switches[0] += self._next_proxy(client, exc)
+                        raise
+                    except httpx.ReadTimeout as exc:  # the site behind the municipal proxy never answers: the own route
+                        if self._proxy in self._municipal:
                             switches[0] += self._next_proxy(client, exc)
                         raise
                     except SOCKSError as exc:  # a broken SOCKS proxy ("Malformed reply"): httpx lets it through raw
@@ -564,7 +692,7 @@ class BaseScraper[S: SourceSettings](ABC):
             # partial run (leaan event 8419 made every run partial, Nov 2026). A source whose listing 404s still fails.
             self.log.debug("gone %s: %d", what, exc.response.status_code)
             return
-        message = f"{what}: {type(exc).__name__}: {first_line(exc)}"[:500]
+        message = redact(f"{what}: {type(exc).__name__}: {first_line(exc)}")[:500]
         self.failures.append(message)
         self.log.warning("skipped %s", message)
 
