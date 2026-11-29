@@ -5866,7 +5866,7 @@ sources:
       - {url: https://www.bat-yam.muni.il/he, city: בת ים}
       - {url: https://www.betshemesh.muni.il, city: בית שמש}
       - {url: https://www.givatayim.muni.il, city: גבעתיים}
-      - {url: https://www.nzc.org.il, city: נס ציונה}
+      - {url: https://www.nzc.org.il, city: נס ציונה, sold_by: [tarbut-nz.co.il, tarbut-nz.smarticket.co.il]}  # its shows link to tarbut-nz (110 links, 29.11.2026)
       - {url: https://www.modil.org.il, city: מודיעין עילית}
       - {url: https://www.yavne.muni.il, city: יבנה, sold_by: [yavne-matnasim.smarticket.co.il, www.htyavne.co.il]}
       - {url: https://www.qiryat-gat.muni.il, city: קריית גת, sold_by: [matnaskg.smarticket.co.il]}

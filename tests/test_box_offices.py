@@ -158,13 +158,14 @@ def test_city_site_sold_by_another_sources_box_office() -> None:
 
 
 def test_configured_sold_by_hosts_are_box_offices_we_read() -> None:
-    """Every ``sold_by`` host is a store another enabled source reads (a typo would count nothing)."""
-    from partylinks.box_offices import _hosts, sold_by
+    """Every ``sold_by`` host is a store or site another enabled source reads (a typo would count nothing)."""
+    from partylinks.box_offices import _hosts, _site_hosts, sold_by
     from partylinks.config import get_settings
     from partylinks.scrapers import configured_sources
 
     sources = {n: s for n, s in configured_sources(get_settings()).items() if s.enabled}
     stores = {h.lower().removeprefix("www.") for s in sources.values() for h, _, _ in _hosts(s)}
+    stores |= {h.lower() for s in sources.values() for h in _site_hosts(s)}  # a source's own site (tarbut-nz.co.il)
     claimed = {h: hosts for s in sources.values() for h, hosts in sold_by(s).items()}
     assert claimed, "no sold_by in config"
     missing = {h: x for h, hosts in claimed.items() for x in hosts if x.lower().removeprefix("www.") not in stores}
