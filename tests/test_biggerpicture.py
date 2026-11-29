@@ -28,3 +28,40 @@ def test_vip_hall_price() -> None:
 
 def test_no_event() -> None:
     assert parse_event_tiers({"returnCode": 0, "recordCount": 0}) == []
+
+
+def test_a_screening_not_on_sale_online_has_no_prices_not_a_failure() -> None:
+    """400 "TicketGroupNotActiveInVenueSec": two films at HOT Grand Haifa made every run partial (Nov 2026)."""
+    import asyncio
+    import logging
+
+    import httpx
+    import pytest
+
+    from partylinks.scrapers.biggerpicture import BiggerPicture
+
+    def answer(status: int, body: dict) -> httpx.Response:
+        return httpx.Response(status, json=body, request=httpx.Request("GET", "https://x/"))
+
+    class Scraper:
+        log = logging.getLogger("test")
+
+        def __init__(self, status: int, name: str) -> None:
+            self.status, self.name = status, name
+
+        async def post_json(self, url: str, **_: object) -> dict:
+            return {"token": "t"}
+
+        async def get_json(self, url: str, **_: object) -> dict:
+            response = answer(self.status, {"name": self.name})
+            raise httpx.HTTPStatusError("bad", request=response.request, response=response)
+
+    def tiers(status: int, name: str) -> list:
+        shop = BiggerPicture(Scraper(status, name), "https://api", "WEB", "he")  # type: ignore[arg-type]
+        return asyncio.run(shop.tiers(1195, "190131"))
+
+    assert tiers(400, "TicketGroupNotActiveInVenueSec") == []
+    with pytest.raises(httpx.HTTPStatusError):  # any other error still counts
+        tiers(400, "SomethingElse")
+    with pytest.raises(httpx.HTTPStatusError):
+        tiers(500, "TicketGroupNotActiveInVenueSec")

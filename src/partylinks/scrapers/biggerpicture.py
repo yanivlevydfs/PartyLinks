@@ -17,11 +17,14 @@ import asyncio
 from decimal import Decimal
 from typing import Any
 
+import httpx
+
 from partylinks.models import TicketTier
 from partylinks.parsing import clean_str, to_decimal
 from partylinks.scrapers.base import BaseScraper
 
 REGULAR = 1  # tti of the full-price ticket
+NOT_ON_SALE = "TicketGroupNotActiveInVenueSec"  # a 400's name: no ticket group of the screening sold online
 
 
 class BiggerPicture:
@@ -43,11 +46,19 @@ class BiggerPicture:
         if site_id not in self._tokens:  # one login per site, shared by the concurrent requests
             self._tokens[site_id] = asyncio.ensure_future(self._login(site_id))
         token = await asyncio.shield(self._tokens[site_id])
-        payload = await self.scraper.get_json(
-            f"{self.api_url}/cus/event/code/{site_id}-{event_id}/min",
-            headers={"Authorization": f"Bearer {token}"},
-            expect=dict,
-        )
+        try:
+            payload = await self.scraper.get_json(
+                f"{self.api_url}/cus/event/code/{site_id}-{event_id}/min",
+                headers={"Authorization": f"Bearer {token}"},
+                expect=dict,
+            )
+        except httpx.HTTPStatusError as exc:
+            # A screening with no ticket group on sale online answers 400 "TicketGroupNotActiveInVenueSec"
+            # (two films at HOT Grand Haifa, every run partial with 4 "skipped prices", Nov 2026): no prices to read.
+            if exc.response.status_code == 400 and NOT_ON_SALE in exc.response.text:
+                self.scraper.log.debug("screening %s-%s: no tickets on sale online", site_id, event_id)
+                return []
+            raise
         return parse_event_tiers(payload)
 
 
