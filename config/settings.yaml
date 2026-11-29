@@ -5880,7 +5880,6 @@ sources:
       - {url: https://www.hevel-yavne.org.il, city: מועצה אזורית חבל יבנה, regional: true}
       - {url: https://www.hof-ashkelon.org.il, city: מועצה אזורית חוף אשקלון, regional: true}
       - {url: https://www.hof-hacarmel.co.il, city: מועצה אזורית חוף הכרמל, regional: true}
-      - {url: https://www.hof-hasharon.co.il, city: מועצה אזורית חוף השרון, regional: true}
       - {url: https://www.yoav.org.il, city: מועצה אזורית יואב, regional: true}
       - {url: https://www.megiddo.org.il, city: מועצה אזורית מגידו, regional: true, feed: false}
       - {url: https://www.binyamin.org.il, city: מועצה אזורית מטה בנימין, regional: true}
