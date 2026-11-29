@@ -211,6 +211,8 @@ def test_startup_runs_get_their_slots_when_the_scheduler_starts() -> None:
 def test_a_runs_empty_sites_are_logged_not_a_bad_run(monkeypatch, caplog) -> None:
     h = _health(monkeypatch, [])
     empty = h.warn_empty_sites("munievents")  # the test database has no munievents events
-    assert "www.nzc.org.il" in empty and "www.yavne.muni.il" not in empty  # Yavne's events: sold_by its halls
+    assert "www.beithaam.co.il" in empty
+    # Sold through a box office we read (sold_by): Yavne's halls, Ness Ziona's tarbut-nz (eb93a60).
+    assert "www.yavne.muni.il" not in empty and "www.nzc.org.il" not in empty
     assert "sites with no upcoming events" in caplog.text
     assert h.warn_empty_sites("goout") == []  # one site: nothing to list
