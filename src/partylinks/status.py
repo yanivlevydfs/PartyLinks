@@ -84,6 +84,16 @@ def log_startup(cfg: Settings, db: Database, scheduler: AsyncIOScheduler | None,
     storage = db.storage_stats()
     proxy = cfg.http.source_proxy or cfg.http.proxy
     proxies = [p.strip().rpartition("@")[2] for p in (proxy or "").split(",") if p.strip()]
+    municipal = [p.strip().rpartition("@")[2] for p in (cfg.http.municipal_proxy or "").split(",") if p.strip()]
+    users = [  # a source switched on, or one with a site switched on (munievents)
+        n
+        for n, s in sources.items()
+        if s.enabled
+        and (
+            getattr(s, "municipal_proxy", False)
+            or any(getattr(site, "municipal_proxy", False) for site in getattr(s, "sites", None) or [])
+        )
+    ]
     commit = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")[:7]
     where = (
         f"Railway ({os.environ['RAILWAY_ENVIRONMENT_NAME']})" if os.environ.get("RAILWAY_ENVIRONMENT_NAME") else "local"
@@ -97,6 +107,8 @@ def log_startup(cfg: Settings, db: Database, scheduler: AsyncIOScheduler | None,
         f"scheduler  {_scheduler_line(scheduler, worker, cfg.timezone)}",
         f"sources    {enabled} enabled / {len(sources)}  config errors: {len(source_errors(cfg))}",
         f"proxy      {', '.join(proxies) if proxies else 'none (direct connection)'}",
+        # The paid Israeli proxy of the municipal sites (holon, munievents' blocked ones), host only (30.11.2026).
+        f"municipal  {', '.join(municipal) + f'  ({len(users)} sources)' if municipal else 'none'}",
         (
             f"admin      {'token set' if cfg.admin.token else 'no token: localhost only'}  "
             f"rate limit {cfg.security.rate_limit_per_minute}/min  allowed hosts: {len(cfg.security.allowed_hosts) or 'any'}"
