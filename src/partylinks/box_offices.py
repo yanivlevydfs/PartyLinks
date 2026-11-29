@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from partylinks.db import EventRow, upcoming_filter
-from partylinks.scrapers.coing import CoingSettings
+from partylinks.scrapers.coing import CoingSettings, store_prefix
 from partylinks.scrapers.eventpro import EventProSettings
 from partylinks.scrapers.grayclub import GrayclubSettings
 from partylinks.scrapers.matnasnet import MatnasnetSettings
@@ -120,8 +120,8 @@ def _path_offices(settings: SourceSettings) -> list[tuple[str, str, str | None]]
         return [(f"{settings.site_url}/events/{o}/", o, settings.organizer_cities.get(o)) for o in settings.organizers]
     if isinstance(settings, PaykalSettings):  # a council's shop: paykal.co.il/<shop>/
         return [(f"{t.url.rstrip('/')}/", t.name, t.city) for t in settings.tenants]
-    if isinstance(settings, CoingSettings):  # a community: coing.co/<community>/ (or its white label's)
-        return [(f"{t.url.rstrip('/')}/", t.name, t.city) for t in settings.tenants]
+    if isinstance(settings, CoingSettings):  # a community: coing.co/<community>/ (or its white label's, its hub's)
+        return [(store_prefix(t.url), t.name, t.city) for t in settings.tenants]
     return []
 
 

@@ -1277,6 +1277,7 @@ enrichment:
     pres_il: [culture]  # IPO chamber series ("מיוחד קאמרי") and Lessin specials name no genre
     onecity: [culture]  # municipal community events tagged only by audience ("גיל שלישי", "סטודנטים")
     paykal: [culture]  # councils' shops: events filed under "אירועים" alone (a lecture, a show, a happening)
+    coing: [culture]  # community centres: many events tagged only by audience ("מבוגרים", "הגיל הרך") or hall
     milgammuni: [culture]  # municipal programme; the site's topic filter is not on its event pages
     holon: [culture]
     megatickets: [nightclubs]  # party promoter's box office ("Fraternity Tel Aviv")
@@ -6441,57 +6442,138 @@ sources:
 
   coing:
     # Coing (coing.co, "with"): the community platform Tel Aviv-Yafo's centres, Bat Yam, Giv'atayim
-    # (Kehilatayim), Ganei Tikva, Netanya, Holon, Azor, Be'er Ya'akov, Bnei Shimon and Shafir run their event
-    # pages on, some under white labels (events.kehilatayim.org.il, community.ganeytikva.org.il).
+    # (Kehilatayim), Ganei Tikva, Netanya, Holon, Azor, Be'er Ya'akov, Bnei Shimon, Shafir and Pardes Hanna run
+    # their event pages on, some under white labels (events.kehilatayim.org.il, community.ganeytikva.org.il) or
+    # a hub (Bat Yam's coing.co/batya/...). Read: each community's event list, the XHR
+    # /site/communities/groups?cid=&type=regular (4 cards a page, to the empty page; robots.txt disallows
+    # /site/: read by the owner's choice, 29.11.2026, one request at a time), and its child communities
+    # (type=subcommunities / marked_subcommunities), each new one read too, its parent's town inherited.
+    # ~1,300 requests a run (~260 communities x 2-3 + the event pages); 1,780 cards on 29.11.2026, 1,085 events
+    # once the classes are out. Card data is complete (Unix start/end, Google place, price, tags, artwork):
+    # no event page is read, but for links other sources hold that no list shows (coing.co/u/<code>).
+    # sections: read: every community's "כל האירועים" list (type=regular) and its child-community lists
+    # (the communities are found there: 259 from the 46 other sources link, 29.11.2026). Not read: type=checking
+    # ("בשבילכם, באזורכם": WhatsApp groups, calls, camps, no dates), the calendar / map views (the same
+    # regular list), child communities named as class catalogues, kit loans, WhatsApp lists, jobs,
+    # scholarships, rentals, playrooms, courses, the municipality's staff club (coing.py skip_community_words:
+    # 70 of 259), cards running over a week
+    # (a playroom all year, a term's course), weekly classes (a title on the same weekday and hour 4+ times:
+    # the site lists a recurring group's next 5 sessions). No sitemap (/sitemap.xml is a 404 page).
+    # Overlap: munievents / telaviv / ogo / makore / bonire link ~400 Coing events (purchase_url): dedup merges.
+    # Tenants: the communities with events, the most specific first (an event a centre and its district both
+    # list belongs to the first list read); a new child community is found and read without config.
     enabled: true
     cron: "15 2,14 * * *"
-    skip_title_words: ["קורס", "חוג ", "חוגי", "משחקיי", "משחקיה", "קייטנ", "סדנאות שבועיות"]
+    # Classes, training sessions, open-studio hours, calls for papers, cancelled / postponed dates.
+    skip_title_words: ["קורס", "חוג ", "חוגי", "משחקיי", "משחקיה", "קייטנ", "סדנאות שבועיות", "אימון", "אימוני",
+                       "פילאטיס", "יוגה", "פלדנקרייז", "שיעור", "כרטיס בוקר", "כרטיס ערב", "משחק חופשי",
+                       "סטודיו פתוח", "קול קורא", "בוטל", "מבוטל", "נדחה", "курс"]
     tenants:
-      - {url: https://www.coing.co/Kehila-NorthEast, cid: 1310, name: "מרחב קהילתי צפון-מזרח", city: תל אביב-יפו}
-      - {url: https://community.ganeytikva.org.il/Gantik, cid: 8978, name: "GANTIK | אירועים ופעילויות בגני תקווה", city: גני תקווה}
       - {url: https://events.kehilatayim.org.il/Kehilatayim_events, cid: 8690, name: "קהילתיים - תרבות, פנאי וקהילה בגבעתיים", city: גבעתיים}
       - {url: https://events.kehilatayim.org.il/Kehilatayim_Taf, cid: 9938, name: "טִיקֵתַיים - מרחב הגיל הרך", city: גבעתיים}
-      - {url: https://www.coing.co/Shaffir_events, cid: 9027, name: "מרכז קהילתי מתנ\"ס שפיר", city: מועצה אזורית שפיר, regional: true}
-      - {url: https://www.coing.co/TLV_CountryHaaliya, cid: 9546, name: "קאנטרי קהילתי העלייה", city: תל אביב-יפו}
+      - {url: https://community.ganeytikva.org.il/Gantik, cid: 8978, name: "אירועים ופעילויות בגני תקווה", city: גני תקווה}
       - {url: https://www.coing.co/TLV_Libraries, cid: 10197, name: "ספריות עירוניות", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_RamatAviv, cid: 2375, name: "מרכז קהילתי רמת אביב הירוקה", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_RamatIsraelbitzaron, cid: 2396, name: "מרכז קהילתי ע\"ש יוסי בנאי, רמת ישראל ביצרון", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_BetFrankfurt, cid: 2779, name: "מרכז קהילתי בית פרנקפורט", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_BetReka, cid: 5784, name: "מרכז קהילתי בית רקע", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_TelBaruch_events, cid: 4522, name: "מרכז קהילתי חוף תל ברוך", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TelAvivBarbur, cid: 1541, name: "קאנטרי קהילתי בארבור", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_hamishlama, cid: 2029, name: "המישלמה ליפו - المكملة ليافا", city: תל אביב-יפו}
-      - {url: https://www.coing.co/batya/plusi_all, cid: 7447, name: "כל מה שקורה בבת ים", city: בת ים}
-      - {url: https://www.coing.co/TLV_Libraries_KochavHaTzafon, cid: 10618, name: "ספריית כוכב הצפון", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_NeveSharet, cid: 3449, name: "קאנטרי קהילתי נווה שרת", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_ChessCenter, cid: 2374, name: "מרכז קהילתי בית השחמט", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_Magid, cid: 1176, name: "מרכז קהילתי מגיד", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_YadEliyahu_Arts_Indie, cid: 11359, name: "אינדי אליהו", city: תל אביב-יפו}
-      - {url: https://www.coing.co/Holon_Main, cid: 8338, name: "עיריית חולון | אגף נוער וצעירים | מחלקת צעירים", city: חולון}
-      - {url: https://www.coing.co/Pardes_Hanna_Karkur_taf, cid: 9513, name: "המרכז לגיל הרך - פרדס חנה כרכור", city: פרדס חנה-כרכור}
-      - {url: https://www.coing.co/Hagag-netanya, cid: 6827, name: "הגג - הבית לצעירים בנתניה", city: נתניה}
-      - {url: https://www.coing.co/TLV_Tarbut, cid: 9310, name: "תאי תרבות", city: תל אביב-יפו}
-      - {url: https://www.coing.co/BNS_Main, cid: 7204, name: "לוח האירועים של בני שמעון", city: מועצה אזורית בני שמעון, regional: true}
-      - {url: https://www.coing.co/Netanya_RUBIZ, cid: 3319, name: "רוביז 1929", city: נתניה}
-      - {url: https://www.coing.co/Azor_main, cid: 7681, name: "מועצה מקומית אזור", city: אזור}
-      - {url: https://www.coing.co/TLV_BeitTami_bubble, cid: 10944, name: "מרכז קהילתי בית תמי-בית הבועה", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_Mandel, cid: 1938, name: "מרכז תרבות מנדל ביפו | مركز الثقافة مندِل يافا", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_mazeh9, cid: 2506, name: "מזא\"ה 9 | צעירים עושים עיר", city: תל אביב-יפו}
-      - {url: https://www.coing.co/Rozin-Center, cid: 1436, name: "קהילה רמת אביב ג'", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_NeveSharet_private, cid: 7814, name: "קייטנות, פעילויות, חוגים", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_education_club, cid: 11511, name: "מועדון יותר לחינוך! של עיריית תל אביב-יפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Glilot_Center, cid: 9975, name: "מרכז קהילתי הצוק (גלילות)", city: תל אביב-יפו}
+      - {url: https://community.ganeytikva.org.il/Gantik_Taf, cid: 7869, name: "קהילה מלידה", city: גני תקווה}
+      - {url: https://www.coing.co/Shaffir_events, cid: 9027, name: "מרכז קהילתי מתנ\"ס שפיר", city: מועצה אזורית שפיר, regional: true}
+      - {url: https://www.coing.co/Kehila-NorthEast_Holidays, cid: 4665, name: "מרחב קהילתי צפון-מזרח - ספיישל חגים", city: תל אביב-יפו}
+      - {url: https://community.ganeytikva.org.il/Gantik_Library, cid: 9162, name: "גני תקווה - הספריה", city: גני תקווה}
+      - {url: https://www.coing.co/TLV_CountryHaaliya, cid: 9546, name: "קאנטרי קהילתי העלייה", city: תל אביב-יפו}
+      - {url: https://community.ganeytikva.org.il/Gantik_Vatikim, cid: 9173, name: "תרבות ופנאי לאזרחים ותיקים", city: גני תקווה}
+      - {url: https://community.ganeytikva.org.il/Gantik_Business, cid: 9903, name: "קהילת העסקים גני תקוה", city: גני תקווה}
+      - {url: https://www.coing.co/TLV_BeitDani, cid: 2131, name: "מרכז קהילתי בית דני", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitAriela, cid: 11352, name: "בית אריאלה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Beit_barakat, cid: 10912, name: "מרכז תרבות בית ברכאת", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Libraries_Nistor, cid: 10616, name: "ספריית ניסטור", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_NeveOfer_toddlers, cid: 2979, name: "הבית לגיל הרך בנווה עופר", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitKamhi_kids, cid: 9403, name: "פעילויות ואירועים בבית לילדות, לילדים ולספרים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Libraries_shalom, cid: 10615, name: "ספריית מגדל שלום", city: תל אביב-יפו}
+      - {url: https://www.coing.co/BY_YC, cid: 6582, name: "מרכז הצעירים בבאר יעקב", city: באר יעקב}
+      - {url: https://www.coing.co/TLV_ennis, cid: 3172, name: "מרכז תרבות אניס", city: תל אביב-יפו}
       - {url: https://events.kehilatayim.org.il/kehilatayim_yc, cid: 11110, name: "מרכז צעירים גבעתיים", city: גבעתיים}
-      - {url: https://www.coing.co/TLV_Monti_Adults, cid: 6635, name: "מונטי  - בית שמאי 9", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_Herzl107, cid: 11272, name: "בית הצעירים והצעירות - הרצל 107", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_BeitTami, cid: 10638, name: "מרכז קהילתי בית תמי", city: תל אביב-יפו}
-      - {url: https://www.coing.co/Sviva_tlv_Kaymot, cid: 10954, name: "מרכז הקיימות", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Nofi_Yam, cid: 11531, name: "מרכז קהילתי נופי ים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Wallenberg32, cid: 4387, name: "ולנברג 32 | בית הצעירים ברמת החייל", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_CountryZahala, cid: 10487, name: "קאנטרי קהילתי צהלה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ArabJewish, cid: 5401, name: "המרכז הקהילתי הערבי יהודי", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Holon_Main, cid: 8338, name: "עיריית חולון | אגף נוער וצעירים | מחלקת צעירים", city: חולון}
+      - {url: https://www.coing.co/Azor_main, cid: 7681, name: "מועצה מקומית אזור", city: אזור}
+      - {url: https://www.coing.co/TLV_NaveEliezer, cid: 1642, name: "נווה אליעזר", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_hamishlama_Summer, cid: 10176, name: "חודש השיוויון ביפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Mandel_Taf, cid: 9497, name: "מנדלצ'יק - בית להורים חדשים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitTami_bubble, cid: 10944, name: "מרכז קהילתי בית תמי-בית הבועה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitKamhi_workshops, cid: 11481, name: "בית קמחי - סדנאות, הרצאות והעשרה לצעירים ומבוגרים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/BY_Kehila, cid: 10384, name: "באר יעקב - קהילה", city: באר יעקב}
+      - {url: https://www.coing.co/TLV_Kossar, cid: 11086, name: "מרכז קהילתי קוסאר", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Sviva_TLV_FoodWeek, cid: 7106, name: "לאכול לחסוך לאהוב | שבוע צמצום בזבוז מזון", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitKamhi_seniors, cid: 11482, name: "בית קמחי לגיל השלישי", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_SportAlliance, cid: 6699, name: "מרכז ספורט אליאנס", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BetCherner_Adults, cid: 10738, name: "פעילויות למבוגרים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Libraries_Yair_HaShulami, cid: 10617, name: "ספריית יאיר השולמי", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_jaffawell, cid: 2371, name: "בית הבאר", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Tarbut_pytlovich, cid: 10909, name: "תא תרבות פייטלוביץ", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Pardes_Hanna_Karkur_taf, cid: 9513, name: "המרכז לגיל הרך - פרדס חנה כרכור", city: פרדס חנה-כרכור}
+      - {url: https://www.coing.co/TLV_Libraries_KochavHaTzafon, cid: 10618, name: "ספריית כוכב הצפון", city: תל אביב-יפו}
       - {url: https://www.coing.co/TLVBatZion, cid: 1578, name: "מרכז קהילתי בת ציון", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_Shapira, cid: 1634, name: "מרכז קהילתי שפירא", city: תל אביב-יפו}
-      - {url: https://www.coing.co/tlvitim_community, cid: 1302, name: "קהילת ביכורי העתים", city: תל אביב-יפו}
-      - {url: https://www.coing.co/TLV_MusicCenter_Events, cid: 11512, name: "מרכז המוסיקה תל אביב יפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ZahalaCenter_taf, cid: 10095, name: "מרכז קהילתי צהלה - ילדים והגיל הרך בצהלה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Monti_Adults, cid: 6635, name: "מונטי - בית שמאי 9", city: תל אביב-יפו}
       - {url: https://www.coing.co/TLV_Magid_Parparim_main, cid: 10047, name: "פרפרים - הבית לגיל הרך של מרכז קהילתי מגיד", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Tarbut_DV, cid: 9985, name: "ת\"א תרבות דה וינצ'י", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitMiriam, cid: 6503, name: "בית מרים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BetFrankfurt, cid: 2779, name: "מרכז קהילתי בית פרנקפורט", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Netanya_RUBIZ, cid: 3319, name: "רוביז 1929", city: נתניה}
+      - {url: https://www.coing.co/TLV_DganiScience, cid: 6786, name: "מרכז המדעים דג'אני", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ChessCenter_toddlers_pregnancy, cid: 11485, name: "מרכז קהילתי בית השחמט- הריוניות", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Kehila-NorthEast_NeotAfekaB, cid: 3255, name: "קהילת נאות אפקה ב'", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_NeveSharet, cid: 3449, name: "קאנטרי קהילתי נווה שרת", city: תל אביב-יפו}
+      - {url: https://www.coing.co/BNS_Main, cid: 7204, name: "לוח האירועים של בני שמעון", city: מועצה אזורית בני שמעון, regional: true}
+      - {url: https://www.coing.co/Hagag-netanya, cid: 6827, name: "הגג - הבית לצעירים בנתניה", city: נתניה}
+      - {url: https://www.coing.co/BNS_YC, cid: 7198, name: "מרכז צעירים בני שמעון - הבית שלכם במועצה", city: מועצה אזורית בני שמעון, regional: true}
+      - {url: https://www.coing.co/TelAvivBarbur, cid: 1541, name: "קאנטרי קהילתי בארבור", city: תל אביב-יפו}
       - {url: https://www.coing.co/TLV_NeveOfer, cid: 2832, name: "מרכז קהילתי נווה עופר", city: תל אביב-יפו}
-      - {url: https://www.coing.co/BY_YC, cid: 6582, name: "FRONT - מרכז הצעירים בבאר יעקב", city: באר יעקב}
+      - {url: https://www.coing.co/TLV_Tarbut, cid: 9310, name: "תאי תרבות", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitTami, cid: 10638, name: "מרכז קהילתי בית תמי", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_YadEliyahu_Arts, cid: 7414, name: "הבית לאמנות יד אליהו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/tlvitim_community_Somatic_Studio, cid: 6347, name: "קהילת ביכורי העתים - סטודיו לתנועה סומטית", city: תל אביב-יפו}
+      - {url: https://www.coing.co/tlvitim_community, cid: 1302, name: "קהילת ביכורי העתים", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Mandel_Adult_classes, cid: 9662, name: "אירועים וסדנאות למבוגרים | מרכז תרבות מנדל", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_YadEliyahu_Arts_Indie, cid: 11359, name: "אינדי אליהו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Mandel, cid: 1938, name: "מרכז תרבות מנדל ביפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_RamatIsraelbitzaron, cid: 2396, name: "מרכז קהילתי ע\"ש יוסי בנאי, רמת ישראל ביצרון", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Shapira, cid: 1634, name: "מרכז קהילתי שפירא", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_MusicCenter, cid: 9506, name: "מרכזי מוזיקה וקונסרבטוריונים בתל אביב יפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_MusicCenter_Events, cid: 11512, name: "מרכז המוסיקה תל אביב יפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Kehila-NorthEast_HadarAfeka, cid: 1923, name: "מרכז קהילתי הדר אפקה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Kehila-NorthEast_HadarAfeka_taf, cid: 6649, name: "מרכז נמשים- הגיל הרך", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Magid_Parparim_NAMAL, cid: 5917, name: "מרכז פרפרים שלוחת נמל תל אביב", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Magid, cid: 1176, name: "מרכז קהילתי מגיד", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Sviva_tlv, cid: 1458, name: "הרשות לאיכות סביבה וקיימות - מקדמים יחד קיימות בשכונות העיר", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Sviva_tlv_planting, cid: 1461, name: "נטיעות עצים בחצרות בניינים בתל אביב-יפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Sviva_tlv_Kaymot, cid: 10954, name: "מרכז הקיימות", city: תל אביב-יפו}
+      - {url: https://www.coing.co/batya/plusi_all, cid: 7447, name: "כל מה שקורה בבת ים", city: בת ים}
+      - {url: https://www.coing.co/TLV_Young, cid: 4386, name: "יחידת הצעירים והצעירות", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Young_Resilience, cid: 11172, name: "רק רגע", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_mazeh9, cid: 2506, name: "מזא\"ה 9 | צעירים עושים עיר", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Herzl107, cid: 11272, name: "בית הצעירים והצעירות - הרצל 107", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_hamishlama_jaffa_light2024, cid: 10932, name: "יפו מוארת", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Bney_Brit, cid: 3109, name: "מרכז קהילתי בני ברית", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BetReka, cid: 5784, name: "מרכז קהילתי בית רקע", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_hamishlama, cid: 2029, name: "המישלמה ליפו", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Kehila-NorthEast, cid: 1310, name: "מרחב קהילתי צפון-מזרח", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ZahalaCenter_Holidays, cid: 10025, name: "חנוכה במרכז קהילתי צהלה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ZahalaCenter_UP60, cid: 10096, name: "מרכז קהילתי צהלה - מועדון 60+ בצהלה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_BeitKamhi, cid: 2033, name: "פעילויות ואירועים בבית קמחי", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ZahalaCenter, cid: 2586, name: "מרכז קהילתי צהלה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Kehila-NorthWest, cid: 1312, name: "מרחב קהילתי צפון מערב", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ZukeyAviv, cid: 2429, name: "מרכז קהילתי צוקי אביב", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Kehila-NorthWest_holidays, cid: 7016, name: "חנוכה תשפ\"ז במרחב צפון מערב", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_RamatAviv, cid: 2375, name: "מרכז קהילתי רמת אביב הירוקה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_SportAlon, cid: 2385, name: "מרכז ספורט אלון רונן", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_C-Lamed, cid: 2111, name: "קאנטרי קהילתי ל'", city: תל אביב-יפו}
+      - {url: https://www.coing.co/Rozin-Center, cid: 1436, name: "קהילה רמת אביב ג'", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ZukeyAviv_ShlishiPLUS, cid: 3012, name: "שלישי פלוס | חדש במרכז הקהילתי צוקי אביב", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_Daniel_Rowing_Centre, cid: 4229, name: "מרכז דניאל לחתירה", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_TelBaruch_events, cid: 4522, name: "מרכז קהילתי חוף תל ברוך", city: תל אביב-יפו}
+      - {url: https://www.coing.co/TLV_ChessCenter, cid: 2374, name: "מרכז קהילתי בית השחמט", city: תל אביב-יפו}
     http:
       concurrency: 1
       request_delay_seconds: 0.5

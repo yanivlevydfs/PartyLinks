@@ -32,6 +32,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from collections import Counter
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -62,6 +63,8 @@ _SHORT_PATH = re.compile(r"^/u/[A-Za-z0-9]+/?$")
 _GCAL = re.compile(r"dates=(\d{8}T\d{6}Z)/(\d{8}T\d{6}Z)")
 _HEBREW = re.compile(r"[א-ת]")
 _DIGIT = re.compile(r"\d")
+# An organiser line that is a place: "מרכז קהילתי צהלה", "קאנטרי קהילתי נווה שרת", "מרכז הבמה היכל תרבות".
+_PLACE_NAME = re.compile(r"^(?:מרכז (?:קהילתי|תרבות|הבמה|צעירים|הצעירים)|קאנטרי|בית (?!ה?ספר)|ספריי?ת|מתנ\"ס|היכל)\s")
 
 
 class CoingCommunity(BaseModel):
@@ -91,9 +94,18 @@ class CoingSettings(SourceSettings):
         default_factory=lambda: [
             "חוגים", "חוגי", "קטלוג", "וואטסאפ", "whatsapp", "ערכות כלים", "ערכת כלים", "משרות", "מלגות",
             "צרו איתנו קשר", "תקנון", "שיעורי ניסיון", "הגשת מועמדות", "חלל עבודה", "חללי עבודה", "השכרת",
-            "השכרות", "ייעוץ משפטי", "קומפוסט", "מפת ", "הזמינו", "לוח שריון", "חנות", "רישום ל",
+            "השכרות", "ייעוץ משפטי", "קומפוסט", "מפת ", "הזמינו", "לוח שריון", "חנות", "רישום ל", "משמרות",
+            "שיעורי ספורט", "משחקייה", "משחקיה", "מרחב התפתחותי", "טפטופיה", "קורסים", "קורסי ", "קייטנות", "למנהלי", "מועדון יותר לחינוך",
         ]
     )  # fmt: skip
+    # A weekly class: a title one community lists this often on the same weekday and hour (the site lists a
+    # recurring group's next five sessions), or this often in all (a studio's daily open hours).
+    weekly_min: int = 4
+    series_min: int = 8
+    # Series that are public events all the same: the observatory's weekly public evening, a show's run.
+    series_keep_words: list[str] = Field(
+        default_factory=lambda: ["ערב קהל", "מופע", "הופעה", "הצגה", "קונצרט", "הדלקת נרות"]
+    )
     # Tags the site adds for its own filters, not the event's.
     internal_tags: list[str] = Field(default_factory=lambda: ["today", "tomorrow", "week", "weekend", "month"])
     sold_out_words: list[str] = Field(default_factory=lambda: ["האירוע מלא", "הפעילות מלאה", "אזל", "sold out"])
@@ -121,8 +133,20 @@ class Community:
 
 
 def community_key(url: str) -> str:
-    """ "tlv_betfrankfurt" for https://www.coing.co/TLV_BetFrankfurt (a community's name, any host)."""
-    return urlsplit(url).path.strip("/").split("/")[0].lower()
+    """A community's name, any host: "tlv_betfrankfurt" for https://www.coing.co/TLV_BetFrankfurt (or an event
+    of it, /TLV_BetFrankfurt/279971); "batyam_main" for a hub's community, https://www.coing.co/batya/BatYam_Main."""
+    parts = [p for p in urlsplit(url).path.split("/") if p]
+    if parts and parts[-1].isdigit():
+        parts.pop()
+    return parts[-1].lower() if parts else ""
+
+
+def store_prefix(url: str) -> str:
+    """Where a community's event pages live: its own path (https://www.coing.co/TLV_BetFrankfurt/), or its hub's
+    for a community inside one (Bat Yam's https://www.coing.co/batya/BatYam_Main lists events at /batya/<id>)."""
+    parts = urlsplit(url)
+    path = [p for p in parts.path.split("/") if p]
+    return f"{parts.scheme}://{parts.netloc}/{path[0]}/" if path else f"{parts.scheme}://{parts.netloc}/"
 
 
 def _has(words: list[str], text: str) -> bool:
@@ -249,6 +273,9 @@ def parse_card(item: str, community: Community, s: CoingSettings, timezone: str)
     if not line and isinstance(location, dict):
         line = clean_str(location.get("formatted_address"))
     venue, address = split_place(line, community.tenant)
+    leader = _text(tree.css_first(".leader-name"))
+    if venue is None and leader and _PLACE_NAME.match(leader):  # a street address: the centre listing it
+        venue = " ".join(leader.split())
     image_node = tree.css_first(".activity-item-image")
     image = _BG_URL.search(image_node.attributes.get("data-style") or "") if image_node else None
     image_url = image[1] if image and image[1].startswith("http") and "/static-icons/" not in image[1] else None
@@ -276,6 +303,17 @@ def parse_card(item: str, community: Community, s: CoingSettings, timezone: str)
         is_sold_out=sold_out,
         extra={"purchase_url": href},
     )
+
+
+def weekly_classes(events: list[ScrapedEvent], s: CoingSettings) -> set[str]:
+    """Titles of one community's list that are a weekly class or a studio's open hours, not events: listed
+    ``weekly_min`` times on the same weekday and hour, or ``series_min`` times in all ("אגרוף תיאלנדי" every
+    Sunday, "סטודיו פתוח יום שלישי בוקר"). A show's run or a public evening (``series_keep_words``) stays."""
+    slots = Counter((e.title, e.start_at.weekday(), e.start_at.time()) for e in events if e.start_at)
+    totals = Counter(e.title for e in events)
+    weekly = {title for (title, _, _), n in slots.items() if n >= s.weekly_min}
+    daily = {title for title, n in totals.items() if n >= s.series_min}
+    return {title for title in weekly | daily if not _has(s.series_keep_words, title)}
 
 
 def _info_cols(tree: LexborHTMLParser) -> dict[str, str]:
@@ -344,27 +382,66 @@ class CoingScraper(BaseScraper[CoingSettings]):
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s, retention = self.settings, RetentionSettings()
-        communities = await self._communities()
         seen: set[str] = set()
-        # The most specific community first: an event a centre and its parent both list belongs to the centre.
-        for community in sorted(communities, key=lambda c: -c.depth):
-            cards = await self.optional(f"{community.url} events", self._list(community, "regular")) or []
-            for item in cards:
-                try:
-                    event = parse_card(item, community, s, self.timezone)
-                except Exception as exc:  # noqa: BLE001 - one bad card must not cost the others
-                    self.record_failure(f"{community.url} card", exc)
+        found: dict[str, Community] = {}
+        # The configured communities in config order (a centre before the district that repeats its events:
+        # an event two lists show belongs to the first), then (``discover``) every child community found under
+        # them. Each one's events are yielded as soon as its list is read.
+        queue = [Community(url=t.url, tenant=t, title=t.name, cid=t.cid) for t in s.tenants]
+        while queue:
+            community = queue.pop(0)
+            if community.key in found:
+                continue
+            if community.cid is None:
+                page = await self.optional(community.url, self.get_text(community.url))
+                community.cid, title = parse_community_page(page) if page else (None, None)
+                community.title = community.title or title or ""
+                if community.cid is None:
                     continue
-                if not event or event.source_event_id in seen:
-                    continue
-                seen.add(event.source_event_id)
+            found[community.key] = community
+            for event in await self._events(community, seen):
                 if is_current(event.start_at, event.end_at, retention, self.timezone, time_known=event.time_known):
                     yield event
-        by_key = {c.key: c for c in communities}
+            if s.discover:
+                queue += await self._children(community, found)
+        self.log.debug("%d communities", len(found))
+        by_key = dict(found)
+        for community in found.values():  # a hub's event pages (/batya/<id>) belong to its first community
+            by_key.setdefault(community_key(store_prefix(community.url)), community)
         linked = [u for u in dict.fromkeys(self.linked_urls) if self._linked_target(u, seen)]
         async for event in self.stream_isolated(linked, lambda u: self._linked(u, by_key, seen), label=lambda u: u):
             if is_current(event.start_at, event.end_at, retention, self.timezone, time_known=event.time_known):
                 yield event
+
+    async def _events(self, community: Community, seen: set[str]) -> list[ScrapedEvent]:
+        """A community's events no list read before gave, its weekly classes left out."""
+        s = self.settings
+        cards = await self.optional(f"{community.url} events", self._list(community, "regular")) or []
+        events = []
+        for item in cards:
+            try:
+                event = parse_card(item, community, s, self.timezone)
+            except Exception as exc:  # noqa: BLE001 - one bad card must not cost the others
+                self.record_failure(f"{community.url} card", exc)
+                continue
+            if event:
+                events.append(event)
+        classes = weekly_classes(events, s)
+        fresh = [e for e in events if e.source_event_id not in seen and e.title not in classes]
+        seen.update(e.source_event_id for e in events)
+        return fresh
+
+    async def _children(self, community: Community, found: dict[str, Community]) -> list[Community]:
+        """The child communities a community lists, but those that hold no events (class catalogues...)."""
+        s, children = self.settings, []
+        for kind in ("subcommunities", "marked_subcommunities"):
+            items = await self.optional(f"{community.url} {kind}", self._list(community, kind)) or []
+            for href, title in parse_children(items):
+                host = urlsplit(href).netloc.lower()
+                if host not in s.hosts or community_key(href) in found or _has(s.skip_community_words, title):
+                    continue
+                children.append(Community(url=href, tenant=community.tenant, title=title, depth=community.depth + 1))
+        return children
 
     def _linked_target(self, url: str, seen: set[str]) -> bool:
         """A link to a Coing event page no list gave: /<community>/<id> with an unseen id, or a /u/ short link."""
@@ -382,34 +459,6 @@ class CoingScraper(BaseScraper[CoingSettings]):
             return None
         seen.add(event.source_event_id)
         return event
-
-    async def _communities(self) -> list[Community]:
-        """The configured communities and (``discover``) every child community under them, breadth first."""
-        s = self.settings
-        queue = [Community(url=t.url, tenant=t, title=t.name, cid=t.cid) for t in s.tenants]
-        found: dict[str, Community] = {}
-        while queue:
-            community = queue.pop(0)
-            if community.key in found:
-                continue
-            if community.cid is None:
-                page = await self.optional(community.url, self.get_text(community.url))
-                community.cid, title = parse_community_page(page) if page else (None, None)
-                community.title = community.title or title or ""
-                if community.cid is None:
-                    continue
-            found[community.key] = community
-            if not s.discover:
-                continue
-            for kind in ("subcommunities", "marked_subcommunities"):
-                items = await self.optional(f"{community.url} {kind}", self._list(community, kind)) or []
-                for href, title in parse_children(items):
-                    host = urlsplit(href).netloc.lower()
-                    if host not in s.hosts or community_key(href) in found or _has(s.skip_community_words, title):
-                        continue
-                    queue.append(Community(url=href, tenant=community.tenant, title=title, depth=community.depth + 1))
-        self.log.debug("%d communities", len(found))
-        return list(found.values())
 
     async def _list(self, community: Community, kind: str) -> list[str]:
         """Every card of one of a community's lists, page by page to the empty one."""

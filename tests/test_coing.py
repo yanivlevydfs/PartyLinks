@@ -25,6 +25,8 @@ from partylinks.scrapers.coing import (
     parse_community_page,
     parse_event_page,
     split_place,
+    store_prefix,
+    weekly_classes,
 )
 
 TZ = "Asia/Jerusalem"
@@ -52,7 +54,8 @@ def test_card_times_come_from_the_unix_stamps_not_the_utc_text() -> None:
     assert event.start_at == datetime(2026, 11, 29, 17, 0, tzinfo=IL)
     assert event.end_at == datetime(2026, 11, 29, 17, 45, tzinfo=IL)
     assert event.time_known
-    assert (event.venue_name, event.address, event.city) == (None, "הגולן 34", "תל אביב-יפו")
+    # A street address: the centre that lists it is the venue.
+    assert (event.venue_name, event.address, event.city) == ("מרכז קהילתי קוסאר", "הגולן 34", "תל אביב-יפו")
     assert [(t.price, t.is_free) for t in event.tickets] == [(Decimal(25), False)]
     assert event.extra["purchase_url"] == str(event.url)
     assert event.organizer == "מרחב קהילתי צפון-מזרח"
@@ -189,3 +192,30 @@ def test_every_community_is_a_store() -> None:
     assert offices["https://www.coing.co/Kehila-NorthEast"].events == 1
     assert offices["https://www.coing.co/Shaffir_events"].events == 0  # configured: listed with no event yet
     assert "https://events.kehilatayim.org.il" not in offices  # the white label's host is no extra store
+
+
+def test_hub_communities_and_their_store() -> None:
+    # Bat Yam's communities sit in a hub: their event pages are /batya/<id>, the hub's.
+    assert community_key("https://www.coing.co/batya/BatYam_Main") == "batyam_main"
+    assert community_key("https://www.coing.co/batya/7712") == "batya"
+    assert store_prefix("https://www.coing.co/batya/plusi_all") == "https://www.coing.co/batya/"
+    assert store_prefix("https://www.coing.co/TLV_BetFrankfurt") == "https://www.coing.co/TLV_BetFrankfurt/"
+
+
+def test_weekly_classes_are_left_out_but_a_show_run_stays() -> None:
+    community = Community(url=NE.url, tenant=NE, title=NE.name)
+    base = _card("ne_paid")
+    week = 7 * 24 * 3600
+
+    def copy(title: str, shift: int) -> Any:
+        return base.model_copy(
+            update={"title": title, "start_at": datetime.fromtimestamp(base.start_at.timestamp() + shift, IL)}
+        )
+
+    events = [copy("אגרוף תאילנדי", i * week) for i in range(5)]
+    events += [copy("ערב קהל במצפה הכוכבים", i * week) for i in range(5)]  # a public evening: kept
+    events += [copy("הצגה: הדרקון", i * 24 * 3600) for i in range(3)]
+    assert weekly_classes(events, SETTINGS) == {"אגרוף תאילנדי"}
+    studio = [copy("סטודיו המטאטא", i * 24 * 3600) for i in range(9)]  # every day: open hours
+    assert weekly_classes(studio, SETTINGS) == {"סטודיו המטאטא"}
+    assert community.key == "kehila-northeast"
