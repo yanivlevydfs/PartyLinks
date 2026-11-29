@@ -6212,7 +6212,7 @@ sources:
     # after 2020). Upcoming 29.11.2026: 1 (Reversim Summit 2026, 30.11-1.12, two days).
     enabled: true
     cron: "47 8,20 * * *"
-    accounts: [hamakor, reversim-summit, pycon-israel]
+    accounts: [hamakor, reversim-summit, pycon-israel, halfstack]  # halfstack: HalfStack Tel Aviv (25.11.2025), its other cities abroad
     may_be_empty: true  # between conferences (none from 2.12.2026 until Hamakor's next is announced)
     skip_title_words: ["workshop series", "course", "קורס", "private event", "postponed", "נדחה"]
     http:
