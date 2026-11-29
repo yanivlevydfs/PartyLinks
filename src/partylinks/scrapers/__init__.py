@@ -160,6 +160,7 @@ from partylinks.scrapers.swaptix import SwapTixScraper
 from partylinks.scrapers.takeabreak import TakeABreakScraper
 from partylinks.scrapers.tamuseum import TaMuseumScraper
 from partylinks.scrapers.tarbut import TarbutScraper
+from partylinks.scrapers.tarbutnz import TarbutNzScraper
 from partylinks.scrapers.teder import TederScraper
 from partylinks.scrapers.telaviv import TelAvivScraper
 from partylinks.scrapers.tickchak import ArenasScraper, TickchakScraper
@@ -310,6 +311,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         NewAcropolisScraper,
         BeitHagefenScraper,
         HaMesilaScraper,
+        TarbutNzScraper,
         AscolotScraper,
         JerusalemArtsScraper,
         BimotScraper,

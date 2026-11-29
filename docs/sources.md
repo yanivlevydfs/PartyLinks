@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 192 configured sources, 191 on. Each one has its own module in
+SPOTX collects from 193 configured sources, 192 on. Each one has its own module in
 `src/partylinks/scrapers/` and its own block under `sources:` in `config/settings.yaml`.
 
 - **Schedule:** every source runs twice a day, on its own staggered minute (Israel time, the
@@ -107,6 +107,7 @@ pagination and what the listing and the event page provide.
 | `newacropolis` | New Acropolis (newacropolis.org.il): philosophy talks, open evenings, fairs and trips at its branches; the Wix Events sitemap's recently updated pages, each its schema.org Event (the course's sessions and volunteering days left out) | 06:08, 18:08 | yes |
 | `beithagefen` | Beit HaGefen (beit-hagefen.com), the Arab-Jewish culture centre in Haifa, and its December festival "חג החגים" (haifahag.com): one CMS; each site's AllEvents cards, then each item page's performances, hall, price, map pin and seller link; the free yard shows and exhibitions are sold nowhere else | 06:13, 18:13 | yes |
 | `hamesila` | HaMesila B' (hamesila.org.il), Herzliya's culture and community house: lectures, family shows, concerts, dated workshops; wp-json `events` and `course_workshop` lists + each page (day, price, seller; a workshop only as sessions sold alone, no weekly classes / whole courses), the venue pinned in config | 06:17, 18:17 | yes |
+| `tarbutnz` | Ness Ziona's culture company (tarbut-nz.co.il): the culture hall, the arts centre, Beit HaPnai and the community centres: theatre, stand-up, concerts, kids, film previews, workshops; the wp-json `show` list (every performance, its Smarticket id, hall, price range) + each performance's Smarticket page (end, sold out); its box office's `/api/shows` features only ~8 shows (smarticket `tarbut-nz`, merged by dedup), the halls pinned in config | 07:46, 19:46 | yes |
 | `ascolot` | Askolot (extra-academic.openu.ac.il/sites/ascolot), the Open University's school of enrichment studies: one-off lectures and lecture-concerts in Tel Aviv, Raanana, Jerusalem and Haifa; one listing call (77 courses) + each course page (its groups, halls, days, prices); only groups of one meeting or sold per ticket (the series sold whole are courses), the halls mapped to buildings in config | 09:07, 21:07 | yes |
 | `jerusalemarts` | Jerusalem Arts Festival (jerusalemarts.co.il): two December evenings of theatre, dance, performance and music at the Jerusalem Arts Campus; one wp-json call (each post's schema.org Event) + the tag names | 09:36, 21:36 | yes |
 | `bimot` | Bimot Global (bimotglobal.co.il, was bimot.co.il): a producer of dance, music, opera and theatre, mostly at the Israeli Opera; the wp-json show list without the archive + the show types + one page per current show (dates, hall, seller link) | 10:47, 22:47 | yes |

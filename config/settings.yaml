@@ -1251,6 +1251,7 @@ enrichment:
     eshkolot: [tours]  # a festival of guided tours: every event is a tour
     fournature: [lectures]  # a nature community: its categories are upcoming / past; meetings are lectures
     hamesila: [culture]  # community house: lectures, shows, family events
+    tarbutnz: [culture]  # a town's culture company: a show with no genre on the site is a show
     ascolot: [lectures]  # a school of enrichment studies: lectures, lecture-concerts
     glatticket: [culture]  # a few sellers' categories have no name on the hub (844: a Petah Tikva drama)
     tickchak: [nightclubs]  # the /parties/ box office
@@ -2759,6 +2760,7 @@ search:
     newacropolis: ["new acropolis", "newacropolis", "אקרופוליס החדשה", "אקרופוליס"]
     beithagefen: ["beit hagefen", "beit ha'gefen", "בית הגפן", "חג החגים", "החג של החגים", "haifahag"]
     hamesila: ["המסילה הרצליה", "המסילה ב", "hamesila herzliya"]
+    tarbutnz: ["תרבות נס ציונה", "החברה לתרבות נס ציונה", "tarbut-nz", "tarbut nz"]
     ascolot: ["אסכולות", "askolot", "ascolot"]
     jerusalemarts: ["פסטיבל ירושלים לאמנויות", "jerusalem arts festival", "jerusalemarts"]
     bimot: ["בימות גלובל", "bimot global", "bimotglobal", "בימות הפקות"]
@@ -6670,6 +6672,38 @@ sources:
     # Courses and classes are no events ("חוג " not "חוג": "חוגגים" is a party); a dated one-off workshop is
     # (parse_workshop keeps only sessions sold alone), so "סדנה" / "סדנת" / "סדנא" are not skipped.
     skip_title_words: ["קורס", "חוג "]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  tarbutnz:
+    # Ness Ziona's culture company (tarbut-nz.co.il): the culture hall, the arts centre, Beit HaPnai, the
+    # community centres. wp-json `show` (2 calls, ~120 posts: every performance with its Smarticket id, day,
+    # clock, hall, price range, image URL) + the genre names (1) + each performance's Smarticket page
+    # (~160: end, sold out, the hall of an empty choice). Its Smarticket box office (smarticket `tarbut-nz`)
+    # lists only the ~8 shows it features in /api/shows (10 of 160 performances, 29.11.2026): the rest are
+    # only here; purchase_url = its /event/<id>, so dedup merges the two.
+    # Sections (29.11.2026): `show` ("מופעים": 117 posts, 160 upcoming performances; the genre pages and the
+    # home page's rows list only these) read. Not read: `general-events` (27 posts, empty: landing links to
+    # shows above), `imported-event` (836: the classes, "חוגים", from the classes system: bridge, sports,
+    # choirs), `hall-rental` / `hll-rntl-activity` (14, rentals), `subscription` (11 season tickets),
+    # `compound` / `activity_centers` (the centres' pages), the pages (about, sport, library, wellness, gift
+    # card, tenders), 7 blog posts. Slugs: the show sitemap (118) names nothing the wp-json list misses.
+    enabled: true
+    cron: "46 7,19 * * *"
+    site_url: https://tarbut-nz.co.il
+    box_office: https://tarbut-nz.smarticket.co.il
+    city: נס ציונה
+    halls:   # the site's hall names -> the venue (OSM; the arts centre's number 26 is not in OSM: the street's point)
+      "היכל התרבות": {venue_name: היכל התרבות נס ציונה, address: "השריון 1, נס ציונה", latitude: 31.9307476, longitude: 34.7962655}
+      "קריית התרבות": {venue_name: קריית התרבות נס ציונה, address: "השריון 1, נס ציונה", latitude: 31.9308842, longitude: 34.7959189}
+      "המשכן לאומנויות": {venue_name: המשכן לאומנויות נס ציונה, address: "ישראל שמיד 26, נס ציונה", latitude: 31.9285052, longitude: 34.8122248}
+      "בית הפנאי": {venue_name: בית הפנאי נס ציונה, address: "משה לוי 6, נס ציונה", latitude: 31.9347449, longitude: 34.7898605}
+      "סביונצר": {venue_name: מרכז קהילתי סביונצר, address: "חושן, נס ציונה", latitude: 31.9217170, longitude: 34.8092224}
+      "וואלי": {venue_name: וואלי סנטר נס ציונה, address: "טירת שלום, נס ציונה", latitude: 31.9069958, longitude: 34.7837465}
+    # Classes and courses are no events; the one-off Hanukkah workshops ("סדנת ...") and the folk-dance
+    # evenings sold per evening are.
+    skip_title_words: ["קורס", "חוג ", "שיעור ניסיון"]
     http:
       concurrency: 2
       request_delay_seconds: 1.0
