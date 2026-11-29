@@ -523,6 +523,9 @@ def test_blog_weekly_post_and_dated_embeds(tmp_path: Path) -> None:
     english = blog._weekly(weekly / "week.html", "en", on)
     assert english and english.title == "This week 15.11–21.11" and english.lang == "en"
     assert blog.embed_params("from=12/2026 to=x", settings) == {"page_size": "6"}  # not a date: ignored
+    assert blog.embed_params("country=de place=Berlin genre=techno", settings) == {
+        "page_size": "6", "genre": "techno", "abroad": "true", "country": "DE", "city": "Berlin",
+    }  # fmt: skip
     body = "<p>a<!--until 2026-12-05--> b<!--/until--> c</p>"
     dated = blog.Post(slug="d", title="t", description="d", date=date(2026, 1, 1), body=body)
     assert blog._dated(dated, date(2026, 12, 4)).body == "<p>a b c</p>"  # the festival is still ahead

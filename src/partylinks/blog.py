@@ -3,7 +3,7 @@
 
 Posts are files in ``content/blog/<slug>.html``: a YAML header between ``---`` lines, then an HTML
 body. A ``<!--events genre=techno when=weekend city=tel-aviv limit=6-->`` comment in the body is a
-live list of matching upcoming events (venue=, artist=, free=true also work). Posts dated in the
+live list of matching upcoming events (venue=, artist=, free=true also work; abroad: country=DE place=Berlin). Posts dated in the
 future or marked ``draft: true`` stay hidden until their date; one with ``expires: <date>`` (a holiday,
 a month's roundup) disappears on that date, like a past event.
 
@@ -196,6 +196,11 @@ def embed_params(raw: str, cfg: Settings) -> dict[str, str]:
     city = next((c for c in cfg.enrichment.cities if c.key == args.get("city")), None)
     if city:
         params["city"] = city.he
+    # Abroad: country=DE (ISO code), place=Berlin (the city as the abroad pages name it).
+    if re.fullmatch(r"[A-Za-z]{2}", args.get("country", "")):
+        params |= {"abroad": "true", "country": args["country"].upper()}
+        if args.get("place"):
+            params["city"] = args["place"]
     for key in ("venue", "artist"):
         if args.get(key):
             params[key] = args[key]
@@ -216,6 +221,8 @@ def _embed_rows(session: Any, params: dict[str, str], cfg: Settings) -> list[Eve
         where.append(EventRow.local_date >= date.fromisoformat(params["date_from"][:10]))
     if "date_to" in params:
         where.append(EventRow.local_date <= date.fromisoformat(params["date_to"][:10]))
+    if "country" in params:
+        where.append(EventRow.country == params["country"])
     if "city" in params:
         where.append(EventRow.city == params["city"])
     if "venue" in params:
@@ -224,7 +231,7 @@ def _embed_rows(session: Any, params: dict[str, str], cfg: Settings) -> list[Eve
         where.append(lineup_contains(params["artist"]))
     if "free_entry" in params:
         where.append(EventRow.has_free_entry.is_(True))
-    return seo._upcoming(session, *where, limit=int(params["page_size"]))
+    return seo._upcoming(session, *where, limit=int(params["page_size"]), abroad="country" in params)
 
 
 def blocks(post: Post, cfg: Settings) -> list[dict[str, Any]]:
