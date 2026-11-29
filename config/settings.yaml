@@ -1426,7 +1426,7 @@ enrichment:
   # Small print that names a genre word in passing, removed from the text before genres are read.
   # Nov 2026 genre audit: phrases whose words are no genre ("open house", "pop art", the evening prayer,
   # "the eastern gate", a Mediterranean menu).
-  text_ignore: ["pop art", "pop culture", "פופ ארט", "open house", "full house", "opera house", "guest house", "coffee house", "in-house", "house of blues", "house of", "agnon house", "רוטב סלסה", "salsa verde", "hi-tech psy", "hitech psy", "מגדל האופרה", "opera tower", "soap opera", "תפילת ערבית", "מנחה וערבית", "מנחה ומעריב", "תפילת מנחה", "שירת הבארוק", "שירה בארוקית", "הבארוק העברית", "הכניסה המזרחית", "בכניסה המזרחית", "ירושלים המזרחית", "השער המזרחי", "החוף המזרחי", "מטבח ים תיכוני", "המטבח הים תיכוני", "ארוחה ים תיכונית", "מסעדה ים תיכונית", "אוכל ים תיכוני",
+  text_ignore: ["underground-szene", "underground szene", "underground comedy", "comedy underground", "goes underground", "pop art", "pop culture", "פופ ארט", "open house", "full house", "opera house", "guest house", "coffee house", "in-house", "house of blues", "house of", "agnon house", "רוטב סלסה", "salsa verde", "hi-tech psy", "hitech psy", "מגדל האופרה", "opera tower", "soap opera", "תפילת ערבית", "מנחה וערבית", "מנחה ומעריב", "תפילת מנחה", "שירת הבארוק", "שירה בארוקית", "הבארוק העברית", "הכניסה המזרחית", "בכניסה המזרחית", "ירושלים המזרחית", "השער המזרחי", "החוף המזרחי", "מטבח ים תיכוני", "המטבח הים תיכוני", "ארוחה ים תיכונית", "מסעדה ים תיכונית", "אוכל ים תיכוני",
                 "הורים וילדים יוצרים", "כרטיס אלקטרוני", "כרטיסים אלקטרוניים", "הכרטיס האלקטרוני", "הכרטיסים האלקטרוניים",
                 "בכרטיס האלקטרוני", "דואר אלקטרוני", "בדואר אלקטרוני", "הדואר האלקטרוני", "בדואר האלקטרוני",
                 "כתובת דואר אלקטרוני", "תשלום אלקטרוני", "חתימה אלקטרונית", "ארנק אלקטרוני",
@@ -1452,6 +1452,8 @@ enrichment:
   # Titles of talks: their description names genres as a subject, so it is not scanned for genres.
   # Tech events, conferences ("Israeli startups") and films (a drive-in's plot is not its music) are
   # talks: their text is read only for these genres.
+  # "underground" is a scene, not only a sound: Berlin's comedy nights ("die besten Comedians der Berliner Underground-Szene",
+  # the "Tati Goes Underground" stage) were electronic (29.11.2026). Ignored above in those phrases only.
   talk_genres: [hi_tech, conference, cinema]
   # Hi-tech and its sub-fields are read from the description only for events their source declares
   # hi-tech (elsewhere "יזמים" are a show's producers and "בינה מלאכותית" made the artwork); other

@@ -170,6 +170,19 @@ def test_film_text_is_not_read_for_music_genres() -> None:
     assert film is not None and film.genres == ["cinema"]
 
 
+def test_underground_comedy_is_not_electronic() -> None:
+    """Berlin's comedy nights were electronic for "Underground-Szene" (29.11.2026)."""
+    kalle = make(title="Kallefornia Comedy | Weekend Special", source="eventimlight", source_genres=["comedy & kabarett"],
+                 description="gönn dir die besten Comedians der Berliner Underground-Szene, heiße Stand-Up Banger")  # fmt: skip
+    tati = make(title="Tati Comedy | NachtPuls", description="Stand-Up Comedy im Tati Goes Underground, Berlin")
+    for show in (kalle, tati):
+        event = ENRICHER.enrich(show)
+        assert event is not None, show.title
+        assert "electronic" not in event.genres, event.genres
+    rave = ENRICHER.enrich(make(title="Warehouse night", description="Berlin underground rave all night", event_types=[]))
+    assert rave is not None and "electronic" in rave.genres  # a party's "underground" still counts
+
+
 def test_entry_type_free_and_paid() -> None:
     tiers = [TicketTier(name="כניסה חינם עד 23:30", price=Decimal(0)), TicketTier(name="Entry", price=Decimal(80))]
     event = ENRICHER.enrich(make(tickets=tiers))
