@@ -5165,12 +5165,17 @@ sources:
     # venue pages added none in samples of 40 / 30). Not read: the other city category pages (the grid's
     # rows by city), /ru /en copies (the same pages), about / contact / privacy. Overlap: most dates are
     # also our eventer / goout / muzi / smarticket / cinema sources; dedup merges them by the seller link.
+    # 29.11.2026: the pages grew to 9,368 artists, 657 venues, 142 organisers (~10,500 requests): at 2 at
+    # once, 1 s apart, a run took 3-7 h and a deploy cut every one (none finished since 26.11). Samples:
+    # artist pages still name current events nowhere else (1 of 15 new ids), venue pages 3 of 3, so all
+    # are read, 6 at once 0.3 s apart (pace slows down on a 429), 300 pages a chunk, each chunk's events
+    # saved before the next.
     enabled: true
     cron: "7 2,14 * * *"
     skip_title_words: ["קורס", "סדנה", "סדנת", "חוג", "שיעור"]
     http:
-      concurrency: 2
-      request_delay_seconds: 1.0
+      concurrency: 6
+      request_delay_seconds: 0.3
       timeout_seconds: 90
 
   stayhappening:

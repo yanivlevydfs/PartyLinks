@@ -144,3 +144,50 @@ def test_a_sites_own_card_or_logo_is_not_artwork() -> None:
     urls = ["https://www.ogo.co.il/images/afisha-og.jpg", "https://cdn.x/logo.svg", "/api/images/real.jpg"]
     (event,) = grid_events(row | {"imageUrls": urls}, {"parties"}, {}, SETTINGS, TZ)
     assert [str(i) for i in event.images] == ["https://bonire.live/api/images/real.jpg"]
+
+
+def test_pass_3_reads_pages_a_chunk_at_a_time_and_skips_events_read_since_a_cut_run() -> None:
+    # 29.11.2026: ~10,000 pages read before any of their events, ~3 h, and deploys cut every run since 26.11.
+    import asyncio
+
+    from partylinks.config import HttpSettings
+    from partylinks.scrapers.bonire import BonireScraper
+
+    ids = [f"{n:08d}-0000-4000-8000-000000000000" for n in range(1, 6)]
+    site = "https://bonire.live"
+    artists = [f"{site}/he/artist/a{n}" for n in range(3)]
+    texts = {
+        f"{site}/sitemap.xml": f"<loc>{site}/sitemap/artists.xml</loc><loc>{site}/sitemap/events-music.xml</loc>",
+        f"{site}/sitemap/artists.xml": "".join(f"<loc>{u}</loc>" for u in artists),
+        f"{site}/sitemap/events-music.xml": f"<loc>{site}/he/event/x-{ids[0]}</loc>",
+        artists[0]: f'<a href="/he/event/a-{ids[1]}"></a><a href="/he/event/b-{ids[0]}"></a>',
+        artists[1]: f'<a href="/he/event/c-{ids[2]}"></a>',
+        artists[2]: f'<a href="/he/event/d-{ids[3]}"></a><a href="/he/event/e-{ids[4]}"></a>',
+    }
+    asked: list[str] = []
+    scraper = BonireScraper(
+        BonireSettings(cron="7 2,14 * * *", categories={}, page_sitemaps=["artists"], pages_per_chunk=2),
+        HttpSettings(),
+        TZ,
+    )
+    scraper.fresh_ids = frozenset({ids[3]})  # read since the run a deploy cut
+
+    async def fake_get_text(url: str, **_: object) -> str:
+        asked.append(url)
+        return texts.get(url, "")
+
+    scraper.get_text = fake_get_text  # type: ignore[method-assign]
+    scraper.optional = lambda _what, coro: coro  # type: ignore[method-assign, assignment]
+
+    async def run() -> None:
+        async for _ in scraper.scrape():
+            pass
+
+    asyncio.run(run())
+    event_pages = [u for u in asked if "/event/" in u]
+    # The sitemap's event first; then pages 1-2 and their events, then page 3 and its new one (ids[3] skipped).
+    assert event_pages[0].endswith(ids[0])
+    assert asked.index(artists[1]) < asked.index(f"{site}/he/event/e-{ids[1]}") < asked.index(artists[2])
+    assert any(u.endswith(ids[4]) for u in event_pages) and not any(u.endswith(ids[3]) for u in event_pages)
+    assert sum(u.endswith(ids[0]) for u in event_pages) == 1  # each event page once
+    assert scraper.fresh_skipped == 1

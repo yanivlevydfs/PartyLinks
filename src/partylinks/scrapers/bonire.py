@@ -83,6 +83,8 @@ class BonireSettings(SourceSettings):
     listing_sitemap: str = "listings"
     # City listing pages read for event links (the other categories are the grid's rows).
     listing_categories: list[str] = Field(default_factory=lambda: ["cinema"])
+    # Pass 3 reads the pages this many at a time and saves each chunk's new events before the next.
+    pages_per_chunk: int = Field(300, ge=1)
     # JSON-LD @type -> label (pass 3 pages carry no category of their own).
     type_labels: dict[str, str] = Field(
         default_factory=lambda: {
@@ -128,7 +130,7 @@ class BonireScraper(BaseScraper[BonireSettings]):
         for event in sorted(events, key=_start):
             if self._current(event):
                 yield event
-        self.log.debug("grid: %d rows, %d dates", len(rows), len(events))
+        self.log.info("grid: %d rows, %d dates", len(rows), len(events))
 
         # 2. Cinema: every movie page's screenings.
         movies = [locale_url(u, s) for u in sitemaps.get(s.movie_sitemap, [])]
@@ -140,28 +142,54 @@ class BonireScraper(BaseScraper[BonireSettings]):
                     seen.add(event.source_event_id)
                     yield event
 
-        # 3. Every other slug: ids named on the festival / organiser / venue / artist / city cinema pages.
+        self.log.info("movies: %d pages, %d dates so far", len(movies), len(seen))
+
+        # 3. Every other slug: the event sitemaps' ids and the movie pages' links first, then the ids named on
+        # the festival / organiser / venue / artist / city cinema pages, a chunk of pages at a time: each
+        # chunk's new events are read and saved before the next, so a run a deploy cuts keeps what it read
+        # (the pages all first, then their events: ~10,000 pages, ~3 h, and bonire never finished a run
+        # from 26.11.2026). After a cut run, the event pages read since are not read again.
         pages = [locale_url(u, s) for name in s.page_sitemaps for u in sitemaps.get(name, [])]
         pages += [
             locale_url(u, s)
             for u in sitemaps.get(s.listing_sitemap, [])
             if u.rstrip("/").rsplit("/", 1)[-1] in s.listing_categories
         ]
-        async for _url, html in self.stream_isolated(dict.fromkeys(pages), self._page, lambda u: f"page {u}"):
-            linked.extend(_EVENT_LINK.findall(html))
-        missing = [i for i in dict.fromkeys([*linked, *event_urls]) if i not in seen]
-        self.log.debug("pages: %d read, %d event ids not in the grid", len(pages), len(missing))
+        pages = list(dict.fromkeys(pages))
+        asked: set[str] = set()
 
         async def read(event_id: str) -> list[ScrapedEvent]:
             url = event_urls.get(event_id) or s.site_url + s.event_page_path.format(id=event_id)
             _, html = await self._page(url)
             return [e for e in page_events(html, url, s, self.timezone) if self._current(e)]
 
-        async for found in self.stream_isolated(missing, read, lambda i: f"event {i}"):
-            for event in found:
-                if event.source_event_id not in seen:
-                    seen.add(event.source_event_id)
-                    yield event
+        async def new_events(ids: Iterable[str]) -> AsyncIterator[ScrapedEvent]:
+            todo = [i for i in dict.fromkeys(ids) if i not in seen and i not in asked]
+            asked.update(todo)
+            fresh = [i for i in todo if i in self.fresh_ids]
+            self.fresh_skipped += len(fresh)
+            async for found in self.stream_isolated(
+                [i for i in todo if i not in self.fresh_ids], read, lambda i: f"event {i}"
+            ):
+                for event in found:
+                    if event.source_event_id not in seen:
+                        seen.add(event.source_event_id)
+                        yield event
+
+        async for event in new_events([*linked, *event_urls]):
+            yield event
+        self.log.info("sitemap ids: %d asked, %d dates so far", len(asked), len(seen))
+        for start in range(0, len(pages), s.pages_per_chunk):
+            chunk = pages[start : start + s.pages_per_chunk]
+            ids: list[str] = []
+            async for _url, html in self.stream_isolated(chunk, self._page, lambda u: f"page {u}"):
+                ids.extend(_EVENT_LINK.findall(html))
+            async for event in new_events(ids):
+                yield event
+            self.log.info(
+                "pages %d/%d: %d event ids asked, %d skipped (read since the cut run), %d dates so far",
+                start + len(chunk), len(pages), len(asked), self.fresh_skipped, len(seen),
+            )  # fmt: skip
 
     def _current(self, event: ScrapedEvent) -> bool:
         return is_current(event.start_at, event.end_at, RetentionSettings(), self.timezone, time_known=event.time_known)
