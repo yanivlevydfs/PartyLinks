@@ -113,3 +113,37 @@ def test_a_pinned_venue_in_its_own_town_ignores_place_words_in_its_text() -> Non
     # A pin in another town than the city field still answers to the text: the Galilee kibbutz pinned in Tel Aviv.
     geo._pins["קיבוץ הגושרים"] = (32.0734714, 34.7800344)
     assert geo._bad(place(None, "קיבוץ הגושרים", "באר שבע"), (32.0734714, 34.7800344)) == "region"
+
+
+def test_tel_aviv_street_keywords_do_not_judge_another_town() -> None:
+    """ "הרצל 71, רמת גן" and "החשמונאים 13, אילת" were held to Tel Aviv's Herzl / Hashmonaim areas: every answer
+    refused and cached as not found, the events off the map for good (29.11.2026)."""
+    from datetime import datetime
+
+    from partylinks.config import get_settings
+    from partylinks.db import GeoCacheRow
+    from partylinks.enrichment import Enricher
+    from partylinks.geo import KEYWORD_RULE_FIXED, Geocoder
+
+    cfg = get_settings()
+    enricher = Enricher(cfg.enrichment, cfg.timezone)
+    geo = Geocoder(cfg.geocoding, enricher.areas, cfg.enrichment.target_city.aliases, None, cfg.enrichment.cities)  # type: ignore[arg-type]
+
+    def hit(query: str, lat: float, lon: float, city: str) -> GeoCacheRow:
+        return GeoCacheRow(query=query, found=True, latitude=lat, longitude=lon, kind="tertiary", city=city)
+
+    ramat_gan = hit("הרצל 71, רמת גן", 32.0819823, 34.8166592, "רמת גן")  # OSM: Herzl Street, Ramat Gan
+    eilat = hit("החשמונאים 13, אילת", 29.5511649, 34.9332711, "אילת")  # OSM: HaHashmonaim, Eilat
+    for answer, town in ((ramat_gan, "רמת גן"), (eilat, "אילת")):
+        assert geo._fits(answer.query, answer), answer.query
+        row = SimpleNamespace(address=answer.query, venue_name=answer.query, city=town, in_target_city=None)
+        assert geo._trusted(row, answer), answer.query
+        # Misses cached by the old rule are asked again now, not after retry_failed_days.
+        assert geo._keyword_refused(answer.query)
+    assert KEYWORD_RULE_FIXED < datetime.now(KEYWORD_RULE_FIXED.tzinfo)
+    # The named town still holds: a Herzl Street in Eilat is no answer for Ramat Gan.
+    assert not geo._fits(ramat_gan.query, hit(ramat_gan.query, 29.5511649, 34.9332711, "אילת"))
+    # In Tel Aviv the keywords still judge: "הרצל 71, תל אביב" answered far from the Herzl area is refused.
+    assert not geo._fits("הרצל 71, תל אביב", hit("הרצל 71, תל אביב", 32.1100, 34.8400, "תל אביב-יפו"))
+    assert not geo._keyword_refused("הרצל 71, תל אביב")
+    assert not geo._keyword_refused("יפה נוף 2, חדרה")  # no Tel Aviv keyword: its misses wait as before

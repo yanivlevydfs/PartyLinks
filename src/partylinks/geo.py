@@ -20,7 +20,7 @@ import time
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from functools import cache
 from types import SimpleNamespace
 from typing import Any
@@ -242,6 +242,9 @@ Place = Any
 Known = dict[str, dict[str, Point]]
 # Partial name matches need this many letters ("קאמרי" in "תיאטרוןהקאמרי"); always within one city.
 MIN_PARTIAL = 5
+# Misses cached before Tel Aviv's street keywords stopped judging answers in other towns (Geocoder._other_town):
+# those queries are asked again now, not after retry_failed_days.
+KEYWORD_RULE_FIXED = datetime(2026, 11, 29, 20, 0, tzinfo=UTC)
 
 
 def _in_city(by_city: dict[str, Point] | None, city: str | None) -> Point | None:
@@ -324,6 +327,13 @@ class Geocoder:
         self.db = db
         self._city_keys = {_city_key(a) for a in target_city_aliases if a.strip()}
         self._target = next((c for c in self._cities.values() if _city_key(c.he) in self._city_keys), None)
+        # Every other known town, by its Hebrew / English names (see _other_town).
+        self._other_towns = {
+            _city_key(name): c
+            for c in self._cities.values()
+            for name in (c.he, getattr(c, "en", None), *getattr(c, "aliases", []))
+            if name and name.strip() and _city_key(name) not in self._city_keys
+        }
         self._pins = {k.lower(): v for k, v in settings.venues.items()}
         self._city_pins = {town: {k.lower(): v for k, v in pins.items()} for town, pins in settings.city_venues.items()}
         # A building of many venues (Rothschild 24: Jimmy Who, GOAT, John Doe; Holon's Mediatheque and its halls) has
@@ -575,9 +585,16 @@ class Geocoder:
         if row.in_target_city is False and self._text_contradicts(row, (hit.latitude, hit.longitude)):
             return False
         # Area keywords are Tel Aviv streets ("הרצל", "בן יהודה" exist in every town).
-        area = self.areas.keyword_area(row.venue_name, row.address) if row.in_target_city is not False else None
+        in_tel_aviv = row.in_target_city is not False and not self._other_town(row.city)
+        area = self.areas.keyword_area(row.venue_name, row.address) if in_tel_aviv else None
         center = self.areas.center(area) if area else None
         return center is None or meters(center, (hit.latitude, hit.longitude)) <= self.settings.max_area_distance_m
+
+    def _other_town(self, town: str | None) -> bool:
+        """A known town other than the target city: Tel Aviv's area keywords (its streets) say nothing there.
+        "הרצל 71, רמת גן" and "החשמונאים 13, אילת" were held to Tel Aviv's Herzl / Hashmonaim areas, every
+        answer refused and cached as not found, the events off the map for good (29.11.2026)."""
+        return bool(town) and _city_key((town or "").strip()) in self._other_towns
 
     # ------------------------------------------------------------------ network
     def _lookup_new(self, stop: threading.Event | None = None) -> int:
@@ -621,7 +638,10 @@ class Geocoder:
                     return asked  # shutting down: don't hold the process for minutes of 1 req/s lookups
                 for query in candidates(row):
                     hit = cache.get(query)
-                    if hit is None or (not hit.found and hit.looked_up_at < retry_before):
+                    if hit is None or (not hit.found and (
+                        hit.looked_up_at < retry_before
+                        or (hit.looked_up_at < KEYWORD_RULE_FIXED and self._keyword_refused(query))
+                    )):  # fmt: skip
                         if asked >= budget:
                             return asked
                         answer = self._ask(client, query)
@@ -803,6 +823,14 @@ class Geocoder:
                 time.sleep(self.settings.retry_wait_seconds)
         raise AssertionError("unreachable")
 
+    def _query_town(self, query: str) -> CitySettings | None:
+        """candidates() ends a query with the event's town: that town, when it is a known one other than the target city."""
+        return self._other_towns.get(_city_key(query.rsplit(",", 1)[1].strip())) if "," in query else None
+
+    def _keyword_refused(self, query: str) -> bool:
+        """A query the old rule judged by a Tel Aviv street keyword though it names another town."""
+        return self._query_town(query) is not None and self.areas.keyword_area(None, query) is not None
+
     def _fits(self, query: str, hit: GeoCacheRow) -> bool:
         if hit.kind not in PRECISE:
             return False
@@ -810,6 +838,8 @@ class Geocoder:
             k in _city_key(hit.city) for k in self._city_keys
         ):
             return False
+        if town := self._query_town(query):  # there a Tel Aviv street keyword is that town's own street
+            return meters(town.center, (hit.latitude, hit.longitude)) <= town.radius_m  # type: ignore[arg-type]
         area = self.areas.keyword_area(None, query)
         center = self.areas.center(area) if area else None
         return center is None or meters(center, (hit.latitude, hit.longitude)) <= self.settings.max_area_distance_m  # type: ignore[arg-type]
