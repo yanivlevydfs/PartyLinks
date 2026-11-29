@@ -177,6 +177,7 @@ from partylinks.scrapers.ticketsi import TicketsiScraper
 from partylinks.scrapers.tickettailor import TicketTailorScraper
 from partylinks.scrapers.tickster import TicksterScraper
 from partylinks.scrapers.tiktik import TiktikScraper
+from partylinks.scrapers.tito import TitoScraper
 from partylinks.scrapers.tiuli import TiuliScraper
 from partylinks.scrapers.tlvjazzfest import TlvJazzFestScraper
 from partylinks.scrapers.tomix import TomixScraper
@@ -279,6 +280,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         ViagogoScraper,
         OgoUsScraper,
         TicketTailorScraper,
+        TitoScraper,
         OgoDeScraper,
         HamenagenScraper,
         HatarbutScraper,

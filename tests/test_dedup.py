@@ -848,3 +848,50 @@ def test_link_to_a_box_offices_other_address_of_the_event_merges(tmp_path: Path)
                 extra={"purchase_url": "https://tzkrti.com/en/checkout/5066", "page_aliases": [slug.format("1112")]}),
     ])  # fmt: skip
     assert groups["ogo:x"][0] == groups["tzkrti:5017"][0] != groups["tzkrti:5066"][0]
+
+
+READING = (32.1054141, 34.8084224)  # Reading 3, Reading St 3, Tel Aviv (both rows' pin, prod 29.11.2026)
+CLUB = {"extra": {"happy_hour": True}, "source_genres": ["nightclubs"], "tickets": [], "address": "Reading St 3"}
+
+
+def _midnight(at: datetime) -> datetime:
+    return datetime.combine(at.astimezone(ZoneInfo("Asia/Jerusalem")).date(), time(), ZoneInfo("Asia/Jerusalem"))
+
+
+def test_a_clubs_daily_card_joins_the_nights_party_at_the_club(tmp_path: Path) -> None:
+    """/e/b7kzsb2n (GO-OUT's "פסק זמן" at "רידינג") and /e/239zzgw4 (HappyTLV's all-day "Reading 3" club card, one
+    pin): on the party's night the card is that party, not one more event; it never fronts it. Another night it
+    stays the club's card; "Boiler Six" on Reading's pin is another club; the Expo's party 50 m off names no club."""
+    party = START.replace(hour=19, minute=0)  # 21:00 in Israel
+    _, groups = grouped(tmp_path, [
+        listing("goout", "tm", "פסק זמן 📀 פסטיבל חנוכה!| TIME MACHINE", start=party, where=READING, venue_name="רידינג",
+                address="Reading St 3, Tel Aviv-Yafo, Israel", source_genres=["mainstream", "techno"]),
+        listing("happytlv", "time-machine", "פסק זמן פסטיבל חנוכה! · TIME MACHINE", start=party, where=READING,
+                venue_name="רידינג", source_genres=["mainstream"]),
+        listing("eventer", "pj", "מסיבת הפיג׳מות הגדולה בישראל", start=party, where=(32.1050, 34.8080),
+                venue_name="אקספו תל אביב, ביתן 1", source_genres=["mainstream"]),
+        listing("happytlv", "pl-r3", "Reading 3", start=_midnight(party), where=READING, venue_name="Reading 3", **CLUB),
+        listing("happytlv", "pl-b6", "Boiler Six", start=_midnight(party), where=READING, venue_name="Boiler Six", **CLUB),
+        listing("happytlv", "pl-r3-next", "Reading 3", start=_midnight(party + timedelta(days=1)), where=READING,
+                venue_name="Reading 3", **CLUB),
+    ])  # fmt: skip
+    night = groups["goout:tm"][0]
+    assert groups["happytlv:pl-r3"] == (night, False) and groups["happytlv:time-machine"][0] == night
+    assert groups["goout:tm"] == (night, True)
+    assert groups["eventer:pj"][0] != night
+    assert groups["happytlv:pl-b6"] == ("happytlv:pl-b6", True)
+    assert groups["happytlv:pl-r3-next"] == ("happytlv:pl-r3-next", True)
+
+
+def test_a_clubs_card_joins_one_party_and_never_chains_two(tmp_path: Path) -> None:
+    """Moonchild's card on a night of two parties there (DARWISH on many sites, shablulim on one, 3.12.2026): it
+    joins the party most sites list, and the two parties stay two."""
+    moon = {"venue_name": "Moonchild - מון צ'ילד", "source_genres": ["techno"]}
+    _, groups = grouped(tmp_path, [
+        listing("goout", "d", "DARWISH | TEL AVIV | 03.12", **moon),
+        listing("zygo", "d", "DARWISH | TEL AVIV | 03.12", **moon),
+        listing("bonire", "s", "shablulim — Follow the Spiral", start=START + timedelta(minutes=30), **moon),
+        listing("happytlv", "pl-moon", "Moonchild", start=_midnight(START), venue_name="Moonchild", **CLUB),
+    ])  # fmt: skip
+    assert groups["goout:d"][0] == groups["zygo:d"][0] == groups["happytlv:pl-moon"][0] != groups["bonire:s"][0]
+    assert not groups["happytlv:pl-moon"][1]

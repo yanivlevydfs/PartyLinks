@@ -45,3 +45,17 @@ def test_an_event_without_text_shows_its_duplicates_text(tmp_path: Path) -> None
         got = c.get("/events/test:talk").json()
         assert got["description"] == LECTURE and got["description_layout"]["blocks"]
         assert "פינוי־בינוי" in c.get(f"/event/{got['slug']}").text
+
+
+def test_a_clubs_daily_card_never_lends_its_text_to_the_party(tmp_path: Path) -> None:
+    """HappyTLV's "Reading 3" card joins the night's party at the club (dedup._club_nights): its text is the club's."""
+    settings = settings_for(tmp_path)
+    db = seed(settings, [event("party", SOON, title="Sixx Paxx", description=None)])
+    with db.session() as s:
+        party = s.get(EventRow, "test:party")
+        s.add(EventRow(**{c: getattr(party, c) for c in ("start_at",)}, id="happytlv:pl-x", source="happytlv",
+                       source_event_id="pl-x", url="https://h.example/clubs/reading-3", title="Reading 3",
+                       group_id=party.group_id, is_primary=False, extra={"happy_hour": True},
+                       description="רידינג 3 הוא מועדון בנמל תל אביב, מול תחנת הכוח רידינג, עם מסיבות בסופי השבוע."))  # fmt: skip
+        s.flush()
+        assert group_description(s, party, settings.event_text) is None

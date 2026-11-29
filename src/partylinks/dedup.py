@@ -20,7 +20,7 @@ import logging
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -89,6 +89,9 @@ class _Listing:
     named_link: tuple[str, str] | None = None  # (box office host, title_key) of a link to a show by its name
     aliases: frozenset[str] = frozenset()  # url_keys of its other addresses on its site (models.PAGE_ALIASES)
     refers: str | None = None  # the first link in its text: "למידע מלא: https://www.herzliya.muni.il/events/14246/"  # numbers in the address ("Ben Gurion Blvd 32" / "בן גוריון 32")
+    place: bool = False  # a place's daily card (venues.PLACE_LISTING): never fronts a group
+    club: tuple[str, ...] = ()  # a club's daily card: its name's words ("Reading 3" -> ("reading",))
+    night: tuple[str, ...] = ()  # a music event: its venue's and title's words in order, to find a club's name in
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -208,6 +211,7 @@ class Deduplicator:
         self._city_pages = set(settings.place_sources)
         self._tenants = set(settings.tenant_sources)
         self._kind_pairs = [tuple(p) for p in settings.compatible_kinds if len(p) == 2]
+        self._club_genres = set(settings.club_genres)
         # Never a one-word name on its own: kinds of event and the genres' names ("techno" in "techno party").
         self._one_name_stop = {w.lower() for w in settings.one_name_stopwords} | {
             g.replace("_", " ") for genres in settings.kinds.values() for g in genres
@@ -515,6 +519,68 @@ class Deduplicator:
             if own and len(own) == 1 and item.timed:
                 item.start = own[0].start  # grouping only: the row keeps the hour its site gives
 
+    def _words(self, text: str) -> tuple[str, ...]:
+        """Words in order, without stopwords and numbers: "Reading 3" -> ("reading",)."""
+        return tuple(w for w in _NON_WORD.sub(" ", text.lower()).split() if w not in self._stopwords and not w.isdigit())
+
+    def _club_words(self, item: _Listing, title: str | None, genres: Sequence[str] | None, venue: str | None) -> None:
+        """A club's daily card gets its name's words (``club``); a music event its venue's and title's (``night``)."""
+        if not self._club_genres:
+            return
+        if item.place:
+            if self._club_genres & set(genres or []):
+                item.club = self._words(title or "")
+        elif "music" in item.kinds or self._club_genres & set(genres or []):
+            item.night = self._words(f"{(venue or '').replace('-', ' ')} {title or ''}")
+
+    @staticmethod
+    def _names_club(club: tuple[str, ...], words: tuple[str, ...]) -> bool:
+        """The club's name among the event's venue / title words: all its words ("art club" in "Art Club"), or
+        the same name in the other script ("reading" / "רידינג", "ozen bar" / "אוזן בר": _spell_alike)."""
+        if not club or not words:
+            return False
+        if set(club) <= set(words):
+            return True
+        latin, hebrew = all(_LATIN_WORD.match(w) for w in club), all(_HEBREW_WORD.match(w) for w in club)
+        if not (latin or hebrew):
+            return False
+        for size in range(1, len(club) + 2):
+            for i in range(len(words) - size + 1):
+                window = list(words[i : i + size])
+                if latin and all(_HEBREW_WORD.match(w) for w in window) and _spell_alike(window, list(club)):
+                    return True
+                if hebrew and all(_LATIN_WORD.match(w) for w in window) and _spell_alike(list(club), window):
+                    return True
+        return False
+
+    def _club_nights(
+        self, listings: list[_Listing], find: Callable[[str], str], members_of: dict[str, list[_Listing]]
+    ) -> list[tuple[_Listing, str]]:
+        """(club card, group root) pairs: a club's "open today" card (HappyTLV's "Reading 3", all day) on a date
+        with a party at the club ("Sixx Paxx" at "רידינג", one pin) is that night's party, not one more event.
+        The party must be at the club's spot (max_distance_meters, or its venue by name) and name the club in
+        its venue or title: "Boiler Six" shares Reading's pin, but Reading's parties are not Boiler Six's. One
+        group per card, the one most sites list (a club's two halls' parties never chain through its card)."""
+        out: list[tuple[_Listing, str]] = []
+        nights = [item for item in listings if item.night and item.timed]
+        for club in (item for item in listings if item.club):
+            if find(club.id) != club.id or len(members_of[club.id]) != 1:
+                continue
+            roots: set[str] = set()
+            for item in nights:
+                distance = _distance_m(club, item)
+                at_club = (
+                    distance <= self.settings.max_distance_meters
+                    if distance is not None
+                    else bool(club.venue_slug) and club.venue_slug == item.venue_slug
+                )
+                if at_club and self._names_club(club.club, item.night):
+                    roots.add(find(item.id))
+            if roots:
+                best = min(roots, key=lambda r: (-len(members_of[r]), r))
+                out.append((club, best))
+        return out
+
     def _primary_rank(self, item: _Listing) -> tuple[Any, ...]:
         # A sold-out copy never fronts the event while another site still sells it.
         return (item.sold_out, self._priority.get(item.source, len(self._priority)), -item.tiers, item.first_seen, item.id)
@@ -522,10 +588,14 @@ class Deduplicator:
     def _group_rows(self, members: list[_Listing]) -> list[dict[str, Any]]:
         """Group id, primary flag and the best deal across all members, written to every member."""
         # The hour most of the sites agree on fronts the event, not one site's typo.
-        hours = Counter(start for _, start in {(m.source, m.start) for m in members if m.timed})
+        hours = Counter(start for _, start in {(m.source, m.start) for m in members if m.timed and not m.place})
         top, votes = hours.most_common(1)[0] if hours else (None, 0)
         agreed = votes > 1 and votes * 2 > hours.total()
-        primary = min(members, key=lambda m: (m.sold_out, not m.timed, agreed and m.start != top, *self._primary_rank(m)))
+        # A club's "open today" card that joined the night's party never fronts it (_club_nights).
+        primary = min(
+            members,
+            key=lambda m: (m.place, m.sold_out, not m.timed, agreed and m.start != top, *self._primary_rank(m)),
+        )
         # A guide's free entry or ₪0 is no price while a seller in the group sells it: guides repeat other sites,
         # and a "0" there is often "no price" (Funzing's ₪330 workshop free on OGO and Tickster, 29.11.2026).
         sold = any(m.source not in self._guides and m.min_price and not m.has_free_entry for m in members)
@@ -631,7 +701,9 @@ class Deduplicator:
                     k for u in extra.get(PAGE_ALIASES) or [] if isinstance(u, str) and (k := url_key(u))
                 ),
                 named_link=named_link(_str(extra.get("purchase_url")), self._stopwords),
+                place=bool(extra.get(PLACE_LISTING)),
             )  # fmt: skip
+            self._club_words(listing, r.title, r.genres, r.venue_slug)
             # An unlisted row stands alone: as a group's primary it would hide its listed copies.
             if r.local_date is None or r.is_listed is False:
                 updates += self._group_rows([listing])
@@ -676,6 +748,9 @@ class Deduplicator:
                 if ra != rb and self._compatible(members_of[ra], members_of[rb]):
                     parent[ra] = rb
                     members_of[rb] += members_of.pop(ra)
+            for club, root in self._club_nights(listings, find, members_of):
+                parent[club.id] = root
+                members_of[root] += members_of.pop(club.id)
             groups: dict[str, list[_Listing]] = defaultdict(list)
             for item in listings:
                 groups[find(item.id)].append(item)

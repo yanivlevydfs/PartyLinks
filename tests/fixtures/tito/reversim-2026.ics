@@ -1,0 +1,128 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:icalendar-ruby
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:Asia/Jerusalem
+BEGIN:DAYLIGHT
+DTSTART:20270326T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+RRULE:FREQ=YEARLY;BYDAY=-1FR;BYMONTH=3
+TZNAME:IDT
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:20261025T020000
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10
+TZNAME:IST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTAMP:20261129T203006Z
+UID:8gH5Lw
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261202
+CLASS:PUBLIC
+CREATED:20260915T204047
+DESCRIPTION: Full details and the agenda available on the website \n\n Gues
+ ts are welcome to purchase tickets for Day 1\, Day 2\, or both (each day r
+ equires a separate ticket). \n\n   \n\n Sessions will be held in Hebrew un
+ less otherwise noted. \n\n   \n\n The sessions are spoken in Hebrew (unles
+ s otherwise stated).\n  \n\n עברית בהמשך \n\n Q&amp\;A \n\n How 
+ many tickets can I purchase?\nIn each transaction it is possible to purcha
+ se up to 8 separate tickets.\nMake sure to assign each ticket by name (see
+  next question). \n\n What do I need to do after purchasing?\nPlease pay a
+ ttention\, you need to fill in your personal details and preferences (a.k.
+ a. "assign").\nA ticket with incomplete details will not be usable. \n\n C
+ an I pass my ticket to someone else?\nYes\, tickets are transferable (unle
+ ss otherwise noted)\, up until the day before the event.\nTo transfer (re-
+ assign) a ticket\, look for the Re-assign button on your online ticket lin
+ k\, sent to you by email after purchase. \n\n Can employers buy tickets in
+  bulk?\nYes\, there are two options: \n\n \n  Buy online: up to 8 tickets 
+ per transaction (see above).  \n  Pay by invoice: Not available anymore\, 
+ sorry. for 9 to 40 tickets per day\, fill out this form. We'll follow up b
+ y email to sort out the remaining details\, and wrap things up with your s
+ ignature. Tickets are reserved only once you've signed\, so if they sell o
+ ut before then\, unfortunately we won't be able to hold them for you.\nBul
+ k tickets cost the same as tickets bought online. Once your tickets are re
+ served\, you'll be asked to assign each one to an employee.  \n \n\n Unass
+ igned tickets can't be used\, so please make sure to assign them all. \n\n
+  שאלות ותשובות \n\n כמה כרטיסים ניתן לרכוש?
+ ‏ \n\n \nבקנייה אונליין ניתן לרכוש עד 8 כרטי
+ סים בעסקה אחת\n \n\n מה צריך לעשות אחרי שקני
+ תי כרטיס?‏ \n\n \nצריך למלא את הפרטים האישי
+ ים מיד אחרי שלב התשלום. כרטיס ללא פרטים מ
+ לאים לא יהיה ניתן לשימוש \nאם קניתם מספר כ
+ רטיסים - צריך למלא פרטים לכל אחד מהם \nאם ק
+ ניתם כרטיס לכל יום - צריך למלא פרטים לכל א
+ חד מהימים\n \n\n האם ניתן להעביר את הכרטיס ל
+ מישהו אחר?‏ \n\n \nכן. מיד לאחר רכישת הכרטיס
+  ניתן לערוך את הפרטים. גם מאוחר יותר - במי
+ יל שנשלח לאחר הרכישה יש קישור לעריכת הכר
+ טיס\, ושם אפשר גם להעביר אותו למישהו אחר\, 
+ עד יום לפני האירוע\n \n\n האם מעסיקים יכולי
+ ם לקנות מספר גדול יותר של כרטיסים בשביל ע
+ ובדי החברה?‏ \n\n \nכן\, יש שתי אפשרויות\n \n\n 
+ \nרכישה אונליין של עד 8 כרטיסים בעסקה אחת [
+ לא זמין יותר] \n \n\n \n[אפשרות זו לא זמינה יו
+ תר]\n \n\n \nלרכישה של יותר מ-8 ועד 40 כרטיסים ל
+ יום (למשל עבור עובדי החברה)\, בתשלום מול ח
+ שבונית - יש למלא את הטופס הזה. ניצור איתכם
+  קשר במייל להשלמת כמה פרטים ולחתימה. הכרט
+ יסים משוריינים רק לאחר החתימה - אם הם אוז
+ לים לפני כן\, לצערנו לא נוכל לשריין אותם\n 
+ \n\n \nמחיר הרכישה בהיקף גדול זהה למחיר הרכ
+ ישה הרגילה. לאחר השריון תתבקשו לשייך את ה
+ כרטיסים לעובדים - כרטיס שנרכש ולא שויך אי
+ נו ניתן לשימוש\, אז אל תשכחו לשייך אותם\n \n
+ \n תנאי ביטול \n\n \n\n \nעל פי החוק\, רשאי הצרכ
+ ן לבטל את עסקת מכר מרחוק של שירותי נופש נ
+ סיעה ובילוי בתוך 14 ימים מיום עשיית העסקה\
+ , ובלבד שהביטול ייעשה לפחות שבעה ימים\, שא
+ ינם ימי מנוחה\, קודם לתאריך המופע.\n \n\n \nמו
+ מלץ להודיע למוכר על ביטול העסקה בכתב\, בא
+ מצעות הדואר בפקס או הדואר אלקטרוני. על המ
+ וכר להשיב לצרכן תוך 14 ימים ממועד קבלת הוד
+ עת הביטול את הסכום שנגבה\, בניכוי דמי ביט
+ ול בגובה של 5% מסכום העסקה או 100 שקל\, הנמוך
+  מביניהם.\n \n\n \n
+LAST-MODIFIED:20261129T202429
+LOCATION:Tel Aviv
+ORGANIZER:mailto:summit@reversim.com
+SUMMARY:Reversim Summit 2026
+URL;VALUE=URI:https://ti.to/reversim-summit/2026
+URL;VALUE=URI:https://ti.to/reversim-summit/2026
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261129T203006Z
+UID:8gH5Lw1102926
+DTSTART;TZID=Asia/Jerusalem:20261130T090000
+DTEND;TZID=Asia/Jerusalem:20261130T170000
+CLASS:PUBLIC
+CREATED:20260915T204100
+DESCRIPTION:Conference Day 1
+LAST-MODIFIED:20261129T204244
+ORGANIZER:mailto:summit@reversim.com
+SUMMARY:[Reversim Summit 2026] Day 1
+URL;VALUE=URI:https://ti.to/reversim-summit/2026
+X-ALT-DESC;FMTTYPE=text/html:Conference Day 1
+URL;VALUE=URI:https://ti.to/reversim-summit/2026
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261129T203006Z
+UID:8gH5Lw1102927
+DTSTART;TZID=Asia/Jerusalem:20261201T090000
+DTEND;TZID=Asia/Jerusalem:20261201T170000
+CLASS:PUBLIC
+CREATED:20260915T204101
+DESCRIPTION:Conference Day 2
+LAST-MODIFIED:20261129T222850
+ORGANIZER:mailto:summit@reversim.com
+SUMMARY:[Reversim Summit 2026] Day 2
+URL;VALUE=URI:https://ti.to/reversim-summit/2026
+X-ALT-DESC;FMTTYPE=text/html:Conference Day 2
+URL;VALUE=URI:https://ti.to/reversim-summit/2026
+END:VEVENT
+END:VCALENDAR

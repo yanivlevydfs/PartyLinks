@@ -564,6 +564,10 @@ class DedupSettings(BaseModel):
     # Venues' own box offices: one session of a show there on a date sets the hour other sites' copies of
     # it (same venue, same name) group by - a guide's "14:00" for the venue's 20:30 is a typo, not a matinee.
     box_office_sources: list[str] = Field(default_factory=list)
+    # A guide's daily "open today" card of a club (HappyTLV's /tel-aviv-clubs/: a place listing under one of these
+    # genres) is that night's party where one is at the club: it joins the party's group, never fronting it.
+    # "Reading 3" beside "Sixx Paxx" at Reading (29.11.2026). Empty = off.
+    club_genres: list[str] = Field(default_factory=lambda: ["nightclubs"])
     # Guides (sites that list other sites' events): their "free" does not make an event free while a seller in
     # the same group sells it (OGO's "free" Mitchell College lecture, ₪125 at the city's own box office).
     guide_sources: list[str] = Field(default_factory=list)

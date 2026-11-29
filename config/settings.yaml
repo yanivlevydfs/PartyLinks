@@ -1315,6 +1315,7 @@ enrichment:
     ogo_de: [culture]       # same guide, Germany
     dungeon: [kink, nightclubs]  # the fetish club: every product is a party night
     tickettailor: [culture] # organizers' box offices (stand-up tours, community nights): no categories
+    tito: [conference]      # Tito in Israel: tech conferences (Core C++, PyCon Israel, Reversim): no categories
     makore: [culture]
     music80s: [throwback]   # 80s / 90s party guide
     iwant: [nightclubs]     # party box office; some events have no genre ("אחר" or empty)
@@ -2747,6 +2748,7 @@ search:
     ogo: ["אוגו"]
     ogo_us: ["ogo usa", "אוגו ארהב"]
     tickettailor: ["ticket tailor", "tickettailor", "טיקט טיילור"]
+    tito: ["ti.to", "tito.io", "טיטו"]
     ogo_de: ["ogo germany", "אוגו גרמניה"]
     muzi: ["מוזי"]
     standupist: ["סטנדאפיסט פורטל", "פורטל סטנדאפיסט"]
@@ -6192,6 +6194,27 @@ sources:
     organizers: [gilliaptercomedy, yehudi1, kii]
     organizer_cities: {kii: New York}   # Kii's hubs (LES, FiDi): Manhattan; its places name no town
     skip_title_words: ["קורס", "course", "workshop series", "private event"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  tito:
+    # Tito (ti.to): organisers' own box offices, in Israel mostly tech conferences (~3-5 a year). No catalogue (no
+    # discover page, no sitemap, the v3 API needs the organiser's token): the accounts below plus every ti.to link
+    # another source carries (linked_urls). Per account its list checkout.tito.io/<account>.json (upcoming +
+    # unscheduled) and <account>/<year>, <account>/<next year>; per event its page (venue, address, coordinates,
+    # banner), <event>.json (currency, releases: price, state) and the checkout ICS (dates, Asia/Jerusalem).
+    # Israel only (abroad Tito is business / tech conferences, not SPOTX's abroad scope); online events left out.
+    # sections: the account lists (only what the organiser lists: Reversim Summit 2026 is not on its own, found by
+    # the year slug), the year slugs, events; not read: the marketing site (/home, /features, /pricing: no events),
+    # lookup.tito.io (an attendee's own tickets), /events (sign-in). Accounts: hamakor (Core C++, PyCon Israel,
+    # GopherCon, August Penguin: 22 past since 2017), reversim-summit (one a year), pycon-israel (moved to hamakor
+    # after 2020). Upcoming 29.11.2026: 1 (Reversim Summit 2026, 30.11-1.12, two days).
+    enabled: true
+    cron: "47 8,20 * * *"
+    accounts: [hamakor, reversim-summit, pycon-israel]
+    may_be_empty: true  # between conferences (none from 2.12.2026 until Hamakor's next is announced)
+    skip_title_words: ["workshop series", "course", "קורס", "private event", "postponed", "נדחה"]
     http:
       concurrency: 2
       request_delay_seconds: 1.0

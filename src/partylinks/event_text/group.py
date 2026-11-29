@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from partylinks.db import EventRow
 from partylinks.event_text.config import EventTextSettings
+from partylinks.venues import PLACE_LISTING
 
 
 def group_description(session: Session, row: EventRow, cfg: EventTextSettings) -> str | None:
@@ -24,6 +25,8 @@ def group_description(session: Session, row: EventRow, cfg: EventTextSettings) -
     best = session.scalar(
         select(EventRow.description)
         .where(EventRow.group_id == row.group_id, EventRow.id != row.id, EventRow.description.is_not(None))
+        # A club's "open today" card in its party's group (dedup._club_nights) tells of the club, not the party.
+        .where(~func.coalesce(EventRow.extra[PLACE_LISTING].as_boolean(), False))
         .order_by(func.length(EventRow.description).desc(), EventRow.id)
         .limit(1)
     )

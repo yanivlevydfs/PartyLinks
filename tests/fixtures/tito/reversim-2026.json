@@ -1,0 +1,112 @@
+{
+ "test_mode": false,
+ "event": {
+  "tracking_pixel_url": "https://checkout.tito.io/notches/hits/new.gif?url=1012361/1166258",
+  "path": "reversim-summit/2026",
+  "title": "Reversim Summit 2026",
+  "register_button_label": "Continue",
+  "registration_unavailable": false,
+  "registration_unavailable_message": "<p><strong>Registration is not currently available.</strong></p>\n",
+  "ticket_changes_locked_message": "<p>Ticket changes are turned off.<br>\nPlease contact <a href=\"summit@reversim.com?subject=Reversim%20Summit%202026\" target=\"_parent\">summit@reversim.com</a> to enquire about changing this ticket.</p>\n",
+  "default_locale": "en",
+  "translations": {
+   "en": {
+    "title": "Reversim Summit 2026",
+    "registration_unavailable_message": "<p><strong>Registration is not currently available.</strong></p>\n",
+    "register_button_label": "Continue",
+    "ticket_changes_locked_message": "<p>Ticket changes are turned off.<br>\nPlease contact <a href=\"summit@reversim.com?subject=Reversim%20Summit%202026\" target=\"_parent\">summit@reversim.com</a> to enquire about changing this ticket.</p>\n"
+   }
+  },
+  "contact_email": "summit@reversim.com",
+  "url": "https://ti.to/reversim-summit/2026",
+  "credit_card": false,
+  "paypal": true,
+  "currency": "ILS",
+  "currency_symbol": "₪",
+  "paypal_payment_option": {
+   "gateway_type": "paypal_platform",
+   "details": {
+    "client_id": "REDACTED_THIRD_PARTY_KEY"
+   }
+  },
+  "settings": {
+   "default_billing_country": null,
+   "show_discount_code_field": false,
+   "show_phone_number_field": false,
+   "email_invoice": true,
+   "show_company_field": true,
+   "show_order_summary": false,
+   "requires_company_name": false
+  },
+  "releases": [
+   {
+    "id": 1661446,
+    "title": "Day 1",
+    "slug": "day-1",
+    "pricing_type": "regular",
+    "show_discount_code_field": false,
+    "suggested_donation": "410.0",
+    "min_donation": null,
+    "max_donation": null,
+    "price": "410.0000000000000000000000000000054",
+    "price_html": "₪410.00",
+    "tax_description": "Inc. VAT @18%",
+    "start_at": "2026-09-28T10:00:00.000+03:00",
+    "start_at_formatted": "10am IDT, 28th September",
+    "end_at": null,
+    "end_at_formatted": null,
+    "description": "Full Day 1",
+    "description_html": "<p>Full Day 1</p>\n",
+    "state": "on_sale",
+    "display_state": "waiting_list",
+    "waiting_list": true,
+    "default_quantity": 1,
+    "min_tickets_per_person": 1,
+    "max_tickets_per_person": 8,
+    "allocatable_count": "",
+    "translations": {
+     "en": {
+      "title": "Day 1",
+      "description": "Full Day 1",
+      "description_html": "<p>Full Day 1</p>\n",
+      "price_html": "₪410.00"
+     }
+    }
+   },
+   {
+    "id": 1661447,
+    "title": "Day 2",
+    "slug": "day-2",
+    "pricing_type": "regular",
+    "show_discount_code_field": false,
+    "suggested_donation": "410.0",
+    "min_donation": null,
+    "max_donation": null,
+    "price": "410.0000000000000000000000000000054",
+    "price_html": "₪410.00",
+    "tax_description": "Inc. VAT @18%",
+    "start_at": "2026-09-28T10:00:00.000+03:00",
+    "start_at_formatted": "10am IDT, 28th September",
+    "end_at": null,
+    "end_at_formatted": null,
+    "description": "Full Day 2",
+    "description_html": "<p>Full Day 2</p>\n",
+    "state": "on_sale",
+    "display_state": "waiting_list",
+    "waiting_list": true,
+    "default_quantity": 1,
+    "min_tickets_per_person": 1,
+    "max_tickets_per_person": 8,
+    "allocatable_count": "",
+    "translations": {
+     "en": {
+      "title": "Day 2",
+      "description": "Full Day 2",
+      "description_html": "<p>Full Day 2</p>\n",
+      "price_html": "₪410.00"
+     }
+    }
+   }
+  ]
+ }
+}
