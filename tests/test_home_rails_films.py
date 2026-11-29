@@ -43,6 +43,9 @@ def test_new_films_row(tmp_path: Path) -> None:
         film("a-dubbed", soon - timedelta(hours=1), "נמר של נייר (מדובב)", None),  # the nearest
         film("newest", soon, "שעתיד לבוא", today - timedelta(days=1)),
         film("today", soon, "פגוש את הכלה", today),
+        # Cinema City's dubs in other languages are the same film (30.11.2026): one card, the nearest copy.
+        film("today-ru", soon - timedelta(hours=2), "פגוש את הכלה-מדובב לרוסית", today),
+        film("today-fr", soon + timedelta(hours=3), "פגוש את הכלה-מדובב לצרפתית", today),
         film("old", soon, "האודיסאה", today - timedelta(days=60)),  # running for two months: not new
         film("coming", soon + timedelta(days=4), "עצום!", today + timedelta(days=4)),  # not released yet
         film("undated", soon, "סרט של לב בלבד", None),  # no chain dates it: left out
@@ -52,7 +55,7 @@ def test_new_films_row(tmp_path: Path) -> None:
         event("party", soon, source_genres=["techno"], extra={"released": (today - timedelta(days=2)).isoformat()}),
     ])  # fmt: skip
     row = rails["new_films"]
-    assert [e["id"] for e in row] == ["test:today", "test:newest", "test:a-dubbed"]  # newest release first
+    assert [e["id"] for e in row] == ["test:today-ru", "test:newest", "test:a-dubbed"]  # newest release first
     assert [e["released"] for e in row] == [
         today.isoformat(),
         (today - timedelta(days=1)).isoformat(),

@@ -24,8 +24,9 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from partylinks.db import EventRow
 from partylinks.films import RELEASED
 
-# A trailing version tag (repeated: "3D מדובב"), dashes and brackets around it.
-_VERSION = r"([[:space:]]*[-–(]*[[:space:]]*(מדובב([[:space:]]+לעברית)?|תלת[[:space:]-]?מימד|2d|3d|4dx|imax)[)]?)+[[:space:]]*$"
+# A trailing version tag (repeated: "3D מדובב"), dashes and brackets around it; a dub in any language
+# ("-מדובב לרוסית", "-מדובב לצרפתית" at Cinema City, 30.11.2026) is the same film.
+_VERSION = r"([[:space:]]*[-–(]*[[:space:]]*(מדובב([[:space:]]+ל[^[:space:]()]+)?|תלת[[:space:]-]?מימד|2d|3d|4dx|imax)[)]?)+[[:space:]]*$"
 
 FILM = func.regexp_replace(func.lower(func.btrim(EventRow.title)), _VERSION, "")
 _RELEASED = EventRow.extra[RELEASED].as_string()
