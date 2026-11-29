@@ -200,6 +200,11 @@ def _israeli_feed(url: str | None, http: HttpSettings) -> list[str]:
     return proxies
 
 
+async def _no_linked_artwork(links: list[str]) -> dict[str, str]:
+    """``BaseScraper.linked_artwork`` outside a service run (tests, CLI): nothing stored."""
+    return {}
+
+
 class BaseScraper[S: SourceSettings](ABC):
     name: ClassVar[str]
     settings_model: ClassVar[type[SourceSettings]]
@@ -280,6 +285,10 @@ class BaseScraper[S: SourceSettings](ABC):
         # Whether an event will be kept (e.g. it is in the target city). Set by the service; a
         # source spends extra per-event requests (artwork) only on events that pass it.
         self.wanted: Callable[[ScrapedEvent], bool] = lambda event: True
+        # The stored first picture of other sources' upcoming events at these pages (their own page or ticket
+        # link), by dedup.page_key (set by the service): a source that fetches a linked page only for its
+        # artwork asks here first (gototlv: chillz answered its fetches 429, Nov 2026).
+        self.linked_artwork: Callable[[list[str]], Awaitable[dict[str, str]]] = _no_linked_artwork
         # Called on every answer from the site (set by the service): a run still getting answers is not
         # stuck, though a slowed-down one may read for minutes without yielding an event (pace.py).
         self.progress: Callable[[], None] = lambda: None

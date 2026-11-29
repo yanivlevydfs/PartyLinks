@@ -173,6 +173,17 @@ def url_key(url: str | None) -> str:
     return f"{host}{path}{query}"
 
 
+_LANGUAGE_PREFIX = re.compile(r"(?:en|he|ar|ru)/")
+
+
+def page_key(url: str | None) -> str:
+    """``url_key`` without a language prefix on the path: chillz.com/en/<slug> and chillz.com/he/<slug> are one
+    page (gototlv's guide links the English page, Nov 2026)."""
+    key = url_key(url)
+    host, slash, path = key.partition("/")
+    return f"{host}/{path[3:]}" if slash and _LANGUAGE_PREFIX.match(path) else key
+
+
 def named_link(url: str | None, stopwords: set[str]) -> tuple[str, str] | None:
     """A link to a Smarticket show by its name, not its id: OGO's "tlv-citymuseum.smarticket.co.il/סיור_עיר_על_פני_מים_סוערים"
     for the museum's "/event/7888". (host, title_key of the name), so it can find the show it names."""

@@ -59,7 +59,7 @@ from partylinks.db import (
     utcnow,
 )
 from partylinks.db import with_db_retry as _with_db_retry
-from partylinks.dedup import Deduplicator
+from partylinks.dedup import Deduplicator, page_key
 from partylinks.enrichment import ABROAD_AREA, UNKNOWN_COUNTRY, Enricher, meters
 from partylinks.geo import Geocoder
 from partylinks.media import MediaStore
@@ -455,6 +455,7 @@ class ScrapeService:
                 artwork = await asyncio.to_thread(self._artwork_by_title, source)
                 scraper.known_artists = {key: p for key, p in profiles.items() if p.source == source}
                 scraper.wanted = lambda event: not self.enricher.is_dropped(event)
+                scraper.linked_artwork = lambda links: asyncio.to_thread(self._linked_artwork, source, links)
                 # Shotgun, slowed by its pace, read sitemaps whose events were all filtered out for over 15
                 # minutes and was stopped as stuck (2026-11-10): any answer from the site is progress too.
                 scraper.progress = alive
@@ -658,6 +659,40 @@ class ScrapeService:
                 rows += links_to_hosts(texts, hosts)
             rows += session.scalars(select(EventRow.url).where(EventRow.source == source, upcoming_filter()))
             return list(dict.fromkeys(rows))
+
+    def _linked_artwork(self, source: str, links: list[str]) -> dict[str, str]:
+        """The stored (downloaded) first picture of another source's upcoming event at each of ``links``, by
+        ``page_key``: the event's own page first, else an event whose ticket link it is. A guide that links out
+        only for artwork (gototlv) takes what that source stored instead of fetching the page again (chillz
+        429, Nov 2026). One query over the links' hosts only."""
+        wanted = {key for link in links if (key := page_key(link))}
+        hosts = {key.partition("/")[0] for key in wanted}
+        if not hosts:
+            return {}
+        purchase = EventRow.extra["purchase_url"].as_string()
+        on_hosts = or_(*(column.ilike(f"%{host}/%") for column in (EventRow.url, purchase) for host in sorted(hosts)))
+        pages: dict[str, str] = {}
+        tickets: dict[str, str] = {}
+        with self.db.session(write=False) as session:
+            rows = session.execute(
+                select(EventRow.url, purchase, ImageRow.url)
+                .join(ImageRow, ImageRow.event_id == EventRow.id)
+                .where(
+                    EventRow.source != source,
+                    upcoming_filter(),
+                    ImageRow.position == 0,
+                    ImageRow.downloaded_at.is_not(None),
+                    on_hosts,
+                )
+            )
+            for page, ticket, image in rows:
+                if is_site_logo(image):
+                    continue
+                if (key := page_key(page)) in wanted:
+                    pages.setdefault(key, image)
+                if (key := page_key(ticket)) in wanted:
+                    tickets.setdefault(key, image)
+        return tickets | pages
 
     def _own_pages(self, source: str) -> dict[str, str]:
         """``source``'s upcoming stored events: source_event_id -> stored url."""
