@@ -5056,9 +5056,9 @@ sources:
     # no address, so no map pin. Not read: /post/ (articles) and /tel-aviv-party/ (the same parties
     # again). City and theme hubs inside a section are skipped by the parser.
     place_days: 7
-    # A club's page without opening hours: no daily "open today" card (it is open on its party nights only, and
-    # those come as events): Art Club showed as open "tonight" on a night with no party (29.11.2026).
-    hours_only: [nightclubs]
+    # hours_only: [<category>] drops the daily "open today" card of a place whose page gives no hours. Off for
+    # nightclubs by the owner's decision (29.11.2026): their daily cards stay, though HappyTLV gives clubs no hours.
+    hours_only: []
     places:
       /escape-rooms/: escape rooms
       /attractions/: attractions
