@@ -158,6 +158,7 @@ class ApiSettings(BaseModel):
     # refreshes'. A crawler's build never starts while a visitor waits for one.
     build_slots: int = Field(4, ge=1, le=32)
     crawler_build_slots: int = Field(1, ge=1, le=32)
+    search_build_slots: int = Field(1, ge=1, le=32)  # Googlebot's and Bingbot's, apart from the other bots'
     refresh_build_slots: int = Field(2, ge=1, le=32)
     # Cloud networks that crawl with a browser's user agent: their cold pages build on the crawlers' slot.
     # Alibaba Cloud: thousands of /event and /e pages a day as "Chrome" from 47.79.x / 47.82.x (28.11.2026).

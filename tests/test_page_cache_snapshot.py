@@ -144,3 +144,43 @@ def test_link_previews_count_as_visitors() -> None:
     assert not is_crawler("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)")
     assert not is_crawler("TelegramBot (like TwitterBot)")
     assert not is_crawler("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Safari/604.1")
+
+
+def test_other_bots_get_a_busy_slot_at_once_search_engines_wait_on_their_own() -> None:
+    """29.11.2026: every bot waited the whole build_wait (8 s, a thread held) behind the one crawler slot and then
+    got its 503 anyway; Googlebot queued behind Yandex, Amazon and Meta."""
+    import time
+
+    import pytest
+
+    from partylinks.api import CRAWLING, SEARCH_ENGINE, CacheBusy
+
+    cache = ResponseCache(build_wait=1)
+    cache.gate.crawlers.acquire()  # another bot is building
+    token = CRAWLING.set(True)
+    try:
+        started = time.monotonic()
+        with pytest.raises(CacheBusy):
+            cache.get(("/abroad/x", ""), lambda: b"x")
+        assert time.monotonic() - started < 0.3  # at once, not after build_wait
+        search = SEARCH_ENGINE.set(True)
+        try:
+            assert cache.get(("/city/x", ""), lambda: b"city") == (b"city", 200)  # Google's own slot
+            cache.gate.search.acquire()
+            started = time.monotonic()
+            with pytest.raises(CacheBusy):
+                cache.get(("/city/y", ""), lambda: b"y")
+            assert time.monotonic() - started >= 0.9  # a search engine waits for its slot
+        finally:
+            SEARCH_ENGINE.reset(search)
+    finally:
+        CRAWLING.reset(token)
+
+
+def test_search_engine_agents() -> None:
+    from partylinks.api import _SEARCH_AGENT
+
+    assert _SEARCH_AGENT.search("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+    assert _SEARCH_AGENT.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; bingbot/2.0)")
+    assert not _SEARCH_AGENT.search("Mozilla/5.0 (compatible; YandexBot/3.0)")
+    assert not _SEARCH_AGENT.search("Mozilla/5.0 (compatible; Amazonbot/0.1)")

@@ -79,12 +79,13 @@ class _RotatingFile(logging.handlers.RotatingFileHandler):
 
 class _FailedRequestsOnly(logging.Filter):
     """uvicorn access lines carry (client, method, path, http_version, status): keep 5xx only. 4xx are the
-    visitor's or a scanner's doing (410 gone, 401 signed out, 403 blocked), noise at INFO; debug shows them."""
+    visitor's or a scanner's doing (410 gone, 401 signed out, 403 blocked), noise at INFO; debug shows them.
+    503 too: the build gate's "busy, come back" to bots (api.BuildGate), hundreds an hour, not a failure."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         args = record.args if isinstance(record.args, tuple) else ()
         try:
-            return len(args) < 5 or int(str(args[4])) >= 500
+            return len(args) < 5 or int(str(args[4])) >= 500 and int(str(args[4])) != 503
         except (TypeError, ValueError):
             return True
 

@@ -635,9 +635,12 @@ class BuildGate:
     visitor's search, which took 6 s instead of under one (28.11.2026). A crawler's build never starts while a
     visitor waits for one (it gets an older copy or a quick 503) and background refreshes let visitors go first."""
 
-    def __init__(self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10) -> None:
+    def __init__(
+        self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10, search: int = 1
+    ) -> None:
         self.visitors = threading.BoundedSemaphore(visitors)
         self.crawlers = threading.BoundedSemaphore(crawlers)
+        self.search = threading.BoundedSemaphore(search)  # Google's and Bing's own: other bots never queue them
         self.background = threading.BoundedSemaphore(background)
         self.refresh_wait = refresh_wait  # a refresh yields to visitors at most this long, then builds anyway
         self._visiting = 0  # visitors' builds waiting for a slot or running
@@ -660,9 +663,21 @@ class BuildGate:
                 self._quiet.notify_all()
 
     @contextmanager
-    def crawler(self, wait: float) -> Generator[None]:
-        if self._visiting or not self.crawlers.acquire(timeout=wait or None):
+    def crawler(self, wait: float, search: bool = False) -> Generator[None]:
+        """Other bots never wait: a busy slot is a 503 at once. They held a thread for the whole build_wait and
+        then got the 503 anyway (8 s each, 200 in 9 minutes, 29.11.2026). A search engine (``search``) waits up
+        to ``wait`` for the visitors' builds to end and for its own slot."""
+        if search:
+            deadline = time.monotonic() + wait
+            with self._quiet:
+                idle = self._quiet.wait_for(lambda: not self._visiting, timeout=wait)
+            if not idle or not self.search.acquire(timeout=max(deadline - time.monotonic(), 0)):
+                raise CacheBusy("search")
+            slot = self.search
+        elif self._visiting or not self.crawlers.acquire(blocking=False):
             raise CacheBusy("crawler")
+        else:
+            slot = self.crawlers
         try:
             # A visitor came while this one waited for its slot: another thread raised the count, which a type
             # checker reading this function alone takes for still 0.
@@ -670,7 +685,7 @@ class BuildGate:
                 raise CacheBusy("crawler")
             yield
         finally:
-            self.crawlers.release()
+            slot.release()
 
     @contextmanager
     def refresh(self) -> Generator[None]:
@@ -764,7 +779,7 @@ class ResponseCache:
         if background:
             slot = self.gate.refresh()
         else:
-            slot = self.gate.crawler(wait) if wait and CRAWLING.get() else self.gate.visitor(wait)
+            slot = self.gate.crawler(wait, SEARCH_ENGINE.get()) if wait and CRAWLING.get() else self.gate.visitor(wait)
         try:
             with slot:
                 changes, now = Database.changes, time.monotonic()  # read before building: a write during it wins
@@ -919,11 +934,15 @@ class CachedPages:
             client = scope.get("client") or ("", 0)
             networks = scope["app"].state.settings.api.crawler_networks
             CRAWLING.set(is_crawler(agent) or from_crawler_network(client[0], tuple(networks)))
+            SEARCH_ENGINE.set(bool(_SEARCH_AGENT.search(agent)))
         await self.app(scope, receive, _body_length(send) if scope["type"] == "http" else send)
 
 
 # Set per request by CachedPages; the sync routes' threads see it (Starlette copies the context into them).
 CRAWLING: ContextVar[bool] = ContextVar("crawling", default=False)
+# Google and Bing bring the visitors: their crawlers build on a slot of their own (BuildGate.crawler).
+SEARCH_ENGINE: ContextVar[bool] = ContextVar("search_engine", default=False)
+_SEARCH_AGENT = re.compile(r"googlebot|google-inspectiontool|bingbot", re.IGNORECASE)
 # "indexer": Meta's meta-webindexer, thousands of /abroad pages a day as a visitor (28.11.2026).
 _CRAWLER_AGENT = re.compile(r"bot|crawl|spider|slurp|externalagent|indexer|lightpanda|headless", re.IGNORECASE)
 # Link previews fetch a page because a person just shared it: they stay on the visitors' slots.
@@ -1317,7 +1336,9 @@ def create_app(
     )
     app.state.settings = settings  # read by SecurityMiddleware before the lifespan finishes too
     api_cfg = settings.api
-    app.state.build_gate = BuildGate(api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots)
+    app.state.build_gate = BuildGate(
+        api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots, search=api_cfg.search_build_slots
+    )
 
     @app.exception_handler(StarletteHTTPException)
     async def _gone(request: Request, exc: StarletteHTTPException) -> Response:
@@ -1350,7 +1371,7 @@ def create_app(
 
     @app.exception_handler(CacheBusy)
     async def _busy(request: Request, exc: CacheBusy) -> Response:
-        log.info("busy: %s waited %ss for a build slot", request.url.path, settings.api.cache_build_wait_seconds)
+        log.debug("busy: %s waited %ss for a build slot", request.url.path, settings.api.cache_build_wait_seconds)
         return JSONResponse({"detail": "busy, try again shortly"}, status_code=503, headers={"Retry-After": "30"})
 
     app.state.response_cache = ResponseCache(

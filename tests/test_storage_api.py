@@ -601,6 +601,7 @@ def test_logging_is_info_by_default_and_debug_logs_everything(tmp_path: Path) ->
         assert not debug_enabled() and logging.getLogger().level == logging.INFO
         # Only server errors at INFO: a 410 (gone) or 401 (signed out) is a visitor's doing, noise.
         assert not log.filter(access(200)) and not log.filter(access(410)) and log.filter(access(500))
+        assert not log.filter(access(503))  # the build gate's "busy" to bots: debug only
         assert log.isEnabledFor(logging.INFO)
 
         assert client.post("/admin/api/logging", json={"on": True}).json() == {"debug": True}
