@@ -50,6 +50,36 @@ function Tiles({ lang }: { lang: Lang }) {
   return null;
 }
 
+/** The tiles' credit (OpenStreetMap / OpenMapTiles must stay on the map): a small "i" that opens the full
+ *  line on tap, without Leaflet's own prefix. It sat full width under the Telegram button (29.11.2026). */
+function Credit({ label }: { label: string }) {
+  const map = useMap();
+  useEffect(() => {
+    const control = map.attributionControl;
+    if (!control) return;
+    control.setPrefix(false);
+    const box = control.getContainer();
+    if (!box) return;
+    box.classList.add("credit");
+    box.setAttribute("role", "button");
+    box.setAttribute("tabindex", "0");
+    box.setAttribute("aria-label", label);
+    box.setAttribute("aria-expanded", "false");
+    const toggle = (e: Event) => {
+      if ((e.target as HTMLElement).closest("a") && box.classList.contains("open")) return; // a credit link opens
+      e.preventDefault();
+      const open = box.classList.toggle("open");
+      box.setAttribute("aria-expanded", String(open));
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") toggle(e); };
+    L.DomEvent.disableClickPropagation(box);
+    box.addEventListener("click", toggle);
+    box.addEventListener("keydown", key);
+    return () => { box.removeEventListener("click", toggle); box.removeEventListener("keydown", key); };
+  }, [map, label]);
+  return null;
+}
+
 export default function MapPage() {
   const { t, lang } = useT();
   const navigate = useNavigate();
@@ -137,6 +167,7 @@ export default function MapPage() {
       {/* A phone pinches to zoom: the +/- buttons only covered pins there. */}
       <MapContainer center={link.at ? [link.at[0], link.at[1]] : ISRAEL} zoom={link.at?.[2] ?? 8} className="map" scrollWheelZoom zoomControl={!TOUCH}>
         {showTiles && <Tiles lang={lang} />}
+        <Credit label={lang === "he" ? "קרדיט המפה" : "Map credits"} />
         <Watch onMap={setMap} onBounds={setBounds} onEmptyClick={() => setSpotKey(null)} />
         {!hold && <FitTo filter={toQuery(params)} points={[...spots.values()].map((l) => [l[0].latitude, l[0].longitude] as [number, number])} />}
         {heat ? <Heat items={items} />
