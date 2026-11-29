@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מתנ&quot;ס להבים - הבית שלכם</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Safelisting colors for the Tailwind CDN (so dynamic background blobs work) -->
+    <div class="hidden bg-blue-500 bg-emerald-500 bg-purple-500 bg-orange-500 bg-pink-500 bg-rose-500 bg-cyan-500 bg-blue-600 bg-emerald-600 bg-purple-600 bg-orange-600 bg-pink-600 bg-rose-600 bg-cyan-600"></div>
+    
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Heebo', 'sans-serif'] }, colors: { primary: { 50: '#f0f9ff', 100: '#e0f2fe', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1' }, secondary: { 50: '#fff7ed', 500: '#f97316', 600: '#ea580c' } } } } }
+    </script>
+    <style>
+        body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes float { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(3deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+        .animate-fade-up { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-scale-in { animation: scaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .slide-item { transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease; }
+        .prose-dynamic h1 { font-size: 2.25rem; font-weight: 900; margin-bottom: 1.5rem; color: #1e293b; }
+        .prose-dynamic h2 { font-size: 1.875rem; font-weight: 800; margin-bottom: 1.25rem; color: #334155; margin-top: 2rem; }
+        .prose-dynamic h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; color: #475569; margin-top: 1.5rem; }
+        .prose-dynamic p { margin-bottom: 1.25rem; line-height: 1.8; color: #475569; font-size: 1.125rem; }
+        .prose-dynamic ul { list-style-type: disc; padding-right: 1.5rem; margin-bottom: 1.5rem; color: #475569; }
+        .prose-dynamic ol { list-style-type: decimal; padding-right: 1.5rem; margin-bottom: 1.5rem; color: #475569; }
+        .prose-dynamic li { margin-bottom: 0.5rem; }
+        .prose-dynamic a { color: #0ea5e9; font-weight: bold; text-decoration: underline; }
+        .prose-dynamic img { max-width: 100%; height: auto; border-radius: 1rem; margin: 2rem auto; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .filter-scroll::-webkit-scrollbar { width: 6px; }
+        .filter-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        /* Interactive Wizard Classes */
+        .wiz-btn-active { border-color: #0ea5e9 !important; background-color: #f0f9ff !important; color: #0284c7 !important; }
+        .wiz-cat-btn-active { border-color: #0ea5e9 !important; background-color: #0ea5e9 !important; color: #ffffff !important; }
+
+        /* Dynamic Blob CSS for the Quick Menu */
+        @keyframes blob-breathe-1 {
+            0%   { border-radius: 40% 60% 70% 30% / 40% 40% 60% 50%; }
+            34%  { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; }
+            67%  { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; }
+            100% { border-radius: 40% 60% 70% 30% / 40% 40% 60% 50%; }
+        }
+        @keyframes blob-breathe-2 {
+            0%   { border-radius: 60% 40% 30% 70% / 60% 50% 40% 40%; }
+            34%  { border-radius: 30% 70% 50% 50% / 70% 70% 30% 30%; }
+            67%  { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 50% 40% 40%; }
+        }
+        .blob-wrapper {
+            position: relative;
+            width: 110px; /* Base size for Mobile */
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 8px; /* Spacing between blobs */
+        }
+        @media (min-width: 768px) {
+            .blob-wrapper {
+                width: 150px; /* Size for Desktop */
+                height: 150px;
+                margin: 15px;
+            }
+        }
+        .blob-bg {
+            position: absolute;
+            inset: -5px 10px 5px -10px; /* Offset for the double-layer visual effect */
+            opacity: 0.3;
+            animation: blob-breathe-1 8s ease-in-out infinite alternate-reverse;
+            animation-delay: var(--delay, 0s);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 0;
+        }
+        .blob-fg {
+            position: absolute;
+            inset: 0;
+            animation: blob-breathe-2 8s ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .blob-wrapper:hover .blob-bg,
+        .blob-wrapper:hover .blob-fg {
+            border-radius: 50% !important; /* Forces a perfect circle upon hover */
+            animation-play-state: paused;
+            transform: scale(1.08);
+        }
+        .blob-wrapper:hover .blob-bg {
+            inset: -8px; /* Centers the shadow nicely around the circle */
+            opacity: 0.4;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/sienna-accessibility/dist/sienna-accessibility.umd.js" async></script></head>
+<body class="flex flex-col min-h-screen">
+    <header class="bg-white shadow-sm border-b border-slate-100 sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="?page=home" class="flex items-center gap-3 group">
+                                    <img src="assets/uploads/img_6a7300e602a75.png" class="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105" alt="Logo">
+                                <div class="flex flex-col">
+                    <span class="text-2xl font-black text-slate-800 tracking-tight leading-none">מתנ&quot;ס להבים</span>
+                    <span class="text-xs text-slate-400 mt-1">הבית שלכם</span>
+                </div>
+            </a>
+            <nav class="hidden lg:flex gap-8 font-semibold text-slate-600 items-center">
+                <a href="?page=home" class="relative py-2 hover:text-primary-500 transition">דף הבית</a>
+                <a href="?page=classes" class="relative py-2 hover:text-primary-500 transition">חוגים</a>
+                <a href="?page=events-activities" class="relative py-2 text-primary-600 font-extrabold transition">אירועים ופעילויות</a>
+                <a href="?page=branches" class="relative py-2 hover:text-primary-500 transition">מחלקות</a>
+                                    <a href="?page=תקנונים-וטפסים" class="relative py-2 hover:text-primary-500 transition">תקנונים וטפסים</a>
+                                <button onclick="toggleGlobalSearch()" class="w-10 h-10 rounded-full bg-slate-50 hover:bg-primary-50 text-slate-600 hover:text-primary-600 flex items-center justify-center transition shadow-sm border border-slate-100"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <a href="?page=contact" class="bg-primary-50 hover:bg-primary-100 text-primary-700 px-5 py-2.5 rounded-2xl transition duration-300 text-sm flex items-center gap-2"><i class="fa-solid fa-phone"></i> צור קשר</a>
+            </nav>
+            <div class="flex items-center gap-3 lg:hidden">
+                <button onclick="toggleGlobalSearch()" class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center border border-slate-100"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button class="text-slate-600 text-2xl focus:outline-none w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 border border-slate-100" onclick="toggleMobileMenu()">
+                    <i class="fa-solid fa-bars" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="hidden lg:hidden bg-slate-50 border-t border-slate-100 px-4 py-4 max-h-[85vh] overflow-y-auto hide-scrollbar" id="mobile-menu">
+            <div class="space-y-3">
+                <a href="?page=home" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-slate-100 font-bold">דף הבית</a>
+                <a href="?page=classes" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-slate-100 font-bold">חוגים</a>
+                <a href="?page=events-activities" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-slate-100 font-bold">אירועים ופעילויות</a>
+                <a href="?page=branches" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-slate-100 font-bold">מחלקות מתנ&quot;ס להבים</a>
+                                    <a href="?page=תקנונים-וטפסים" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-slate-100 font-bold">תקנונים וטפסים</a>
+                                <a href="?page=contact" class="block py-2.5 px-4 rounded-xl bg-primary-50 text-primary-700 font-bold"><i class="fa-solid fa-phone"></i> צור קשר</a>
+            </div>
+            
+                        <div class="pt-6 mt-4 border-t border-slate-200">
+                <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-3 px-2">גישה מהירה</h4>
+                <div class="grid grid-cols-2 gap-3 px-2">
+                                        <a href="?page=branch&slug=branch-2463c" class="flex flex-col items-center p-3 rounded-2xl border bg-blue-50/70 border-blue-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-handshake"></i></div>
+                        <span class="font-bold text-xs text-blue-700 leading-tight">קהילות הבית ביערה</span>
+                    </a>
+                                        <a href="?page=branch&slug=slug-6a686133841df" class="flex flex-col items-center p-3 rounded-2xl border bg-rose-50/70 border-rose-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-puzzle-piece"></i></div>
+                        <span class="font-bold text-xs text-rose-700 leading-tight">משחקיה</span>
+                    </a>
+                                        <a href="?page=branch&slug=branch-df50e" class="flex flex-col items-center p-3 rounded-2xl border bg-blue-50/70 border-blue-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-trophy"></i></div>
+                        <span class="font-bold text-xs text-blue-700 leading-tight">מרכז מצויינות</span>
+                    </a>
+                                        <a href="?page=branch&slug=slug-6a66fcc316751" class="flex flex-col items-center p-3 rounded-2xl border bg-orange-50/70 border-orange-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-star"></i></div>
+                        <span class="font-bold text-xs text-orange-700 leading-tight">קונסבטוריון</span>
+                    </a>
+                                        <a href="?page=classes" class="flex flex-col items-center p-3 rounded-2xl border bg-blue-50/70 border-blue-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-people-group"></i></div>
+                        <span class="font-bold text-xs text-blue-700 leading-tight">חוגים</span>
+                    </a>
+                                        <a href="?page=branch&slug=city-library" class="flex flex-col items-center p-3 rounded-2xl border bg-purple-50/70 border-purple-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-book"></i></div>
+                        <span class="font-bold text-xs text-purple-700 leading-tight">ספרייה</span>
+                    </a>
+                                        <a href="?page=branch&slug=steps-family" class="flex flex-col items-center p-3 rounded-2xl border bg-pink-50/70 border-pink-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-baby"></i></div>
+                        <span class="font-bold text-xs text-pink-700 leading-tight">פעוטון</span>
+                    </a>
+                                        <a href="?page=branch&slug=slug-6a686dc98281e" class="flex flex-col items-center p-3 rounded-2xl border bg-emerald-50/70 border-emerald-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-person"></i></div>
+                        <span class="font-bold text-xs text-emerald-700 leading-tight">נוער ונעורים</span>
+                    </a>
+                                        <a href="?page=branch&slug=slug-6a685ce602c18" class="flex flex-col items-center p-3 rounded-2xl border bg-pink-50/70 border-pink-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-people-roof"></i></div>
+                        <span class="font-bold text-xs text-pink-700 leading-tight">מועדון ותיקים</span>
+                    </a>
+                                        <a href="?page=branch&slug=slug-6a6872e712508" class="flex flex-col items-center p-3 rounded-2xl border bg-emerald-50/70 border-emerald-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-building"></i></div>
+                        <span class="font-bold text-xs text-emerald-700 leading-tight">חדרים ואולמות</span>
+                    </a>
+                                        <a href="?page=events-activities" class="flex flex-col items-center p-3 rounded-2xl border bg-cyan-50/70 border-cyan-100 shadow-sm transition active:scale-95 text-center">
+                        <div class="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-sm mb-2"><i class="fa-solid fa-calendar-days"></i></div>
+                        <span class="font-bold text-xs text-cyan-700 leading-tight">אירועים</span>
+                    </a>
+                                    </div>
+            </div>
+                    </div>
+    </header>
+
+    <!-- Global Search Modal -->
+    <div id="global-search-modal" class="hidden fixed inset-0 z-[200] bg-white/95 backdrop-blur-md flex flex-col transition-all duration-300 opacity-0 scale-95">
+        <div class="container mx-auto px-4 pt-8 md:pt-16 max-w-4xl flex-1 flex flex-col">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-black text-slate-800">מה תרצו למצוא?</h2>
+                <button onclick="toggleGlobalSearch()" class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-500 flex items-center justify-center text-xl transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="relative mb-8">
+                <span class="absolute inset-y-0 right-5 flex items-center text-slate-400 text-2xl"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" id="global-search-input" placeholder="חפשו חוג, אירוע או דף מידע..." class="w-full pl-6 pr-16 py-6 border-2 border-slate-200 rounded-3xl bg-white text-xl md:text-2xl font-bold text-slate-800 focus:outline-none focus:border-primary-500 shadow-lg transition" autocomplete="off">
+            </div>
+            <div id="global-search-results" class="flex-1 overflow-y-auto space-y-3 pb-8 hide-scrollbar">
+                <div class="text-center text-slate-400 py-12"><i class="fa-solid fa-keyboard text-5xl mb-4 opacity-50"></i><p>הקלידו מונח לחיפוש וקבלו תוצאות מיידיות</p></div>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow">
+                        <div class="py-6">
+                    <div class="container mx-auto px-4 text-center animate-scale-in">
+                        <h1 class="text-3xl md:text-5xl font-black mb-3">אירועים ופעילויות</h1>
+                        <p class="text-lg opacity-90 max-w-2xl mx-auto" style="display:none;">הופעות, פסטיבלים, הרצאות ואירועי שיא לכל הקהילה. לא מפספסים שום דבר!</p>
+                    </div>
+                </div>
+                <div class="bg-white shadow-sm border-b border-slate-100 sticky top-[76px] z-40 py-4 transition-all duration-300" style="display:none;">
+                    <div class="container mx-auto px-4">
+                        <form action="index.php" method="GET" class="flex flex-wrap lg:flex-nowrap gap-4 items-end" id="filterFormEvents">
+                            <input type="hidden" name="page" value="events-activities">
+                            <div class="w-full sm:w-1/2 md:w-1/3 lg:w-1/4">
+                                <label class="block text-xs font-bold text-slate-500 mb-1.5 mr-1">סינון לפי קטגוריה</label>
+                                <select name="category" class="w-full border border-slate-200 rounded-2xl p-3 bg-slate-50 text-slate-700 font-medium outline-none focus:border-rose-500 transition" onchange="this.form.submit()">
+                                    <option value="">כל האירועים</option>
+                                    <option value="אירועי חנוכה" >אירועי חנוכה</option><option value="חברה וקהילה" >חברה וקהילה</option><option value="מסיבה" >מסיבה</option><option value="מפגש" >מפגש</option><option value="מפגש ג&#039;אז" >מפגש ג&#039;אז</option><option value="משחקייה" >משחקייה</option><option value="ספריה" >ספריה</option>                                </select>
+                            </div>
+                            <div class="w-full sm:w-1/2 md:w-1/3 lg:w-1/4">
+                                <label class="block text-xs font-bold text-slate-500 mb-1.5 mr-1">סינון לפי חודש</label>
+                                <select name="month" class="w-full border border-slate-200 rounded-2xl p-3 bg-slate-50 text-slate-700 font-medium outline-none focus:border-rose-500 transition" onchange="this.form.submit()">
+                                    <option value="">כל התאריכים</option>
+                                    <option value="2026-11" >11/2026</option><option value="2026-12" >12/2026</option><option value="2027-01" >01/2027</option>                                </select>
+                            </div>
+                            <div class="w-full lg:w-auto flex items-center justify-between gap-4 mt-2 lg:mt-0">
+                                                            </div>
+                        </form>
+                    </div>
+                </div>
+                <section class="py-12 bg-slate-50 min-h-[500px]">
+                    <div class="container mx-auto px-4">
+                        <div style="display:none;" class="mb-8 flex justify-between items-center"><h2 class="text-2xl font-black text-slate-800">13 אירועים קרובים נמצאו</h2></div>
+                                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-fade-up">
+                                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://lehavim-tools.app" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6af5aa6ca82b9.jpeg" alt="מחסן קהילתי" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">חברה וקהילה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 30/11/2026 00:01</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">מחסן קהילתי</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">📣 המחסן ביערה נפתח להרצה! 🔓
+המחסן מציע ציוד אירוח 🪑 כלי עבודה 🔨 וציוד לגינה 🪏 להשאלה בדמי השתתפות סמליים ולתקופה מוגבלת.
+🕔 שעות פעילות: שני וחמישי | 17:00-19:00
+📍 כתובת: הבית ביערה (יערה 17)</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> הבית ביערה</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 "><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6ae71dc802f71.jpeg" alt="ספרייה עד הבית" class="w-full h-full object-fill transition duration-500 "><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">ספריה</span></div><div class="absolute top-4 left-4"><span class="bg-blue-100 text-blue-700 border-blue-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">הכניסה חופשית</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 30/11/2026 12:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 ">ספרייה עד הבית</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">לרגל חודש האזרח הוותיק, יש לנו שירות חדש במיוחד בשבילכם- &quot;ספרייה עד הבית&quot; 💫
+אם אתם תושבות ותושבים המרותקים לביתם, אנו נדאג שהספרים יגיעו עד אליכם, כדי שתוכלו לבחור, לקרוא, להתרגש ואולי אפילו להתמכר לסיפור טוב ❤️ כי בשביל ספר טוב, לא חייבים להגיע לספרייה... הספרייה כבר תגיע אליכם! 😉
+📞 לפרטים ולהצטרפות: סיגל 054-6888415   <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="82f1ebe4f0ebe3c2eee7eae3f4ebefacefe3f6ece3f1ebeface1edacebee">[email&#160;protected]</a></p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> ספריית להבים</span></div></div></div></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/114129" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b081a19b653f.jpeg" alt="ערב סגול " class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">מפגש</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 03/12/2026 19:30</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">ערב סגול </h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">היום הבינלאומי לאנשים בעלי מוגבלויות . כניסה חופשית למשפחות מיוחדות 
+הרשמה למשפחות מיוחדות: https://forms.gle/xvHsN6kfCUqUte7E7</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> מרכז צעירים באזז להבים</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 "><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b02f03d32dd1.jpeg" alt="הפנינג וצעדת האורות" class="w-full h-full object-fill transition duration-500 "><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">אירועי חנוכה</span></div><div class="absolute top-4 left-4"><span class="bg-blue-100 text-blue-700 border-blue-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">הכניסה חופשית</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 06/12/2026 16:45</div><h3 class="text-xl font-bold text-slate-800 mb-3 ">הפנינג וצעדת האורות</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3"></p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> </span></div></div></div></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/116167" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b02e234bbbca.jpeg" alt="הלב" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">אירועי חנוכה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 07/12/2026 17:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">הלב</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">מזמינים אתכם לחוויה תיאטרלית מיוחדת, מרגשת ומלאת קסם! 🎭
+בואו ליהנות מהצגה שתיגע בלב, תעורר את הדמיון ותשאיר חיוך גדול.</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> מועדון פיס לנוער</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/117281" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b02e2c16ed4f.jpeg" alt="טיול משפחות לשדה בוקר" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">אירועי חנוכה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 08/12/2026 10:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">טיול משפחות לשדה בוקר</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">חופשת חנוכה היא בדיוק הזמן לצאת קצת מהבית, ליהנות ביחד ולגלות מקומות חדשים 💫
+הפעם אנחנו בדרך לשדה בוקר! נבקר בצריף בן גוריון, נמשיך לאחוזת הקבר של פולה ודוד בן גוריון הממוקמת בלב גן ירוק ופסטורלי המשקיף על נופי נחל צין ורמת עבדת, ונהנה מיום של טיול, חוויות וזמן משפחתי 🌳🧢</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> מועדון הנוער</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/117693" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6afece42d897e.jpeg" alt="צלילים מכושפים" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">אירועי חנוכה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 08/12/2026 20:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">צלילים מכושפים</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">מופע חלילי עולם ומסיבת חנוכה לותיקי להבים</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> בית המייסדים</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://forms.gle/ANFiYt3CByECt4yy8" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b02e0222ba64.jpeg" alt="טיול עששיות" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">אירועי חנוכה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 09/12/2026 17:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">טיול עששיות</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">טיול חוויתי עם סיפורים על כוכבים וחיות, צ&#039;יזבט וכוס תה. בסיום - מזכרת מדליקה! 🪄
+❗לילדים מגיל 4, בליווי מבוגר; יש להגיע בביגוד חם, נעליים סגורות ולהצטייד בבקבוק מים 
+✏️ הכניסה חופשית בהרשמה מראש.</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> יער קהילתי - ורד 92 </span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/117877" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b02e33797e04.jpeg" alt="כמעט שבת שלום" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">אירועי חנוכה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 10/12/2026 17:30</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">כמעט שבת שלום</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">הצטרפו אלינו לאירוע המיוחד &quot;כמעט שבת שלום - חנוכה&quot; בבית הכנסת המרכזי בלהבים!
+אל תפספסו את ההזדמנות להיות חלק מחגיגה בלתי נשכחת. מהרו לרכוש כרטיסים ולהבטיח את מקומכם!</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> בית הכנסת המרכזי</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://www.cotarbut.com/event-details/zrym-sl-wr" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6b08179fb6a97.jpeg" alt="זרעים של אור" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">מפגש ג&#039;אז</span></div><div class="absolute top-4 left-4"><span class="bg-blue-100 text-blue-700 border-blue-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">הכניסה חופשית</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 10/12/2026 20:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">זרעים של אור</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">ערב של שירה, מוזיקה וספוקן וורד, שזורעים אור ומביאים צמיחה ותקווה.
+בערב יופיעו המוזיקאית והיוצרת עלמה זוהר, והמשורר והמוזיקאי שלומי חתוכה. ליווי מוזיקלי: זיו מורן. אורחת: אלה אסרף, תושבת להבים ואמנית ספוקן וורד. נפתח בהדלקת נרות  חגיגית במעמד ראש המועצה. 
+האירוע מתקיים במסגרת &quot;שביל תרבות קק&quot;ל&quot; - מיזם משותף של קרן קימת לישראל ועמותת קוֺ-תרבות.</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> מרכז צעירים באזז להבים</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/116647" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6afe9b43999c5.jpeg" alt="רוברטה גמבריני (ניו יורק) וטמיר הנדלמן (לוס אנגלס)" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">מפגש</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 15/12/2026 20:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">רוברטה גמבריני (ניו יורק) וטמיר הנדלמן (לוס אנגלס)</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">מועדון הג&#039;אז בלהבים וקהילת הג&#039;אז הישראלית מארחים:
+הם מגיעים אלינו מארצות הברית להופעה אינטימית כאן אצלנו בבית: 
+רוברטה גמבריני(ניו יורק)   וטמיר הנדלמן(לוס אנג&#039;לס)  מגרשווין עד ז&#039;ובים</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> בית המייסדים</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/117041" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6afe974fcb8fd.jpeg" alt="מסיבת סילבסטר" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">מסיבה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 31/12/2026 21:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">מסיבת סילבסטר</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">אז ארגנו לכם מסיבה של השמחות! 🍾  אתם מביאים את עצמכם, אנחנו דואגים לכל השאר!💫
+🎧 על הסט D.J. אסף מימון   🥂 אלכוהול משובח, נשנושים טעימים של הפול בר וכל הפינוקים
+💃 מוזיקה טובה, אנשים טובים וכל הסיבות לחגוג!</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> מרכז צעירים באזז להבים</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div><div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group"><a href="https://matnaslehavim.tickchak.co.il/36172" target="_blank" class="block h-full flex flex-col"><div class="relative h-56 overflow-hidden"><img src="assets/uploads/img_6ab3827b5539f.jpeg" alt="משחקיית ילדותי" class="w-full h-full object-fill transition duration-500 group-hover:scale-105"><div class="absolute top-4 right-4"><span class="bg-white/95 backdrop-blur text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm">משחקייה</span></div><div class="absolute top-4 left-4"><span class="bg-emerald-100 text-emerald-700 border-emerald-200 border text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">פתוח להרשמה</span></div></div><div class="p-6 flex-grow flex flex-col"><div class="flex items-center gap-2 text-xs font-bold text-rose-500 mb-2"><i class="fa-regular fa-calendar text-sm"></i> 01/01/2027 16:00</div><h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition">משחקיית ילדותי</h3><p class="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">משחקיים ילדותי במתנס להבים 
+כניסה לגילאי 0-6 עלות כרטיס 10 שח
+כניסה למשחקייה עם גרביים בלבד!</p><div class="mt-auto space-y-4"><div class="flex flex-wrap gap-y-2 text-xs text-slate-500 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-slate-400"></i> מתנס להבים</span></div><div class="pt-2"><span class="block w-full text-center bg-rose-50 group-hover:bg-rose-500 group-hover:text-white text-rose-600 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition-all shadow-sm">לפרטים ורכישת כרטיסים <i class="fa-solid fa-arrow-up-right-from-square text-xs ms-1"></i></span></div></div></div></a></div>                            </div>
+                                            </div>
+                </section>
+                    </main>
+    <footer class="bg-slate-900 text-white pt-16 pb-8 border-t-8 border-primary-500 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12 text-right">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center text-white text-xl shadow-md"><i class="fa-solid fa-users"></i></div>
+                        <span class="text-2xl font-black">מתנ&quot;ס להבים</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">אנחנו יוצרים ומחברים קהילה באמצעות תרבות, ספורט, למידה ויצירה. </p>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-white text-sm uppercase tracking-wider mb-6 border-r-4 border-primary-500 pr-2">קישורים מהירים</h4>
+                    <ul class="space-y-3 text-sm text-slate-400 font-semibold">
+                        <li><a href="?page=home" class="hover:text-primary-400 transition">דף הבית</a></li>
+                        <li><a href="?page=branches" class="hover:text-primary-400 transition">מחלקות מתנ&quot;ס להבים</a></li>
+                        <li><a href="?page=classes" class="hover:text-primary-400 transition">חוגים הרשמה</a></li>
+                                            </ul>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-white text-sm uppercase tracking-wider mb-6 border-r-4 border-primary-500 pr-2">מידע כללי</h4>
+                    <ul class="space-y-3 text-sm text-slate-400 font-semibold">
+                                                    <li><a href="?page=about" class="hover:text-primary-400 transition">אודות</a></li>
+                                                    <li><a href="?page=page-23de9" class="hover:text-primary-400 transition">נגישות</a></li>
+                                                    <li><a href="?page=תקנונים-וטפסים" class="hover:text-primary-400 transition">תקנונים וטפסים</a></li>
+                                            </ul>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-extrabold text-white text-sm uppercase tracking-wider mb-2 border-r-4 border-primary-500 pr-2">הישארו מעודכנים</h4>
+                    <p class="text-xs text-slate-400">הירשמו לקבלת עדכונים על חוגים ואירועים חדשים ישירות למייל שלכם.</p>
+                    <form onsubmit="handleNewsletterSubmit(event)" class="flex flex-col gap-2">
+                        <input type="text" placeholder="שם מלא" required class="bg-slate-800 text-white border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary-500">
+                        <input type="email" placeholder="אימייל שלכם" required class="bg-slate-800 text-white border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary-500">
+                        <button type="submit" class="bg-primary-500 hover:bg-primary-600 text-white font-extrabold py-3 rounded-xl text-sm transition shadow-md">הרשמה לדיוור</button>
+                    </form>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 mt-8 text-center text-xs text-slate-500 font-medium">
+                &copy; 2026 מתנ&quot;ס להבים. כל הזכויות שמורות.
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-slate-100 transform scale-95 transition-all duration-300">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-circle-check"></i></div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2" id="modal-title">נשלח בהצלחה!</h3>
+            <p class="text-slate-500 text-sm leading-relaxed mb-6" id="modal-desc">הפרטים שלך נקלטו במערכת.</p>
+            <button onclick="closeSuccessModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-3 rounded-2xl text-sm transition duration-300">אישור סגירה</button>
+        </div>
+    </div>
+
+    <!-- Campaign Popup -->
+    
+    <!-- Global Scripts -->
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        const globalSearchData = [{"title":"\u05d2\u05d9\u05d8\u05e8\u05d4","type":"\u05d7\u05d5\u05d2","desc":"\u05e9\u05d9\u05e2\u05d5\u05e8 \u05d2\u05d9\u05d8\u05e8\u05d4 \u05e4\u05e8\u05d8\u05e0\u05d9","url":"?page=class&slug=activity-9b3a4"},{"title":"\u05d0\u05d5\u05e8\u05d2\u05e0\u05d9\u05ea \u05d5\u05e4\u05e1\u05e0\u05ea\u05e8","type":"\u05d7\u05d5\u05d2","desc":"\u05e9\u05d9\u05e2\u05d5\u05e8 \u05e0\u05d2\u05d9\u05e0\u05d4 \u05e4\u05e8\u05d8\u05e0\u05d9 \u05d0\u05d5\u05e8\u05d2\u05e0\u05d9\u05ea \u05d5\u05e4\u05e1\u05e0\u05ea\u05e8\r\n","url":"?page=class&slug=slug-6a66fdcb31803"},{"title":"\u05d4\u05e8\u05db\u05d1 \u05e8\u05d5\u05e7 ","type":"\u05d7\u05d5\u05d2","desc":"\u05e0\u05e4\u05d2\u05e9\u05d9\u05dd \u05dc\u05d9\u05e6\u05d9\u05e8\u05d4 \u05de\u05e9\u05d5\u05ea\u05e4\u05ea \u05d5\u05dc\u05e2\u05d1\u05d5\u05d3\u05d4 \u05de\u05d5\u05d6\u05d9\u05e7\u05dc\u05d9\u05ea \u05de\u05d4\u05e0\u05d4","url":"?page=class&slug=slug-6a67040896fd8"},{"title":"\u05d7\u05d1\u05d5\u05e8\u05ea \u05d4\u05d6\u05de\u05e8 \u05dc\u05d4\u05d1\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d1\u05d5\u05e8\u05ea \u05d6\u05de\u05e8 \u05dc\u05d4\u05d1\u05d9\u05dd - \u05d4\u05e9\u05ea\u05ea\u05e4\u05d5\u05ea \u05dc\u05dc\u05d0 \u05ea\u05e9\u05dc\u05d5\u05dd \u05de\u05d7\u05d9\u05d9\u05d1\u05ea \u05d4\u05e8\u05e9\u05de\u05d4 ","url":"?page=class&slug=slug-6a67072c237d4"},{"title":"\u05db\u05d9\u05e0\u05d5\u05e8","type":"\u05d7\u05d5\u05d2","desc":"\u05e9\u05d9\u05e2\u05d5\u05e8 \u05db\u05d9\u05e0\u05d5\u05e8 \u05e4\u05e8\u05d8\u05e0\u05d9","url":"?page=class&slug=slug-6a6709071ee44"},{"title":"\u05e4\u05d9\u05ea\u05d5\u05d7 \u05e7\u05d5\u05dc","type":"\u05d7\u05d5\u05d2","desc":"\u05e4\u05d9\u05ea\u05d5\u05d7 \u05e7\u05d5\u05dc","url":"?page=class&slug=slug-6a670c1ca6ec3"},{"title":"\u05db\u05dc\u05d9 \u05e0\u05e9\u05d9\u05e4\u05d4","type":"\u05d7\u05d5\u05d2","desc":"\u05dc\u05d9\u05de\u05d5\u05d3 \u05e0\u05d2\u05d9\u05e0\u05d4 (\u05e1\u05e7\u05e1\u05d5\u05e4\u05d5\u05df \/ \u05e7\u05dc\u05e8\u05d9\u05e0\u05d8 \/ \u05d7\u05e6\u05d5\u05e6\u05e8\u05d4 \/ \u05d1\u05e8\u05d9\u05d8\u05d5\u05df...","url":"?page=class&slug=slug-6a6711f35f409"},{"title":"\u05ea\u05d5\u05e4\u05d9\u05dd \u05d5\u05db\u05dc\u05d9 \u05d4\u05e7\u05e9\u05d4","type":"\u05d7\u05d5\u05d2","desc":"\u05ea\u05d5\u05e4\u05d9\u05dd \u05d5\u05db\u05dc\u05d9 \u05d4\u05e7\u05e9\u05d4","url":"?page=class&slug=slug-6a6719df059ed"},{"title":"\u05d7\u05d5\u05d2 \u05d8\u05e8\u05d5\u05dd \u05db\u05dc\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05d4\u05d9\u05dc\u05d3\u05d9\u05dd \u05d9\u05ea\u05e0\u05e1\u05d5 \u05d1\u05e0\u05d2\u05d9\u05e0\u05d4 \u05e2\u05dc \u05de\u05d2\u05d5\u05d5\u05df \u05db\u05dc\u05d9 \u05d4\u05e7\u05e9\u05d4 \u05d5\u05de\u05d8\u05dc\u05d5\u05e4\u05d5\u05e0\u05d9...","url":"?page=class&slug=slug-6a671bee6c4e5"},{"title":"\u05de\u05e8\u05db\u05d6 \u05e2\u05e1\u05e7\u05d9 \u05e7\u05d4\u05d9\u05dc\u05ea\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05de\u05ea\u05d7\u05dd \u05e2\u05d9\u05e1\u05e7\u05d9 \u05d5\u05e7\u05d4\u05d9\u05dc\u05ea\u05d9 \u05d1\u05dc\u05d4\u05d1\u05d9\u05dd","url":"?page=class&slug=slug-6a688fa97607b"},{"title":"\u05d9\u05d5\u05d2\u05d4 \u05dc\u05d2\u05d9\u05dc \u05d4\u05e9\u05dc\u05d9\u05e9\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2 \u05d9\u05d5\u05d2\u05d4 \u05dc\u05d2\u05d9\u05dc \u05d4\u05e9\u05dc\u05d9\u05e9\u05d9 \u05e2\u05dd \u05d0\u05d9\u05e8\u05d9\u05e1 \u05e9\u05d1\u05d9\u05e8\u05d5","url":"?page=class&slug=activity-16299"},{"title":"\u05e1\u05d9\u05d9\u05e8\u05d5\u05ea \u05d4\u05d7\u05d1\u05e8\u05d4 \u05dc\u05d4\u05d2\u05e0\u05ea \u05d4\u05d8\u05d1\u05e2","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05e1\u05d9\u05d9\u05e8\u05d5\u05ea","url":"?page=class&slug=activity-49561"},{"title":"\u05d4\u05d9\u05e4 \u05d4\u05d5\u05e4 \u05d9\u05dc\u05d3\u05d5\u05ea \u05d5\u05e0\u05e2\u05e8\u05d5\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05d1\u05d9\"\u05e1 \u05dc\u05e8\u05d9\u05e7\u05d5\u05d3 \u05d4\u05d9\u05e4 \u05d4\u05d5\u05e4","url":"?page=class&slug=activity-58bdb"},{"title":"\u05d0\u05d9\u05d2\u05e8\u05d5\u05e3 \u05ea\u05d0\u05d9\u05dc\u05e0\u05d3\u05d9 \u05d5\u05d0\u05d9\u05de\u05d5\u05e0\u05d9 \u05db\u05d7","type":"\u05d7\u05d5\u05d2","desc":"\u05d0\u05d9\u05d2\u05e8\u05d5\u05e3 \u05ea\u05d0\u05d9\u05dc\u05e0\u05d3\u05d9 \u05d5\u05d0\u05d9\u05de\u05d5\u05e0\u05d9 \u05db\u05d7","url":"?page=class&slug=activity-2fe3e"},{"title":"\u05dc\u05d9\u05d9\u05e4\u05d3\u05d0\u05e0\u05e1 \u05e0\u05e9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2 lifedance ","url":"?page=class&slug=activity-577ea"},{"title":"\u05ea\u05d9\u05d0\u05d8\u05e8\u05d5\u05df","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05ea\u05d9\u05d0\u05d8\u05e8\u05d5\u05df ","url":"?page=class&slug=activity-e7bec"},{"title":"\u05d2'\u05d5\u05d3\u05d5","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2 \u05d2'\u05d5\u05d3\u05d5 \u05d1\u05d4\u05d3\u05e8\u05d2\u05ea \u05d9\u05e2\u05e7\u05d1 \u05d3\u05e8\u05e7","url":"?page=class&slug=activity-e0903"},{"title":"\u05e7\u05e8\u05d0\u05d8\u05d4","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05e7\u05e8\u05d0\u05d8\u05d4 \u05d1\u05d4\u05d3\u05e8\u05db\u05ea \u05dc\u05d0\u05d5\u05e0\u05d9\u05d3 \u05e8\u05d5\u05d6\u05d3\u05d5\u05d1","url":"?page=class&slug=activity-9c3fe"},{"title":"\u05e0\u05d9\u05e0\u05d2'\u05d4 \u05e0\u05d2\u05d1 \u05d1\u05dc\u05d4\u05d1\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2 \u05e0\u05d9\u05e0\u05d2'\u05d4 \u05de\u05ea\u05e0\u05e1 \u05dc\u05d4\u05d1\u05d9\u05dd","url":"?page=class&slug=activity-e0980"},{"title":"\u05e9\u05d7\u05de\u05d8","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05e9\u05d7\u05de\u05d8 \u05dc\u05d9\u05dc\u05d3\u05d9\u05dd \u05d5\u05e0\u05d5\u05e2\u05e8 \u05d1\u05d4\u05d3\u05e8\u05db\u05ea \u05d9\u05d1\u05d2\u05e0\u05d9 \u05e7\u05e8\u05e1\u05d9\u05e7","url":"?page=class&slug=activity-1e762"},{"title":"\u05d7\u05d5\u05d2\u05d9 \u05d1\u05dc\u05d8","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05d1\u05dc\u05d8 \u05d1\u05d4\u05d3\u05e8\u05db\u05ea \u05d1\u05d9\u05d4\"\u05e1 \u05dc\u05de\u05d7\u05d5\u05dc \u05d1\u05ea \u05d3\u05d5\u05e8","url":"?page=class&slug=activity-32559"},{"title":"\u05d4\u05ea\u05e2\u05de\u05dc\u05d5\u05ea \u05e0\u05d9\u05d4 NIA","type":"\u05d7\u05d5\u05d2","desc":"\u05d0\u05d9\u05de\u05d5\u05df \u05d2\u05d5\u05e4\u05e0\u05d9 \u05d1\u05e9\u05d9\u05d8\u05ea \u05e0\u05d9\u05d4","url":"?page=class&slug=activity-85385"},{"title":"\u05d9\u05e8\u05d9\u05d3 \u05d7\u05d5\u05d2\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"","url":"?page=class&slug=activity-4d1e7"},{"title":"\u05d1\u05d9\u05ea \u05e1\u05e4\u05e8 \u05dc\u05db\u05d3\u05d5\u05e8\u05d2\u05dc \u05d1\u05e0\u05d9\u05d4\u05d5\u05dc \u05d0\u05d9\u05d9\u05dc \u05d9\u05d5\u05e1\u05e4\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05db\u05d3\u05d5\u05e8\u05d2\u05dc \u05d1\u05e0\u05d9\u05d4\u05d5\u05dc \u05d0\u05d9\u05d9\u05dc \u05d9\u05d5\u05e1\u05e4\u05d9","url":"?page=class&slug=activity-a4186"},{"title":"\u05db\u05d3\u05d5\u05e8\u05d2\u05dc \u05ea\u05d7\u05e8\u05d5\u05ea\u05d9 \u05d1\u05e0\u05d9\u05d4\u05d5\u05dc \u05d0\u05d9\u05d9\u05dc \u05d9\u05d5\u05e1\u05e4\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05dc\u05d9\u05d2\u05d4 \u05ea\u05d7\u05e8\u05d5\u05ea\u05d9\u05ea \u05db\u05d3\u05d5\u05e8\u05d2\u05dc \u05d9\u05dc\u05d3\u05d9\u05dd \u05d5\u05e0\u05d5\u05e2\u05e8\r\n\u05d9\u05de\u05d9\u05dd \u05d5\u05e9\u05e2\u05d5\u05ea \u05d4\u05d0\u05d9...","url":"?page=class&slug=activity-c7c6b"},{"title":"\u05d4\u05e2\u05e6\u05de\u05d4 \u05e8\u05d2\u05e9\u05d9\u05ea \u05d1\u05d0\u05de\u05e6\u05e2\u05d5\u05ea \u05d1\u05e2\u05dc\u05d9 \u05d7\u05d9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d4\u05e2\u05e6\u05de\u05d4 \u05e8\u05d2\u05e9\u05d9\u05ea \u05e2\u05dd \u05d0\u05e1\u05e3 \u05d9\u05d7\u05d9\u05de\u05d5\u05d1\u05d9\u05e5","url":"?page=class&slug=activity-61478"},{"title":"\u05d4\u05d5\u05e8\u05d9\u05dd \u05d0\u05d5\u05e4\u05d8\u05d9\u05de\u05d9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05de\u05e4\u05d2\u05e9\u05d9 \u05d4\u05d5\u05e8\u05d9\u05dd \u05dc\u05d9\u05dc\u05d3\u05d9\u05dd \u05e2\u05dd \u05e6\u05e8\u05db\u05d9\u05dd \u05de\u05d9\u05d5\u05d7\u05d3\u05d9\u05dd ","url":"?page=class&slug=activity-b75fa"},{"title":"\u05e9\u05d9\u05e2\u05d5\u05e8\u05d9 \u05e6\u05e8\u05e4\u05ea\u05d9\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05e9\u05d9\u05e2\u05d5\u05e8\u05d9 \u05e6\u05e8\u05e4\u05ea\u05d9\u05ea","url":"?page=class&slug=activity-f613a"},{"title":"\u05d7\u05d5\u05d2 \u05de\u05d1\u05d5\u05db\u05d9\u05dd \u05d5\u05d3\u05e8\u05e7\u05d5\u05e0\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2 \u05de\u05d1\u05d5\u05db\u05d9\u05dd \u05d5\u05d3\u05e8\u05e7\u05d5\u05e0\u05d9\u05dd \u05e9\u05d9\u05dc\u05d5\u05d1 \u05e2\u05dd \u05d0\u05e0\u05e9\u05d9\u05dd \u05e2\u05dd \u05e6\u05e8\u05db\u05d9\u05dd \u05de\u05d9\u05d5...","url":"?page=class&slug=activity-4d218"},{"title":"\u05e7\u05d4\u05d9\u05dc\u05d5\u05ea \u05d4\u05d9\u05e2\u05e8","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d4\u05d9\u05dc\u05d5\u05ea \u05d4\u05d9\u05e2\u05e8","url":"?page=class&slug=activity-0c796"},{"title":"\u05d4\u05d2\u05d9\u05e0\u05d4 \u05d4\u05e7\u05d4\u05d9\u05dc\u05ea\u05d9\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d4\u05d9\u05dc\u05d4 \u05de\u05d8\u05e4\u05d7\u05ea \u05d9\u05d7\u05d3 \u05d2\u05d9\u05e0\u05d4 \u05d5\u05e0\u05d4\u05e0\u05d9\u05ea \u05de\u05ea\u05e0\u05d5\u05d1\u05ea\u05d4 ","url":"?page=class&slug=activity-2021a"},{"title":"\u05d6\u05de\u05df \u05de\u05e9\u05dc\u05e0\u05d5","type":"\u05d7\u05d5\u05d2","desc":"\u05de\u05e2\u05d2\u05dc \u05e0\u05e9\u05d9\u05dd \u05d1\u05ea\u05e7\u05d5\u05e4\u05d5\u05ea \u05d4\u05d5\u05e8\u05d5\u05ea \u05d5\u05dc\u05d9\u05d3\u05d4","url":"?page=class&slug=activity-9eafb"},{"title":"\u05d4\u05ea\u05e2\u05de\u05dc\u05d5\u05ea \u05e7\u05e8\u05e7\u05e2 \u05d5\u05de\u05db\u05e9\u05d9\u05e8\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d4\u05d7\u05d5\u05d2 \u05d1\u05d4\u05d5\u05d1\u05dc\u05ea \u05de\u05d9\u05db\u05dc \u05e7\u05e9\u05e0\u05e1\u05e7\u05d9 - \r\n\u05de\u05d0\u05de\u05e0\u05ea \u05d1\u05db\u05d9\u05e8\u05d4 \u05d1\u05d4\u05ea\u05e2\u05de\u05dc\u05d5...","url":"?page=class&slug=activity-602ef"},{"title":"\u05e4\u05dc\u05d5\u05e8\u05d1\u05d5\u05dc ","type":"\u05d7\u05d5\u05d2","desc":"\u05e4\u05dc\u05d5\u05e8\u05d1\u05d5\u05dc \u05d5\u05d4\u05d5\u05e7\u05d9 \u05e8\u05d5\u05dc\u05e8 \u05d1\u05e0\u05d9\u05d4\u05d5\u05dc \u05d9\u05d1\u05d2\u05e0\u05d9 \u05de\u05d5\u05d2\u05d9\u05dc\u05d1\u05e1\u05e7\u05d9","url":"?page=class&slug=activity-68280"},{"title":"\u05db\u05d3\u05d5\u05e8\u05e9\u05ea \u05d9\u05dc\u05d3\u05d5\u05ea \u05d5\u05e0\u05e2\u05e8\u05d5\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05db\u05d3\u05d5\u05e8\u05e9\u05ea \u05d9\u05dc\u05d3\u05d5\u05ea \u05d5\u05e0\u05e2\u05e8\u05d5\u05ea \u05d1\u05d4\u05d3\u05e8\u05db\u05ea \u05d1\u05e8 \u05e0\u05d9\u05e1\u05df","url":"?page=class&slug=activity-47922"},{"title":"\u05d8\u05e8\u05d9\u05d0\u05ea\u05dc\u05d5\u05df","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2\u05d9 \u05d8\u05e8\u05d9\u05d0\u05ea\u05dc\u05d5\u05df - \u05e7\u05d1\u05d5\u05e6\u05d5\u05ea \u05de\u05d5\u05dc\u05d8\u05d9 \u05dc\u05d4\u05d1\u05d9\u05dd","url":"?page=class&slug=activity-26fcc"},{"title":"\u05e0\u05d1\u05d7\u05e8\u05ea \u05de\u05de\u05e8\"\u05dd - \u05d1\u05d5\u05d2\u05e8\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05e2\u05ea\u05d5\u05d3\u05d4 \u05d8\u05db\u05e0\u05d5\u05dc\u05d5\u05d2\u05d9\u05ea - \u05ea\u05db\u05e0\u05d9\u05ea \u05d4\u05de\u05e9\u05da \u05dc\u05de\u05e9\u05ea\u05ea\u05e4\u05d9 \u05e7\u05d5\u05e8\u05e1 \u05e9\u05e0\u05d4 \u05d0'","url":"?page=class&slug=activity-68047"},{"title":"\u05e4\u05d5\u05d3\u05e7\u05d0\u05e1\u05d8 , \u05ea\u05e7\u05e9\u05d5\u05e8\u05ea \u05d5\u05d9\u05e6\u05d9\u05e8\u05ea \u05ea\u05d5\u05db\u05df","type":"\u05d7\u05d5\u05d2","desc":"\u05ea\u05d5\u05db\u05e0\u05d9\u05ea \u05d3\u05d2\u05dc \u05dc\u05e4\u05d9\u05ea\u05d5\u05d7 \u05de\u05d5\u05d1\u05d9\u05dc\u05d9 \u05d4\u05ea\u05e7\u05e9\u05d5\u05e8\u05ea \u05d4\u05d1\u05d0\u05d9\u05dd\r\n","url":"?page=class&slug=activity-948b5"},{"title":"\u05ea\u05d9\u05d0\u05d8\u05e8\u05d5\u05df - \u05d2\u05d5\u05d3\u05de\u05df","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05dc\u05d0\u05de\u05e0\u05d5\u05ea \u05d4\u05d1\u05de\u05d4 \u05d5\u05d4\u05de\u05e9\u05d7\u05e7.\r\n","url":"?page=class&slug=activity-f218e"},{"title":"\u05de\u05e2\u05d1\u05d3\u05d4 \u05e7\u05d5\u05dc\u05d9\u05e0\u05e8\u05d9\u05ea \u05d5\u05d0\u05e7\u05d5 \u05d2\u05d9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05e9\u05d9\u05dc\u05d5\u05d1 \u05e9\u05dc \u05e9\u05e0\u05d9 \u05e7\u05d5\u05e8\u05e1\u05d9\u05dd \u05e1\u05de\u05e1\u05d8\u05e8\u05d9\u05d0\u05dc\u05d9\u05dd\r\n","url":"?page=class&slug=activity-885ad"},{"title":"\u05de\u05d9\u05d9\u05e7\u05e8\u05d9\u05dd \u05d5\u05e2\u05d9\u05e6\u05d5\u05d1 \u05ea\u05e2\u05e9\u05d9\u05d9\u05ea\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05de\u05d9\u05d9\u05e7\u05e8\u05d9\u05dd \u05d5\u05e2\u05d9\u05e6\u05d5\u05d1 \u05ea\u05e2\u05e9\u05d9\u05d9\u05ea\u05d9","url":"?page=class&slug=activity-fd245"},{"title":"\u05e2\u05e8\u05d1\u05d9\u05ea \u05de\u05d3\u05d5\u05d1\u05e8\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05de\u05e7\u05e6\u05d5\u05e2\u05d9 \u05dc\u05e2\u05e8\u05d1\u05d9 \u05de\u05d3\u05d5\u05d1\u05e8\u05ea \u05de\u05d8\u05e2\u05dd \u05de\u05d3\u05e8\u05e1\u05d4.\r\n12 \u05de\u05e4\u05d2\u05e9\u05d9\u05dd","url":"?page=class&slug=activity-ebe96"},{"title":"\u05e0\u05d1\u05d7\u05e8\u05ea \u05d3\u05e4\u05dc\u05d5\u05de\u05d8\u05d9\u05d4 \u05d5\u05de\u05e0\u05d4\u05d9\u05d2\u05d5\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05e2\u05ea\u05d5\u05d3\u05ea \u05de\u05e0\u05d4\u05d9\u05d2\u05d5\u05ea \u05d5\u05d3\u05e4\u05dc\u05d5\u05de\u05d8\u05d9\u05d4 \u05e9\u05dc \u05d4\u05de\u05e8\u05db\u05d6 \u05d4\u05d9\u05e9\u05e8\u05d0\u05dc\u05d9 \u05dc\u05de\u05e0\u05d4\u05d9\u05d2...","url":"?page=class&slug=activity-59ea4"},{"title":"\u05de\u05de\u05e8\"\u05dd - \u05de\u05ea\u05d7\u05d9\u05dc\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05de\u05de\u05e8\"\u05dd \u05dc\u05d4\u05db\u05e9\u05e8\u05d4 \u05d8\u05db\u05e0\u05d5\u05dc\u05d5\u05d2\u05d9\u05ea \u05d5\u05dc\u05d4\u05db\u05e0\u05d4 \u05dc\u05de\u05e1\u05dc\u05d5\u05dc\u05d9 \u05de\u05de\u05e8\"...","url":"?page=class&slug=activity-1a1c6"},{"title":"\u05e0\u05d1\u05d7\u05e8\u05ea \u05de\u05ea\u05db\u05e0\u05ea\u05d5\u05ea - ALIC CODE ","type":"\u05d7\u05d5\u05d2","desc":"\u05e0\u05d1\u05d7\u05e8\u05ea \u05de\u05ea\u05db\u05e0\u05ea\u05d5\u05ea(\u05e7\u05d5\u05e8\u05e1 \u05dc\u05d1\u05e0\u05d5\u05ea \u05d1\u05dc\u05d1\u05d3) \u05dc\u05d8\u05db\u05e0\u05d5\u05dc\u05d5\u05d2\u05d9\u05d4, \u05d0\u05dc\u05d2\u05d5...","url":"?page=class&slug=activity-abfbb"},{"title":"\u05e8\u05d5\u05d1\u05d5\u05d8\u05d9\u05e7\u05d4 \u05d5\u05ea\u05db\u05e0\u05d5\u05ea","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05e8\u05d5\u05d1\u05d5\u05d8\u05d9\u05e7\u05d4, \u05ea\u05db\u05e0\u05d5\u05df, \u05d1\u05e7\u05e8\u05d4 \u05d5\u05d0\u05d5\u05d8\u05d5\u05de\u05e6\u05d9\u05d4","url":"?page=class&slug=activity-52b03"},{"title":"\u05d1\u05d9\u05e0\u05d4 \u05de\u05dc\u05d0\u05db\u05d5\u05ea\u05d9\u05ea \u05d5\u05e1\u05d9\u05d9\u05d1\u05e8","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05d1\u05d9\u05e0\u05d4 \u05de\u05dc\u05d0\u05db\u05d5\u05ea\u05d9\u05ea \u05d5\u05e1\u05d9\u05d9\u05d1\u05e8","url":"?page=class&slug=activity-36e6f"},{"title":"\u05e8\u05d7\u05e4\u05e0\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05e8\u05d7\u05e4\u05e0\u05d9\u05dd \u05d8\u05db\u05e0\u05d5\u05dc\u05d5\u05d2\u05d9\u05d4 \u05d5\u05ea\u05e2\u05d5\u05e4\u05d4","url":"?page=class&slug=activity-82b6a"},{"title":"\u05d0\u05d9\u05de\u05d5\u05e0\u05d9 \u05db\u05d5\u05d7 \u05d5\u05e4\u05d5\u05e0\u05e7\u05e6\u05d9\u05d5\u05e0\u05dc\u05d9 \u05dc\u05e0\u05e9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d0\u05d9\u05de\u05d5\u05e0\u05d9 \u05db\u05d5\u05d7 \u05d5\u05d0\u05d9\u05de\u05d5\u05e0\u05dd \u05e4\u05d5\u05e0\u05e7\u05e6\u05d9\u05d5\u05e0\u05dc\u05d9\u05d9\u05dd \u05d5\u05d4\u05d2\u05e0\u05d4 \u05e2\u05e6\u05de\u05d9\u05ea \u05e2\u05dd ...","url":"?page=class&slug=activity-691c2"},{"title":"\u05d4\u05d9\u05e4 \u05d4\u05d5\u05e4 \u05e0\u05e9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d1\u05d9\"\u05e1 \u05dc\u05e8\u05d9\u05e7\u05d5\u05d3 \u05d4\u05d9\u05e4 \u05d4\u05d5\u05e4 \u05d1\u05e0\u05d9\u05d4\u05d5\u05dc \u05d1\u05e0\u05d9 \u05d0\u05d1\u05e8\u05d4\u05dd\r\n\u05d9\u05ea\u05d7\u05d9\u05dc \u05d101.10","url":"?page=class&slug=activity-223a3"},{"title":"\u05db\u05d3\u05d5\u05e8\u05e9\u05ea \u05e0\u05e9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05db\u05d3\u05d5\u05e8\u05e9\u05ea \u05e0\u05e9\u05d9\u05dd \u05d1\u05d4\u05d3\u05e8\u05db\u05ea \u05d8\u05dc \u05d1\u05e7\u05dc\u05d5\r\n","url":"?page=class&slug=activity-58fb2"},{"title":"\u05d1\u05d9\u05ea \u05e1\u05e4\u05e8 \u05dc\u05db\u05d3\u05d5\u05e8\u05e1\u05dc","type":"\u05d7\u05d5\u05d2","desc":"\u05d1\u05d9\u05ea \u05e1\u05e4\u05e8 \u05dc\u05db\u05d3\u05d5\u05e8\u05e1\u05dc","url":"?page=class&slug=activity-5016a"},{"title":"\u05db\u05d3\u05d5\u05e8\u05e1\u05dc \u05ea\u05d7\u05e8\u05d5\u05ea\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05db\u05d3\u05d5\u05e8\u05e1\u05dc \u05ea\u05d7\u05e8\u05d5\u05ea\u05d9 \u05d9\u05dc\u05d3\u05d9\u05dd \u05d5\u05e0\u05d5\u05e2\u05e8","url":"?page=class&slug=activity-05372"},{"title":"\u05d2'\u05d0\u05d6 \u05e0\u05e9\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d3\u05e9 \u05d1\u05dc\u05d4\u05d1\u05d9\u05dd - \u05d7\u05d5\u05d2 \u05d2'\u05d0\u05d6 \u05e0\u05e9\u05d9\u05dd ","url":"?page=class&slug=activity-e4988"},{"title":"\u05de\u05d9\u05d9\u05e7\u05e8\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05e7\u05d5\u05e8\u05e1 \u05de\u05d9\u05d9\u05e7\u05e8\u05d9\u05dd ","url":"?page=class&slug=activity-eae17"},{"title":"\u05d2'\u05d0\u05d2\u05dc\u05d9\u05e0\u05d2 \u05d5\u05d0\u05de\u05e0\u05d5\u05ea \u05d4\u05e7\u05e8\u05e7\u05e1","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d3\u05e9 \u05d1\u05dc\u05d4\u05d1\u05d9\u05dd \u05d7\u05d5\u05d2 \u05d2'\u05d0\u05d2\u05dc\u05d9\u05e0\u05d2 \u05d5\u05d0\u05de\u05e0\u05d5\u05ea \u05d4\u05e7\u05e8\u05e7\u05e1 \u05e2\u05dd \u05d9\u05e9\u05d9 \u05e8\u05d9\u05d9\u05e9","url":"?page=class&slug=activity-b4144"},{"title":"\u05e8\u05d5\u05dc\u05e8 fun","type":"\u05d7\u05d5\u05d2","desc":"","url":"?page=class&slug=activity-b8b07"},{"title":"\u05d5\u05d9\u05e0\u05d9 \u05d9\u05d5\u05d2\u05d4 \u05e2\u05dd \u05d0\u05d9\u05e8\u05d9\u05e1 \u05e9\u05d1\u05d9\u05e8\u05d5","type":"\u05d7\u05d5\u05d2","desc":"\u05d5\u05d9\u05e0\u05d9 \u05d9\u05d5\u05d2\u05d4 \u05e2\u05dd \u05d0\u05d9\u05e8\u05d9\u05e1 \u05e9\u05d1\u05d9\u05e8\u05d5","url":"?page=class&slug=activity-093c6"},{"title":"\u05de\u05e2\u05d2\u05dc \u05d2\u05d1\u05e8\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\u05de\u05e2\u05d2\u05dc \u05d2\u05d1\u05e8\u05d9\u05dd \u05e2\u05dd \u05d0\u05d1\u05d9 \u05d6\u05d9\u05dc\u05d1\u05e8\u05de\u05df \u05de\u05ea\u05d7\u05d9\u05dc\u05d9\u05dd \u05d1- 14.10.26","url":"?page=class&slug=activity-08a13"},{"title":"\u05db\u05d5\u05d7 \u05dc\u05d7\u05d9\u05d9\u05dd - \u05d4\u05ea\u05e2\u05de\u05dc\u05d5\u05ea \u05d1\u05e8\u05d9\u05d0\u05d5\u05ea\u05d9\u05ea \u05dc\u05d2\u05d9\u05dc \u05d4\u05e9\u05dc\u05d9\u05e9\u05d9","type":"\u05d7\u05d5\u05d2","desc":"\u05e4\u05e2\u05d9\u05dc\u05d5\u05ea \u05de\u05d5\u05ea\u05d0\u05de\u05ea \u05dc\u05d7\u05d9\u05d6\u05d5\u05e7 \u05d4\u05d2\u05d5\u05e3, \u05e9\u05d9\u05e4\u05d5\u05e8 \u05d4\u05ea\u05e0\u05d5\u05e2\u05d4 \u05d5\u05e9\u05de\u05d9\u05e8\u05d4 ...","url":"?page=class&slug=activity-fa223"},{"title":"\u05d0\u05e0\u05d2\u05dc\u05d9\u05ea ","type":"\u05d7\u05d5\u05d2","desc":"\u05d7\u05d5\u05d2 \u05d0\u05e0\u05d2\u05dc\u05d9\u05ea \u05dc\u05d9\u05dc\u05d3\u05d9\u05dd","url":"?page=class&slug=activity-9ef96"},{"title":"\u05e4\u05d0\u05d3\u05dc\u05d6 \u05dc\u05d4\u05d1\u05d9\u05dd","type":"\u05d7\u05d5\u05d2","desc":"\ud83c\udfbe \u05d4\u05dc\u05d4\u05d9\u05d8 \u05d4\u05d7\u05d3\u05e9 \u05d1\u05e2\u05d5\u05dc\u05dd \u05de\u05d2\u05d9\u05e2 \u05dc\u05d7\u05d5\u05d2 \u05d4\u05d9\u05dc\u05d3\u05d9\u05dd \u05e9\u05dc \u05d4\u05e4\u05d0\u05d3\u05dc\u05d6 ...","url":"?page=class&slug=activity-403a2"},{"title":"\u05d7\u05e0\u05d5\u05db\u05d4 \u05d4\u05ea\u05e2\u05de\u05dc\u05d5\u05ea \u05e7\u05e8\u05e7\u05e2","type":"\u05d7\u05d5\u05d2","desc":"\u05de\u05d7\u05e0\u05d4 \u05d7\u05e0\u05d5\u05db\u05d4 \u05d1\u05e2\u05e0\u05e3 \u05d4\u05ea\u05e2\u05de\u05dc\u05d5\u05ea \u05e7\u05e8\u05e7\u05e2 \u05d1\u05e0\u05d9\u05d4\u05d5\u05dc \u05de\u05d9\u05db\u05dc \u05e7\u05e9\u05e0\u05e1\u05e7\u05d9","url":"?page=class&slug=activity-d8cc0"},{"title":"\u05d7\u05e0\u05d5\u05db\u05d4 \u05e0\u05d9\u05e0\u05d2'\u05d4 \u05e0\u05d2\u05d1","type":"\u05d7\u05d5\u05d2","desc":"\u05e1\u05d3\u05e0\u05d0\u05d5\u05ea \u05d7\u05e0\u05d5\u05db\u05d4 \u05d1\u05e0\u05d9\u05e0\u05d2'\u05d4 \u05e0\u05d2\u05d1 \u05d9\u05d5\u05e6\u05d0\u05d5\u05ea \u05dc\u05d3\u05e8\u05da!\ud83d\udd4e\ud83d\udd25\r\n\u05de\u05d6\u05de\u05d9...","url":"?page=class&slug=activity-f2392"},{"title":"\u05de\u05d7\u05e1\u05df \u05e7\u05d4\u05d9\u05dc\u05ea\u05d9","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"30\/11\/2026","url":"https:\/\/lehavim-tools.app"},{"title":"\u05e1\u05e4\u05e8\u05d9\u05d9\u05d4 \u05e2\u05d3 \u05d4\u05d1\u05d9\u05ea","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"30\/11\/2026","url":"?page=events-activities"},{"title":"\u05e2\u05e8\u05d1 \u05e1\u05d2\u05d5\u05dc ","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"03\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/114129"},{"title":"\u05d4\u05e4\u05e0\u05d9\u05e0\u05d2 \u05d5\u05e6\u05e2\u05d3\u05ea \u05d4\u05d0\u05d5\u05e8\u05d5\u05ea","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"06\/12\/2026","url":"?page=events-activities"},{"title":"\u05d4\u05dc\u05d1","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"07\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/116167"},{"title":"\u05d8\u05d9\u05d5\u05dc \u05de\u05e9\u05e4\u05d7\u05d5\u05ea \u05dc\u05e9\u05d3\u05d4 \u05d1\u05d5\u05e7\u05e8","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"08\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/117281"},{"title":"\u05e6\u05dc\u05d9\u05dc\u05d9\u05dd \u05de\u05db\u05d5\u05e9\u05e4\u05d9\u05dd","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"08\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/117693"},{"title":"\u05d8\u05d9\u05d5\u05dc \u05e2\u05e9\u05e9\u05d9\u05d5\u05ea","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"09\/12\/2026","url":"https:\/\/forms.gle\/ANFiYt3CByECt4yy8"},{"title":"\u05db\u05de\u05e2\u05d8 \u05e9\u05d1\u05ea \u05e9\u05dc\u05d5\u05dd","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"10\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/117877"},{"title":"\u05d6\u05e8\u05e2\u05d9\u05dd \u05e9\u05dc \u05d0\u05d5\u05e8","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"10\/12\/2026","url":"https:\/\/www.cotarbut.com\/event-details\/zrym-sl-wr"},{"title":"\u05e8\u05d5\u05d1\u05e8\u05d8\u05d4 \u05d2\u05de\u05d1\u05e8\u05d9\u05e0\u05d9 (\u05e0\u05d9\u05d5 \u05d9\u05d5\u05e8\u05e7) \u05d5\u05d8\u05de\u05d9\u05e8 \u05d4\u05e0\u05d3\u05dc\u05de\u05df (\u05dc\u05d5\u05e1 \u05d0\u05e0\u05d2\u05dc\u05e1)","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"15\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/116647"},{"title":"\u05de\u05e1\u05d9\u05d1\u05ea \u05e1\u05d9\u05dc\u05d1\u05e1\u05d8\u05e8","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"31\/12\/2026","url":"https:\/\/matnaslehavim.tickchak.co.il\/117041"},{"title":"\u05de\u05e9\u05d7\u05e7\u05d9\u05d9\u05ea \u05d9\u05dc\u05d3\u05d5\u05ea\u05d9","type":"\u05d0\u05d9\u05e8\u05d5\u05e2","desc":"01\/01\/2027","url":"https:\/\/matnaslehavim.tickchak.co.il\/36172"},{"title":"\u05ea\u05e7\u05e0\u05d5\u05e0\u05d9\u05dd \u05d5\u05d8\u05e4\u05e1\u05d9\u05dd","type":"\u05de\u05d9\u05d3\u05e2","desc":"\u05d3\u05e3 \u05ea\u05d5\u05db\u05df","url":"?page=\u05ea\u05e7\u05e0\u05d5\u05e0\u05d9\u05dd-\u05d5\u05d8\u05e4\u05e1\u05d9\u05dd"}];
+        
+        function toggleGlobalSearch() {
+            const modal = document.getElementById('global-search-modal');
+            const input = document.getElementById('global-search-input');
+            const results = document.getElementById('global-search-results');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => { modal.classList.remove('opacity-0', 'scale-95'); modal.classList.add('opacity-100', 'scale-100'); }, 10);
+                input.value = ''; results.innerHTML = '<div class="text-center text-slate-400 py-12"><i class="fa-solid fa-keyboard text-5xl mb-4 opacity-50"></i><p>הקלידו מונח לחיפוש וקבלו תוצאות מיידיות</p></div>';
+                setTimeout(() => input.focus(), 300);
+            } else {
+                modal.classList.remove('opacity-100', 'scale-100'); modal.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            }
+        }
+
+        document.getElementById('global-search-input')?.addEventListener('input', function(e) {
+            const q = e.target.value.trim().toLowerCase();
+            const resultsDiv = document.getElementById('global-search-results');
+            if (q === '') {
+                resultsDiv.innerHTML = '<div class="text-center text-slate-400 py-12"><i class="fa-solid fa-keyboard text-5xl mb-4 opacity-50"></i><p>הקלידו מונח לחיפוש וקבלו תוצאות מיידיות</p></div>';
+                return;
+            }
+            
+            const filtered = globalSearchData.filter(item => item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q));
+            
+            if (filtered.length === 0) {
+                resultsDiv.innerHTML = '<div class="text-center text-rose-400 py-12"><i class="fa-regular fa-face-frown text-5xl mb-4 opacity-50"></i><p>לא מצאנו שום דבר שמתאים לחיפוש הזה...</p></div>';
+                return;
+            }
+
+            let html = '';
+            filtered.slice(0, 15).forEach(item => {
+                let badgeClass = item.type === 'חוג' ? 'bg-primary-100 text-primary-700' : (item.type === 'אירוע' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700');
+                html += `
+                    <a href="${item.url}" class="block bg-white rounded-2xl p-4 shadow-sm border border-slate-100 hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
+                        <div>
+                            <h4 class="font-black text-slate-800 text-lg leading-tight mb-1">${item.title}</h4>
+                            <span class="text-sm text-slate-500">${item.desc}</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-lg text-xs font-black ${badgeClass}">${item.type}</span>
+                    </a>
+                `;
+            });
+            resultsDiv.innerHTML = html;
+        });
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden'); icon.classList.remove('fa-bars'); icon.classList.add('fa-xmark');
+            } else {
+                menu.classList.add('hidden'); icon.classList.remove('fa-xmark'); icon.classList.add('fa-bars');
+            }
+        }
+        
+        function showSuccessModal(title, desc) {
+            document.getElementById('modal-title').innerText = title; document.getElementById('modal-desc').innerText = desc;
+            const modal = document.getElementById('success-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeSuccessModal() {
+            const modal = document.getElementById('success-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function handleNewsletterSubmit(e) { e.preventDefault(); e.target.reset(); showSuccessModal('איזה כיף, נרשמתם!', 'מעתה תקבלו את כל העדכונים והאירועים הקהילתיים החמים ביותר ישירות לתיבת המייל שלכם.'); }
+        function handleContactSubmit(e) { e.preventDefault(); e.target.reset(); showSuccessModal('הפנייה התקבלה!', 'תודה שפניתם אלינו. צוות מתנ&quot;ס להבים יעבור על הפנייה ויחזור אליכם בהקדם.'); }
+        function filterGroups(query) {
+            const filterText = query.trim().toLowerCase();
+            document.querySelectorAll('.group-row').forEach(row => { row.classList.toggle('hidden', !row.textContent.toLowerCase().includes(filterText)); });
+            document.querySelectorAll('.group-mobile-card').forEach(card => { card.classList.toggle('hidden', !card.textContent.toLowerCase().includes(filterText)); });
+        }
+        function initCampaignPopup() {
+                    }
+        function closeCampaignModal() {
+            const modal = document.getElementById('campaign-modal'); const card = document.getElementById('campaign-modal-card');
+            if (modal && card) {
+                card.classList.remove('scale-100', 'opacity-100'); card.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 500); 
+            }
+        }
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide-item'); const indicators = document.querySelectorAll('.dot-indicator'); let slideInterval;
+        function showSlide(index) {
+            if (slides.length === 0) return;
+            if (index >= slides.length) currentSlide = 0; else if (index < 0) currentSlide = slides.length - 1; else currentSlide = index;
+            slides.forEach((slide, i) => {
+                if (i === currentSlide) { slide.classList.remove('opacity-0', 'z-0', 'scale-95'); slide.classList.add('opacity-100', 'z-10', 'scale-100'); } 
+                else { slide.classList.remove('opacity-100', 'z-10', 'scale-100'); slide.classList.add('opacity-0', 'z-0', 'scale-95'); }
+            });
+            indicators.forEach((dot, i) => {
+                if (i === currentSlide) { dot.classList.remove('w-2.5', 'bg-white/50'); dot.classList.add('w-7', 'bg-white'); } 
+                else { dot.classList.remove('w-7', 'bg-white'); dot.classList.add('w-2.5', 'bg-white/50'); }
+            });
+        }
+        function nextSlide() { showSlide(currentSlide + 1); resetSlideTimer(); }
+        function prevSlide() { showSlide(currentSlide - 1); resetSlideTimer(); }
+        function goToSlide(index) { showSlide(index); resetSlideTimer(); }
+        function startSlideTimer() { slideInterval = setInterval(nextSlide, 6000); }
+        function resetSlideTimer() { clearInterval(slideInterval); startSlideTimer(); }
+        
+        const sliderContainer = document.getElementById('hero-slider'); let touchStartX = 0; let touchEndX = 0;
+        if (sliderContainer) {
+            sliderContainer.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            sliderContainer.addEventListener('touchend', e => { touchEndX = e.changedTouches[0].screenX; if (touchStartX - touchEndX > 50) nextSlide(); if (touchEndX - touchStartX > 50) prevSlide(); }, { passive: true });
+        }
+        function createFloatingBubbles() {
+            const container = document.getElementById('floating-bubbles-container'); if (!container) return;
+            const colors = ['bg-primary-400', 'bg-secondary-400', 'bg-yellow-300', 'bg-emerald-300', 'bg-pink-300'];
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div'); const size = Math.random() * 40 + 15; const color = colors[Math.floor(Math.random() * colors.length)];
+                bubble.className = `absolute rounded-full opacity-20 pointer-events-none ${color}`; bubble.style.width = `${size}px`; bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`; bubble.style.top = `${Math.random() * 100}%`; bubble.style.animation = `float ${Math.random() * 6 + 5}s ease-in-out infinite`; bubble.style.animationDelay = `${Math.random() * 4}s`;
+                container.appendChild(bubble);
+            }
+        }
+        function animateCounters() {
+            document.querySelectorAll('.counter-value').forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'), 10); let current = 0; const duration = 2000; const stepTime = Math.max(Math.floor(duration / target), 15);
+                const timer = setInterval(() => {
+                    if (target > 1000) current += Math.ceil(target / 100); else current += 1;
+                    if (current >= target) { counter.innerText = target.toLocaleString('he-IL'); clearInterval(timer); } 
+                    else { counter.innerText = current.toLocaleString('he-IL'); }
+                }, stepTime);
+            });
+        }
+        window.onload = function() { startSlideTimer(); createFloatingBubbles(); animateCounters(); initCampaignPopup(); };
+    </script>
+</body>
+</html>

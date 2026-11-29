@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 193 configured sources, 192 on. Each one has its own module in
+SPOTX collects from 194 configured sources, 193 on. Each one has its own module in
 `src/partylinks/scrapers/` and its own block under `sources:` in `config/settings.yaml`.
 
 - **Schedule:** every source runs twice a day, on its own staggered minute (Israel time, the
@@ -183,6 +183,7 @@ many of them free.
 | `holon` | Holon municipality (holon.muni.il): free and paid events across the city | 04:09, 16:09 | yes |
 | `munievents` | Municipal and council calendars on the A.S. Bina CMS: ~90 cities, councils, community centres | 06:03, 18:03 | yes |
 | `matnasnet` | Matnasnet (also `*.atarix.co.il`): the CMS of most community centres and some councils | 05:41, 17:41 | yes |
+| `matnaslehavim` | Lehavim community centre (matnaslehavim.org.il): its own site's events page (one request, every upcoming card), prices from its Tickchak white label's JSON-LD or the card's free badge; services (storeroom, library delivery, playroom) left out; Crawl-delay 10 s | 09:25, 21:25 | yes |
 | `onecity` | OneCity municipal sites (WordPress + GeoDirectory: Karmiel, Even Yehuda, ...) | 04:17, 16:17 | yes |
 | `milgammuni` | Metropolinet city multisite (WordPress + Elementor: Bet She'an): events grid, then event pages until 3 past in a row; Israeli VPN | 06:32, 18:32 | yes |
 | `ogo` | OGO (ogo.co.il): a human-moderated guide to cultural events across Israel | 06:27, 18:27 | yes |

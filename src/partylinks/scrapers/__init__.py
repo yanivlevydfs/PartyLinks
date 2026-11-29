@@ -106,6 +106,7 @@ from partylinks.scrapers.livetickets import LiveTicketsScraper
 from partylinks.scrapers.livevents import LiveventsScraper
 from partylinks.scrapers.luma import LumaScraper
 from partylinks.scrapers.makore import MakoreScraper
+from partylinks.scrapers.matnaslehavim import MatnasLehavimScraper
 from partylinks.scrapers.matnasnet import MatnasnetScraper
 from partylinks.scrapers.meetup import MeetupScraper
 from partylinks.scrapers.meety import MeetyScraper
@@ -257,6 +258,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BeerShevaTheatreScraper,
         NikoNitaiScraper,
         ArenasScraper,
+        MatnasLehavimScraper,
         PlanetScraper,
         RavHenScraper,
         CinemaCityScraper,
