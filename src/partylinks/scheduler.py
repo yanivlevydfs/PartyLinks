@@ -69,18 +69,26 @@ async def _scheduled_indexnow(service: ScrapeService) -> None:
 
 
 def overdue_sources(
-    enabled: list[tuple[str, Any]], latest: dict[str, tuple[datetime, str]], now: datetime
+    enabled: list[tuple[str, Any]],
+    latest: dict[str, tuple[datetime, str]],
+    now: datetime,
+    resumed: set[str] | frozenset[str] = frozenset(),
 ) -> list[str]:
     """Enabled sources whose cron fired since their newest run started (or that never ran), with no run
     started since: the scheduled run sat in the run queue and a restart dropped it (no run row, so it is
-    not "interrupted"). Oldest first. A source whose newest run is interrupted is left to the resume rule.
+    not "interrupted"). Oldest first. A source the resume rule restarts (``resumed``) is left to it.
+
+    An interrupted source the resume rule gave up on (too many runs died with the process) is still
+    overdue once a cron time passed: not resumed at once, but never left without its scheduled run.
+    bonire's runs were cut three times in a row and it lost two cron turns to restarts, 30 h unrun
+    (27-29.11.2026).
 
     klika ran once (an admin run, 2026-11-11) and never again: ~40 sources queued behind long runs lost
     their turn to seven deploys a day."""
     found: list[tuple[datetime, str]] = []
     for name, source in enabled:
         started, status = latest.get(name, (None, ""))
-        if status == "interrupted":
+        if status == "interrupted" and name in resumed:
             continue
         trigger = CronTrigger.from_crontab(source.cron, timezone=now.tzinfo)
         due = trigger.get_next_fire_time(None, started) if started else None
@@ -113,7 +121,9 @@ def build_scheduler(settings: Settings, service: ScrapeService) -> AsyncIOSchedu
     resume = service.db.interrupted_sources(settings.scheduler.resume_max_in_a_row)
     if resume:
         log.warning("resuming %d sources a restart interrupted: %s", len(resume), ", ".join(sorted(resume)))
-    overdue = overdue_sources(enabled, service.db.latest_runs(), now) if settings.scheduler.resume_overdue else []
+    overdue = (
+        overdue_sources(enabled, service.db.latest_runs(), now, resume) if settings.scheduler.resume_overdue else []
+    )
     overdue = [n for n in overdue if n not in resume]
     if overdue:
         log.warning("starting %d sources whose scheduled run never started: %s", len(overdue), ", ".join(overdue))

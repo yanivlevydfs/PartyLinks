@@ -123,7 +123,9 @@ def test_a_scheduled_run_a_restart_dropped_from_the_queue_starts_at_startup() ->
         "cut": (now - timedelta(days=2), "interrupted"),  # the resume rule's
         "older": (datetime(2026, 11, 10, 1, 0, tzinfo=tz), "success"),
     }
-    assert overdue_sources(enabled, latest, now) == ["never", "older", "klika"]
+    assert overdue_sources(enabled, latest, now, {"cut"}) == ["never", "older", "klika"]
+    # The resume rule gave up on "cut" (its runs kept dying with the process): its missed crons still run.
+    assert overdue_sources(enabled, latest, now, set()) == ["never", "older", "klika", "cut"]
     db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
     db.create_schema()
     with db.session() as session:
