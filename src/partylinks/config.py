@@ -524,6 +524,13 @@ class DedupSettings(BaseModel):
     # One site's short name and full name of one evening at one place this far apart are its doors and its
     # show, not two sessions (OGO: "מדע על הבר" 19:30, "מדע על הבר: התחדשות עירונית כהזדמנות" 20:00).
     doors_gap_minutes: int = Field(30, ge=0)
+    # A one-word name ("DARWISH") matches a longer title holding it only this long, at the very minute and spot.
+    one_name_min_chars: int = Field(5, ge=1)
+    # Never a one-word name: kinds of event, not names (the kinds' genre names are added to these).
+    one_name_stopwords: list[str] = Field(
+        default_factory=lambda: ["live", "party", "concert", "festival", "opening", "workshop", "מסיבה", "הופעה",
+                                 "פסטיבל", "סדנה", "הרצאה", "פתיחה", "קונצרט", "מופע"]
+    )  # fmt: skip
     # Sources made of many sites, one per tenant (the id's second part, "smarticket:lotus:1488"): two
     # tenants' pages are two box offices, not one site's sessions.
     tenant_sources: list[str] = Field(default_factory=lambda: ["smarticket", "smarticket_il", "munievents", "pres", "pres_il"])

@@ -777,3 +777,57 @@ def test_a_guides_free_is_not_the_price_while_a_seller_sells_it(tmp_path: Path) 
             125.0, False, "paid",
         )  # fmt: skip
         assert client.get("/events/ogo:c").json()["group_has_free_entry"] is True  # no seller: the guide's word stands
+
+def test_one_sites_copies_of_one_event_linking_one_seller_page_join_it(tmp_path: Path) -> None:
+    """OGO's three "RISING DUST • TEL AVIV" pages at 22:30, each sending to Eventer's "events/yxs4f", which Eventer
+    lists as "yxs4f" (29.11.2026): copies of one event, not a venue page, and one seller page."""
+    from partylinks.dedup import url_key
+
+    assert url_key("https://www.eventer.co.il/events/yxs4f") == url_key("https://www.eventer.co.il/yxs4f")
+    seller = "https://www.eventer.co.il/events/yxs4f"
+    _, groups = grouped(tmp_path, [
+        listing("eventer", "yxs4f", "RISING DUST • TEL AVIV • 04.12", url="https://www.eventer.co.il/yxs4f"),
+        *(listing("ogo", f"c{i}", "RISING DUST • TEL AVIV", where=None, url=f"https://www.ogo.co.il/e/{i}",
+                  extra={"purchase_url": seller}) for i in range(3)),
+    ])  # fmt: skip
+    assert len({g for g, _ in groups.values()}) == 1
+
+
+def test_a_guides_two_doors_times_of_one_party_are_not_sessions(tmp_path: Path) -> None:
+    """Bonire copies "Darwish | Tel Aviv | 03.12" from two GO-OUT pages, 22:00 and 22:30 (29.11.2026): one party."""
+    t = "Darwish | Tel Aviv | 03.12"
+    _, groups = grouped(tmp_path, [
+        listing("goout", "a", t, source_genres=["trance"]),
+        listing("bonire", "a", t, source_genres=["trance"]),
+        listing("goout", "b", t, start=START + timedelta(minutes=30), source_genres=["trance"]),
+        listing("bonire", "b", t, start=START + timedelta(minutes=30), source_genres=["trance"]),
+    ])  # fmt: skip
+    assert len({g for g, _ in groups.values()}) == 1
+    # A show's sessions an hour apart stay apart (High LIGHT JLM at 18:30 and 19:30).
+    _, shows = grouped(tmp_path / "s", [
+        listing("itraveljerusalem", "1", "High LIGHT JLM המופע בשמי ירושלים", source_genres=["הופעה"]),
+        listing("itraveljerusalem", "2", "High LIGHT JLM המופע בשמי ירושלים", start=START + timedelta(hours=1),
+                source_genres=["הופעה"]),
+    ])  # fmt: skip
+    assert shows["itraveljerusalem:1"][0] != shows["itraveljerusalem:2"][0]
+
+
+def test_a_one_word_name_joins_a_long_title_only_at_its_minute_and_place(tmp_path: Path) -> None:
+    """Plus Party's "DARWISH – THURSDAY MOON במונצ׳יילד נמל תל אביב – 3.12" and GO-OUT's "DARWISH" (29.11.2026)."""
+    long = "DARWISH – THURSDAY MOON במונצ׳יילד נמל תל אביב – 3.12"
+    other_day = START + timedelta(days=1)
+    _, groups = grouped(tmp_path, [
+        listing("goout", "d", "DARWISH", source_genres=["trance"]),
+        listing("plusparty", "d", long, source_genres=["trance"]),
+        # Another minute: not one event by a one-word name.
+        listing("goout", "x", "SKAZI", start=other_day, source_genres=["trance"]),
+        listing("plusparty", "x", "SKAZI – FRIDAY NIGHT במונצ׳יילד נמל תל אביב", start=other_day + timedelta(minutes=30),
+                source_genres=["trance"]),
+        # A kind's word is never a name: "Techno" at the club is not "Techno night with Amelie Lens".
+        listing("goout", "t", "Techno", start=other_day + timedelta(days=1), source_genres=["techno"]),
+        listing("plusparty", "t", "Techno night with Amelie Lens", start=other_day + timedelta(days=1),
+                source_genres=["techno"]),
+    ])  # fmt: skip
+    assert groups["goout:d"][0] == groups["plusparty:d"][0]
+    assert groups["goout:x"][0] != groups["plusparty:x"][0]
+    assert groups["goout:t"][0] != groups["plusparty:t"][0]

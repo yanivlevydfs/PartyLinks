@@ -129,6 +129,9 @@ def title_numbers(title: str | None) -> frozenset[str]:
     return frozenset(w for w in _NON_WORD.sub(" ", text).split() if w.isdigit() and not _YEAR.match(w))
 
 
+_EVENTER_EVENT = re.compile(r"/events?/([^/]+)")
+
+
 def url_key(url: str | None) -> str:
     if not url:
         return ""
@@ -148,6 +151,10 @@ def url_key(url: str | None) -> str:
     # white labels (ru.kupatbravo.co.il, makore.kartisim.co.il) sell one seance id under their own hosts.
     if host.endswith(".smarticket.co.il") and (show := dict(parse_qsl(parsed.query)).get("id", "")).isdigit():
         return f"{host}/event/{show}"
+    # An Eventer event is "eventer.co.il/<code>" and "eventer.co.il/events/<code>" (OGO's link to RISING DUST's
+    # "yxs4f", 29.11.2026).
+    if host == "eventer.co.il" and (eventer := _EVENTER_EVENT.match(path)):
+        return f"{host}/{eventer.group(1)}"
     if bravo := _BRAVO_SEANCE.match(path):
         return f"kupatbravo.co.il/announce/buy/{bravo.group(1)}"
     # A PRES presentation: Kupat's own link "/booking/features/<show>?prsntId=<id>" is its "/order/<id>".
@@ -194,6 +201,10 @@ class Deduplicator:
         self._city_pages = set(settings.place_sources)
         self._tenants = set(settings.tenant_sources)
         self._kind_pairs = [tuple(p) for p in settings.compatible_kinds if len(p) == 2]
+        # Never a one-word name on its own: kinds of event and the genres' names ("techno" in "techno party").
+        self._one_name_stop = {w.lower() for w in settings.one_name_stopwords} | {
+            g.replace("_", " ") for genres in settings.kinds.values() for g in genres
+        }
 
     def _distinctive(self, core: frozenset[str]) -> bool:
         """Enough of a name to match on alone: "דרור קרן", not "techno"."""
@@ -217,8 +228,10 @@ class Deduplicator:
         the same hour (or date, untimed), at the same spot or venue, of a shared kind. A multi-hall venue's
         other shows at that hour have other names, so they never pass."""
         small, big = (a.core, b.core) if len(a.core) <= len(b.core) else (b.core, a.core)
-        if not small < big or not self._distinctive(small) or (a.kinds and b.kinds and not a.kinds & b.kinds):
+        if not small < big or (a.kinds and b.kinds and not a.kinds & b.kinds):
             return False
+        if not self._distinctive(small):
+            return self._one_name(a, b, small)
         s = self.settings
         if a.timed and b.timed and a.start and b.start and abs((a.start - b.start).total_seconds()) > s.subset_max_start_gap_minutes * 60:
             return False
@@ -226,6 +239,21 @@ class Deduplicator:
         if distance is not None:
             return distance <= s.max_distance_meters
         return bool(a.venue_slug) and a.venue_slug == b.venue_slug
+
+    def _one_name(self, a: _Listing, b: _Listing, small: frozenset[str]) -> bool:
+        """A one-word name ("DARWISH") inside a guide's long title ("DARWISH – THURSDAY MOON במונצ׳יילד נמל תל
+        אביב – 3.12", Plus Party, 29.11.2026): one event only at the very same minute, at one spot (or one hall by
+        name when a pin is off), in one city, both with a kind and one shared; never films, never a kind's word."""
+        s = self.settings
+        word = next(iter(small), "")
+        if len(small) != 1 or len(word) < s.one_name_min_chars or word in self._one_name_stop:
+            return False
+        if not (a.timed and b.timed and a.start is not None and a.start == b.start):
+            return False
+        if not a.city or a.city != b.city or "cinema" in a.kinds | b.kinds or not (a.kinds and b.kinds):
+            return False
+        distance = _distance_m(a, b)
+        return distance is not None and distance <= s.max_distance_meters or bool(a.venue_slug) and a.venue_slug == b.venue_slug
 
     def same_event(self, a: _Listing, b: _Listing, shared_urls: frozenset[str] = frozenset()) -> bool:
         """Name, date, hour, place and kind must all agree; in doubt two listings stay apart."""
@@ -433,6 +461,16 @@ class Deduplicator:
             return False
         distance = _distance_m(a, b)
         same_place = bool(a.venue_slug) and a.venue_slug == b.venue_slug or distance is not None and distance <= 1
+        # A guide copies a party from each promoter page that sells it, each with its own doors time: Bonire's
+        # "Darwish | Tel Aviv | 03.12" at 22:00 and 22:30 (two GO-OUT pages), Makore's at 22:30 and 23:00 under a
+        # Hebrew name (29.11.2026). Music at one place within doors_gap_minutes is not sessions (a show's sessions lie an hour+ apart:
+        # High LIGHT JLM at 18:30 and 19:30); joining still needs a match.
+        if (
+            a.source in self._guides and same_place and "music" in a.kinds | b.kinds
+            and a.timed and b.timed and a.start is not None and b.start is not None
+            and abs((a.start - b.start).total_seconds()) <= self.settings.doors_gap_minutes * 60
+        ):  # fmt: skip
+            return False
         if a.start is not None and b.start is not None and a.start != b.start:
             # Sessions, except an evening's doors and its talk at one place under other names: OGO's "מדע על הבר"
             # at 19:30 and "מדע על הבר: התחדשות עירונית כהזדמנות" / "הרצאה של בני פירסט" at 20:00 (Nov 2026).
@@ -593,10 +631,16 @@ class Deduplicator:
         # page), or several listings of one site link to it (a venue's tickets page).
         everyone = [item for day in by_day.values() for item in day]
         keys = Counter(item.url_key for item in everyone if item.url_key)
-        linkers = Counter(
-            (item.links_to, item.source) for item in everyone if item.links_to and item.source not in self._promoter_pages
-        ) + Counter((item.refers, item.source) for item in everyone if item.refers)
-        shared = frozenset(k for k, n in keys.items() if n > 1) | frozenset(k for (k, _), n in linkers.items() if n > 1)
+        # Several copies of one event on one site (OGO's three "RISING DUST • TEL AVIV" pages at 22:30, each sending
+        # to one Eventer page, 29.11.2026) are one event's copies, not a venue page: only listings that differ in
+        # hour or name make a page shared.
+        linkers: defaultdict[tuple[str, str], set[tuple[datetime | None, str]]] = defaultdict(set)
+        for item in everyone:
+            if item.links_to and item.source not in self._promoter_pages:
+                linkers[item.links_to, item.source].add((item.start, item.title_key))
+            if item.refers:
+                linkers[item.refers, item.source].add((item.start, item.title_key))
+        shared = frozenset(k for k, n in keys.items() if n > 1) | frozenset(k for (k, _), v in linkers.items() if len(v) > 1)
         merged = 0
         for listings in by_day.values():
             self._box_office_hours(listings)
