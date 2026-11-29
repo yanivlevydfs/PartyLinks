@@ -583,3 +583,13 @@ def test_a_sderot_boulevard_is_a_street_not_the_town() -> None:
     assert city(None, "שדרות רוטשילד 12, תל אביב", None) == "תל אביב"
     assert city(None, "שדרות בן גוריון 5, שדרות", None) == "שדרות"  # the town ends the address
     assert city(None, 'מתנ"ס שדרות', None) == city("שדרות", None, None) == "שדרות"
+
+
+def test_a_council_named_after_a_town_is_not_the_town() -> None:
+    """Paykal's "מועצה אזורית חבל מודיעין" shows were filed under Modi'in (29.11.2026)."""
+    city = ENRICHER.canonical_city
+    assert city("מועצה אזורית חבל מודיעין", None, None) == "חבל מודיעין"
+    assert city("מועצה אזורית חבל יבנה", None, None) == "חבל יבנה"
+    assert city("חוף אשקלון", None, None) == "חוף אשקלון"
+    assert city("מודיעין", None, None) == "מודיעין"  # the town itself still is
+    assert city("מועצה אזורית חוף השרון", None, None) == "חוף השרון"

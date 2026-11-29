@@ -765,6 +765,10 @@ class Enricher:
         for text, towns in ((city, True), *((p, True) for p in parts), (venue, False)):
             if not text:
                 continue
+            # A regional council named after a town ("חבל מודיעין", "חבל יבנה", "חוף אשקלון") is not that town:
+            # Paykal's Hevel Modi'in shows were filed under Modi'in (29.11.2026). Its villages may still follow.
+            if text is city and _COUNCIL.match(text.strip()):
+                continue
             hits = [(m.start(), name) for name, p in self._cities for m in p.finditer(text.lower())]
             if not hits and towns:
                 hits = self._places.find(text)
@@ -922,6 +926,9 @@ def _holiday_span(year: int, key: str) -> tuple[date, date] | None:
         return _holiday(year, key)
     except (LookupError, AttributeError, ValueError):
         return None
+
+
+_COUNCIL = re.compile(r"^(?:חבל|חוף)\s+\S+$")  # a council named after a town, the whole city field
 
 
 def _boulevard(text: str, at: int, town: str) -> bool:
