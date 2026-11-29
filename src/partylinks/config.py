@@ -199,7 +199,9 @@ class SchedulerSettings(BaseModel):
     # A run that follows an interrupted one skips the pages of events already read since that streak began, up
     # to this many hours back (sources that support it: BaseScraper.fresh_ids). ogo's ~17k pages take hours and
     # deploys restarted it from the top every 30-60 min, so it never got past the first ~2k (Nov 2026).
-    resume_skip_hours: float = Field(12, ge=0)
+    # 48, not 12: a day of many pushes cut long runs for more than 12 h and they began again from the top
+    # (the owner's call, 29.11.2026); a page read during the streak waits up to 2 days for its next read.
+    resume_skip_hours: float = Field(48, ge=0)
     # A source whose last cron time passed with no run started since (its run waited in the queue when a
     # deploy restarted the worker, so it never got a run row) runs at startup too, oldest first.
     resume_overdue: bool = True
