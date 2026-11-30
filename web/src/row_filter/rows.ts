@@ -3,7 +3,7 @@
 // scrolls stays Home's Rail.
 import { useMemo } from "react";
 import { create } from "zustand";
-import { useRails } from "../api";
+import { useRails, type RailTheme } from "../api";
 import { STRINGS } from "../i18n";
 import type { EventSummary } from "../types";
 import { useT } from "../ui";
@@ -22,52 +22,77 @@ export interface RowInfo { key: string; title: string; sub: string; pool: EventS
 
 interface RowFilterState {
   q: string;
+  themes: string[]; // the theme chips picked (this visit only: a remembered pick hid rows on the next visit unasked)
   setQ: (q: string) => void;
+  toggle: (theme: string) => void;
+  clear: () => void;
 }
-export const useRowFilterStore = create<RowFilterState>()((set) => ({ q: "", setQ: (q) => set({ q }) }));
+export const useRowFilterStore = create<RowFilterState>()((set) => ({
+  q: "",
+  themes: [],
+  setQ: (q) => set({ q }),
+  toggle: (theme) => set((s) => ({ themes: s.themes.includes(theme) ? s.themes.filter((k) => k !== theme) : [...s.themes, theme] })),
+  clear: () => set({ q: "", themes: [] }),
+}));
 
 /** Every home row with a title (a row without one is not drawn), in screen order. */
-function useHomeRows(): RowInfo[] {
+function useHomeRows(): { rows: RowInfo[]; themes?: RailTheme[]; rowThemes?: Record<string, string[]> } {
   const { t, lang } = useT();
   const data = useRails().data;
   const holiday = data?.holiday;
-  return useMemo(() => Object.entries(data?.rails ?? {}).flatMap(([key, pool]) => {
+  const rows = useMemo(() => Object.entries(data?.rails ?? {}).flatMap(([key, pool]) => {
     const head: readonly [string, string] | undefined = key === "trending" ? [t.trending, t.trendingSub]
       : key === "holiday" ? (holiday ? [t.holidayRail(holiday[lang]), t.holidayRailSub] : undefined) : t.rails[key];
     return head ? [{ key, title: head[0], sub: head[1], pool, live: liveEvents(pool).length }] : [];
   }), [data, t, holiday, lang]);
+  // A response from before the themes (a cache kept across a deploy, a copy kept in this browser) has none:
+  // no chips then, every row shown.
+  return { rows, themes: data?.themes ?? undefined, rowThemes: data?.row_themes ?? undefined };
 }
 
 /** The rows the filter leaves, in screen order; `keys` is null while nothing is filtered (every row shows). */
 export function useRowFilter() {
-  const rows = useHomeRows();
+  const { rows, themes, rowThemes } = useHomeRows();
   const q = useRowFilterStore((s) => s.q);
+  const picked = useRowFilterStore((s) => s.themes);
   const live = useMemo(() => rows.filter((x) => x.live >= MIN_ROW), [rows]);
+  // The themes some row on the page has, with how many rows.
+  const used = useMemo(() => (themes ?? [])
+    .map((t) => ({ ...t, rows: live.filter((x) => rowThemes?.[x.key]?.includes(t.key)).length }))
+    .filter((t) => t.rows > 0), [themes, live, rowThemes]);
+  const active = useMemo(() => picked.filter((k) => used.some((t) => t.key === k)), [picked, used]);
 
-  // Every row's words: its title and line in both languages and its key ("hip hop" finds hiphop).
+  // Every row's words: its title and line in both languages, its key ("hip hop" finds hiphop), its themes' names and words.
   const hays = useMemo(() => {
+    const byKey = new Map((themes ?? []).map((t) => [t.key, t]));
     const out = new Map<string, Haystack>();
     for (const x of rows) {
       const he = (STRINGS.he.rails as Record<string, readonly string[]>)[x.key] ?? [];
       const en = (STRINGS.en.rails as Record<string, readonly string[]>)[x.key] ?? [];
-      out.set(x.key, haystack(x.title, x.sub, ...he, ...en, x.key.replace(/_/g, " ")));
+      const ts = (rowThemes?.[x.key] ?? []).flatMap((k) => { const t = byKey.get(k); return t ? [t.he, t.en, ...t.words] : []; });
+      out.set(x.key, haystack(x.title, x.sub, ...he, ...en, x.key.replace(/_/g, " "), ...ts));
     }
     return out;
-  }, [rows]);
+  }, [rows, themes, rowThemes]);
+  // The picked themes leave the rows with any of them; the search looks among those.
+  const inThemes = useMemo(
+    () => (active.length ? live.filter((x) => active.some((k) => rowThemes?.[x.key]?.includes(k))) : live),
+    [active, live, rowThemes],
+  );
 
   const text = q.trim();
-  const byName = useMemo(() => (text ? live.filter((x) => matches(text, hays.get(x.key)!)) : live), [text, live, hays]);
+  const byName = useMemo(() => (text ? inThemes.filter((x) => matches(text, hays.get(x.key)!)) : inThemes), [text, inThemes, hays]);
   // No row by that name: the rows whose own events match it (an artist, a venue), the most matches first.
   const byEvents = useMemo(() => {
     if (text.length < 2 || byName.length) return [];
-    return live
+    return inThemes
       .map((x) => ({ x, n: liveEvents(x.pool).filter((e) => matches(text, haystack(e.title, e.venue_name ?? "", e.city ?? ""))).length }))
       .filter((m) => m.n > 0)
       .sort((a, b) => b.n - a.n)
       .map((m) => m.x);
-  }, [text, byName.length, live]);
+  }, [text, byName.length, inThemes]);
   const shown = byName.length || !text ? byName : byEvents;
-  const filtered = !!text;
+  const filtered = !!text || active.length > 0;
   const keys = useMemo(() => (filtered ? new Set(shown.map((x) => x.key)) : null), [filtered, shown]);
-  return { live, shown, keys, text, filtered, noName: filtered && !byName.length, byEvents: byEvents.length };
+  return { live, shown, keys, text, filtered, used, active, noName: !!text && !byName.length, byEvents: byEvents.length };
 }

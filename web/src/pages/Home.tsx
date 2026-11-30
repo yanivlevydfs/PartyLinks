@@ -12,7 +12,7 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
-import { RowNote, RowSearch } from "../row_filter/RowFilter";
+import { RowNote, RowSearch, ThemeChips } from "../row_filter/RowFilter";
 import { useRowFilterText } from "../row_filter/i18n";
 import { useRowFilter } from "../row_filter/rows";
 
@@ -182,6 +182,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
           </div>
           {quiz && <RowSearch />}
         </div>
+        {quiz && <ThemeChips />}
         {quiz && <RowNote />}
       </Hero>
       <main className="wrap">
