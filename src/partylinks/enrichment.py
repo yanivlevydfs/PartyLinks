@@ -936,11 +936,14 @@ def free_entry_until(
     event's end, or more than settings.free_until_max_hours after its start, is the platform's "on sale until the end"
     and no deadline: there the tier's own name says when free entry stops ("הרשמה חינם בהגעה עד 23:30" ending
     with the night on Zygo; GO-OUT's FRIDAY GOAT 04.12 free "until" 25.12 14:00; 30.11.2026), else none is known.
+    So is a sale end a paid tier shares: the whole sale closing, not free entry (FRIDAY GOAT 04.12 on GO-OUT:
+    every tier ends 04:30, the free one's name says 23:30; 30.11.2026).
     """
+    paid_ends = {t.sale_end for t in event.tickets if t.kind is not TicketKind.FREE and t.is_active and t.sale_end}
     ends = []
     for tier in (t for t in event.tickets if t.kind is TicketKind.FREE and t.is_active):
         end = tier.sale_end
-        if end is not None and not _deadline(end, event, settings.free_until_max_hours):
+        if end is not None and (end in paid_ends or not _deadline(end, event, settings.free_until_max_hours)):
             text = f"{tier.name or ''} {tier.description or ''}"
             end = free_until_text(text, event, tz, settings, pattern) if pattern else None
         ends.append(end)

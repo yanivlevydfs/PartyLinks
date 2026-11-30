@@ -235,6 +235,23 @@ def test_free_entry_until_is_the_tiers_hour_not_the_sale_running_to_the_end() ->
     assert _free_until("Free", goat, goat - timedelta(minutes=30)) == goat - timedelta(minutes=30)
 
 
+def test_a_sale_end_every_tier_shares_is_no_free_entry_deadline() -> None:
+    # GO-OUT's FRIDAY GOAT // 04.12 (1795425708253, 30.11.2026): 22:30-05:30, every tier (free, 60, 100) on sale
+    # until 04:30; the page said "חינם עד 04:30", the free tier's name says until 23:30.
+    start, end = datetime(2026, 12, 4, 20, 30, tzinfo=UTC), datetime(2026, 12, 5, 3, 30, tzinfo=UTC)
+    closes = datetime(2026, 12, 5, 2, 30, tzinfo=UTC)
+    tiers = [
+        TicketTier(name="הרשמה חינם בהגעה עד 23:30", price=Decimal(0), sale_end=closes),
+        TicketTier(name="כניסה ללא הגבלת שעה", price=Decimal(60), sale_end=closes),
+        TicketTier(name="כניסה + דרינק", price=Decimal(100), sale_end=closes),
+    ]
+    event = ENRICHER.enrich(make(tickets=tiers, start_at=start, end_at=end))
+    assert event is not None and event.free_entry_until == datetime(2026, 12, 4, 21, 30, tzinfo=UTC)
+    tiers[0] = TicketTier(name="Free", price=Decimal(0), sale_end=closes)  # no hour in the name: none known
+    event = ENRICHER.enrich(make(tickets=tiers, start_at=start, end_at=end))
+    assert event is not None and event.has_free_entry and event.free_entry_until is None
+
+
 def test_free_until_text_reads_a_bare_hour_in_the_nights_half_of_the_clock() -> None:
     ten_pm, eleven_pm = datetime(2026, 12, 3, 20, 0, tzinfo=UTC), datetime(2026, 12, 3, 21, 0, tzinfo=UTC)
     far = datetime(2026, 12, 30, tzinfo=UTC)  # the sale end the platform gives: never the deadline
