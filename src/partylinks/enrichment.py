@@ -355,6 +355,7 @@ class Enricher:
         event.description = drop_lost_emails(event.description)
         self._drop_social_purchase(event)
         event.genres = self.genres_of(event)
+        self._afternoon_typo(event)
         event.lineup = self._lineup(event)
         self._mark_free_tiers(event)
         free_for_some = _free_from_text(event)
@@ -741,6 +742,21 @@ class Enricher:
         slots = self.settings.time_slots if event.time_known else ()
         event.time_slot = next((s.name for s in slots if s.contains(local.hour)), None)
         event.is_weekend = event.day_of_week in self._weekend
+
+    def _afternoon_typo(self, event: ScrapedEvent) -> None:
+        """Kids' / seniors' event at 01:00-05:59: the organizer typed the afternoon on a 12-hour clock
+        (settings.daytime_genres): 01:30 is 13:30, and its end moves with it."""
+        s = self.settings
+        genres = set(event.genres)
+        if not event.time_known or event.start_at is None or not genres & set(s.daytime_genres):
+            return
+        if genres & set(s.daytime_never_genres) or event.country and event.country != UNKNOWN_COUNTRY:
+            return  # a party mis-tagged kids keeps its 02:00; abroad, the venue's own clock
+        first, until = s.daytime_typo_hours
+        if first <= event.start_at.astimezone(self.tz).hour < until:
+            event.start_at += timedelta(hours=12)
+            if event.end_at is not None:
+                event.end_at += timedelta(hours=12)
 
     # ------------------------------------------------------------------ city
     def canonical_city(self, city: str | None, address: str | None, venue: str | None = None) -> str | None:

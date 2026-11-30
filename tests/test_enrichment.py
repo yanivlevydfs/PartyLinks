@@ -143,6 +143,19 @@ def test_time_categories_in_local_timezone() -> None:
     )  # fmt: skip
 
 
+def test_a_kids_workshop_at_half_past_one_at_night_is_the_afternoon() -> None:
+    # Basalon's "סדנת דורודנגו לילדים" (30.11.2026): JSON-LD 2026-12-04T01:30:00+02:00 to 02:45, the text "בשעה 13:30".
+    kids = {"title": "סדנת דורודנגו לילדים", "description": "שעת צהרים ביום שישי היא השעה הכי מתאימה למפגש בין הורים וילדים",
+            "source_genres": ["kids"]}  # fmt: skip
+    event = ENRICHER.enrich(make(start_at=datetime(2026, 12, 3, 23, 30, tzinfo=UTC), end_at=datetime(2026, 12, 4, 0, 45, tzinfo=UTC), **kids))
+    assert event is not None and "kids" in event.genres
+    assert (event.start_at, event.end_at, event.time_slot) == (
+        datetime(2026, 12, 4, 11, 30, tzinfo=UTC), datetime(2026, 12, 4, 12, 45, tzinfo=UTC), "afternoon",
+    )  # fmt: skip
+    party = ENRICHER.enrich(make(start_at=datetime(2026, 12, 3, 23, 30, tzinfo=UTC), source_genres=["kids", "techno"]))
+    assert party is not None and party.start_at == datetime(2026, 12, 3, 23, 30, tzinfo=UTC)  # a party keeps 01:30
+
+
 def test_genres_from_text_and_declared_types() -> None:
     event = ENRICHER.enrich(make(event_types=["house"]))
     assert event is not None

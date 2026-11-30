@@ -481,6 +481,14 @@ class EnrichmentSettings(BaseModel):
     extra_genres: list[str] = Field(default_factory=list)
     lineup: LineupSettings = Field(default_factory=LineupSettings)
     time_slots: list[TimeSlot] = Field(default_factory=list)
+    # A daytime audience's event (kids, toddlers, seniors) "starting" in these small hours is a 12-hour clock's
+    # afternoon: Basalon's "סדנת דורודנגו לילדים" at 01:30-02:45 in its JSON-LD and calendar, "בשעה 13:30" in its
+    # text (30.11.2026). Never with a night genre (a party mis-tagged kids keeps its 02:00).
+    daytime_genres: list[str] = Field(default_factory=lambda: ["kids", "parents_babies", "seniors"])
+    daytime_never_genres: list[str] = Field(
+        default_factory=lambda: ["nightclubs", "new_year_eve", "techno", "melodic_techno", "trance", "psytrance", "house", "electronic"]
+    )
+    daytime_typo_hours: tuple[int, int] = (1, 6)  # from, until (exclusive), local
     weekend_days: list[str] = Field(default_factory=list)
     # Areas of the target city, in priority order; events outside it get area "outside".
     areas: list[AreaSettings] = Field(default_factory=list)
