@@ -675,8 +675,9 @@ run_priority:
   # low: the sites every route fails on (munievents' blocked municipalities) wait out their timeouts,
   # so one of them at a time; a level not listed has no cap of its own.
   max_running: {low: 1}
-  # One slot kept free for a high source (GO-OUT) while mid / low sources wait.
-  reserved_slots: {high: 1}
+  # No slot kept empty for high: with GO-OUT idle, the kept slot sat unused while 68 scans waited (01.12.2026).
+  # A waiting high source still takes the next free slot before any mid / low one.
+  reserved_slots: {}
   # A waiting scan moves up one level for each hour it waits, at most to mid: low never starves.
   aging_minutes: 60
   aging_top: mid
