@@ -364,7 +364,8 @@ class Enricher:
         # Free entry = a free ticket you can still get; a sold-out event offers none.
         all_gone = event.is_sold_out or (bool(event.tickets) and not any(t.is_active for t in event.tickets))
         event.has_free_entry = not all_gone and event.entry_type in (EntryType.FREE, EntryType.FREE_AND_PAID)
-        event.free_entry_until = _free_entry_until(event) if event.has_free_entry else None
+        zone = ZoneInfo(event.time_zone) if event.time_zone else self.tz
+        event.free_entry_until = _free_entry_until(event, zone) if event.has_free_entry else None
         event.free_sold_out = not event.has_free_entry and any(
             t.kind is TicketKind.FREE and not t.is_active for t in event.tickets
         )
@@ -906,15 +907,74 @@ def _free_from_text(event: ScrapedEvent) -> bool:
     return False
 
 
-def _free_entry_until(event: ScrapedEvent) -> datetime | None:
+def _free_entry_until(event: ScrapedEvent, tz: ZoneInfo) -> datetime | None:
     """When free entry stops: the latest sale end of the active free tiers ("free until 23:30").
 
-    None when any active free tier has no end (free all night) or none is known.
+    None when any active free tier has no end (free all night) or none is known. A sale end at or after the
+    event's end, or more than FREE_UNTIL_MAX_HOURS after its start, is the platform's "on sale until the end"
+    and no deadline: there the tier's own name says when free entry stops ("הרשמה חינם בהגעה עד 23:30" ending
+    with the night on Zygo; GO-OUT's FRIDAY GOAT 04.12 free "until" 25.12 14:00; 30.11.2026), else none is known.
     """
-    ends = [t.sale_end for t in event.tickets if t.kind is TicketKind.FREE and t.is_active]
+    ends = []
+    for tier in (t for t in event.tickets if t.kind is TicketKind.FREE and t.is_active):
+        end = tier.sale_end
+        if end is not None and not _deadline(end, event):
+            end = free_until_text(f"{tier.name or ''} {tier.description or ''}", event, tz)
+        ends.append(end)
     if not ends or any(end is None for end in ends):
         return None
     return max(e for e in ends if e is not None)
+
+
+FREE_UNTIL_MAX_HOURS = 10  # free entry ends by then after the start, or it lasts the night: no deadline
+_FREE_UNTIL_EARLY_HOURS = 3  # a free-entry hour this long before the listed start is still that night's
+_FREE_UNTIL = re.compile(
+    r"(?:חינם|חופשי(?:ת)?|ללא\s+(?:תשלום|עלות)|free(?:\s+entry)?)\D{0,25}?(?<!\w)(?:עד|until|till|before)\s+"
+    r"(?:ה?שעה\s+|ל?שעה\s+)?(\d{1,2})(?:[:.](\d{2}))?(?![\d:./])"
+    r"(?:\s*(?:([AaPp])\.?[Mm]\.?|(בלילה|בערב|בבוקר|לפנות\s+בוקר|אחה[\"״]צ|בצהריים)))?",
+    re.IGNORECASE,
+)
+_PM_WORDS = ("בלילה", "בערב", "אחה", "בצהריים")
+
+
+def _deadline(end: datetime, event: ScrapedEvent) -> bool:
+    """A free tier's sale end that is a real cut-off: before the event's end and soon after its start."""
+    if event.end_at is not None and end >= event.end_at:
+        return False
+    return not (
+        event.start_at is not None and event.time_known and end > event.start_at + timedelta(hours=FREE_UNTIL_MAX_HOURS)
+    )
+
+
+def free_until_text(text: str, event: ScrapedEvent, tz: ZoneInfo) -> datetime | None:
+    """The hour free entry stops at, from a text ("חינם עד 23:30", "free until 11:30 PM", "כניסה חופשית עד 12"),
+    on the event's own night. A bare 12-hour hour reads as the one in that night: "עד 11" for a 22:00 party is
+    23:00, "עד 12:30" for a 23:00 one is 00:30, "עד 1" 01:00 the next day; "בלילה" / "PM" say so outright."""
+    found = _FREE_UNTIL.search(text)
+    if not found or event.start_at is None:
+        return None
+    hour, minute = int(found[1]), int(found[2] or 0)
+    half, words = (found[3] or "").lower(), found[4] or ""
+    if hour > 24 or minute > 59 or (half or words) and hour > 12:
+        return None
+    if half or words:
+        pm = half == "p" or any(w in words for w in _PM_WORDS) and not (words == "בלילה" and hour < 6)
+        hours = [hour % 12 + (12 if pm else 0)]
+    else:
+        hours = [hour % 24] if hour > 12 else [hour % 12, hour % 12 + 12]
+    start = event.start_at.astimezone(tz) if event.time_known else event.start_at
+    if not event.time_known:  # a date alone: that day's hour, after midnight the next day's
+        h = hours[0] if len(hours) == 1 else hour % 24
+        day = start.date() + timedelta(days=1 if h < 6 else 0)
+        return datetime.combine(day, time(h, minute), tz)
+    low, high = start - timedelta(hours=_FREE_UNTIL_EARLY_HOURS), start + timedelta(hours=FREE_UNTIL_MAX_HOURS)
+    candidates = sorted(
+        at
+        for offset in (-1, 0, 1)
+        for h in hours
+        if low <= (at := datetime.combine(start.date() + timedelta(days=offset), time(h, minute), tz)) <= high
+    )
+    return candidates[0] if candidates else None
 
 
 @lru_cache(maxsize=512)

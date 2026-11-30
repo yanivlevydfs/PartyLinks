@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -198,6 +198,43 @@ def test_sold_out_free_tier_is_not_free_entry() -> None:
     event = ENRICHER.enrich(make(tickets=tiers))
     assert event is not None
     assert event.entry_type is EntryType.PAID and not event.has_free_entry and event.free_sold_out
+
+
+def _free_until(name: str, start: datetime, sale_end: datetime | None, end: datetime | None = None) -> datetime | None:
+    tiers = [TicketTier(name=name, price=Decimal(0), sale_end=sale_end), TicketTier(name="Entry", price=Decimal(80))]
+    event = ENRICHER.enrich(make(tickets=tiers, start_at=start, end_at=end))
+    assert event is not None and event.has_free_entry
+    return event.free_entry_until
+
+
+def test_free_entry_until_is_the_tiers_hour_not_the_sale_running_to_the_end() -> None:
+    # Zygo's PETTRA • FRIDAY TEL AVIV • 18.12 (30.11.2026): the free tier's sale ends with the night (05:30), its
+    # name says until 23:30. The card said "חינם עד 11:00" from its copy whose sale end was the end, 09:00Z.
+    night, end = datetime(2026, 12, 18, 21, 0, tzinfo=UTC), datetime(2026, 12, 19, 3, 30, tzinfo=UTC)
+    assert _free_until("הרשמה חינם בהגעה עד 23:30", night, end, end) == datetime(2026, 12, 18, 21, 30, tzinfo=UTC)
+    junk = datetime(2026, 12, 19, 4, 0, 11, tzinfo=UTC)  # the copy's own 06:00 start and 11:00 end
+    assert _free_until("הרשמה חינם בהגעה עד 23:30", junk, datetime(2026, 12, 19, 9, 0, 11, tzinfo=UTC),
+                       datetime(2026, 12, 19, 9, 0, 11, tzinfo=UTC)) is None  # fmt: skip
+    # GO-OUT's FRIDAY GOAT // 04.12 at 22:30, its free tier on sale until 25.12 14:00: no deadline at all.
+    goat = datetime(2026, 12, 4, 20, 30, tzinfo=UTC)
+    assert _free_until("FREE ENTRY", goat, datetime(2026, 12, 25, 12, 0, tzinfo=UTC)) is None
+    # A real cut-off stays: free registration closing half an hour before the doors.
+    assert _free_until("Free", goat, goat - timedelta(minutes=30)) == goat - timedelta(minutes=30)
+
+
+def test_free_until_text_reads_a_bare_hour_in_the_nights_half_of_the_clock() -> None:
+    ten_pm, eleven_pm = datetime(2026, 12, 3, 20, 0, tzinfo=UTC), datetime(2026, 12, 3, 21, 0, tzinfo=UTC)
+    far = datetime(2026, 12, 30, tzinfo=UTC)  # the sale end the platform gives: never the deadline
+    assert _free_until("חינם עד 11", ten_pm, far) == datetime(2026, 12, 3, 21, 0, tzinfo=UTC)  # 23:00
+    assert _free_until("free until 11:30", ten_pm, far) == datetime(2026, 12, 3, 21, 30, tzinfo=UTC)  # 23:30
+    assert _free_until("Free entry until 12:30", eleven_pm, far) == datetime(2026, 12, 3, 22, 30, tzinfo=UTC)  # 00:30
+    assert _free_until("כניסה חופשית עד 1 בלילה", eleven_pm, far) == datetime(2026, 12, 3, 23, 0, tzinfo=UTC)  # 01:00
+    assert _free_until("Free until 11:30 PM", ten_pm, far) == datetime(2026, 12, 3, 21, 30, tzinfo=UTC)
+    assert _free_until("כניסה חופשית עד השעה 00:00", eleven_pm, far) == datetime(2026, 12, 3, 22, 0, tzinfo=UTC)
+    morning = datetime(2026, 12, 4, 8, 0, tzinfo=UTC)  # 10:00: "עד 12" is noon
+    assert _free_until("חינם עד 12", morning, far) == datetime(2026, 12, 4, 10, 0, tzinfo=UTC)
+    assert _free_until("חינם לילדים עד גיל 12", ten_pm, far) is None  # an age, not an hour
+    assert _free_until("חינם עד 100 הנרשמים", ten_pm, far) is None
 
 
 def test_sold_out_event_is_not_free_entry() -> None:
