@@ -168,11 +168,16 @@ class ApiSettings(BaseModel):
     # other bots get a quick 503 when busy. Applebot (Siri / Spotlight) and OAI-SearchBot (ChatGPT search) were
     # 233 of the 503s in an hour (30.11.2026).
     search_agents: list[str] = Field(
-        default_factory=lambda: ["googlebot", "google-inspectiontool", "bingbot", "applebot", "oai-searchbot"]
-    )
+        default_factory=lambda: [
+            "googlebot", "google-inspectiontool", "bingbot", "applebot",
+            "oai-searchbot", "claude-searchbot", "perplexitybot",  # the AI assistants' search indexes
+        ]
+    )  # fmt: skip
+    # Gemini has no agent of its own: it reads Google's index (Googlebot). Training crawlers (GPTBot, ClaudeBot,
+    # Google-Extended is only a robots.txt name) stay bots.
     # A person's own request through an assistant ("ChatGPT-User": someone asked about this page now): built on
     # the visitors' slots like a link preview, never a bot's quick 503.
-    visitor_agents: list[str] = Field(default_factory=lambda: ["chatgpt-user"])
+    visitor_agents: list[str] = Field(default_factory=lambda: ["chatgpt-user", "claude-user", "perplexity-user"])
     refresh_build_slots: int = Field(2, ge=1, le=32)
     # Cloud networks that crawl with a browser's user agent: their cold pages build on the crawlers' slot.
     # Alibaba Cloud: thousands of /event and /e pages a day as "Chrome" from 47.79.x / 47.82.x (28.11.2026).

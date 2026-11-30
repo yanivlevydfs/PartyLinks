@@ -194,4 +194,8 @@ def test_search_engine_agents() -> None:
     assert not search.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.4; +https://openai.com/gptbot)")
     # A person asking ChatGPT about the page right now: a visitor, not a bot.
     assert person.search("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0")
+    assert person.search("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0)")
+    assert search.search("Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)")
+    assert search.search("Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)")
+    assert not search.search("Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)")  # training
     assert _agents(()) is None
