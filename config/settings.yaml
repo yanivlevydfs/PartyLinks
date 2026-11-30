@@ -682,6 +682,7 @@ run_priority:
   aging_top: mid
   warn_wait_minutes: 120   # a scan waiting this long is logged as a warning
   check_seconds: 60        # waiting scans looked at this often between starts (aging, long-wait logs)
+  name_running_levels: [high]   # the log names the running high sources ("running {high: goout; mid: 7}")
   # A person waiting for these: before every level.
   first_triggers: [admin, api, cli, manual]
 

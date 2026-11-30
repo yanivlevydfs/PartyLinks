@@ -164,6 +164,25 @@ def test_a_long_wait_moves_a_run_up_and_a_first_trigger_jumps_the_queue(caplog: 
         q.shutdown()
 
 
+def test_the_start_log_names_the_running_high_sources_and_counts_the_rest(caplog: pytest.LogCaptureFixture) -> None:
+    levels = {"goout": H, "mid1": M, "mid2": M}
+    q, gate = _queue(3, levels, name_running_levels=[H]), _Gate()
+    caplog.set_level("INFO", logger="partylinks.run_priority")
+    try:
+        for name in ("goout", "mid1", "mid2"):
+            _submit(q, gate, name)
+            gate.wait_started(len(gate.started) + 1)
+        assert (
+            "starting mid2 (level mid, trigger schedule) after 0 s in the queue; running {high: goout; mid: 2}"
+            in caplog.text
+        )
+        assert q.snapshot()["running_sources"] == {"high": ["goout"], "mid": ["mid1", "mid2"], "low": []}
+    finally:
+        for name in levels:
+            gate.finish(name)
+        q.shutdown()
+
+
 def test_priority_off_is_first_come_first_served() -> None:
     levels = {"busy": M, "low1": L, "high1": H}
     q, gate = _queue(1, levels, enabled=False, max_running={L: 1}), _Gate()

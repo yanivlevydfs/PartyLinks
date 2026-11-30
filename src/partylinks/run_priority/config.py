@@ -28,5 +28,7 @@ class RunPrioritySettings(BaseModel):
     warn_wait_minutes: float = Field(0, ge=0)
     # How often waiting runs are looked at between starts (aging and long-wait logs); 0: only when a slot frees.
     check_seconds: float = Field(0, ge=0)
+    # The log names the running sources of these levels ("high: goout"); the other levels show a count.
+    name_running_levels: list[Priority] = Field(default_factory=list)
     # Runs started by these triggers go before every level (a person waiting for them).
     first_triggers: list[str] = Field(default_factory=list)

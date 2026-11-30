@@ -11,7 +11,6 @@ import itertools
 import logging
 import threading
 import time
-from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import dataclass, field
@@ -55,7 +54,7 @@ class PriorityRunQueue:
         self._prefix = thread_prefix
         self._cond = threading.Condition()
         self._waiting: list[_Waiting] = []
-        self._running: Counter[Priority] = Counter()
+        self._running: dict[Priority, list[str]] = {lv: [] for lv in LEVELS}  # sources running now, by level
         self._seq = itertools.count()
         self._threads: list[threading.Thread] = []
         self._stopping = False
@@ -106,11 +105,25 @@ class PriorityRunQueue:
                 }
                 for w in order
             ]
-            return {"slots": self.slots, "running": {str(lv): self._running[lv] for lv in LEVELS}, "waiting": waiting}
+            running = {str(lv): len(self._running[lv]) for lv in LEVELS}
+            sources = {str(lv): list(self._running[lv]) for lv in LEVELS}
+            return {"slots": self.slots, "running": running, "running_sources": sources, "waiting": waiting}
 
     # ------------------------------------------------------------------ choosing the next run
     def _busy(self) -> int:
-        return sum(self._running.values())
+        return sum(len(names) for names in self._running.values())
+
+    def _count(self, level: Priority) -> int:
+        return len(self._running[level])
+
+    def _running_text(self, policy: RunPrioritySettings) -> str:
+        """What runs now, for the log: the sources of the levels in `name_running_levels`, a count for the rest."""
+        parts = [
+            f"{lv}: {', '.join(names)}" if lv in policy.name_running_levels else f"{lv}: {len(names)}"
+            for lv, names in self._running.items()
+            if names
+        ]
+        return "{" + "; ".join(parts) + "}"
 
     def _effective(self, item: _Waiting, policy: RunPrioritySettings, now: float) -> Priority:
         if not policy.enabled or policy.aging_minutes <= 0:
@@ -129,10 +142,10 @@ class PriorityRunQueue:
         if not policy.enabled:
             return None
         cap = policy.max_running.get(item.level)
-        if cap is not None and self._running[item.level] >= cap:
+        if cap is not None and self._count(item.level) >= cap:
             return f"level {item.level} cap {cap} reached"
         kept = sum(
-            max(0, n - self._running[lv]) for lv, n in policy.reserved_slots.items() if rank(lv) < rank(item.level)
+            max(0, n - self._count(lv)) for lv, n in policy.reserved_slots.items() if rank(lv) < rank(item.level)
         )
         if free <= kept:
             return f"{kept} free slots kept for higher levels"
@@ -173,7 +186,7 @@ class PriorityRunQueue:
             item.warned = True
             log.warning(
                 "%s (level %s) has waited %.0f min for a slot: %d of %d busy %s",
-                item.source, item.level, waited / 60, self._busy(), self.slots, dict(self._running),
+                item.source, item.level, waited / 60, self._busy(), self.slots, self._running_text(policy),
             )  # fmt: skip
 
     # ------------------------------------------------------------------ worker threads
@@ -199,11 +212,11 @@ class PriorityRunQueue:
                 item = self._pick()
                 if item is not None:
                     self._waiting.remove(item)
-                    self._running[item.level] += 1
+                    self._running[item.level].append(item.source)
                     log.info(
                         "starting %s (level %s, trigger %s) after %.0f s in the queue; running %s, %d waiting",
                         item.source, item.level, item.trigger, self._clock() - item.queued_at,
-                        {str(lv): n for lv, n in self._running.items() if n}, len(self._waiting),
+                        self._running_text(self._policy()), len(self._waiting),
                     )  # fmt: skip
                     return item
                 # Woken by a submit or a finished run, and every check_seconds for the aging / long-wait logs.
@@ -223,7 +236,7 @@ class PriorityRunQueue:
                 item.future.set_result(result)
         finally:
             with self._cond:
-                self._running[item.level] -= 1
+                self._running[item.level].remove(item.source)
                 self._cond.notify_all()
 
     # ------------------------------------------------------------------ config check
