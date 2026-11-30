@@ -12,6 +12,9 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
+import { RowNote, RowSearch } from "../row_filter/RowFilter";
+import { useRowFilterText } from "../row_filter/i18n";
+import { useRowFilter } from "../row_filter/rows";
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -158,6 +161,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   const quiz = !landing && !f.q && !quizDone;
   // Everything on the site: the quiz's own unfiltered query, so the cache answers it, no extra request.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: f.sort })).data?.pages[0]?.total;
+  const rowText = useRowFilterText().r;
   const again = () => {
     set({ ...DEFAULT_FILTERS, sort: f.sort });
     useStore.getState().setQuizDone(false);
@@ -168,11 +172,17 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
       <Hero title={quiz ? t.quiz.title : heading} className={quiz ? "hero-quiz" : undefined}>
         {quiz && !!all && <p className="hero-pitch"><b>{all.toLocaleString(t.locale)}</b> {t.quiz.pitch}</p>}
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
-        <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
-          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
-          <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
-          {suggest && <Suggestions q={q} />}
+        {/* With the quiz, the home rows under it (~100) get a search of their own beside the site's (row_filter). */}
+        <div className={quiz ? "search-pair" : undefined}>
+          <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
+            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
+            <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder={quiz ? rowText.site : t.search} aria-label={quiz ? rowText.site : t.search} />
+            {suggest && <Suggestions q={q} />}
+          </div>
+          {quiz && <RowSearch />}
         </div>
+        {quiz && <RowNote />}
       </Hero>
       <main className="wrap">
         {/* "For you" always sits under the quiz or the filters, never above them. */}
@@ -180,7 +190,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
           <>
             <Quiz />
             <ForYouRow />
-            <Trending />
+            <Trending filter />
           </>
         ) : (
           <>
@@ -203,10 +213,12 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 
 /** "Trending" (sold on the most ticket sites in two weeks), then a row per audience for the month ahead:
  *  all from one cached request (/events/rails), drawn from the visitor's last copy until it arrives. */
-export function Trending({ rows }: { rows?: number } = {}) {
+export function Trending({ rows, filter }: { rows?: number; filter?: boolean } = {}) {
   const { t, lang } = useT();
   const q = useRails();
-  const rails = Object.entries(q.data?.rails ?? {}).slice(0, rows);
+  // `filter`: only the rows the row search in the hero leaves (row_filter); each row draws and scrolls as ever.
+  const keys = useRowFilter().keys;
+  const rails = Object.entries(q.data?.rails ?? {}).slice(0, rows).filter(([key]) => !filter || !keys || keys.has(key));
   if (q.isPending) return <Rail title={t.trending} sub={t.trendingSub} pool={undefined} />;
   const holiday = q.data?.holiday;
   const art = q.data?.art ?? {}; // a row's banner, from the server (home_rails.rows[].art, holiday_pages.art)

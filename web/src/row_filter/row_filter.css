@@ -1,0 +1,40 @@
+/* ---------- The home page's row filter (RowFilter.tsx): one slim strip in the hero beside the site's search ---------- */
+/* The two searches on one line: the whole site (pink) and this page's rows (cyan), 60/40; stacked on a phone. */
+.search-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; max-width: 1000px; margin-top: 22px; }
+.search-pair > * { min-width: 0; }
+.search-pair .search-box { width: 100%; }
+.search-pair .search { margin-top: 0; width: 100%; }
+
+.rowsearch { position: relative; }
+.rowsearch .search { padding-inline: 48px 96px; border-color: rgb(25 227 255 / .28); text-overflow: ellipsis; }
+.rowsearch .search:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgb(25 227 255 / .14), 0 0 36px rgb(25 227 255 / .22); }
+.rowsearch .search::-webkit-search-cancel-button { display: none; }
+.rowsearch-icon { position: absolute; inset-inline-start: 18px; top: 50%; translate: 0 -50%; display: flex; color: var(--cyan); pointer-events: none; }
+.rowsearch-icon svg { width: 20px; height: 20px; }
+/* The rows left: a small badge at the box's end. */
+.rowsearch-n {
+  position: absolute; inset-inline-end: 12px; top: 50%; translate: 0 -50%; pointer-events: none; white-space: nowrap;
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  background: rgb(25 227 255 / .12); color: var(--cyan);
+}
+.rowsearch-n.on { background: rgb(255 46 147 / .2); color: #fff; }
+/* Clear: in the icon's place while there is text. */
+.rowsearch-x {
+  position: absolute; inset-inline-start: 6px; top: 50%; translate: 0 -50%; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; font-size: 13px;
+  color: var(--muted); background: rgb(255 255 255 / .06);
+}
+.rowsearch:has(.rowsearch-x) .rowsearch-icon { visibility: hidden; }
+.rowsearch-x:hover { background: rgb(25 227 255 / .18); color: var(--text); }
+.rowsearch-x:focus-visible, .rownote button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.rownote { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
+.rownote button {
+  margin-inline-start: 8px; padding: 0; background: none; border: 0; color: var(--cyan); font: inherit; font-weight: 700;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .search-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .rowsearch .search { padding-inline: 44px 92px; }
+}
