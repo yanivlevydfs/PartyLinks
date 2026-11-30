@@ -35,7 +35,10 @@ def _actions(reply: object) -> list[str]:
 def test_top_of_the_week_pages_with_more_and_counts_usage(tmp_path: Path) -> None:
     talk, db, settings, _ = _talk(tmp_path, rail_days=0)
     home = menu.home(settings, "en")
-    assert "hl:t:0" in _actions(home) and not any(a.startswith("hl:h:") for a in _actions(home))
+    # rail_days 0: only a holiday already under way has a button (Christmas season from 1.12, 1.12.2026)
+    today = understand.today_in(settings)
+    begun = {f"hl:h:{h.key}:0" for h in upcoming(settings, today) if h.start <= today}
+    assert "hl:t:0" in _actions(home) and {a for a in _actions(home) if a.startswith("hl:h:")} == begun
     first = _run(talk.press(CHAT, "hl:t:0", "en"))
     assert first.text.startswith("🔥") and len(first.cards) == 2 and "hl:t:2" in _actions(first)
     rest = _run(talk.press(CHAT, "hl:t:2", "en"))
