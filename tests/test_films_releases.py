@@ -75,3 +75,14 @@ def test_kids_by_any_chain() -> None:
     ])  # fmt: skip
     assert out["יער פרא"].kids and out["מרגלים מהאגדות"].kids
     assert not out["פגוש את הכלה"].kids and not out["ריי גאן"].kids
+
+
+def test_a_live_show_in_a_hall_is_no_film() -> None:
+    """Cinema City's live shows (רעותי, היי סקול דרמה) were dated and could name a card (30.11.2026): undated and
+    never a card, whatever date an earlier run stored or Seret gives the same title."""
+    seret = [Film(9, "רעותי הילדה הישראלית", None, date(2026, 11, 30), ["ילדים"])]
+    show = listing("רעותי הילדה הישראלית – תעלומה בשכונה", "cinemacity", date(2026, 11, 30), live=True)
+    out = by_key([show], seret, before={show.key: (date(2026, 11, 30), "cinemacity")})
+    assert (out[show.key].released, out[show.key].dated_by, out[show.key].shown) == (None, None, False)
+    film = listing("נמר של נייר", "cinemacity", date(2026, 11, 26))
+    assert by_key([film])[film.key].shown  # a film beside it is untouched

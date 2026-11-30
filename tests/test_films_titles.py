@@ -72,3 +72,9 @@ def test_plain_name() -> None:
     assert plain_name("לאן") and plain_name("סודות פארק הדינוזאורים-מדובב") and plain_name("שרק - חגיגות 25 שנה!")
     assert not plain_name("לאן لوين") and not plain_name('לראות את הכל  (ה"ק)')
     assert not plain_name("פגוש את הכלה-מדובב לרוסית") and not plain_name("СКРУДЖ - Ebenezer")
+
+
+def test_a_preview_screening_is_the_film() -> None:
+    """Movieland's "לראות את הכל טרום בכורה" showed its tag on the card (30.11.2026)."""
+    assert key("לראות את הכל טרום בכורה") == key("לראות את הכל") == key("לראות את הכל - הקרנת בכורה")
+    assert not plain_name("לראות את הכל טרום בכורה") and plain_name("לראות את הכל")

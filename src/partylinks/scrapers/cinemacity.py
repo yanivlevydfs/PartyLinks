@@ -142,6 +142,9 @@ def parse_movie_day(
     categories = [c.strip() for c in (clean_str(first.get("featureCategoryName")) or "").split(",")]
     live = [c.lower() for c in categories if c in s.show_categories]
     extra = {
+        # A live show in a hall (a category of show_categories, or none at all: רעותי, מותק Forever, 30.11.2026):
+        # partylinks.films never takes it for a film, even with a date an earlier run stored.
+        "live_show": bool(live) or not any(categories),
         "showtimes": [t.isoformat() for t in times],
         "movie_id": movie,
         "branch_id": branch,

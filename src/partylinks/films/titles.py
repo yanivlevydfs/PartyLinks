@@ -27,8 +27,9 @@ DUB = re.compile(r"מדובב(?:ת|ים)?(?:\s*ל(?P<lang>[א-ת]+))?")
 _REGULAR = re.compile(r"\(?\s*(?<!\w)ה\"ק(?!\w)\s*\)?")  # the cinematheque's regular screening, "(ה"ק)"
 _TAGS = re.compile(
     r"(?<!\w)(?:אנגלית|עברית|בעברית|באנגלית|תלת[\s-]?מימד|2d|3d|4dx|imax|vip|atmos|screenx"
-    r"|הקרנה רגישה|הקרנות רגישות|גרסה מקורית)(?!\w)"
+    r"|הקרנה רגישה|הקרנות רגישות|גרסה מקורית|טרום[\s-]?בכורה|הקרנת בכורה)(?!\w)"
 )
+_PREVIEW = re.compile(r"(?<!\w)(?:טרום[\s-]?בכורה|הקרנת בכורה)(?!\w)")
 _PUNCT = re.compile(r"[^\w\s]|_")
 _SPACE = re.compile(r"\s+")
 _DIGITS = re.compile(r"^\d+$")
@@ -71,7 +72,13 @@ def plain_name(title: str) -> bool:
     """A Hebrew title that names the film alone: no foreign dub, second title in Arabic / Cyrillic or the
     cinematheque's "(ה"ק)" ("לאן" rather than HOT's "לאן لوين")."""
     text = _clean(title)
-    return is_hebrew(title) and not foreign_dub(title) and not _OTHER_SCRIPT.search(text) and not _REGULAR.search(text)
+    return (
+        is_hebrew(title)
+        and not foreign_dub(title)
+        and not _OTHER_SCRIPT.search(text)
+        and not _REGULAR.search(text)
+        and not _PREVIEW.search(text)  # Movieland's "לראות את הכל טרום בכורה" (30.11.2026)
+    )
 
 
 def _contains(small: str, big: str) -> bool:

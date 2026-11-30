@@ -64,6 +64,7 @@ class Listing:
     english: set[str] = field(default_factory=set)
     languages: set[str] = field(default_factory=set)
     max_age: int | None = None
+    live: bool = False  # a live show in a cinema hall (Cinema City's extra.live_show), not a film
 
 
 def _strings(value: object) -> list[str]:
@@ -86,16 +87,18 @@ def listings(session: Session, cinema_genres: Sequence[str], since: datetime) ->
             extra["original_title"].as_string(),
             extra["english_title"].as_string(),
             extra["languages"],
+            extra["live_show"].as_boolean(),
         )
         .where(or_(*(EventRow.genres.contains([g]) for g in cinema_genres)), EventRow.start_at >= since)
         .distinct()
     ).all()
     found: dict[str, Listing] = {}
-    for key, title, source, min_age, released, genres, original, english, languages in rows:
+    for key, title, source, min_age, released, genres, original, english, languages, live in rows:
         if not key:
             continue
         item = found.setdefault(key, Listing(key=key, title=title))
         item.sources.add(source)
+        item.live = item.live or bool(live)
         if (day := release_day(released)) and (d := date.fromisoformat(day)):
             item.released[source] = min(d, item.released.get(source, d))
         item.genres.update(_strings(genres))

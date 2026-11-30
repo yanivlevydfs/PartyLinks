@@ -46,7 +46,10 @@ def resolve(
         seret_of[film_of[("s", f.mid)]].append(f)
     out: list[Resolved] = []
     for film, listed in members.items():
-        released, dated_by = _released(listed, seret_of.get(film, []), before)
+        # A live show in a hall (Cinema City's live_show) is no film: undated and never a card, whatever date an
+        # earlier run or Seret gave its title (רעותי, היי סקול דרמה were dated on 30.11.2026).
+        live = any(x.live for x in listed)
+        released, dated_by = (None, None) if live else _released(listed, seret_of.get(film, []), before)
         signs = [kids_of.signals(x.title, sorted(x.genres), sorted(x.languages)) for x in listed]
         signs += [kids_of.signals("", f.genres) for f in seret_of.get(film, [])]
         ages = [x.max_age for x in listed if x.max_age is not None]
@@ -56,7 +59,7 @@ def resolve(
         plain = [x for x in names if titles.plain_name(x.title)] or [
             x for x in names if not titles.foreign_dub(x.title)
         ]
-        shown = {x.key for x in (plain or names)}
+        shown = set() if live else {x.key for x in (plain or names)}
         out += [
             Resolved(x.key, film, released, dated_by, is_kids, x.key in shown, x.title, sorted(x.sources))
             for x in listed
