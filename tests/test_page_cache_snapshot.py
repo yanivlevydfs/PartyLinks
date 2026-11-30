@@ -178,9 +178,20 @@ def test_other_bots_get_a_busy_slot_at_once_search_engines_wait_on_their_own() -
 
 
 def test_search_engine_agents() -> None:
-    from partylinks.api import _SEARCH_AGENT
+    from partylinks.api import _agents
+    from partylinks.config import ApiSettings
 
-    assert _SEARCH_AGENT.search("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
-    assert _SEARCH_AGENT.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; bingbot/2.0)")
-    assert not _SEARCH_AGENT.search("Mozilla/5.0 (compatible; YandexBot/3.0)")
-    assert not _SEARCH_AGENT.search("Mozilla/5.0 (compatible; Amazonbot/0.1)")
+    api = ApiSettings()
+    search, person = _agents(tuple(api.search_agents)), _agents(tuple(api.visitor_agents))
+    assert search and person
+    assert search.search("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+    assert search.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; bingbot/2.0)")
+    # Applebot and ChatGPT's search engine bring visitors (233 quick 503s in an hour, 30.11.2026).
+    assert search.search("Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)")
+    assert search.search("Mozilla/5.0 (Macintosh) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4")
+    assert not search.search("Mozilla/5.0 (compatible; YandexBot/3.0)")
+    assert not search.search("Mozilla/5.0 (compatible; Amazonbot/0.1)")
+    assert not search.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.4; +https://openai.com/gptbot)")
+    # A person asking ChatGPT about the page right now: a visitor, not a bot.
+    assert person.search("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0")
+    assert _agents(()) is None

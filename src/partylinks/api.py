@@ -949,8 +949,11 @@ class CachedPages:
             agent = dict(scope.get("headers") or []).get(b"user-agent", b"").decode("latin-1")
             client = scope.get("client") or ("", 0)
             networks = scope["app"].state.settings.api.crawler_networks
-            CRAWLING.set(is_crawler(agent) or from_crawler_network(client[0], tuple(networks)))
-            SEARCH_ENGINE.set(bool(_SEARCH_AGENT.search(agent)))
+            api_cfg = scope["app"].state.settings.api
+            search, visitor = _agents(tuple(api_cfg.search_agents)), _agents(tuple(api_cfg.visitor_agents))
+            person = bool(visitor and visitor.search(agent))
+            CRAWLING.set(not person and (is_crawler(agent) or from_crawler_network(client[0], tuple(networks))))
+            SEARCH_ENGINE.set(bool(search and search.search(agent)))
         await self.app(scope, receive, _body_length(send) if scope["type"] == "http" else send)
 
 
@@ -958,7 +961,14 @@ class CachedPages:
 CRAWLING: ContextVar[bool] = ContextVar("crawling", default=False)
 # Google and Bing bring the visitors: their crawlers build on a slot of their own (BuildGate.crawler).
 SEARCH_ENGINE: ContextVar[bool] = ContextVar("search_engine", default=False)
-_SEARCH_AGENT = re.compile(r"googlebot|google-inspectiontool|bingbot", re.IGNORECASE)
+
+
+@functools.lru_cache(maxsize=8)
+def _agents(words: tuple[str, ...]) -> re.Pattern[str] | None:
+    """One pattern for a settings list of user-agent words (api.search_agents / api.visitor_agents)."""
+    return re.compile("|".join(re.escape(w) for w in words if w), re.IGNORECASE) if any(words) else None
+
+
 # "indexer": Meta's meta-webindexer, thousands of /abroad pages a day as a visitor (28.11.2026).
 _CRAWLER_AGENT = re.compile(r"bot|crawl|spider|slurp|externalagent|indexer|lightpanda|headless", re.IGNORECASE)
 # Link previews fetch a page because a person just shared it: they stay on the visitors' slots.

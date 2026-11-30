@@ -164,6 +164,15 @@ class ApiSettings(BaseModel):
     build_slots: int = Field(4, ge=1, le=32)
     crawler_build_slots: int = Field(1, ge=1, le=32)
     search_build_slots: int = Field(1, ge=1, le=32)  # Googlebot's and Bingbot's, apart from the other bots'
+    # User-agent words of the crawlers that bring visitors: they build on the search slot and wait for it, the
+    # other bots get a quick 503 when busy. Applebot (Siri / Spotlight) and OAI-SearchBot (ChatGPT search) were
+    # 233 of the 503s in an hour (30.11.2026).
+    search_agents: list[str] = Field(
+        default_factory=lambda: ["googlebot", "google-inspectiontool", "bingbot", "applebot", "oai-searchbot"]
+    )
+    # A person's own request through an assistant ("ChatGPT-User": someone asked about this page now): built on
+    # the visitors' slots like a link preview, never a bot's quick 503.
+    visitor_agents: list[str] = Field(default_factory=lambda: ["chatgpt-user"])
     refresh_build_slots: int = Field(2, ge=1, le=32)
     # Cloud networks that crawl with a browser's user agent: their cold pages build on the crawlers' slot.
     # Alibaba Cloud: thousands of /event and /e pages a day as "Chrome" from 47.79.x / 47.82.x (28.11.2026).
