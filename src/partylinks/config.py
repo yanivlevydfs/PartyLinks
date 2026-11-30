@@ -481,14 +481,17 @@ class EnrichmentSettings(BaseModel):
     extra_genres: list[str] = Field(default_factory=list)
     lineup: LineupSettings = Field(default_factory=LineupSettings)
     time_slots: list[TimeSlot] = Field(default_factory=list)
-    # A daytime audience's event (kids, toddlers, seniors) "starting" in these small hours is a 12-hour clock's
-    # afternoon: Basalon's "סדנת דורודנגו לילדים" at 01:30-02:45 in its JSON-LD and calendar, "בשעה 13:30" in its
-    # text (30.11.2026). Never with a night genre (a party mis-tagged kids keeps its 02:00).
-    daytime_genres: list[str] = Field(default_factory=lambda: ["kids", "parents_babies", "seniors"])
-    daytime_never_genres: list[str] = Field(
-        default_factory=lambda: ["nightclubs", "new_year_eve", "techno", "melodic_techno", "trance", "psytrance", "house", "electronic"]
-    )
-    daytime_typo_hours: tuple[int, int] = (1, 6)  # from, until (exclusive), local
+    # A daytime audience's event (these genres) "starting" within daytime_typo_hours (local, from-until) is a
+    # 12-hour clock's afternoon and moves 12 h on, never with one of daytime_never_genres (a party mis-tagged kids
+    # keeps its 02:00). Empty = off; config/settings.yaml sets them.
+    daytime_genres: list[str] = Field(default_factory=list)
+    daytime_never_genres: list[str] = Field(default_factory=list)
+    daytime_typo_hours: tuple[int, int] = (1, 6)
+    # A free tier's sale end more than free_until_max_hours after the start (or at / after the end) is no free-entry
+    # deadline; an hour its text names ("עד 23:30") counts from free_until_early_hours before the start to
+    # free_until_max_hours after it.
+    free_until_max_hours: int = Field(10, ge=1)
+    free_until_early_hours: int = Field(3, ge=0)
     weekend_days: list[str] = Field(default_factory=list)
     # Areas of the target city, in priority order; events outside it get area "outside".
     areas: list[AreaSettings] = Field(default_factory=list)

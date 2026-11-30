@@ -1547,6 +1547,13 @@ enrichment:
     - {name: afternoon, start_hour: 12, end_hour: 18}
     - {name: evening, start_hour: 18, end_hour: 22}
     - {name: night, start_hour: 22, end_hour: 6}
+  # A daytime audience's event "starting" at daytime_typo_hours (local, from-until) is a 12-hour clock's afternoon
+  # and moves 12 h on: Basalon's "סדנת דורודנגו לילדים" at 01:30-02:45 in its JSON-LD and calendar, "בשעה 13:30" in
+  # its text (30.11.2026). Never with a party genre (a techno night mis-tagged kids keeps its 02:00). Not
+  # dedup.kinds.music: kids' shows carry live_show / classical_opera / jazz; not dedup.club_genres: only nightclubs.
+  daytime_genres: [kids, parents_babies, seniors]
+  daytime_never_genres: [nightclubs, new_year_eve, techno, melodic_techno, trance, psytrance, house, electronic]
+  daytime_typo_hours: [1, 6]
   weekend_days: [thursday, friday, saturday]
   # Areas of Tel Aviv for the "area" filter. First keyword hit (address / venue name) wins;
   # otherwise the nearest center within radius_m (meters). Events outside the target city

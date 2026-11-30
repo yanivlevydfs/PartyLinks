@@ -255,6 +255,7 @@ class Enricher:
         self._free = _keyword_pattern(settings.free_entry_keywords)
         self._pay_at_door = _keyword_pattern(settings.pay_at_door_keywords)
         self._coupon = _keyword_pattern(settings.coupon_keywords)
+        self._free_until = free_until_pattern(settings.free_entry_keywords)
         self._city = _place_pattern(settings.target_city.aliases)
         self._cities = [(c.he, p) for c in settings.cities if (p := _place_pattern([c.he, c.en, *c.aliases]))]
         extra = [CitySettings(key=slugify(he) or he, he=he, en=he, aliases=a) for he, a in settings.city_aliases.items()]
@@ -366,7 +367,7 @@ class Enricher:
         all_gone = event.is_sold_out or (bool(event.tickets) and not any(t.is_active for t in event.tickets))
         event.has_free_entry = not all_gone and event.entry_type in (EntryType.FREE, EntryType.FREE_AND_PAID)
         zone = ZoneInfo(event.time_zone) if event.time_zone else self.tz
-        event.free_entry_until = _free_entry_until(event, zone) if event.has_free_entry else None
+        event.free_entry_until = self._free_entry_until(event, zone) if event.has_free_entry else None
         event.free_sold_out = not event.has_free_entry and any(
             t.kind is TicketKind.FREE and not t.is_active for t in event.tickets
         )
@@ -743,6 +744,9 @@ class Enricher:
         event.time_slot = next((s.name for s in slots if s.contains(local.hour)), None)
         event.is_weekend = event.day_of_week in self._weekend
 
+    def _free_entry_until(self, event: ScrapedEvent, zone: ZoneInfo) -> datetime | None:
+        return free_entry_until(event, zone, self.settings, self._free_until)
+
     def _afternoon_typo(self, event: ScrapedEvent) -> None:
         """Kids' / seniors' event at 01:00-05:59: the organizer typed the afternoon on a 12-hour clock
         (settings.daytime_genres): 01:30 is 13:30, and its end moves with it."""
@@ -923,50 +927,60 @@ def _free_from_text(event: ScrapedEvent) -> bool:
     return False
 
 
-def _free_entry_until(event: ScrapedEvent, tz: ZoneInfo) -> datetime | None:
+def free_entry_until(
+    event: ScrapedEvent, tz: ZoneInfo, settings: EnrichmentSettings, pattern: re.Pattern[str] | None
+) -> datetime | None:
     """When free entry stops: the latest sale end of the active free tiers ("free until 23:30").
 
     None when any active free tier has no end (free all night) or none is known. A sale end at or after the
-    event's end, or more than FREE_UNTIL_MAX_HOURS after its start, is the platform's "on sale until the end"
+    event's end, or more than settings.free_until_max_hours after its start, is the platform's "on sale until the end"
     and no deadline: there the tier's own name says when free entry stops ("הרשמה חינם בהגעה עד 23:30" ending
     with the night on Zygo; GO-OUT's FRIDAY GOAT 04.12 free "until" 25.12 14:00; 30.11.2026), else none is known.
     """
     ends = []
     for tier in (t for t in event.tickets if t.kind is TicketKind.FREE and t.is_active):
         end = tier.sale_end
-        if end is not None and not _deadline(end, event):
-            end = free_until_text(f"{tier.name or ''} {tier.description or ''}", event, tz)
+        if end is not None and not _deadline(end, event, settings.free_until_max_hours):
+            text = f"{tier.name or ''} {tier.description or ''}"
+            end = free_until_text(text, event, tz, settings, pattern) if pattern else None
         ends.append(end)
     if not ends or any(end is None for end in ends):
         return None
     return max(e for e in ends if e is not None)
 
 
-FREE_UNTIL_MAX_HOURS = 10  # free entry ends by then after the start, or it lasts the night: no deadline
-_FREE_UNTIL_EARLY_HOURS = 3  # a free-entry hour this long before the listed start is still that night's
-_FREE_UNTIL = re.compile(
-    r"(?:חינם|חופשי(?:ת)?|ללא\s+(?:תשלום|עלות)|free(?:\s+entry)?)\D{0,25}?(?<!\w)(?:עד|until|till|before)\s+"
-    r"(?:ה?שעה\s+|ל?שעה\s+)?(\d{1,2})(?:[:.](\d{2}))?(?![\d:./])"
-    r"(?:\s*(?:([AaPp])\.?[Mm]\.?|(בלילה|בערב|בבוקר|לפנות\s+בוקר|אחה[\"״]צ|בצהריים)))?",
-    re.IGNORECASE,
+# "עד" / "until" and an hour after a free-entry word (settings.free_entry_keywords): "הרשמה חינם בהגעה עד 23:30",
+# "רשימה עד 00:30", "free until 11:30 PM". The clock's words (until, AM / PM, the Hebrew parts of the day) are the
+# language's, like parsing.read_clock's AM / PM: kept here, not in the settings.
+_UNTIL_CLOCK = (
+    r"\D{0,25}?(?<!\w)(?:עד|until|till|before)\s+(?:ה?שעה\s+|ל?שעה\s+)?(\d{1,2})(?:[:.](\d{2}))?(?![\d:./])"
+    r"(?:\s*(?:([AaPp])\.?[Mm]\.?|(בלילה|בערב|בבוקר|לפנות\s+בוקר|אחה[\"״]צ|בצהריים)))?"
 )
 _PM_WORDS = ("בלילה", "בערב", "אחה", "בצהריים")
 
 
-def _deadline(end: datetime, event: ScrapedEvent) -> bool:
+def free_until_pattern(keywords: Iterable[str]) -> re.Pattern[str] | None:
+    """A free-entry word, then "עד <hour>": see ``free_until_text``. None without keywords."""
+    words = "|".join(_spaced(k) for k in sorted({k.strip() for k in keywords if k.strip()}, key=len, reverse=True))
+    return re.compile(rf"(?:{words}){_UNTIL_CLOCK}", re.IGNORECASE) if words else None
+
+
+def _deadline(end: datetime, event: ScrapedEvent, max_hours: int) -> bool:
     """A free tier's sale end that is a real cut-off: before the event's end and soon after its start."""
     if event.end_at is not None and end >= event.end_at:
         return False
     return not (
-        event.start_at is not None and event.time_known and end > event.start_at + timedelta(hours=FREE_UNTIL_MAX_HOURS)
+        event.start_at is not None and event.time_known and end > event.start_at + timedelta(hours=max_hours)
     )
 
 
-def free_until_text(text: str, event: ScrapedEvent, tz: ZoneInfo) -> datetime | None:
+def free_until_text(
+    text: str, event: ScrapedEvent, tz: ZoneInfo, settings: EnrichmentSettings, pattern: re.Pattern[str]
+) -> datetime | None:
     """The hour free entry stops at, from a text ("חינם עד 23:30", "free until 11:30 PM", "כניסה חופשית עד 12"),
     on the event's own night. A bare 12-hour hour reads as the one in that night: "עד 11" for a 22:00 party is
     23:00, "עד 12:30" for a 23:00 one is 00:30, "עד 1" 01:00 the next day; "בלילה" / "PM" say so outright."""
-    found = _FREE_UNTIL.search(text)
+    found = pattern.search(text)
     if not found or event.start_at is None:
         return None
     hour, minute = int(found[1]), int(found[2] or 0)
@@ -983,7 +997,8 @@ def free_until_text(text: str, event: ScrapedEvent, tz: ZoneInfo) -> datetime | 
         h = hours[0] if len(hours) == 1 else hour % 24
         day = start.date() + timedelta(days=1 if h < 6 else 0)
         return datetime.combine(day, time(h, minute), tz)
-    low, high = start - timedelta(hours=_FREE_UNTIL_EARLY_HOURS), start + timedelta(hours=FREE_UNTIL_MAX_HOURS)
+    low = start - timedelta(hours=settings.free_until_early_hours)
+    high = start + timedelta(hours=settings.free_until_max_hours)
     candidates = sorted(
         at
         for offset in (-1, 0, 1)
