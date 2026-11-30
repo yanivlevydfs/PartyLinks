@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CityBar } from "../city/CityBar";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ForYouRow } from "../alerts/ForYouRow";
-import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useSuggest, type Holiday } from "../api";
+import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useRails, useSuggest, type Holiday } from "../api";
 import { Filters, filterParams, Relax } from "../Filters";
 import { CITIES, genreLabel } from "../i18n";
 import { DEFAULT_FILTERS, useStore, type Filters as FilterState } from "../store";
@@ -12,9 +12,7 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
-import { liveEvents, MIN_ROW, rowAnchor, useHomeRows, useRowFilter } from "../row_filter/rows";
-import { RowFab, RowSearch, ThemeChips } from "../row_filter/RowFilter";
-import { useRowFilterText } from "../row_filter/i18n";
+import { liveEvents, MIN_ROW, rowAnchor, useRowFilter } from "../row_filter/RowFilter";
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -161,7 +159,6 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   const quiz = !landing && !f.q && !quizDone;
   // Everything on the site: the quiz's own unfiltered query, so the cache answers it, no extra request.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: f.sort })).data?.pages[0]?.total;
-  const rowText = useRowFilterText().r;
   const again = () => {
     set({ ...DEFAULT_FILTERS, sort: f.sort });
     useStore.getState().setQuizDone(false);
@@ -172,17 +169,11 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
       <Hero title={quiz ? t.quiz.title : heading} className={quiz ? "hero-quiz" : undefined}>
         {quiz && !!all && <p className="hero-pitch"><b>{all.toLocaleString(t.locale)}</b> {t.quiz.pitch}</p>}
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
-        {/* The home page's rows (~100): the row search beside the site's search, the themes under them (row_filter). */}
-        <div className={quiz ? "search-pair" : undefined}>
-          <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
-            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
-            <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
-              placeholder={quiz ? rowText.site : t.search} aria-label={quiz ? rowText.site : t.search} />
-            {suggest && <Suggestions q={q} />}
-          </div>
-          {quiz && <RowSearch />}
+        <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
+          <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
+          {suggest && <Suggestions q={q} />}
         </div>
-        {quiz && <ThemeChips />}
       </Hero>
       <main className="wrap">
         {/* "For you" always sits under the quiz or the filters, never above them. */}
@@ -214,14 +205,23 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 /** "Trending" (sold on the most ticket sites in two weeks), then a row per audience for the month ahead:
  *  all from one cached request (/events/rails), drawn from the visitor's last copy until it arrives. */
 export function Trending({ rows, filter }: { rows?: number; filter?: boolean } = {}) {
-  const { t } = useT();
-  const { rows: info, pending, art } = useHomeRows(rows);
-  const pick = useRowFilter();
-  if (pending) return <Rail title={t.trending} sub={t.trendingSub} pool={undefined} />;
+  const { t, lang } = useT();
+  const q = useRails();
+  const holiday = q.data?.holiday;
+  // Each row's title and line (a row without one is not shown), and its cards still to come, for the row filter.
+  const info = useMemo(() => Object.entries(q.data?.rails ?? {}).slice(0, rows).flatMap(([key, pool]) => {
+    const head: readonly [string, string] | undefined = key === "trending" ? [t.trending, t.trendingSub]
+      : key === "holiday" ? (holiday ? [t.holidayRail(holiday[lang]), t.holidayRailSub] : undefined) : t.rails[key];
+    return head ? [{ key, title: head[0], sub: head[1], pool, live: liveEvents(pool).length }] : [];
+  }), [q.data, rows, t, holiday, lang]);
+  const pick = useRowFilter(info, q.data?.themes, q.data?.row_themes);
+  if (q.isPending) return <>{filter && pick.panel}<Rail title={t.trending} sub={t.trendingSub} pool={undefined} /></>;
+  const art = q.data?.art ?? {}; // a row's banner, from the server (home_rails.rows[].art, holiday_pages.art)
   // The first rows draw at once; each later one only as the visitor scrolls near it (~100 rows of 12 cards
-  // drawn together made the home page slow, 28.11.2026). The row filter (row_filter, in the hero) leaves the rows it picks.
-  const shown = filter && pick.filtered ? info.filter((x) => pick.keys.has(x.key)) : info;
+  // drawn together made the home page slow, 28.11.2026). The row filter (row_filter) leaves the rows it picks.
+  const shown = filter ? info.filter((x) => pick.shown.has(x.key)) : info;
   return <>
+    {filter && pick.panel}
     {shown.map(({ key, title, sub, pool }, i) => {
       const row = <Rail rail={key} title={title} sub={sub} pool={pool} art={art[key]} />;
       return (
@@ -230,7 +230,7 @@ export function Trending({ rows, filter }: { rows?: number; filter?: boolean } =
         </div>
       );
     })}
-    {filter && <RowFab />}
+    {filter && pick.fab}
   </>;
 }
 
