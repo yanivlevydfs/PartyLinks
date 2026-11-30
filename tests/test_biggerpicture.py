@@ -61,6 +61,7 @@ def test_a_screening_not_on_sale_online_has_no_prices_not_a_failure() -> None:
         return asyncio.run(shop.tiers(1195, "190131"))
 
     assert tiers(400, "TicketGroupNotActiveInVenueSec") == []
+    assert tiers(400, "QueueAdmissionRequired") == []  # the shop's virtual queue for a busy sale (toMix, 30.11.2026)
     with pytest.raises(httpx.HTTPStatusError):  # any other error still counts
         tiers(400, "SomethingElse")
     with pytest.raises(httpx.HTTPStatusError):

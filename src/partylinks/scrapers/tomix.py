@@ -41,6 +41,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+import httpx
 from pydantic import BaseModel, Field
 from selectolax.lexbor import LexborHTMLParser
 
@@ -50,7 +51,7 @@ from partylinks.parsing import ParseError, clean_str, html_to_text, og_image, pa
 from partylinks.retention import is_current
 from partylinks.scrapers import eventer
 from partylinks.scrapers.base import BaseScraper, SourceSettings
-from partylinks.scrapers.biggerpicture import parse_event_tiers
+from partylinks.scrapers.biggerpicture import no_prices_now, parse_event_tiers
 
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 _PRODUCT = re.compile(r"https://www\.to-mix\.co\.il/product/[^\"'\s<>#?]+")
@@ -492,7 +493,13 @@ class TomixScraper(BaseScraper[TomixSettings]):
         if event_id is None:
             return []
         url = f"{s.shop_api}/cus/event/code/{s.shop_site}-{event_id}/min"
-        return parse_event_tiers(await self.get_json(url, headers=headers, expect=dict))
+        try:
+            payload = await self.get_json(url, headers=headers, expect=dict)
+        except httpx.HTTPStatusError as exc:
+            if no_prices_now(exc):  # the shop's queue is on, or nothing sold online: no prices, no failure
+                return []
+            raise
+        return parse_event_tiers(payload)
 
     async def _app_pages(self) -> dict[int, tuple[str, str | None]]:
         """Event master id -> (its page on app.to-mix.co.il, its banner)."""

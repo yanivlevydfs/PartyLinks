@@ -24,7 +24,14 @@ from partylinks.parsing import clean_str, to_decimal
 from partylinks.scrapers.base import BaseScraper
 
 REGULAR = 1  # tti of the full-price ticket
-NOT_ON_SALE = "TicketGroupNotActiveInVenueSec"  # a 400's name: no ticket group of the screening sold online
+# A 400's names that mean "no prices to read now", not a fault: no ticket group of the screening sold online
+# (HOT), or the shop's virtual queue is on for a busy sale ("QueueAdmissionRequired", toMix, 30.11.2026).
+NOT_ON_SALE = ("TicketGroupNotActiveInVenueSec", "QueueAdmissionRequired")
+
+
+def no_prices_now(exc: httpx.HTTPStatusError) -> bool:
+    """The shop answered 400 with one of ``NOT_ON_SALE``'s names."""
+    return exc.response.status_code == 400 and any(name in exc.response.text for name in NOT_ON_SALE)
 
 
 class BiggerPicture:
@@ -55,7 +62,7 @@ class BiggerPicture:
         except httpx.HTTPStatusError as exc:
             # A screening with no ticket group on sale online answers 400 "TicketGroupNotActiveInVenueSec"
             # (two films at HOT Grand Haifa, every run partial with 4 "skipped prices", Nov 2026): no prices to read.
-            if exc.response.status_code == 400 and NOT_ON_SALE in exc.response.text:
+            if no_prices_now(exc):
                 self.scraper.log.debug("screening %s-%s: no tickets on sale online", site_id, event_id)
                 return []
             raise
