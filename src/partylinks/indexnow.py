@@ -57,7 +57,9 @@ def submit(settings: Settings, db: Database) -> int:
         return 0
     from partylinks.seo import sitemap_urls  # local: seo is heavy and imports the API's models
 
-    with db.session(write=False) as session:
+    # Every upcoming event's page (~300k rows): the 2-minute statement cut-off cancelled it while sources
+    # ran (30.11.2026), and an hourly background job may wait, so it reads in a long read session.
+    with db.long_read() as session:
         urls = [html.unescape(m) for entry in sitemap_urls(session, settings) for m in LOC.findall(entry)]
     state = Path(cfg.indexnow.state_file)
     dropped = prune(urls, state)
