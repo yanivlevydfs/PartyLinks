@@ -34,7 +34,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from partylinks.config import DedupSettings
-from partylinks.db import EventRow, TicketRow, bulk_update_by_id
+from partylinks.db import EventRow, TicketRow, bulk_update_by_id, utcnow
 from partylinks.models import PAGE_ALIASES
 from partylinks.venues import PLACE_LISTING
 
@@ -83,6 +83,7 @@ class _Listing:
     has_free_entry: bool
     free_entry_until: datetime | None = None
     sold_out: bool = False
+    closed: bool = False  # tiers, none on sale now (every one closed or past its sale end): a stale copy
     core: frozenset[str] = frozenset()  # title words without filler ("מופע", "חנוכה")
     timed: bool = True  # False: the source gave only the date
     abroad: bool = False
@@ -643,8 +644,9 @@ class Deduplicator:
         return out
 
     def _primary_rank(self, item: _Listing) -> tuple[Any, ...]:
-        # A sold-out copy never fronts the event while another site still sells it.
-        return (item.sold_out, self._priority.get(item.source, len(self._priority)), -item.tiers, item.first_seen, item.id)
+        # A sold-out copy, or one whose sale is over (a page GO-OUT reuses week to week, its tiers on sale until a
+        # past date), never fronts the event while another listing still sells it (FRIDAY GOAT 04.12, 30.11.2026).
+        return (item.sold_out or item.closed, self._priority.get(item.source, len(self._priority)), -item.tiers, item.first_seen, item.id)
 
     def _group_rows(self, members: list[_Listing]) -> list[dict[str, Any]]:
         """Group id, primary flag and the best deal across all members, written to every member."""
@@ -664,7 +666,7 @@ class Deduplicator:
             m for m in members if not (sold and m.source in self._guides and (m.has_free_entry or m.min_price == 0))
         ] or members
         # Prices and entry type of what can still be bought; a fully sold-out event keeps its own.
-        selling = [m for m in prices if not m.sold_out] or prices
+        selling = [m for m in prices if not (m.sold_out or m.closed)] or prices
         priced = [m for m in selling if m.min_price is not None] or [m for m in prices if m.min_price is not None]
         # A tierless listing's price far under the box office's own is a typo there, not a deal (0 = free: kept).
         tiered = [m.min_price for m in priced if m.tiers and m.min_price]
@@ -726,11 +728,11 @@ class Deduplicator:
                 select(EventRow.id, *(getattr(EventRow, c) for c in _GROUP_FIELDS)).execution_options(yield_per=5000)
             )
         }
-        return Snapshot(rows, _tier_counts(session), current)
+        return Snapshot(rows, _tier_counts(session), current, _closed(session))
 
     def compute(self, snapshot: Snapshot) -> tuple[int, list[dict[str, Any]]]:
         """(merged groups, rows whose grouping changed) from ``read``'s snapshot; no database needed."""
-        merged, updates = self.group(snapshot.rows, snapshot.tier_counts)
+        merged, updates = self.group(snapshot.rows, snapshot.tier_counts, snapshot.closed)
         # Write only rows whose grouping changed: short writer lock, no churn, no deadlocks.
         changed = [
             u for u in updates
@@ -739,7 +741,9 @@ class Deduplicator:
         log.debug("dedup: %d listings, %d merged groups, %d rows changed", len(snapshot.rows), merged, len(changed))
         return merged, changed
 
-    def group(self, rows: Sequence[Any], tier_counts: dict[str, int]) -> tuple[int, list[dict[str, Any]]]:
+    def group(
+        self, rows: Sequence[Any], tier_counts: dict[str, int], closed: frozenset[str] = frozenset()
+    ) -> tuple[int, list[dict[str, Any]]]:
         """(merged groups, every row's grouping) of the rows ``read`` gives."""
         by_day: dict[Any, list[_Listing]] = defaultdict(list)
         updates: list[dict[str, Any]] = []
@@ -755,7 +759,7 @@ class Deduplicator:
                 links_to=url_key(_str(extra.get("purchase_url"))) or None,
                 tiers=tier_counts.get(r.id, 0), first_seen=r.first_seen_at,
                 min_price=r.min_price, max_price=r.max_price, entry_type=r.entry_type,
-                has_free_entry=r.has_free_entry, free_entry_until=r.free_entry_until, sold_out=bool(r.is_sold_out),
+                has_free_entry=r.has_free_entry, free_entry_until=r.free_entry_until, sold_out=bool(r.is_sold_out), closed=r.id in closed,
                 core=frozenset(title.split()) - self._filler, timed=r.time_known is not False, abroad=bool(r.country),
                 house_numbers=frozenset(_NUMBER.findall(r.address or "")),
                 refers=url_key(r.text_link) or None,
@@ -830,6 +834,7 @@ class Snapshot:
     rows: list[Any]
     tier_counts: dict[str, int]
     current: dict[str, tuple[Any, ...]]  # id -> the _GROUP_FIELDS values stored now
+    closed: frozenset[str] = frozenset()  # listings with tiers, none on sale now (_closed)
 
 
 def _candidate_pairs(listings: list[_Listing], max_distance_m: float) -> Iterator[tuple[int, int]]:
@@ -905,6 +910,16 @@ def _closeness(a: _Listing, b: _Listing) -> tuple[float, float]:
     gap = abs((sa - sb).total_seconds()) if sa and sb else 0.0
     distance = _distance_m(a, b)
     return gap, distance if distance is not None else 0.0
+
+
+def _closed(session: Session) -> frozenset[str]:
+    """Listings with ticket tiers, none of them on sale now: each closed, sold out or past its sale end."""
+    now = utcnow()
+    open_now = TicketRow.is_active.is_(True) & (TicketRow.sale_end.is_(None) | (TicketRow.sale_end > now))
+    rows = session.execute(
+        select(TicketRow.event_id).group_by(TicketRow.event_id).having(func.bool_or(open_now).is_(False))
+    )
+    return frozenset(r[0] for r in rows)
 
 
 def _tier_counts(session: Session) -> dict[str, int]:

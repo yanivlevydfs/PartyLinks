@@ -238,6 +238,23 @@ def test_sold_out_copy_never_fronts_or_prices_the_event(tmp_path: Path) -> None:
     assert rows["goout:a"].group_min_price == 120
 
 
+def test_a_copy_whose_sale_is_over_never_fronts_the_event(tmp_path: Path) -> None:
+    # GO-OUT's FRIDAY GOAT 04.12 (30.11.2026): six promoter pages; three are reused older ones whose tiers were on
+    # sale until 7.11 / 14.11. One of those fronted the event and the page showed every tier "סגור".
+    past = datetime.now(UTC) - timedelta(days=16)
+    stale = [TicketTier(name="הרשמה חינם בהגעה עד 23:30", price=Decimal(0), sale_end=past),
+             TicketTier(name="כניסה ללא הגבלת שעה", price=Decimal(60), sale_end=past),
+             TicketTier(name="כניסה + דרינק", price=Decimal(100), sale_end=past)]  # fmt: skip
+    settings, _ = grouped(tmp_path, [
+        listing("goout", "a", "FRIDAY GOAT", tickets=stale),
+        listing("goout", "b", "FRIDAY GOAT", tickets=[TicketTier(name="Entry", price=Decimal(60))]),
+    ])  # fmt: skip
+    with Database(settings.database.url).session() as session:
+        rows = {r.id: r for r in session.query(EventRow)}
+    assert rows["goout:a"].group_id == rows["goout:b"].group_id
+    assert rows["goout:b"].is_primary and not rows["goout:a"].is_primary  # though "a" has more tiers
+
+
 def test_guides_typo_price_never_prices_the_event(tmp_path: Path) -> None:
     # Makore listed Monica Sex at Reading 3 for "13 ₪" (no tiers); Muzi sells it from 120.
     settings, _ = grouped(tmp_path, [
