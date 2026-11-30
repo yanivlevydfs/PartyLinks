@@ -194,6 +194,7 @@ Only these lines change outside the new files:
     # What the site is and how it is read, in 2-5 lines: endpoints, filters, requests per run.
     enabled: true
     cron: "29 8,20 * * *"     # twice a day, on a minute + hours no other source uses
+    run_priority: mid         # high | mid | low: which waiting scan starts first (partylinks/run_priority)
     site_url: https://mysite.example
     # venue_name / address / city / latitude / longitude   - single-venue sources
     # israel_proxy: true                                   - Israeli IPs only (free Israeli proxies)
@@ -312,7 +313,7 @@ Other sessions commit to `master` at the same time:
 - [ ] No 0-as-free: a bare 0 is no price (a test for it); a guide is in `dedup.guide_sources`; after the first run `scripts/audit_free_prices.py <name>` shows `contra` 0
 - [ ] Place cards only with hours or for always-open places; no club daily cards, no Shabbat card for kosher, no party poster on a place
 - [ ] Purchase links kept, social profiles dropped; artwork URLs passed
-- [ ] `SCRAPERS`, config block on a free cron slot, `sourceNames.json`, `Stores.tsx`, `search.source_aliases`
+- [ ] `SCRAPERS`, config block on a free cron slot with its `run_priority` level, `sourceNames.json`, `Stores.tsx`, `search.source_aliases`
 - [ ] `docs/sources.md` row and count; `postgres-migration.md` if the DB changed
 - [ ] `tests/test_<name>.py`; `check_source.py` says `OK`; ruff; full pytest; `tsc` if web changed
 - [ ] Committed with only my hunks, pushed, deploy `SUCCESS`

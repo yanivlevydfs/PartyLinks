@@ -1334,6 +1334,7 @@ enrichment:
     hamesila: [culture]  # community house: lectures, shows, family events
     tarbutnz: [culture]  # a town's culture company: a show with no genre on the site is a show
     ascolot: [lectures]  # a school of enrichment studies: lectures, lecture-concerts
+    tarbuta: [lectures]  # a lecture producer: a product with no other label is a lecture
     glatticket: [culture]  # a few sellers' categories have no name on the hub (844: a Petah Tikva drama)
     tickchak: [nightclubs]  # the /parties/ box office
     tiktik: [live_show]
@@ -1477,7 +1478,7 @@ enrichment:
   # Sources whose own categories are precise: their text is not read for genres.
   # Ticketeams: "יוטה ג'אז" in a title is the Utah Jazz, not jazz.
   # Israel Music Festival: a concert's text is its programme, and piece names ("מדיטציה ראשונה", "Nostalgia") read as genres.
-  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta]  # tzavta: its own categories (its texts named sports for a comedian)
+  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta]  # tzavta: its own categories (its texts named sports for a comedian)
   # Tel Aviv municipality's catch-all category: "אמנות", "מוזיקה", "קלאסית" in its name made every dance class
   # an exhibition, a concert and classical music too. Its events also carry the real category ("מחול").
   declared_ignore: ["מחול אמנות ומוזיקה"]
@@ -2859,6 +2860,7 @@ search:
     hamesila: ["המסילה הרצליה", "המסילה ב", "hamesila herzliya"]
     tarbutnz: ["תרבות נס ציונה", "החברה לתרבות נס ציונה", "tarbut-nz", "tarbut nz"]
     ascolot: ["אסכולות", "askolot", "ascolot"]
+    tarbuta: ["tarbuta", "tarbuta.com", "הרצאות תרבותא"]   # not "תרבותא" alone: the smarticket venue "תרבותא אורנית"
     jerusalemarts: ["פסטיבל ירושלים לאמנויות", "jerusalem arts festival", "jerusalemarts"]
     bimot: ["בימות גלובל", "bimot global", "bimotglobal", "בימות הפקות"]
     israelshow: ["ישראל שואו", "israel show", "israelshow", "израиль шоу"]
@@ -7045,6 +7047,58 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+
+  tarbuta:
+    # Tarbuta (tarbuta.com, תרבותא): a lecture producer's WooCommerce shop: evening lectures, lecture series, a
+    # conference and a few workshops in Tel Aviv, Haifa, Herzliya, Jerusalem and Modi'in. The store API (1 call,
+    # 93 products on 1.12.2026) + wp/v2 product cities (1 call) and city names (1 call) + each product page (the
+    # day, hour, hall, address: ~93 calls) + the landing pages (page-sitemap: 33 calls). A series sold whole
+    # ("(3 מפגשים)", "מפגש 2: ... | 15.03 שעה 20:00") becomes one event per meeting; a meeting also sold alone
+    # is that product's event. No other box office: the shop sells its own tickets (the product page is the
+    # purchase link; hamesila / zoatlv link it, dedup merges).
+    # Sections (1.12.2026): the shop's product categories are no categories ("כללי" 91, "פורמט2" 92: all;
+    # "גיפט קארד" 1: the gift card, not read); its city menu (wp/v2 `city`: הרצליה 7, חיפה 17, ירושלים 1,
+    # מודיעין 1, תל אביב 63, "תל איב" 1 (misspelt Tel Aviv): 90 of 93, every one read; the other 15 terms are
+    # empty); product tags ("הרצאה לייב" 92) and `lecturer_category` (topics: אהבה, היסטוריה...; 88 "אחר") name
+    # no genre. Not read: the pages (about, contact, newsletter, booking a lecturer, terms) and the cart.
+    # Slugs: product-sitemap (70: 55 answer 404, 10 redirect to listed products, 1 past, 4 listed: adds none);
+    # the 33 landing pages (page-sitemap: lecturers', venues' pages) link 95 products, 2 not listed (hidden:
+    # avizelba-2, veredfel, both 30.11.2026, past): read every run; other sources' links (link_hosts).
+    # Access: direct (200 for plain requests, from abroad too).
+    enabled: true
+    cron: "56 9,21 * * *"
+    run_priority: mid
+    site_url: https://tarbuta.com
+    city_names: {"תל איב": תל אביב, "תל אביב - יפו": תל אביב, "הרצלה": הרצליה, "זיכרון יעקב": זכרון יעקב, "זאפה חיפה": חיפה, "זום": ""}
+    title_labels:
+      "סדנת": [סדנה]
+      "סדנה": [סדנה]
+      "כנס": [הרצאה, כנס]
+    venues:   # the shop's venue line, its hall cut off ("אולם מרתה", "(קאופמן)")
+      "בית ציוני אמריקה": {venue_name: בית ציוני אמריקה, address: "דניאל פריש 1, תל אביב", city: תל אביב, latitude: 32.0746, longitude: 34.7822}
+      "מוזיאון תל אביב לאמנות": {venue_name: מוזיאון תל אביב לאמנות, address: "שדרות שאול המלך 27, תל אביב", city: תל אביב, latitude: 32.0775956, longitude: 34.7866422}
+      "מרכז סוזן דלל": {venue_name: מרכז סוזן דלל, address: "יחיאלי 6, תל אביב", city: תל אביב, latitude: 32.0602817, longitude: 34.7643775}
+      'מוזיאון ארץ ישראל': {venue_name: מוזיאון ארץ ישראל, address: "חיים לבנון 2, תל אביב", city: תל אביב, latitude: 32.1021160, longitude: 34.7960141}
+      "UpTown Music club": {venue_name: UpTown Music Club, address: "פארק עתידים, בניין 8, תל אביב", city: תל אביב, latitude: 32.1145035, longitude: 34.8434712}
+      'UPTOWN ת"א': {venue_name: UpTown Music Club, address: "פארק עתידים, בניין 8, תל אביב", city: תל אביב, latitude: 32.1145035, longitude: 34.8434712}
+      "זאפה תל אביב": {venue_name: זאפה תל אביב, address: "דרך מנחם בגין 144, תל אביב", city: תל אביב, latitude: 32.0776320, longitude: 34.7930410}
+      'זאפה ת"א': {venue_name: זאפה תל אביב, address: "דרך מנחם בגין 144, תל אביב", city: תל אביב, latitude: 32.0776320, longitude: 34.7930410}
+      "זאפה חיפה": {venue_name: זאפה חיפה, address: "דרך משה פלימן 4, חיפה", city: חיפה, latitude: 32.7896227, longitude: 34.9630953}   # OSM theatre "זאפה חיפה"
+      "זאפה הרצליה": {venue_name: זאפה הרצליה, address: "מדינת היהודים 85, הרצליה", city: הרצליה, latitude: 32.1668998, longitude: 34.8107969}   # OSM club "זאפה"
+      "זאפה ירושלים": {venue_name: זאפה ירושלים, city: ירושלים}
+      "סינמטק חיפה": {venue_name: סינמטק חיפה, address: "שדרות הנשיא 142, חיפה", city: חיפה, latitude: 32.8034554, longitude: 34.9849029}   # OSM cinema
+      "סנימטק חיפה": {venue_name: סינמטק חיפה, address: "שדרות הנשיא 142, חיפה", city: חיפה, latitude: 32.8034554, longitude: 34.9849029}
+      "סליק חיפה": {venue_name: סליק חיפה, address: "שדרות הנשיא 124, חיפה", city: חיפה}
+      "היכל בעיר הרצליה": {venue_name: היכל בעיר, address: "שדרות בן גוריון 5, הרצליה", city: הרצליה, latitude: 32.1662366, longitude: 34.8429788}   # = geocoding.venues
+      "המסילה הרצליה": {venue_name: "המסילה ב׳ - תרבות, פנאי וקהילה", address: "הזמר העברי 5, הרצליה", city: הרצליה, latitude: 32.1702435, longitude: 34.8189553}   # = hamesila
+      "גריי מודיעין": {venue_name: גריי מודיעין, address: "דם המכבים 69, מודיעין", city: מודיעין, latitude: 31.902839, longitude: 35.0092245}   # OSM "מועדון הגריי"
+      "סטודיו חיה": {venue_name: סטודיו חיה, address: "י.ל. גורדון 45, תל אביב", city: תל אביב, latitude: 32.08175, longitude: 34.774683}   # OSM house 45
+      "סטודיו תות": {venue_name: סטודיו תות, address: "מגן אברהם 6, תל אביב", city: תל אביב, latitude: 32.051037, longitude: 34.758244}   # OSM house 6
+      # סליק חיפה, הבית הקהילתי הרצליה, זאפה ירושלים: OSM knows the street only; geocoded from the address
+    skip_title_words: ["קורס", "גיפט קארד"]   # the ikebana course (4 meetings sold whole), the gift card
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.5
 
   tarbutnz:
     # Ness Ziona's culture company (tarbut-nz.co.il): the culture hall, the arts centre, Beit HaPnai, the

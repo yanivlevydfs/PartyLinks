@@ -40,6 +40,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   beithagefen: ["https://www.beit-hagefen.com", "culture"], hamesila: ["https://hamesila.org.il", "venue"],
   tarbutnz: ["https://tarbut-nz.co.il", "venue"],
   ascolot: ["https://extra-academic.openu.ac.il/sites/ascolot/", "culture"],
+  tarbuta: ["https://tarbuta.com", "culture"],
   jerusalemarts: ["https://jerusalemarts.co.il", "culture"], glatticket: ["https://home.glatticket.co.il", "tickets"],
   bimot: ["https://bimotglobal.co.il", "culture"],
   israelshow: ["https://israelshow.co.il", "tickets"],

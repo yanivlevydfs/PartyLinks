@@ -44,6 +44,10 @@ Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill o
 - **WebP:** artwork URLs passed through; in production `https://spotx.fun/images/<id>/640.webp` answers
   `200 image/webp`, and `event_images.content_type` is set in the DB.
 - **Scheduler:** its own `cron:` twice a day on a free minute (`check_source.py` shows no `CRON CLASH`).
+- **Scan priority (the owner's rule, 1.12.2026):** every new block sets `run_priority: high | mid | low`
+  (`partylinks/run_priority`: which waiting scan takes a free slot first). Ask the owner which level when
+  the request does not say; `mid` is the default for an ordinary source, `high` only for a main source
+  people wait on (goout), `low` for a site whose routes keep failing. Name the level in the report.
 - **JSON + shops:** a display name in `web/src/sourceNames.json`, an entry in `STORES` in
   `web/src/pages/Stores.tsx` (shop URL + kind: tickets / guide / venue / abroad), so it appears on
   `/ticket-sites` and in the source filter; `search.source_aliases`; the `SCRAPERS` registry; the

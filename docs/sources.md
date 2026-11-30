@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 200 configured sources, 199 on. Each one has its own module in
+SPOTX collects from 201 configured sources, 200 on. Each one has its own module in
 `src/partylinks/scrapers/` and its own block under `sources:` in `config/settings.yaml`.
 
 - **Schedule:** every source runs twice a day, on its own staggered minute (Israel time, the
@@ -112,6 +112,7 @@ pagination and what the listing and the event page provide.
 | `hamesila` | HaMesila B' (hamesila.org.il), Herzliya's culture and community house: lectures, family shows, concerts, dated workshops; wp-json `events` and `course_workshop` lists + each page (day, price, seller; a workshop only as sessions sold alone, no weekly classes / whole courses), the venue pinned in config | 06:17, 18:17 | yes |
 | `tarbutnz` | Ness Ziona's culture company (tarbut-nz.co.il): the culture hall, the arts centre, Beit HaPnai and the community centres: theatre, stand-up, concerts, kids, film previews, workshops; the wp-json `show` list (every performance, its Smarticket id, hall, price range) + each performance's Smarticket page (end, sold out); its box office's `/api/shows` features only ~8 shows (smarticket `tarbut-nz`, merged by dedup), the halls pinned in config | 07:46, 19:46 | yes |
 | `ascolot` | Askolot (extra-academic.openu.ac.il/sites/ascolot), the Open University's school of enrichment studies: one-off lectures and lecture-concerts in Tel Aviv, Raanana, Jerusalem and Haifa; one listing call (77 courses) + each course page (its groups, halls, days, prices); only groups of one meeting or sold per ticket (the series sold whole are courses), the halls mapped to buildings in config | 09:07, 21:07 | yes |
+| `tarbuta` | Tarbuta (tarbuta.com, תרבותא): a lecture producer's WooCommerce shop: evening lectures, lecture series, a conference and a few workshops in Tel Aviv, Haifa, Herzliya, Jerusalem and Modi'in; the store API (every product, price, stock), wp/v2 cities, each product page (day, hour, hall, address) and the landing pages (products hidden from the catalogue); a series sold whole becomes its meetings (a meeting sold alone is its own product), the buildings pinned in config | 09:56, 21:56 | yes |
 | `jerusalemarts` | Jerusalem Arts Festival (jerusalemarts.co.il): two December evenings of theatre, dance, performance and music at the Jerusalem Arts Campus; one wp-json call (each post's schema.org Event) + the tag names | 09:36, 21:36 | yes |
 | `bimot` | Bimot Global (bimotglobal.co.il, was bimot.co.il): a producer of dance, music, opera and theatre, mostly at the Israeli Opera; the wp-json show list without the archive + the show types + one page per current show (dates, hall, seller link) | 10:47, 22:47 | yes |
 | `israelshow` | IsraelShow (israelshow.co.il): a national listings site selling through its Kupat Bravo white label; ~50 genre / theatre pages list the show ids (the genre pages are its categories), and each show's performances come from the same id on kupatbravo.co.il (the white label's robots.txt disallows all) | 10:19, 22:19 | yes |
