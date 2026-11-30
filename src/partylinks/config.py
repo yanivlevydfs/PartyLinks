@@ -537,6 +537,13 @@ class DedupSettings(BaseModel):
     strong_max_start_gap_minutes: int = Field(15, ge=0)
     # One date, hours at least this far apart and the same name: one site's "00:50" for the others' "23:50".
     night_typo_min_gap_hours: int = Field(18, ge=1)
+    # A party's copy at a morning hour (local, from-until) beside the same party at a night hour (until-from) up to
+    # morning_copy_max_gap_hours apart, on the night's date or the next one, is a copy with a wrong hour: a Zygo
+    # producer's private page of PETTRA • FRIDAY TEL AVIV • 18.12 at 06:00 on the 19th (OGO, Bonire, Popit copy
+    # it) for GO-OUT's 23:00 on the 18th (30.11.2026). It groups with the night, at the night's hour.
+    morning_copy_hours: tuple[int, int] = (5, 12)
+    night_hours: tuple[int, int] = (18, 4)
+    morning_copy_max_gap_hours: int = Field(20, ge=1)
     strong_max_distance_meters: float = Field(1500, ge=0)
     title_stopwords: list[str] = Field(default_factory=list)
     # Words box offices add to a show's name ("במופע", "סטנדאפ", "חנוכה"): titles equal without them are

@@ -472,6 +472,34 @@ def test_one_sites_hour_just_after_midnight_joins_the_others_and_the_agreed_hour
     assert not groups["goout:typo"][1]  # goout outranks them, but only its hour is the odd one out
 
 
+def test_a_partys_copy_at_the_next_morning_groups_with_its_night_and_the_nights_hour_fronts(tmp_path: Path) -> None:
+    # PETTRA • FRIDAY TEL AVIV, 30.11.2026: GO-OUT and the others at 23:00 on Friday at Moonchild; a Zygo producer's
+    # private page at 06:00:11 on Saturday (its own startDate 2026-12-19T04:00:11Z), copied by OGO and Popit at 06:00.
+    tz = ZoneInfo("Asia/Jerusalem")
+    day = datetime.now(tz).date() + timedelta(days=5)
+    night, morning = datetime.combine(day, time(23, 0), tz), datetime.combine(day + timedelta(days=1), time(6, 0), tz)
+    trance = {"source_genres": ["trance"]}
+    port = (32.0986368, 34.7742689)  # OGO's pin: "נמל תל-אביב", 200 m from Moonchild
+    settings, groups = grouped(tmp_path, [
+        listing("goout", "a", "PETTRA • FRIDAY TEL AVIV • 18.12", start=night, **trance),
+        listing("eventer", "b", "PETTRA • FRIDAY TEL AVIV • 18.12", start=night, **trance),
+        listing("zygo", "c", "PETTRA • FRIDAY TEL AVIV • 18.12", start=morning + timedelta(seconds=11), **trance),
+        listing("popit", "d", "PETTRA • FRIDAY TEL AVIV • 18.12", start=morning, **trance),
+        listing("ogo", "e", "PETTRA • FRIDAY TEL AVIV", start=morning, where=port, **trance),
+        # Muzi's own page of it says 06:00 on Friday itself (muzi:114274).
+        listing("muzi", "f", "PETTRA FRIDAY TEL AVIV", start=night - timedelta(hours=17), where=port, **trance),
+        # A morning party of another name, and the same name a week on, stay apart.
+        listing("vibez", "g", "HATUNA MATUNA", start=morning, **trance),
+        listing("zygo", "h", "PETTRA • FRIDAY TEL AVIV • 25.12", start=morning + timedelta(days=7), **trance),
+    ])  # fmt: skip
+    assert len({groups[k][0] for k in ("goout:a", "eventer:b", "zygo:c", "popit:d", "ogo:e", "muzi:f")}) == 1
+    assert groups["goout:a"][1] and len({g for g, _ in groups.values()}) == 3
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        card = client.get("/events/ogo:e").json()  # the owner's card opens the night's listing, at 23:00
+        assert card["id"] == "goout:a" and card["local_date"] == day.isoformat()
+        assert [e["id"] for e in client.get("/events", params={"q": "PETTRA"}).json()["items"]] == ["goout:a", "zygo:h"]
+
+
 def test_a_midnight_guess_stays_apart_from_a_longer_name_abroad(tmp_path: Path) -> None:
     tz = ZoneInfo("Asia/Jerusalem")
     day = datetime.now(tz).date() + timedelta(days=5)

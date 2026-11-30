@@ -22,12 +22,13 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from difflib import SequenceMatcher
 from itertools import combinations, product
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlparse
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -92,6 +93,7 @@ class _Listing:
     place: bool = False  # a place's daily card (venues.PLACE_LISTING): never fronts a group
     club: tuple[str, ...] = ()  # a club's daily card: its name's words ("Reading 3" -> ("reading",))
     night: tuple[str, ...] = ()  # a music event: its venue's and title's words in order, to find a club's name in
+    morning_copy: bool = False  # its morning hour is another listing's night (Deduplicator._morning_copies)
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -210,8 +212,9 @@ def _distance_m(a: _Listing, b: _Listing) -> float | None:
 
 
 class Deduplicator:
-    def __init__(self, settings: DedupSettings) -> None:
+    def __init__(self, settings: DedupSettings, timezone: str = "Asia/Jerusalem") -> None:
         self.settings = settings
+        self._tz = ZoneInfo(timezone)
         self._stopwords = {w.lower() for w in settings.title_stopwords}
         self._priority = {name: rank for rank, name in enumerate(settings.source_priority)}
         self._promoter_pages = set(settings.promoter_page_sources)
@@ -518,6 +521,53 @@ class Deduplicator:
             return False
         return a.title_key != b.title_key
 
+    def _morning_copies(self, by_day: dict[Any, list[_Listing]]) -> None:
+        """A party's copy at a morning hour beside the same party at night, that night or the one before (its local
+        date's eve): a wrong hour, not a morning party (settings.morning_copy_hours). Zygo's private page of
+        "PETTRA • FRIDAY TEL AVIV • 18.12" says 06:00 on the 19th, and OGO, Bonire and Popit copy it, while GO-OUT and
+        eight other sites say 23:00 on the 18th (30.11.2026). The copy groups on the night's date at the night's
+        hour (grouping only: the row keeps the hour its site gives), so the night's hour fronts the card."""
+        s = self.settings
+        for day in sorted(by_day, reverse=True):  # a copy moved to the eve is not looked at again there
+            eve = day - timedelta(days=1)
+            for item in [i for i in by_day[day] if self._at_hours(i, s.morning_copy_hours)]:
+                nights = [
+                    n for n in (*by_day.get(eve, ()), *by_day[day]) if n is not item and self._night_of(n, item)
+                ]  # fmt: skip
+                if not nights:
+                    continue
+                hour = Counter(n.start for n in nights).most_common(1)[0][0]
+                night = next(n for n in nights if n.start == hour)
+                item.start, item.morning_copy = hour, True
+                if night in by_day.get(eve, ()):
+                    by_day[day].remove(item)
+                    by_day[eve].append(item)
+
+    def _at_hours(self, item: _Listing, hours: tuple[int, int]) -> bool:
+        """A timed music listing in Israel whose local hour is within ``hours`` (from, until; may wrap midnight)."""
+        if not (item.timed and item.start and "music" in item.kinds) or item.abroad or item.place:
+            return False
+        hour, (first, until) = item.start.astimezone(self._tz).hour, hours
+        return first <= hour < until if first < until else hour >= first or hour < until
+
+    def _night_of(self, night: _Listing, copy: _Listing) -> bool:
+        """``night`` is the party ``copy`` copies with a morning hour: a night hour within the gap, the same name, one
+        place, no other numbers or kind."""
+        s = self.settings
+        if not self._at_hours(night, s.night_hours) or night.start is None or copy.start is None:
+            return False
+        if abs((copy.start - night.start).total_seconds()) > s.morning_copy_max_gap_hours * 3600:
+            return False
+        if copy.numbers and night.numbers and not copy.numbers & night.numbers or self._other_kind(copy, night):
+            return False
+        if self._ratio(copy, night, s.strong_title_similarity) < s.strong_title_similarity:
+            return False
+        distance = _distance_m(copy, night)
+        if distance is not None:
+            return distance <= s.strong_max_distance_meters
+        same_venue = bool(copy.venue_slug) and copy.venue_slug == night.venue_slug
+        return same_venue or bool(copy.city) and copy.city == night.city
+
     def _box_office_hours(self, listings: list[_Listing]) -> None:
         """A venue's own box office with one session of a show that day sets its hour: a guide's "14:00" for
         Shablul's 20:30 "ספיישל קלפטון" is the guide's typo, not a matinee (the venue would sell it too)."""
@@ -636,7 +686,8 @@ class Deduplicator:
             "group_min_price": best.min_price,
             "group_max_price": max(maxima) if maxima else None,
             "group_has_free_entry": any(m.has_free_entry for m in prices),
-            "group_free_entry_until": _latest_free_until(prices),
+            # A copy with a wrong hour has a wrong free-entry hour too.
+            "group_free_entry_until": _latest_free_until([m for m in prices if not m.morning_copy] or prices),
             "group_entry_type": entry_type,
             "best_listing_id": best.id,
         }
@@ -735,6 +786,7 @@ class Deduplicator:
             if item.refers:
                 linkers[item.refers, item.source].add((item.start, item.title_key))
         shared = frozenset(k for k, n in keys.items() if n > 1) | frozenset(k for (k, _), v in linkers.items() if len(v) > 1)
+        self._morning_copies(by_day)
         merged = 0
         for listings in by_day.values():
             self._box_office_hours(listings)

@@ -142,7 +142,7 @@ class ScrapeService:
                 lineups = list(session.scalars(select(EventRow.lineup)))
                 self.artists.record((n for lineup in lineups for n in lineup or []), session)
         self.media = MediaStore(settings.media, db)
-        self.deduplicator = Deduplicator(settings.dedup)
+        self.deduplicator = Deduplicator(settings.dedup, settings.timezone)
         self.geocoder = Geocoder(
             settings.geocoding, self.enricher.areas, settings.enrichment.target_city.aliases, db,
             all_cities(settings.enrichment.cities, settings.enrichment.places_min_population),
