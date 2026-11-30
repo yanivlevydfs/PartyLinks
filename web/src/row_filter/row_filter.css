@@ -1,129 +1,115 @@
-/* ---------- The home page's row filter (RowFilter.tsx): the "When?" card's look, glass and neon ---------- */
-.rowf {
-  position: relative; margin: 4px 0 18px; padding: 16px clamp(14px, 2.4vw, 24px);
-  background: linear-gradient(160deg, rgb(40 20 70 / .7), rgb(12 8 24 / .85)); border: 1px solid var(--line);
-  border-radius: 22px; box-shadow: 0 20px 50px -30px rgb(25 227 255 / .4), inset 0 1px 0 rgb(255 255 255 / .06);
-  scroll-margin-top: 76px;
-}
-.rowf-top { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
-.rowf-q { flex: 1; min-width: 200px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
-.rowf-q h2 { margin: 0; font: 900 22px/1.15 var(--display); letter-spacing: -.4px; }
-.rowf-q p { margin: 0; color: var(--muted); font-size: 14px; }
-.rowf-count { display: flex; align-items: baseline; gap: 6px; }
-.rowf-count b {
-  font: 900 26px/1 var(--display); font-variant-numeric: tabular-nums;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 16px rgb(25 227 255 / .35)); animation: pop .35s cubic-bezier(.3, 1.6, .5, 1);
-}
-.rowf-count span { font-size: 12.5px; color: var(--muted); }
-.rowf-clear {
-  min-height: 36px; padding: 6px 14px; border-radius: 999px; cursor: pointer; font: 700 13.5px/1 var(--display);
-  background: rgb(255 46 147 / .1); border: 1px solid var(--line-hot); color: var(--text); transition: background .2s;
-}
-.rowf-clear:hover { background: rgb(255 46 147 / .2); }
+/* ---------- The home page's row filter (RowFilter.tsx): compact, in the hero beside the site's search ---------- */
+/* The two searches on one line: the whole site (pink) and this page's rows (cyan), 60/40; stacked on a phone. */
+.search-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; max-width: 1000px; margin-top: 22px; }
+.search-pair .search-box { width: 100%; }
+.search-pair .search { margin-top: 0; width: 100%; }
 
-/* The row search: the site's search box, smaller. */
-.rowf-search { position: relative; margin-top: 12px; }
-.rowf-search svg { position: absolute; inset-inline-start: 14px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; color: var(--muted); pointer-events: none; }
-.rowf-search input {
-  width: 100%; min-height: 46px; padding: 10px 44px; border-radius: 999px; font: inherit; font-size: 16px; /* 16px: no zoom on iOS */
-  background: rgb(255 255 255 / .04); border: 1px solid var(--line); color: var(--text); outline: none;
-  transition: border-color .2s, box-shadow .2s;
+.rowsearch { position: relative; min-width: 0; }
+.rowsearch .search {
+  padding-inline: 48px 124px; border-color: rgb(25 227 255 / .28); text-overflow: ellipsis;
 }
-.rowf-search input::placeholder { color: var(--muted); opacity: .8; }
-.rowf-search input::-webkit-search-cancel-button { display: none; }
-.rowf-search input:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgb(25 227 255 / .14); }
-.rowf-x {
-  position: absolute; inset-inline-end: 6px; top: 50%; translate: 0 -50%; width: 36px; height: 36px; border-radius: 50%;
-  background: rgb(255 255 255 / .06); border: none; color: var(--muted); cursor: pointer; font-size: 14px;
+.rowsearch .search:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgb(25 227 255 / .14), 0 0 36px rgb(25 227 255 / .22); }
+.rowsearch .search::-webkit-search-cancel-button { display: none; }
+.rowsearch-icon { position: absolute; inset-inline-start: 18px; top: 50%; translate: 0 -50%; display: flex; color: var(--cyan); pointer-events: none; }
+.rowsearch-icon svg, .rowsearch-jump svg, .rowf-fab svg { width: 20px; height: 20px; }
+/* The rows left, then clear and jump: at the box's end. */
+.rowsearch-n {
+  position: absolute; inset-inline-end: 52px; top: 50%; translate: 0 -50%; pointer-events: none; white-space: nowrap;
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  background: rgb(25 227 255 / .12); color: var(--cyan);
 }
-.rowf-x:hover { color: var(--text); background: rgb(255 255 255 / .12); }
+.rowsearch-n.on { background: rgb(255 46 147 / .2); color: #fff; }
+.rowsearch-n:empty { display: none; }
+.rowsearch-x, .rowsearch-jump {
+  position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  border: none; cursor: pointer; color: var(--muted); background: rgb(255 255 255 / .06); transition: background .2s, color .2s;
+}
+.rowsearch-jump { inset-inline-end: 7px; color: var(--cyan); }
+.rowsearch-x { inset-inline-start: 6px; font-size: 13px; } /* in the icon's place while there is text */
+.rowsearch:has(.rowsearch-x) .rowsearch-icon { visibility: hidden; }
+.rowsearch-x:hover, .rowsearch-jump:hover:not(:disabled), .rowsearch-jump.open { background: rgb(25 227 255 / .18); color: var(--text); }
+.rowsearch-jump:disabled { opacity: .35; cursor: not-allowed; }
+.rowsearch-x:focus-visible, .rowsearch-jump:focus-visible, .rowchip:focus-visible, .rowsearch-list button:focus-visible,
+.rownote button:focus-visible, .rowf-fab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-/* Theme chips: multi-select, the row count in a cyan badge (as the "When?" tiles' counts). */
-.rowf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 42px; }
-.rowf-chip {
-  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding-block: 6px; padding-inline: 14px 8px;
+/* The jump list: under the box, over the page (no shift). The hero is its own layer (z-index 2): while a list
+   is open it goes over the phone's sticky dates strip (20), still under the header. */
+.hero:has(.rowsearch-list, .rowchips-more) { z-index: 30; }
+.rowsearch-list {
+  position: absolute; z-index: 50; inset: calc(100% + 6px) 0 auto; max-height: min(60vh, 460px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; background: var(--panel-solid); border: 1px solid rgb(25 227 255 / .4); border-radius: 18px;
+  box-shadow: 0 20px 50px -10px rgb(0 0 0 / .8); animation: rise .15s both;
+}
+.rowsearch-list ol { list-style: none; margin: 0; padding: 0; }
+.rowsearch-list button {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 8px 12px;
+  background: none; border: 0; border-radius: 12px; color: var(--text); font: inherit; font-size: 14.5px; text-align: start; cursor: pointer;
+}
+.rowsearch-list button:hover { background: rgb(25 227 255 / .1); }
+.rowsearch-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowsearch-list small { flex: none; font-size: 11.5px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+/* Themes: one line of small chips that scrolls sideways, its edges fading. */
+.rowchips {
+  display: flex; gap: 6px; margin-top: 10px; padding-block: 2px 4px; overflow-x: auto; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+}
+.rowchip {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding-block: 3px; padding-inline: 10px 5px;
   border-radius: 999px; background: rgb(255 255 255 / .035); border: 1px solid var(--line); color: var(--text);
-  font-size: 14.5px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: border-color .2s, background .2s, box-shadow .2s, transform .15s;
+  font-size: 13.5px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s, background .2s, transform .15s;
 }
-.rowf-chip:hover { border-color: var(--line-hot); background: rgb(255 46 147 / .07); }
-.rowf-chip:active { transform: scale(.96); }
-.rowf-chip:focus-visible, .rowf-index button:focus-visible, .rowf-index-btn:focus-visible, .rowf-fab:focus-visible,
-.rowf-clear:focus-visible, .rowf-x:focus-visible, .rowf-all:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.rowf-chip.on {
-  background: linear-gradient(140deg, rgb(255 46 147 / .3), rgb(157 77 255 / .25)); border-color: var(--pink); font-weight: 600;
-  box-shadow: 0 0 0 1px var(--pink), 0 8px 26px -10px rgb(255 46 147 / .8);
-}
-.rowf-icon { font-size: 17px; line-height: 1; }
-.rowf-chip em, .rowf-index-btn small, .rowf-fab em {
-  font-style: normal; font-size: 12px; font-weight: 700; min-width: 24px; padding: 2px 8px; border-radius: 999px; text-align: center;
+.rowchip:hover { border-color: var(--line-hot); background: rgb(255 46 147 / .07); }
+.rowchip:active { transform: scale(.96); }
+.rowchip.on { background: linear-gradient(140deg, rgb(255 46 147 / .35), rgb(157 77 255 / .3)); border-color: var(--pink); font-weight: 600; }
+.rowchip em, .rowf-fab em {
+  font-style: normal; font-size: 11px; font-weight: 700; min-width: 20px; padding: 1px 6px; border-radius: 999px; text-align: center;
   background: rgb(25 227 255 / .12); color: var(--cyan); font-variant-numeric: tabular-nums;
 }
-.rowf-chip.on em { background: rgb(25 227 255 / .22); color: #fff; }
+.rowchip.on em { background: rgb(25 227 255 / .22); color: #fff; }
+.rowchip-clear { padding-inline: 10px; border-style: dashed; border-color: var(--line-hot); color: var(--pink); font-weight: 700; }
 
-.rowf-empty { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: rgb(255 255 255 / .03); border: 1px dashed var(--line); }
-.rowf-empty p { margin: 0; color: var(--muted); font-size: 14px; }
-.rowf-all {
-  margin-top: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 14px;
-  background: rgb(25 227 255 / .1); border: 1px solid rgb(25 227 255 / .45); color: var(--cyan);
+.rowchips-wrap { position: relative; max-width: 1000px; }
+.rowchip-more { padding-inline: 10px; color: var(--cyan); border-color: rgb(25 227 255 / .35); }
+.rowchip-more i { font-style: normal; font-size: 10px; transition: transform .2s; }
+.rowchip-more.open i { transform: rotate(180deg); }
+/* The other themes: a small panel over the page under the line (no shift). */
+.rowchips-more {
+  position: absolute; z-index: 50; inset-block-start: calc(100% + 4px); inset-inline: 0 auto; width: min(520px, 100%);
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: var(--panel-solid); border: 1px solid rgb(25 227 255 / .4);
+  border-radius: 16px; box-shadow: 0 20px 50px -10px rgb(0 0 0 / .8); animation: rise .15s both;
 }
-.rowf-all:hover { background: rgb(25 227 255 / .18); }
-
-/* The jump list: every row left, a tap away. */
-.rowf-foot { display: flex; margin-top: 12px; }
-.rowf-index-btn {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
-  background: none; border: 1px dashed var(--line); color: var(--text); font-size: 14px;
-}
-.rowf-index-btn:hover:not(:disabled) { border-color: var(--cyan); }
-.rowf-index-btn:disabled { opacity: .4; cursor: not-allowed; }
-.rowf-index-btn i { font-style: normal; color: var(--muted); transition: transform .2s; }
-.rowf-index-btn.open i { transform: rotate(180deg); }
-.rowf-index { margin-top: 10px; max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; animation: slide .25s ease-out; }
-.rowf-index ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
-.rowf-index button {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 12px;
-  background: rgb(255 255 255 / .03); border: 1px solid var(--line); border-radius: 12px; color: var(--text);
-  font-size: 14px; text-align: start; cursor: pointer; transition: border-color .2s, background .2s;
-}
-.rowf-index button:hover { border-color: var(--line-hot); background: rgb(255 46 147 / .07); }
-.rowf-index button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rowf-index button small { flex: none; font-size: 11.5px; color: var(--cyan); font-variant-numeric: tabular-nums; }
+.rownote { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
+.rownote button { margin-inline-start: 8px; padding: 0; background: none; border: 0; color: var(--cyan); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* A jumped-to row lands under the sticky header. */
 .rowf-target { scroll-margin-top: 70px; }
 .rowf-target:focus { outline: none; }
 .rowf-target:focus-visible > * { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: var(--radius); }
 
-/* Back to the filter, once it is scrolled away. On the right on both sides: the accessibility button is on the left. */
+/* Back to the row search, once it is scrolled away. On the right on both sides: the accessibility button is on the left. */
 .rowf-fab {
   position: fixed; z-index: 900; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
-  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
-  background: rgb(20 13 34 / .88); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--line-hot); color: var(--text);
-  font: 700 14px/1 var(--display); box-shadow: 0 12px 32px -10px rgb(255 46 147 / .6); animation: pop .3s cubic-bezier(.3, 1.6, .5, 1);
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  background: rgb(20 13 34 / .88); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid rgb(25 227 255 / .45); color: var(--text);
+  font: 700 14px/1 var(--display); box-shadow: 0 12px 32px -10px rgb(25 227 255 / .45); animation: pop .3s cubic-bezier(.3, 1.6, .5, 1);
 }
-.rowf-fab.on { background: linear-gradient(140deg, rgb(255 46 147 / .55), rgb(157 77 255 / .55)); }
+.rowf-fab svg { color: var(--cyan); }
+.rowf-fab.on { border-color: var(--pink); }
 @media (max-width: 760px) {
-  .rowf { margin: 0 0 14px; padding: 14px; scroll-margin-top: 130px; }
-  .rowf-q h2 { font-size: 19px; }
-  .rowf-q p { font-size: 13px; }
-  .rowf-q p { display: none; } /* the placeholder says it: room for the rows */
-  /* Two lines of chips that scroll sideways, the edges fading (as the dates' strip), not six lines of them. */
-  .rowf-chips {
-    display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); justify-content: start; gap: 8px;
-    min-height: 92px; overflow-x: auto; margin-inline: -14px; padding: 2px 14px; scrollbar-width: none; overscroll-behavior-x: contain;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  }
-  .rowf-chips::-webkit-scrollbar { display: none; }
-  .rowf-chip:hover { border-color: var(--line); background: rgb(255 255 255 / .035); }
-  .rowf-chip.on:hover { border-color: var(--pink); background: linear-gradient(140deg, rgb(255 46 147 / .3), rgb(157 77 255 / .25)); }
-  .rowf-index ol { grid-template-columns: 1fr; }
+  .search-pair { grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+  .rowsearch .search { padding-inline: 44px 118px; }
+  .rowsearch-list { max-height: 50dvh; }
+  .rowchips { margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; margin-top: 8px; }
+  .rowchips::-webkit-scrollbar { display: none; }
+  .rowchip:hover { border-color: var(--line); background: rgb(255 255 255 / .035); }
+  .rowchip.on:hover { border-color: var(--pink); background: linear-gradient(140deg, rgb(255 46 147 / .35), rgb(157 77 255 / .3)); }
   .rowf-target { scroll-margin-top: 130px; } /* the header and the dates' sticky strip */
   .rowf-fab { bottom: calc(76px + env(safe-area-inset-bottom)); } /* above the tab bar */
 }
 @media (prefers-reduced-motion: reduce) {
-  .rowf-count b, .rowf-fab, .rowf-index { animation: none; }
-  .rowf-chip, .rowf-index-btn i { transition: none; }
+  .rowf-fab, .rowsearch-list, .rowchips-more { animation: none; }
+  .rowchip { transition: none; }
 }
