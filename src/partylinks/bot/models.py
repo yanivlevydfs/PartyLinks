@@ -9,7 +9,7 @@ from decimal import Decimal
 from sqlalchemy import Boolean, Date, Float, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from partylinks.db import Base, UTCDateTime, utcnow
+from partylinks.db import Base, JSONType, UTCDateTime, utcnow
 
 
 class BotChatRow(Base):
@@ -30,6 +30,8 @@ class BotChatRow(Base):
     last_lng: Mapped[float | None] = mapped_column(Float)
     last_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     pending_alert: Mapped[str | None] = mapped_column(Text)  # the search an "alert me" waits to confirm
+    # "follow X" typed: the [kind, name] pairs offered as buttons (follow.py); a tap saves one.
+    pending_follows: Mapped[list[list[str]] | None] = mapped_column(JSONType)
     digest_on: Mapped[bool] = mapped_column(Boolean, default=False)  # /digest: the weekly picks (opt-in only)
     digest_query: Mapped[str | None] = mapped_column(Text)  # the digest's search words; None: everything
     digest_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
@@ -42,14 +44,18 @@ class BotChatRow(Base):
 
 
 class BotAlertRow(Base):
-    """A search the chat asked to be told about (an explicit button and a confirm, never on its own)."""
+    """A search, an artist or a venue the chat asked to be told about (an explicit button, never on its own).
+    ``kind`` q: the site's search of ``query``; artist: a whole name of the lineup (the artist page's match);
+    venue: the venue's name, any case (the venue page's). One row per name: following "Barby" as a venue
+    turns its word alert into a venue one (the unique constraint predates ``kind``)."""
 
     __tablename__ = "bot_alerts"
     __table_args__ = (UniqueConstraint("chat_ref", "query"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     chat_ref: Mapped[int] = mapped_column(ForeignKey("bot_chats.id", ondelete="CASCADE"), index=True)
-    query: Mapped[str] = mapped_column(Text)  # the search's words: alerts.criteria.Criteria(q=query)
+    query: Mapped[str] = mapped_column(Text)  # the search's words (Criteria(q=query)), or the artist / venue name
+    kind: Mapped[str] = mapped_column(String(8), default="q")  # q / artist / venue (follow.KINDS)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 

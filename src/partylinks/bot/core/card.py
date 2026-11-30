@@ -14,7 +14,7 @@ from partylinks import seo
 from partylinks.bot.core import forecast
 from partylinks.bot.core.find import distance_km
 from partylinks.bot.core.phrases import label
-from partylinks.bot.core.reply import OPTIONS, REMIND, SIMILAR, WATCH, Button, Card
+from partylinks.bot.core.reply import FOLLOW, OPTIONS, REMIND, SIMILAR, WATCH, Button, Card
 from partylinks.config import Settings
 from partylinks.db import EventRow
 from partylinks.mail.images import HERO, mail_image
@@ -92,13 +92,14 @@ def photo(extra: dict[str, Any], cfg: Settings) -> str | None:
     return cfg.site.base_url.rstrip("/") + mail_image(cover, HERO) if cover else None
 
 
-def actions(extra: dict[str, Any], lang: str) -> tuple[Button, ...]:
-    """⏰ remind, 👁 watch, 🔁 similar, ➕ more: by the event's short number (refs.py); none without one."""
+def actions(extra: dict[str, Any], lang: str, follow: bool = False) -> tuple[Button, ...]:
+    """⏰ remind, 👁 watch, ⭐ follow (with a venue or an artist to follow), 🔁 similar, ➕ more: by the
+    event's short number (refs.py); none without one."""
     ref = extra.get("ref")
     if ref is None:
         return ()
-    return tuple(Button(label(key, lang), f"{prefix}{ref}") for key, prefix in
-                 (("remind", REMIND), ("watch", WATCH), ("similar", SIMILAR), ("options", OPTIONS)))  # fmt: skip
+    keys = [("remind", REMIND), ("watch", WATCH), ("follow", FOLLOW), ("similar", SIMILAR), ("options", OPTIONS)]
+    return tuple(Button(label(key, lang), f"{prefix}{ref}") for key, prefix in keys if follow or prefix != FOLLOW)
 
 
 async def card(
@@ -112,7 +113,7 @@ async def card(
     lines += [(await forecast.line(cfg, row, lang) if with_weather else None) or "", price(row, lang, extra)]
     if extra.get("in_text"):
         lines.append(label("in_text", lang))
-    return Card(row.id, row.title, tuple(x for x in lines if x), photo(extra, cfg), links(row, extra, cfg, lang), actions(extra, lang))
+    return Card(row.id, row.title, tuple(x for x in lines if x), photo(extra, cfg), links(row, extra, cfg, lang), actions(extra, lang, bool(row.venue_name or row.artists)))
 
 
 async def cards(

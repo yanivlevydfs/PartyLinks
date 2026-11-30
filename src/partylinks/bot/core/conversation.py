@@ -10,7 +10,7 @@ from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -20,6 +20,7 @@ from partylinks.bot.core import (
     digest,
     evening,
     event_actions,
+    follow,
     highlights,
     menu,
     navigate,
@@ -138,6 +139,8 @@ class Conversation:
             return await self.reminders(chat_id, lang)
         if text.strip() in (label("menu_home", "he"), label("menu_home", "en")):
             return menu.home(cfg, lang)
+        if (name := follow.asked(understand.clean(text, cfg.bot.max_text_length), cfg)) is not None:
+            return await follow.offer(self, chat_id, lang, name)
         if highlights.wants_top(text, cfg):
             return await highlights.press(self, chat_id, lang, highlights.FIRST_TOP)
         if (ask := evening.asked(text, cfg.bot.max_text_length)) is not None:
@@ -194,6 +197,8 @@ class Conversation:
         if action == ALERT_NO:
             await self._in_db(lambda s: setattr(self._chat(s, chat_id, lang), "pending_alert", None))
             return Reply(say("alert_cancelled", lang))
+        if action.startswith(follow.PICK):
+            return await follow.pick(self, chat_id, lang, action.removeprefix(follow.PICK))
         if action.startswith(DELETE_ALERT):
             return await self._alert_delete(chat_id, lang, action.removeprefix(DELETE_ALERT))
         if action.startswith(LANG):
@@ -260,18 +265,19 @@ class Conversation:
         return Reply(say("stopped", await self._in_db(work)))
 
     async def alerts(self, chat_id: str, lang_hint: str) -> Reply:
-        def work(session: Session) -> tuple[str, list[tuple[int, str]]]:
+        def work(session: Session) -> tuple[str, list[tuple[int, str, str]]]:
             chat = self._chat(session, chat_id, lang_hint)
             rows = session.execute(
-                select(BotAlertRow.id, BotAlertRow.query)
+                select(BotAlertRow.id, BotAlertRow.query, BotAlertRow.kind)
                 .where(BotAlertRow.chat_ref == chat.id, BotAlertRow.active.is_(True)).order_by(BotAlertRow.id)
             ).all()  # fmt: skip
-            return chat.lang, [(i, q) for i, q in rows]
+            return chat.lang, [(i, q, k) for i, q, k in rows]
 
         lang, rows = await self._in_db(work)
         if not rows:
             return Reply(say("alerts_empty", lang))
-        return Reply(say("alerts_list", lang), buttons=[[Button(f"🗑 {q}", f"{DELETE_ALERT}{i}")] for i, q in rows])
+        buttons = [[Button(f"🗑 {follow.ICON.get(k, '🔔')} {q}", f"{DELETE_ALERT}{i}")] for i, q, k in rows]
+        return Reply(say("alerts_list", lang), buttons=buttons)
 
     async def reminders(self, chat_id: str, lang_hint: str) -> Reply:
         return await event_actions.mine(self, chat_id, lang_hint)
@@ -399,19 +405,7 @@ class Conversation:
             query, chat.pending_alert = chat.pending_alert, None
             if not query:
                 return "alert_none_pending", None
-            mine = select(BotAlertRow).where(BotAlertRow.chat_ref == chat.id, BotAlertRow.query == query)
-            if (existing := session.scalar(mine)) is not None:
-                if existing.active:
-                    return "alert_exists", query
-                existing.active = True
-                return "alert_saved", query
-            count = session.scalar(
-                select(func.count()).select_from(BotAlertRow).where(BotAlertRow.chat_ref == chat.id, BotAlertRow.active.is_(True))
-            )  # fmt: skip
-            if (count or 0) >= limit:
-                return "alert_full", None
-            session.add(BotAlertRow(chat_ref=chat.id, query=query))
-            return "alert_saved", query
+            return follow.save(session, chat, "q", query, limit), query
 
         key, query = await self._in_db(work)
         return Reply(say(key, lang, q=query or "", n=limit))

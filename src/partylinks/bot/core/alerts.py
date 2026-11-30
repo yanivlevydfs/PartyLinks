@@ -1,6 +1,7 @@
 """New events x the chats' alerts -> ``bot_alert_hits``, then what is due to send. Matching is the site's
 alert matcher (``alerts.matcher``: the same new events, the same filter sets), so a bot alert finds what
-the same search finds on the site."""
+the same search finds on the site. An artist or venue alert (follow.py) matches the lineup or the venue
+itself, as the artist and venue pages do."""
 
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session, defer, selectinload
 
 from partylinks.alerts import matcher
 from partylinks.alerts.criteria import Criteria
+from partylinks.bot.core.follow import clause
 from partylinks.bot.core.understand import today_in
 from partylinks.bot.models import BotAlertHitRow, BotAlertRow, BotChatRow, BotStateRow
 from partylinks.config import Settings, get_settings
@@ -36,6 +38,7 @@ class Due:
     alert_id: int
     query: str
     event_ids: list[str]
+    kind: str = "q"  # follow.KINDS
 
 
 def match(settings: Settings, db: Database) -> int:
@@ -52,14 +55,21 @@ def match(settings: Settings, db: Database) -> int:
         if not new_ids:
             return 0
         alerts = session.execute(
-            select(BotAlertRow.id, BotAlertRow.query)
+            select(BotAlertRow.id, BotAlertRow.query, BotAlertRow.kind)
             .join(BotChatRow, BotChatRow.id == BotAlertRow.chat_ref)
             .where(BotAlertRow.active.is_(True), BotChatRow.blocked_at.is_(None))
         ).all()
         by_query: dict[str, list[int]] = defaultdict(list)
-        for alert_id, query in alerts:
-            by_query[query].append(alert_id)
+        by_name: dict[tuple[str, str], list[int]] = defaultdict(list)  # (artist / venue, name)
+        for alert_id, query, kind in alerts:
+            if kind in ("artist", "venue"):
+                by_name[(kind, query)].append(alert_id)
+            else:
+                by_query[query].append(alert_id)
         sets, today, rows = matcher._Sets(settings, session, new_ids), today_in(settings), []
+        for (kind, name), ids in by_name.items():
+            found = session.scalars(select(EventRow.id).where(EventRow.id.in_(new_ids), clause(kind, name))).all()
+            rows += [{"alert_id": a, "event_id": e} for e in found for a in ids]
         for query, ids in by_query.items():
             try:
                 params = Criteria(q=query).params(today)
@@ -93,7 +103,7 @@ def due(settings: Settings, db: Database) -> list[Due]:
     with db.session(write=False) as session:
         pending = session.execute(
             select(BotChatRow.id, BotChatRow.channel, BotChatRow.chat_id, BotChatRow.lang,
-                   BotAlertRow.id, BotAlertRow.query, EventRow.id, EventRow.title)
+                   BotAlertRow.id, BotAlertRow.query, BotAlertRow.kind, EventRow.id, EventRow.title)
             .select_from(BotAlertHitRow)
             .join(BotAlertRow, BotAlertRow.id == BotAlertHitRow.alert_id)
             .join(BotChatRow, BotChatRow.id == BotAlertRow.chat_ref)
@@ -114,12 +124,12 @@ def due(settings: Settings, db: Database) -> list[Due]:
     out: dict[tuple[int, int], Due] = {}
     left = {c: cfg.alert_max_per_day - sent_today.get(c, 0) for c in chats}
     seen: dict[int, set[str]] = defaultdict(set)  # chat -> events (and show titles) already in a message
-    for chat_ref, channel, chat_id, lang, alert_id, query, event_id, title in pending:
+    for chat_ref, channel, chat_id, lang, alert_id, query, kind, event_id, title in pending:
         message = out.get((chat_ref, alert_id))
         if left[chat_ref] <= 0 or event_id in seen[chat_ref] or title in seen[chat_ref]:
             continue
         if message is None:
-            message = out[(chat_ref, alert_id)] = Due(chat_ref, channel, chat_id, lang, alert_id, query, [])
+            message = out[(chat_ref, alert_id)] = Due(chat_ref, channel, chat_id, lang, alert_id, query, [], kind)
         if len(message.event_ids) >= cfg.alert_max_events:
             continue
         message.event_ids.append(event_id)

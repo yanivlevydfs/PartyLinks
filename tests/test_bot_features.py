@@ -96,11 +96,14 @@ def _count(db: Database, model: Any) -> int:
 def test_every_card_has_its_buttons_within_telegrams_limit(tmp_path: Path) -> None:
     talk, _, _ = _talk(tmp_path)
     card = _card(talk, "Techno Bunker")
-    assert [b.action.split(":")[0] for b in card.actions] == ["rem", "wat", "sim", "opt"]
+    assert [b.action.split(":")[0] for b in card.actions] == ["rem", "wat", "fol", "sim", "opt"]
     assert all(len(b.action.encode()) <= MAX_ACTION_BYTES for b in card.actions)
     bot = FakeBot()
     _run(render.send_card(cast(Any, bot), CHAT, card))
-    assert len(bot.sent[0][1]["reply_markup"].inline_keyboard) == 2  # links, then the actions
+    keyboard = bot.sent[0][1]["reply_markup"].inline_keyboard
+    assert [len(row) for row in keyboard[1:]] == [3, 2]  # links, then the actions three a row
+    plain = _card(talk, "Techno Garden")  # no venue, no artist: nothing to follow
+    assert [b.action.split(":")[0] for b in plain.actions] == ["rem", "wat", "sim", "opt"]
 
 
 def test_remind_me_sets_both_offsets_and_a_second_tap_cancels(tmp_path: Path) -> None:
@@ -167,13 +170,51 @@ def test_the_more_menu_calendar_plan_and_follow(tmp_path: Path) -> None:
         plan_id = s.scalar(select(PlanRow.id))
     assert plan_id and f"/plan/{plan_id}" in plan.text
     assert any("t.me/share" in (b.url or "") for row in plan.buttons for b in row)
-    follow = next(a for label, a in actions.items() if "The Block" in label)
-    asked = _run(talk.press(CHAT, follow, "en"))
-    assert "The Block" in asked.text and _count(db, BotAlertRow) == 0  # never without the confirm
-    _run(talk.press(CHAT, ALERT_YES, "en"))
+    assert not any(a.startswith("fol:") for a in actions.values())  # ⭐ is on the card itself
+
+
+def _alerts(db: Database) -> list[tuple[str, str]]:
     with db.session(write=False) as s:
-        assert list(s.scalars(select(BotAlertRow.query))) == ["The Block"]
-    assert any("Amelie Lens" in label for label in actions)
+        return [(k, q) for k, q in s.execute(select(BotAlertRow.kind, BotAlertRow.query).order_by(BotAlertRow.id))]
+
+
+def test_the_star_on_a_card_follows_the_venue_or_an_artist(tmp_path: Path) -> None:
+    talk, db, _ = _talk(tmp_path)
+    picker = _run(talk.press(CHAT, _action(_card(talk, "Techno Bunker"), "fol:"), "en"))
+    options = {b.label: b.action for row in picker.buttons for b in row if b.action}
+    assert list(options) == ["📍 The Block", "🎤 Amelie Lens"] and _alerts(db) == []  # nothing saved yet
+    assert "The Block" in _run(talk.press(CHAT, options["📍 The Block"], "en")).text
+    _run(talk.press(CHAT, options["🎤 Amelie Lens"], "en"))
+    assert _alerts(db) == [("venue", "The Block"), ("artist", "Amelie Lens")]
+    assert "already" in _run(talk.press(CHAT, options["🎤 Amelie Lens"], "en")).text  # a second tap: one alert
+    listing = _run(talk.alerts(CHAT, "en"))
+    assert [b.label for row in listing.buttons for b in row] == ["🗑 📍 The Block", "🗑 🎤 Amelie Lens"]
+
+
+def test_follow_by_typing_offers_the_names_the_events_know(tmp_path: Path) -> None:
+    talk, db, _ = _talk(tmp_path)
+    exact = _run(talk.text(CHAT, "Follow amelie lens!", "en"))
+    labels = [b.label for row in exact.buttons for b in row]
+    assert labels == ["🎤 Amelie Lens", '🔔 Any event with "amelie lens"'] and not exact.cards
+    _run(talk.press(CHAT, exact.buttons[0][0].action or "", "en"))
+    assert _alerts(db) == [("artist", "Amelie Lens")]  # as the events spell it
+    part = _run(talk.text(CHAT, "תעדכן אותי על אירועים ב block", "he"))
+    assert next(b.label for row in part.buttons for b in row) == "📍 The Block"  # a part of the name
+    unknown = _run(talk.text(CHAT, "follow nobody known", "en"))
+    assert [b.label for row in unknown.buttons for b in row] == ['🔔 Any event with "nobody known"']
+    assert "no artist or venue" in unknown.text
+    assert _run(talk.press(CHAT, "fp:7", "en")).text and _alerts(db) == [("artist", "Amelie Lens")]  # stale: nothing
+
+
+def test_following_a_name_with_a_word_alert_makes_it_exact(tmp_path: Path) -> None:
+    talk, db, _ = _talk(tmp_path)
+    _run(talk.text(CHAT, "Amelie Lens", "en"))
+    _run(talk.press(CHAT, "alert", "en"))
+    _run(talk.press(CHAT, ALERT_YES, "en"))
+    assert _alerts(db) == [("q", "amelie lens")]
+    picker = _run(talk.text(CHAT, "follow amelie lens", "en"))
+    _run(talk.press(CHAT, picker.buttons[0][0].action or "", "en"))
+    assert _alerts(db) == [("artist", "Amelie Lens")]  # the word alert became the artist's, one alert
 
 
 def test_my_reminders_lists_and_deletes(tmp_path: Path) -> None:

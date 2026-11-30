@@ -23,11 +23,18 @@ record (decisions D1 to D11, phases): [telegram-bot-design.md](telegram-bot-desi
 - **Cards:** picture (a JPEG crop, `/images/{id}/mail-1104x552.jpg`), name, day and time in the venue's
   clock, venue and city, weather (the site's MET cache, ~10 days ahead), price or free entry or sale, and two
   buttons: 🎟 tickets (`/go/{id}?at=tg`: counted, UTM `utm_content=tg`) and ℹ️ details (the event page).
-- **Alerts:** 🔔 under a search, then a confirm. Never created any other way. The worker matches new events
+- **Alerts:** 🔔 under a search, then a confirm; or ⭐ (below). Never created any other way. The worker matches new events
   every `bot.alert_interval_minutes` and sends at most `alert_max_events` cards a message and
   `alert_max_per_day` a day per chat. No event is sent twice, past events never. At most once: an alert is
   marked sent before it goes out, so one cut short is never resent from its start. A match not sent within a
   day (over a cap) is dropped, and a chat that blocks the bot loses what was waiting: no late news.
+- **⭐ Follow an artist or a venue** (`core/follow.py`): ⭐ under a card offers its venue and first
+  `bot.follow_artists` artists, or a typed "עקוב אחרי עומר אדם" / "תעדכן אותי על הבארבי" / "follow Barby"
+  (`bot.follow_words`, `bot.follow_fillers`) offers the artists and venues of upcoming events that fit (the
+  exact name, else those containing it), plus a word alert. The tap is the consent: it saves. An artist alert
+  matches a whole name of the lineup (`db.lineup_has`, the artist page's match), a venue alert the venue's
+  name in any case: never the name in a title or description. Sent as "🎤 New from …" / "📍 New at …". A word
+  alert of the same name becomes the exact one. `/alerts` shows each with 🔔 / 🎤 / 📍.
 - **Inline mode:** "@bot jazz tonight" in any chat offers up to `bot.inline_results` cards to send there
   (no weather: Telegram asks on every keystroke; at most `bot.inline_per_minute` per user).
 - **Commands:** `/start`, `/alerts` (tap one to delete it), `/lang` (Hebrew / English; until chosen, the
@@ -59,8 +66,7 @@ most 64 bytes, an event id may be longer); an event that is over answers "no lon
   else its area), never the event or another listing of it.
 - **➕ More:** 📅 an `.ics` file (the `icalendar` library: Apple, Outlook, any calendar) and a Google Calendar
   link, the same entry as the site's "add to calendar"; 👥 "who's coming?": a site plan (`plans`, the page
-  `/plan/{id}`) with a Telegram share button; ⭐ follow the venue or one of the first three artists: an
-  alert on that name, after the same ✅ as every alert.
+  `/plan/{id}`) with a Telegram share button. (⭐ follow moved to the card itself, 30.11.2026.)
 - **➕ 📍 How to get there** (`core/navigate.py`): the venue as a Telegram map pin (`send_venue`) with Waze
   and Google Maps buttons; no coordinates: says so, with the address. A place (a bar, a restaurant: a
   `happy_hour` listing or an Ontopo match) also gets what the site's place page shows
@@ -163,6 +169,7 @@ hash of the chat id, never the id; `/stop` unlinks them; kept `bot.usage_days`.
 | `core/consent.py`, `core/menu.py` | the entry screen ("I agree" / "Decline", deleting silent chats); the 🏠 menu |
 | `core/conversation.py` | message / location / button -> a `Reply` (no chat app) |
 | `core/alerts.py` | match new events, what is due, mark sent / blocked, prune |
+| `core/follow.py` | ⭐ artist / venue alerts: typed "follow X", the card's picker, exact matching, saving any alert |
 | `core/flood.py` | `bot.messages_per_minute` per chat |
 | `core/refs.py` | events' short numbers for buttons; the extras every card needs |
 | `core/event_actions.py` | the card's ⏰ 👁 🔁 ➕ buttons, /reminders |

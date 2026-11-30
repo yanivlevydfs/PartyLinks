@@ -46,8 +46,9 @@ PHRASES: dict[str, dict[str, tuple[str, ...]]] = {
                 "זמן (הערב, מחר, בסופ״ש, בדצמבר), מחיר (עד 100, חינם, הכי זול) או אמן ומקום.\n\n"
                 "אחרי חיפוש אפשר להמשיך: ״ומחר?״, ״ובחיפה?״, ״עוד״.\n"
                 "🔔 ״עדכן אותי״ שולח לכם אירועים חדשים שמתאימים לחיפוש.\n"
-                "מתחת לכל אירוע: ⏰ תזכורת לפני, 👁 מעקב מחיר וכרטיסים, 🔁 אירועים דומים, ➕ יומן, ״מי בא?״ "
-                "ומעקב אחרי האמן או המקום.\n"
+                "מתחת לכל אירוע: ⏰ תזכורת לפני, 👁 מעקב מחיר וכרטיסים, ⭐ מעקב אחרי האמן או המקום, 🔁 אירועים דומים, "
+                "➕ יומן ו״מי בא?״.\n"
+                "⭐ אפשר גם לכתוב: ״עקוב אחרי עומר אדם״ או ״תעדכן אותי על הבארבי״.\n"
                 "/alerts ההתראות · /reminders תזכורות ומעקבים · /digest סיכום שבועי · /daily טיפ יומי · /lang שפה · /stop מחיקת הכל"
             ),
         ),
@@ -57,8 +58,9 @@ PHRASES: dict[str, dict[str, tuple[str, ...]]] = {
                 "Berlin), a time (tonight, tomorrow, this weekend, in December), a price (under 100, free, cheapest) "
                 'or an artist or venue.\n\nAfter a search, keep going: "and tomorrow?", "and in Haifa?", "more".\n'
                 '🔔 "Alert me" sends you new events that match the search.\n'
-                "Under every event: ⏰ a reminder, 👁 price and ticket watch, 🔁 similar events, ➕ calendar, "
-                "\"who's coming?\" and following the artist or venue.\n"
+                "Under every event: ⏰ a reminder, 👁 price and ticket watch, ⭐ follow the artist or venue, "
+                "🔁 similar events, ➕ calendar and \"who's coming?\".\n"
+                '⭐ Or write: "follow Omer Adam", "alert me about Barby".\n'
                 "/alerts alerts · /reminders reminders and watches · /digest weekly picks · /daily daily tip · /lang language · "
                 "/stop delete everything"
             ),
@@ -163,8 +165,8 @@ PHRASES: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "alerts_list": {"he": ("ההתראות שלכם 🔔 (לחיצה מוחקת):",), "en": ("Your alerts 🔔 (tap to delete):",)},
     "alerts_empty": {
-        "he": ("אין לכם התראות עדיין. אחרי חיפוש, לחצו 🔔 ״עדכן אותי״.",),
-        "en": ('No alerts yet. After a search, tap 🔔 "Alert me".',),
+        "he": ("אין לכם התראות עדיין. אחרי חיפוש לחצו 🔔 ״עדכן אותי״, על אירוע ⭐, או כתבו למשל: עקוב אחרי עומר אדם",),
+        "en": ('No alerts yet. After a search tap 🔔 "Alert me", on an event ⭐, or write, for example: follow Omer Adam',),
     },
     "alert_deleted": {"he": ("מחקתי את ההתראה ״{q}״ 🗑",), "en": ('Deleted the alert "{q}" 🗑',)},
     "alert_new": {
@@ -255,8 +257,24 @@ PHRASES: dict[str, dict[str, tuple[str, ...]]] = {
         "en": ("👥 Who's coming? Send your friends this link: each answers yes / maybe / no, and you see who comes and who drives:\n{u}",),
     },
     "plan_share": {"he": ("בואו ל״{t}״? תגידו אם אתם באים 👇",), "en": ("Coming to “{t}”? Say if you're in 👇",)},
-    "follow_ask": {
-        "he": ("⭐ לעדכן אתכם בכל אירוע חדש של ״{q}״?",), "en": ('⭐ Tell you about every new event of "{q}"?',),
+    "follow_pick": {"he": ("⭐ על מה לעדכן אתכם? לחיצה שומרת:",), "en": ("⭐ What should I follow? Tap to save:",)},
+    "follow_unknown": {
+        "he": ("לא מצאתי עכשיו אמן או מקום בשם ״{q}״. לעדכן אתכם כשיופיע אירוע עם ״{q}״?",),
+        "en": ('I found no artist or venue named "{q}" right now. Tell you when an event with "{q}" comes up?',),
+    },
+    "follow_how": {
+        "he": ("את מי לעקוב? כתבו למשל: עקוב אחרי עומר אדם",), "en": ("Follow whom? Write, for example: follow Omer Adam",),
+    },
+    "follow_card": {"he": ("⭐ אחרי מי לעקוב? לחיצה שומרת:",), "en": ("⭐ Follow whom? Tap to save:",)},
+    "follow_saved": {
+        "he": ("סגור! ⭐ אעדכן אתכם בכל אירוע חדש של ״{q}״. /alerts לניהול ההתראות.",),
+        "en": ('Done! ⭐ I\'ll tell you about every new event of "{q}". /alerts to manage them.',),
+    },
+    "alert_new_artist": {
+        "he": ("🎤 חדש של ״{q}״:", "🎤 ״{q}״ עם אירוע חדש:"), "en": ('🎤 New from "{q}":', '🎤 "{q}" has something new:'),
+    },
+    "alert_new_venue": {
+        "he": ("📍 חדש ב״{q}״:", "📍 אירוע חדש ב״{q}״:"), "en": ('📍 New at "{q}":', '📍 Something new at "{q}":'),
     },
     "digest_ask": {
         "he": ("📬 פעם בשבוע (ביום {d}) אשלח לכם את האירועים הכי שווים לסופ״ש. מה לשלוח?",),
@@ -319,8 +337,10 @@ LABELS: dict[str, dict[str, str]] = {
     "google_cal": {"he": "📅 Google Calendar", "en": "📅 Google Calendar"},
     "plan": {"he": "👥 מי בא?", "en": "👥 Who's coming?"},
     "share": {"he": "📤 שליחה לחברים", "en": "📤 Send to friends"},
-    "follow": {"he": "⭐ {q}", "en": "⭐ {q}"},
-    "follow_yes": {"he": "✅ כן, עדכן אותי", "en": "✅ Yes, tell me"},
+    "follow": {"he": "⭐ עקוב", "en": "⭐ Follow"},
+    "follow_artist": {"he": "🎤 {q}", "en": "🎤 {q}"},
+    "follow_venue": {"he": "📍 {q}", "en": "📍 {q}"},
+    "follow_q": {"he": "🔔 כל אירוע עם ״{q}״", "en": '🔔 Any event with "{q}"'},
     "digest_all": {"he": "📬 הכל", "en": "📬 Everything"},
     "digest_last": {"he": "📬 כמו ״{q}״", "en": '📬 Like "{q}"'},
     "digest_stop": {"he": "🔕 בלי סיכום", "en": "🔕 No digest"},

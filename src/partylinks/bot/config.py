@@ -78,6 +78,20 @@ class BotSettings(BaseModel):
         "עוד", "עוד אירועים", "תראה עוד", "תן עוד", "הבאים", "more", "next", "show more", "more please",
     ])  # fmt: skip
     alerts_words: list[str] = Field(default_factory=lambda: ["התראות", "ההתראות שלי", "ההתראות", "my alerts", "alerts"])
+    # "Follow X" (follow.py): a message opening with one of these follows an artist or a venue; keep the trailing space.
+    follow_words: list[str] = Field(default_factory=lambda: [
+        "תעדכן אותי על ", "תעדכני אותי על ", "תעדכנו אותי על ", "עדכן אותי על ", "עדכנו אותי על ",
+        "תעדכן אותי כש ", "תעקוב אחרי ", "תעקבי אחרי ", "תעקבו אחרי ", "עקוב אחרי ", "עקבו אחרי ", "לעקוב אחרי ",
+        "התראה על ", "התראות על ", "תתריע על ", "תודיע לי על ",
+        "follow ", "alert me about ", "alert me on ", "alert me for ", "notify me about ", "notify me of ",
+        "tell me about new ", "let me know about ",
+    ])  # fmt: skip
+    follow_fillers: list[str] = Field(default_factory=lambda: [
+        "הופעות של", "הופעות חדשות של", "אירועים של", "אירועים חדשים של", "אירועים ב", "אירועים חדשים ב", "מסיבות ב",
+        "האמן", "הזמר", "הזמרת", "הלהקה", "המקום", "המועדון",
+        "shows by", "shows of", "gigs by", "events of", "events by", "events at", "parties at", "new events at",
+        "the artist", "the venue", "the club",
+    ])  # fmt: skip
     # Inside a search: options of the bot, not words to find.
     near_words: list[str] = Field(default_factory=lambda: [
         "קרוב אליי", "קרוב אלי", "קרוב לידי", "לידי", "בסביבה", "בסביבתי", "באזור שלי",

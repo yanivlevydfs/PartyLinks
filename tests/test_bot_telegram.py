@@ -137,13 +137,33 @@ def test_without_secrets_there_is_no_webhook(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------- alerts job
-def _chat_with_alert(db: Any, query: str, chat_id: str = "42") -> int:
+def _chat_with_alert(db: Any, query: str, chat_id: str = "42", kind: str = "q") -> int:
     with db.session() as s:
         chat = BotChatRow(channel="telegram", chat_id=chat_id, lang="en", last_offset=0, last_cheap=False)
         s.add(chat)
         s.flush()
-        s.add(BotAlertRow(chat_ref=chat.id, query=query))
+        s.add(BotAlertRow(chat_ref=chat.id, query=query, kind=kind))
         return chat.id
+
+
+def test_an_artist_or_venue_alert_matches_the_lineup_or_venue_only(tmp_path: Path) -> None:
+    settings = settings_for(tmp_path)
+    db = seed(settings, [])
+    alerts.match(settings, db)
+    _chat_with_alert(db, "Adam", "1", "artist")
+    _chat_with_alert(db, "barby", "2", "venue")
+    seed(settings, [
+        event("a1", SOON, title="Adam live", artists=["Adam"]),
+        event("a2", SOON, title="Omer Adam", artists=["Omer Adam"]),  # another artist with the word
+        event("a3", SOON, title="Adam's night", description="Adam plays"),  # the word, not the lineup
+        event("v1", SOON, title="Rock night", venue_name="Barby"),
+        event("v2", SOON, title="Barby tribute", venue_name="Zappa"),  # the name, not the venue
+    ])  # fmt: skip
+    assert alerts.match(settings, db) == 2
+    bot = FakeBot()
+    assert asyncio.run(jobs.send_due(settings, db, bot)) == 2  # type: ignore[arg-type]
+    texts = [m[1].get("text") or m[1].get("caption") or "" for m in bot.sent]
+    assert any(t.startswith("🎤") and "Adam" in t for t in texts) and any(t.startswith("📍") and "barby" in t for t in texts)
 
 
 def test_new_matching_events_are_sent_once(tmp_path: Path) -> None:

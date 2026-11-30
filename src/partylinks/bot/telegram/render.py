@@ -52,6 +52,9 @@ def main_keyboard(lang: str) -> ReplyKeyboardMarkup:
     )
 
 
+ACTIONS_PER_ROW = 3  # ⏰ 👁 ⭐ / 🔁 ➕: five labelled buttons in one row are cut to "…" on a phone
+
+
 def caption(card: Card) -> str:
     cut = get_settings().bot.card_title_max  # with the short card lines, well inside a caption's 1024 characters
     title = card.title if len(card.title) <= cut else card.title[: cut - 1] + "…"
@@ -59,7 +62,9 @@ def caption(card: Card) -> str:
 
 
 async def send_card(bot: Bot, chat_id: int | str, card: Card) -> None:
-    markup = keyboard([row for row in (list(card.buttons), list(card.actions)) if row])
+    acts = list(card.actions)
+    rows = [list(card.buttons), *(acts[i : i + ACTIONS_PER_ROW] for i in range(0, len(acts), ACTIONS_PER_ROW))]
+    markup = keyboard([row for row in rows if row])
     if card.photo_url:
         try:
             await bot.send_photo(chat_id, card.photo_url, caption=caption(card), parse_mode=ParseMode.HTML, reply_markup=markup)

@@ -33,7 +33,7 @@ class Card:
     lines: tuple[str, ...]
     photo_url: str | None
     buttons: tuple[Button, ...]
-    actions: tuple[Button, ...] = ()  # a second row: ⏰ 👁 🔁 ➕ (none in inline mode)
+    actions: tuple[Button, ...] = ()  # rows of three under it: ⏰ 👁 ⭐ 🔁 ➕ (none in inline mode)
 
 
 @dataclass

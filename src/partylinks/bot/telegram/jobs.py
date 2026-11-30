@@ -82,7 +82,8 @@ async def send_due(settings: Settings, db: Database, bot: ExtBot) -> int:
         await asyncio.to_thread(alerts.mark_sent, db, message)
         if not found:
             continue
-        reply = Reply(say("alert_new", message.lang, q=message.query), found)
+        key = "alert_new" if message.kind == "q" else f"alert_new_{message.kind}"  # 🎤 / 📍 for a follow
+        reply = Reply(say(key, message.lang, q=message.query), found)
         sent += await _deliver(db, bot, message.chat_ref, message.chat_id, reply, message.lang, "alert_sent")
     return sent
 

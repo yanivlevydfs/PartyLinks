@@ -1,5 +1,5 @@
 """The buttons under an event card and in its ➕ menu: ⏰ remind, 👁 watch, 🔁 similar, 📅 calendar,
-👥 who's coming (a site plan), ⭐ follow the venue or an artist (an alert, after a confirm). Each carries
+👥 who's coming (a site plan), ⭐ follow the venue or an artist (follow.py: a tap on its name saves it). Each carries
 the event's short number (refs.py); a stale one answers "no longer available"."""
 
 from __future__ import annotations
@@ -12,12 +12,10 @@ from urllib.parse import urlencode
 from sqlalchemy.orm import Session
 
 from partylinks import seo
-from partylinks.bot.core import calendar, navigate, refs, remind, similar, usage
+from partylinks.bot.core import calendar, follow, navigate, refs, remind, similar, usage
 from partylinks.bot.core.card import cards
 from partylinks.bot.core.phrases import duration, label, say
 from partylinks.bot.core.reply import (
-    ALERT_NO,
-    ALERT_YES,
     FOLLOW,
     FORGET,
     ICS,
@@ -51,11 +49,14 @@ def _and(parts: list[str], lang: str) -> str:
     return (" ו" if lang == "he" else " and ").join(parts)
 
 
-def _follows(row: EventRow) -> list[str]:
-    """What ⭐ can follow: the venue, then the lineup's first artists (each a search alert)."""
-    names = [row.venue_name] if row.venue_name else []
-    names += [a for a in (row.artists or [])[: get_settings().bot.follow_artists] if a and a not in names]
-    return [n for n in names if len(n) <= ALERT_QUERY_MAX]
+def _follows(row: EventRow) -> list[tuple[str, str]]:
+    """What ⭐ can follow: (kind, name) of the venue, then the lineup's first artists. In this order since
+    the ➕ menu's ⭐ buttons (still in old chats) carry an index into it."""
+    pairs: list[tuple[str, str]] = [("venue", row.venue_name)] if row.venue_name else []
+    for name in (row.artists or [])[: get_settings().bot.follow_artists]:
+        if name and name not in [n for _, n in pairs]:
+            pairs.append(("artist", name))
+    return [(k, n) for k, n in pairs if len(n) <= ALERT_QUERY_MAX]
 
 
 async def press(conv: Conversation, chat_id: str, lang: str, action: str) -> Reply | None:
@@ -88,7 +89,7 @@ async def press(conv: Conversation, chat_id: str, lang: str, action: str) -> Rep
             usage.record(session, conv.channel, chat_id, key)
             return Reply(say(key, chat.lang, t=title, n=cfg.bot.max_watches))
         if prefix == FOLLOW:
-            return _follow(chat, row, arg)
+            return _follow(session, conv, chat, row, ref, arg)
         if prefix == PLAN:
             plan = PlanRow(id=secrets.token_urlsafe(9), event_id=row.id)  # the site's "who's coming?" (plans.routes)
             session.add(plan)
@@ -126,23 +127,25 @@ async def press(conv: Conversation, chat_id: str, lang: str, action: str) -> Rep
         [Button(label("plan", lang), f"{PLAN}{ref}")],
         [navigate.button(row, ref, lang)],
     ]
-    for i, name in enumerate(_follows(row)):
-        action_ = f"{FOLLOW}{ref}:{i}"
-        if len(action_.encode()) <= MAX_ACTION_BYTES:
-            rows_.append([Button(label("follow", lang, q=name), action_)])
     return Reply(say("options", lang, t=title), buttons=rows_)
 
 
-def _follow(chat: BotChatRow, row: EventRow, arg: str) -> Reply:
-    """⭐ a name: it waits as the chat's pending alert for the same ✅ as any alert (never saved without it)."""
-    names = _follows(row)
-    if not (arg.isascii() and arg.isdigit()) or int(arg) >= len(names):
+def _follow(session: Session, conv: Conversation, chat: BotChatRow, row: EventRow, ref: str, arg: str) -> Reply:
+    """⭐ alone: the event's artists and venue, each a button; ⭐ with a number (that button): saved."""
+    pairs = _follows(row)
+    if not arg:
+        buttons = [
+            [follow.button(kind, name, chat.lang, action)]
+            for i, (kind, name) in enumerate(pairs) if len((action := f"{FOLLOW}{ref}:{i}").encode()) <= MAX_ACTION_BYTES
+        ]  # fmt: skip
+        return Reply(say("follow_card", chat.lang), buttons=buttons) if buttons else Reply(say("gone", chat.lang))
+    if not (arg.isascii() and arg.isdigit()) or int(arg) >= len(pairs):
         return Reply(say("gone", chat.lang))
-    chat.pending_alert = names[int(arg)]
-    return Reply(
-        say("follow_ask", chat.lang, q=chat.pending_alert),
-        buttons=[[Button(label("follow_yes", chat.lang), ALERT_YES), Button(label("no", chat.lang), ALERT_NO)]],
-    )
+    kind, name = pairs[int(arg)]
+    limit = conv.settings().bot.max_alerts
+    key = follow.save(session, chat, kind, name, limit)
+    usage.record(session, conv.channel, chat.chat_id, f"follow_{kind}" if key.endswith("saved") else key, q=name)
+    return Reply(say(key, chat.lang, q=name, n=limit))
 
 
 async def mine(conv: Conversation, chat_id: str, lang_hint: str) -> Reply:
