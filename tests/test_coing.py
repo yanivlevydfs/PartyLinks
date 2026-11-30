@@ -3,12 +3,15 @@ page, places, prices (a bare 0 is no price) and the /stores rows."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
+
+import httpx
 
 from partylinks.box_offices import box_offices
 from partylinks.config import get_settings
@@ -163,6 +166,35 @@ def test_linked_targets() -> None:
     assert scraper._linked_target("https://coing.co/u/c53092bb25", seen)  # a short link
     assert not scraper._linked_target("https://www.coing.co/Kehila-NorthEast", seen)  # a community, no event
     assert not scraper._linked_target("https://www.eventer.co.il/abc/123456", seen)
+
+
+def test_a_short_link_and_an_ended_event_follow_coings_x_redirect() -> None:
+    # To the XHR header Coing answers 302 with "x-redirect" and no Location (30.11.2026).
+    page = (FIXTURES / "event_287530.html").read_text(encoding="utf-8")
+    target = "https://events.kehilatayim.org.il/Kehilatayim_events/287530"
+    moved = {
+        "https://www.coing.co/u/232d907883": target,
+        "https://www.coing.co/TLV_BetReka/288141": "https://www.coing.co/TLV_BetReka",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) in moved:
+            return httpx.Response(302, headers={"x-redirect": moved[str(request.url)]})
+        assert str(request.url) == target
+        return httpx.Response(200, text=page)
+
+    scraper = CoingScraper(SETTINGS, get_settings().http, TZ)
+    scraper.http.request_delay_seconds = 0
+    by_key = {"kehilatayim_events": Community(url=KT.url, tenant=KT, title=KT.name)}
+
+    async def go() -> list:
+        async with scraper:
+            scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            return [await scraper._linked(u, by_key, set()) for u in moved]
+
+    short, ended = asyncio.run(go())
+    assert short is not None and short.source_event_id == "287530"
+    assert ended is None  # the event is gone: its community's page
 
 
 def test_enrich_gives_site_genres() -> None:

@@ -38,8 +38,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
+import httpx
 from pydantic import BaseModel, ConfigDict, Field
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
@@ -454,7 +455,17 @@ class CoingScraper(BaseScraper[CoingSettings]):
         return bool(m and m[2] not in seen) or bool(_SHORT_PATH.match(parts.path))
 
     async def _linked(self, url: str, by_key: dict[str, Community], seen: set[str]) -> ScrapedEvent | None:
-        response = await self.request("GET", url)
+        try:
+            response = await self.request("GET", url)
+        except httpx.HTTPStatusError as exc:
+            # To our XHR header Coing redirects with "x-redirect" and no Location, which is not followed: a short
+            # link to its event page, or an ended event to its community (30 "skipped ... 302 Found", 30.11.2026).
+            target = urljoin(url, exc.response.headers.get("x-redirect") or "")
+            if not exc.response.is_redirect or target == url:
+                raise
+            if not _EVENT_PATH.match(urlsplit(target).path):
+                return None  # the event is gone: its community's page
+            response = await self.request("GET", target)
         final = str(response.url)
         event = parse_event_page(response.text, final, by_key.get(community_key(final)), self.settings, self.timezone)
         if event is None or event.source_event_id in seen:
