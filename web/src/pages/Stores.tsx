@@ -52,6 +52,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   yadvashem: ["https://online-reservations.yadvashem.org/he/home", "culture"],
   ganeyyehoshua: ["https://park.co.il/events/", "venue"],
   hameretz2: ["https://hameretz2.org", "venue"],
+  namaltlv: ["https://www.namal.co.il/events/", "venue"],
   standupfactory: ["https://www.standupfactory.co.il", "venue"],
   tarbut: ["https://www.tarbut.events/events-index/", "guide"],
   ticketsi: ["https://www.ticketsi.co.il", "tickets"],

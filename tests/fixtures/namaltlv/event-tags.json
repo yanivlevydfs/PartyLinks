@@ -1,0 +1,93 @@
+[
+ {
+  "id": 17,
+  "count": 4,
+  "name": "לייף סטייל",
+  "slug": "%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d-%d7%9e%d7%92%d7%a0%d7%99%d7%91%d7%99%d7%9d",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 49,
+  "count": 0,
+  "name": "להתאמן בסטייל",
+  "slug": "%d7%9c%d7%94%d7%aa%d7%90%d7%9e%d7%9f-%d7%91%d7%a1%d7%98%d7%99%d7%99%d7%9c",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 45,
+  "count": 0,
+  "name": "בילוי ופנאי",
+  "slug": "%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d-%d7%97%d7%93%d7%a9%d7%99%d7%9d",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 46,
+  "count": 0,
+  "name": "עיצוב",
+  "slug": "%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99-%d7%99%d7%9c%d7%93%d7%99%d7%9d",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 47,
+  "count": 4,
+  "name": "ילדים",
+  "slug": "%d7%99%d7%9c%d7%93%d7%99%d7%9d",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 48,
+  "count": 0,
+  "name": "אוכל",
+  "slug": "%d7%90%d7%95%d7%9b%d7%9c",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 52,
+  "count": 15,
+  "name": "מה חדש",
+  "slug": "%d7%9e%d7%94-%d7%97%d7%93%d7%a9",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 55,
+  "count": 13,
+  "name": "תרבות וחיי לילה",
+  "slug": "%d7%aa%d7%a8%d7%91%d7%95%d7%aa-%d7%95%d7%97%d7%99%d7%99-%d7%9c%d7%99%d7%9c%d7%94",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 56,
+  "count": 0,
+  "name": "קולינריה",
+  "slug": "%d7%a7%d7%95%d7%9c%d7%99%d7%a0%d7%a8%d7%99%d7%94",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 57,
+  "count": 0,
+  "name": "שופינג",
+  "slug": "%d7%a9%d7%95%d7%a4%d7%99%d7%a0%d7%92",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 69,
+  "count": 4,
+  "name": "משפחה",
+  "slug": "%d7%9e%d7%a9%d7%a4%d7%97%d7%94",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 73,
+  "count": 4,
+  "name": "ספורט",
+  "slug": "%d7%a1%d7%a4%d7%95%d7%a8%d7%98",
+  "taxonomy": "event-tags"
+ },
+ {
+  "id": 18,
+  "count": 0,
+  "name": "אופנה",
+  "slug": "%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d-%d7%91%d7%94%d7%99%d7%99%d7%98%d7%a7",
+  "taxonomy": "event-tags"
+ }
+]

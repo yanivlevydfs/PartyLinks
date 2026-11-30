@@ -2842,6 +2842,7 @@ search:
     yadvashem: ["yad vashem", "yadvashem", "יד ושם", "יד-ושם"]
     ganeyyehoshua: ["גני יהושע", "ganei yehoshua", "ganey yehoshua", "park.co.il"]
     hameretz2: ["המרץ2", "המרץ 2", "hameretz2", "hameretz 2"]
+    namaltlv: ["namal.co.il", "namal tlv", "אתר נמל תל אביב"]
     standupfactory: ["stand up factory", "standup factory", "סטנדאפ פקטורי", "סטנד אפ פקטורי", "סטנדאפ פאקטורי"]
     tarbut: ["tarbut.events", "tarbut events", "טרבות איוונטס"]
     ticketsi: ["טיקטסי", "ticketsi"]
@@ -7344,6 +7345,41 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 1.0
+
+  namaltlv:
+    # Tel Aviv Port (namal.co.il, נמל תל אביב): the port's own what's-on (free fairs and holiday festivals on the water,
+    # open yoga / Latin dance on the deck, history tours, shows at Beit HaYotzer). WordPress + ACF; 4 requests a run:
+    # /events/ (the only place every post's first / last day is: <time datetime>), /wp-json/wp/v2/events (all posts:
+    # text, address, weekly hours, popup picture, tags), its event-tags and the featured pictures (/wp/v2/media).
+    # One event per day: weekly hours give their weekdays; a post with no hours, each day of a span up to
+    # max_span_days (longer = a promotion: the coffee deal, the WhatsApp groups, the fountain's hours).
+    # Sections (30.11.2026): /events/ = the REST post type (15 posts both, the month filter is a client-side filter of
+    # the same cards); events-sitemap.xml (25: the same 15 + 10 English /en/events/ posts of 2024-2026, all past);
+    # event-tags (6) and experiences (6) pages are filters of the same posts; /en/events/ (English copies, past).
+    # Not read: articles (/articles/: features, no dates), businesses, restaurants, attractions, park, tips (places).
+    # 30.11: 15 posts -> 6 with coming days (Hanukkah-Christmas fair 8-10.12, the floating candles 6-10.12, Friday
+    # yoga, Saturday Latin dance, the history tour 15.12; mini golf: its text calls off 30.11-3.12).
+    # Overlap: OGO lists some of these (the candles); Hangar 11 (hangar11), Hangar 15 / Parparim (eventer, ogo),
+    # Reading 3 (basalon) are read by their own sources. Access: Cloudflare refuses foreign and Railway-direct IPs
+    # (403), our Israeli VPN answers (30.11.2026). robots.txt allows all.
+    enabled: true
+    cron: "31 9,21 * * *"
+    vpn: true
+    site_url: https://www.namal.co.il
+    venue_name: נמל תל אביב
+    address: נמל תל אביב
+    city: תל אביב-יפו
+    latitude: 32.0972612     # Tickchak's point for the port (its venue page)
+    longitude: 34.7737655
+    max_span_days: 14
+    # "sport": the free-classes umbrella; its hours (Tue too) disagree with its own text (Mon, Thu, Fri, Sat), and its
+    # Friday yoga and Saturday Latin dance are posts of their own.
+    skip_slugs: [sport]
+    tag_labels: {"מה חדש": "", "לייף סטייל": "", "תרבות וחיי לילה": ""}   # on nearly every post: no genre
+    skip_title_words: ["קורס", "חוג ", "חוגים", "ווטסאפ", "חברי המועדון", "שעות פעילות"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.5
 
   standupfactory:
     # Stand Up Factory (standupfactory.co.il, סטנדאפ פקטורי): Tel Aviv's stand-up club, a show every night. The show
