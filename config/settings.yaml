@@ -2841,6 +2841,7 @@ search:
     arthurmurray: ["arthur murray", "arthurmurray", "ארתור מארי", "ארתור מרי", "the salon"]
     yadvashem: ["yad vashem", "yadvashem", "יד ושם", "יד-ושם"]
     ganeyyehoshua: ["גני יהושע", "ganei yehoshua", "ganey yehoshua", "park.co.il"]
+    hameretz2: ["המרץ2", "המרץ 2", "hameretz2", "hameretz 2"]
     standupfactory: ["stand up factory", "standup factory", "סטנדאפ פקטורי", "סטנד אפ פקטורי", "סטנדאפ פאקטורי"]
     tarbut: ["tarbut.events", "tarbut events", "טרבות איוונטס"]
     ticketsi: ["טיקטסי", "ticketsi"]
@@ -7314,6 +7315,35 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 0.5
+
+  hameretz2:
+    # HaMeretz2 (hameretz2.org, המרץ2): the independent culture house in Kiryat HaMelacha, Tel Aviv, selling its own
+    # tickets (WooCommerce). One request: /wp-json/hm2/v1/events, the public programme every page draws (50 rows,
+    # 30.11.2026: 49 upcoming + 1 cancelled private): name, type, department, start / end, text, artwork, its /e/<slug>/
+    # page, ticket types with prices, the free-entry flag, tags. robots.txt allows /wp-json/ and /e/.
+    # Sections (30.11.2026): the home page, /schedule/, /live/ (לייב), /stage/ (במה: theatre, dance, kids), /night/
+    # (לילה), /limbo/, /spot/, /atuda/, /wtf/, /programs/, /projects/, /kiryat/, /opencalls/, /visit/ = the same
+    # embedded list as the API (no slug any of them names is missing from it). Slugs: sitemap.xml's 49 /e/ pages =
+    # the API's (bvvlkvlvti-dec is boaolakolaoti12's page, preyfornothing PreyForNothing's); /hm2/v1/events/dict
+    # (191 codes) adds only past, draft, private and test rows ("בדיקת מערכת · לא למכירה", a postponed placeholder);
+    # /hm2/v1/festivals (3) names festivals whose events are in the API (tag "פסטיבל2 2026"). Not read: about, team,
+    # donate, rent, join, press, contact, terms (no events). Also sold on nothing else we read; Secret Tel Aviv
+    # links its /e/ pages (purchase link: dedup merges). Access: direct (30.11, also from abroad).
+    enabled: true
+    cron: "36 10,22 * * *"
+    site_url: https://hameretz2.org
+    venue_name: המרץ2
+    address: שביל המרץ 2, תל אביב-יפו
+    city: תל אביב-יפו
+    latitude: 32.0519218     # the site's own JSON-LD venue point (MusicVenue geo)
+    longitude: 34.7728843
+    type_labels: {"לייב": הופעה, "לילה": מסיבה}   # "מופע" (theatre, dance, comedy) is named by its department
+    dept_labels: {music: הופעה, theatre: תיאטרון, night: מסיבה}
+    tag_labels: {"מחול": מחול, "ילדים": ילדים, "פסטיבל2": פסטיבל, "לייב (הופעות)": הופעה}
+    skip_title_words: ["קורס", "לא למכירה", "בדיקת מערכת"]   # not "חוג": "החוג לתולדות המוזיקה" is a show
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.0
 
   standupfactory:
     # Stand Up Factory (standupfactory.co.il, סטנדאפ פקטורי): Tel Aviv's stand-up club, a show every night. The show

@@ -1,0 +1,949 @@
+[
+ {
+  "event_code": "ev_0227_008",
+  "name": "שלומי לקאו",
+  "name_king": "שלומי לקאו",
+  "type": "לייב",
+  "dept": "music",
+  "extra_worlds": [],
+  "status": "upcoming",
+  "postpone_days": 5,
+  "postponed_since": 0,
+  "site_status": "for_sale",
+  "times": null,
+  "start": "2027-02-13T21:45:00",
+  "door": "2027-02-13T20:30:00",
+  "end": "2027-02-13T23:30:00",
+  "promo": "אחרי צאת האלבום החדש ״צבעים״, שלומי לקאו מגיע לבמה להופעה חיה, חשוף ומלא באנרגיה. \nעם שירים חדשים לצד רגעים מוזיקליים מפתיעים, שילוב של אהבה, גרוב וקצב, זה ערב שמזמין אתכם להרגיש, לשיר ולחוות את המוזיקה מקרוב.\n\n\nעל הבמה: לירי אחאי ודיי ג׳י פרקי.\nואורחים מיוחדים: אבי מולה , שחר אדמוני , טוכטי\n\nהופעת חימום : גיא יאלו , Juicy face\n\nנפגשים על הבמה. ❤️\n\nhttps://youtu.be/Ieb82NLW9Bg?si=nWXRWlwi-Udn57lx\nhttps://www.youtube.com/watch?v=8Jv8XBaouOE",
+  "notices": [
+   "הדלת נפתחת שעה עד שעה ורבע לפני שמתחיל העניין",
+   "מדובר במופע עמידה",
+   "הכניסה עם נשק למועדון אסורה — לפי הנחיות המשטרה ותנאי רישיון העסק"
+  ],
+  "producer_links": [],
+  "instagram_handles": [],
+  "images": [
+   "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1.jpg"
+  ],
+  "images_meta": [
+   {
+    "id": 15571,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1-1024x576.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1.jpg 1920w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1-300x169.jpg 300w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1-1024x576.jpg 1024w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1-768x432.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1-1536x864.jpg 1536w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1-600x338.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fhm2-m-15570-r1.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1920,
+    "height": 1080,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-15570-r1.jpg",
+    "focal": [
+     0.5,
+     0.4
+    ],
+    "og": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-og-15570-r1.jpg",
+    "og_w": 1200,
+    "og_h": 630,
+    "orig": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-dc94cb0a26ade25c-scaled-1.jpg",
+    "crop": "fit"
+   }
+  ],
+  "credit": "יאיר סיגרון",
+  "slug": "שלומי לקאו חוזר למרץ2",
+  "link_slug": "shlomilakau",
+  "event_slug": "shlomilakau",
+  "event_slug_history": [
+   "shlomilkao"
+  ],
+  "short": "חוזר אלינו + אורחים מיוחדים: אבי מולה , שחר אדמוני",
+  "pixel": "",
+  "ticket_sale_link": "https://hameretz2.org/e/shlomilakau/",
+  "price": 69,
+  "fee": 1,
+  "fee_label": "דמי פלטפורמה",
+  "member_price": 0,
+  "member_saving": 69,
+  "member_plan": "חבר המרץ2",
+  "member_quota": 2,
+  "member_unlimited": false,
+  "buy_url": "/?hm2_buy_event=ev_0227_008",
+  "product_id": 15565,
+  "in_stock": true,
+  "stock_quantity": 302,
+  "low_stock": false,
+  "cancel_days_left": 64,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "none",
+   "line": ""
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": true,
+  "category": "",
+  "scopes": [
+   "dept-live"
+  ],
+  "benefits": [],
+  "ticket_types": [
+   {
+    "id": 15566,
+    "name": "ראשונים",
+    "price": 69,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 33,
+    "own_stock": true,
+    "fee": 1
+   },
+   {
+    "id": 15567,
+    "name": "מוקדמת",
+    "price": 79,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 219,
+    "own_stock": true,
+    "fee": 1
+   },
+   {
+    "id": 15568,
+    "name": "בדלת",
+    "price": 94,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 50,
+    "own_stock": true,
+    "fee": 1
+   }
+  ],
+  "tags": [
+   "לייב 2027 (הופעות)"
+  ],
+  "series": "לייב 2027 (הופעות)",
+  "sales_state": "open",
+  "free_entry": "",
+  "fill_pct": 10
+ },
+ {
+  "event_code": "ev_0127_023",
+  "name": "אופציה סודקה",
+  "name_king": "אופציה סודקה",
+  "type": "לילה",
+  "dept": "",
+  "extra_worlds": [],
+  "status": "cancelled",
+  "postpone_days": 14,
+  "postponed_since": 1794004520,
+  "site_status": "coming_soon",
+  "times": null,
+  "start": "2027-01-15T23:55:00",
+  "door": "2027-01-15T23:55:00",
+  "end": "2027-01-16T06:00:00",
+  "promo": "",
+  "notices": [
+   "הכניסה מגיל 18 בלבד. ייתכן שנבקש תעודה מזהה בכניסה"
+  ],
+  "producer_links": [],
+  "instagram_handles": [],
+  "images": [],
+  "images_meta": [],
+  "credit": "",
+  "slug": "",
+  "link_slug": "",
+  "event_slug": "aoftziasodka",
+  "event_slug_history": [],
+  "short": "",
+  "pixel": "",
+  "ticket_sale_link": "",
+  "price": null,
+  "fee": 0,
+  "fee_label": "",
+  "member_price": null,
+  "member_saving": null,
+  "member_plan": null,
+  "member_quota": null,
+  "member_unlimited": null,
+  "buy_url": null,
+  "product_id": null,
+  "in_stock": false,
+  "stock_quantity": null,
+  "low_stock": false,
+  "cancel_days_left": null,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "party",
+   "line": "הכניסה מגיל 18 בלבד. ייתכן שנבקש תעודה מזהה בכניסה"
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": false,
+  "category": "",
+  "scopes": [
+   "dept-night"
+  ],
+  "benefits": [],
+  "ticket_types": [],
+  "tags": [],
+  "series": "",
+  "sales_state": "cancelled",
+  "free_entry": "",
+  "fill_pct": null
+ },
+ {
+  "event_code": "ev_1226_016",
+  "name": "בואו לאכול אותי",
+  "name_king": "בואו לאכול אותי",
+  "type": "מופע",
+  "dept": "theatre",
+  "extra_worlds": [],
+  "status": "upcoming",
+  "postpone_days": 5,
+  "postponed_since": 0,
+  "site_status": "for_sale",
+  "times": null,
+  "start": "2026-12-22T20:30:00",
+  "door": "2026-12-22T20:15:00",
+  "end": "2026-12-22T22:00:00",
+  "promo": "תיאטרון הקוקיה מציג-\n״בואו לאכול אותי״\n\nהשפית הידועה עינן חוגגת יום הולדת - ואתם, האורחים המיוחדים הערב! נבחרתם\n\nאתם צפויים ליהנות ממש! אבל רק אם תלכו לפי החוקים....\n\nשף עינן ויד ימינה שגיר, מארחים את הארוחה בקפדנות (!!) . הם עבדו על כל רגע כדי שאתם תוכלו ליהנות ואולי בסוף, להפוך לחברים הכי טובים.\n\nקומדיה טראגית מוזיקלית על אובססיה, שליטה ועל הדרך הנכונה להיות.\n\nמשך ההצגה 63 דק אם תעמדו בחוקים.\nהארוחה טבעונית ומכילה גלוטן.\n\nשורה ראשונה- שורת האוכל לאמיצים בלבד (לא בהכרח לבוא רעבים)\nשורה שניה- לא נפגע בכם, אך עדיין תיהיו כפופים לחוקים\nיצירה ביצוע ושפה בימתית- עינב קגן\nשחקן - רון שוסטר\nבימוי והנחייה אמנותית - גילי עברי\nעיצוב תפאורה ותלבושות- גילי סגל\nמוזיקה - עינב קגן ומתן לוי\nעיצוב תאורה - מרטין עדין\nהפקה - רותם מרחב\nליווי אמנותי - אילת שדמון\n\nקרדיט צילום - ענבל מרוז\n\nבתמיכת:\nמשרד התרבות והספורט\nמפעל הפיס- המועצה לתרבות ואמנות",
+  "notices": [
+   "הדלת נפתחת שעה עד שעה ורבע לפני שמתחיל העניין",
+   "הכניסה עם נשק למועדון אסורה — לפי הנחיות המשטרה ותנאי רישיון העסק",
+   "הכניסה עם מזון ומשקאות לחלל המרץ2 אסורה"
+  ],
+  "producer_links": [],
+  "instagram_handles": [],
+  "images": [
+   "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-scaled.jpg"
+  ],
+  "images_meta": [
+   {
+    "id": 10255,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-730x1024.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-scaled.jpg 1825w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-214x300.jpg 214w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-730x1024.jpg 730w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-768x1077.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-1095x1536.jpg 1095w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-1460x2048.jpg 1460w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-600x842.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F10%2Fhm2-event-media-51ded1ef574e4756-scaled.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 730px) 100vw, 730px",
+    "width": 1825,
+    "height": 2560,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-51ded1ef574e4756-scaled.jpg"
+   }
+  ],
+  "credit": "",
+  "slug": "",
+  "link_slug": "bvvlkvlvti-dec",
+  "event_slug": "boaolakolaoti12",
+  "event_slug_history": [],
+  "short": "",
+  "pixel": "",
+  "ticket_sale_link": "https://hameretz2.org/e/bvvlkvlvti-dec/",
+  "price": 65,
+  "fee": 1,
+  "fee_label": "דמי פלטפורמה",
+  "member_price": 0,
+  "member_saving": 65,
+  "member_plan": "חבר המרץ2",
+  "member_quota": 2,
+  "member_unlimited": false,
+  "buy_url": "/?hm2_buy_event=ev_1226_016",
+  "product_id": 10098,
+  "in_stock": true,
+  "stock_quantity": 41,
+  "low_stock": true,
+  "cancel_days_left": 19,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "none",
+   "line": ""
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": true,
+  "category": "",
+  "scopes": [
+   "dept-stage"
+  ],
+  "benefits": [],
+  "ticket_types": [
+   {
+    "id": 10100,
+    "name": "שורה ראשונה",
+    "price": 75,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 16,
+    "own_stock": true,
+    "fee": 1
+   },
+   {
+    "id": 10101,
+    "name": "שורה שנייה",
+    "price": 65,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 25,
+    "own_stock": true,
+    "fee": 1
+   }
+  ],
+  "tags": [
+   "בואו לאכול אותי"
+  ],
+  "series": "בואו לאכול אותי",
+  "sales_state": "last",
+  "free_entry": "",
+  "fill_pct": 10
+ },
+ {
+  "event_code": "ev_1226_028",
+  "name": "החוג לתולדות המוזיקה: סרטים מוזיקליים",
+  "name_king": "החוג לתולדות המוזיקה: סרטים מוזיקליים",
+  "type": "לייב",
+  "dept": "music",
+  "extra_worlds": [],
+  "status": "upcoming",
+  "postpone_days": 5,
+  "postponed_since": 0,
+  "site_status": "for_sale",
+  "times": null,
+  "start": "2026-12-12T11:30:00",
+  "door": "2026-12-12T11:00:00",
+  "end": "2026-12-12T12:45:00",
+  "promo": "ממיקי ודונלד ועד אנה ואלזה, מגשם ששרים בו ועד שמש שרוקדים בה, אין כמעט סרט שאין בו מוזיקה. אבל יש סרטים שהמוזיקה זורמת בעורקיהם. ישיב כהן חוזר למרץ2, עטור מצנפת ואוזניים של עכבר, כדי להכיר לילדים כמה מהסרטים המוזיקליים הגדולים ביותר, להתבונן יחד איתם בקסם החד פעמי שנוצר כשמשלבים קולנוע ומוזיקה, ויחד עם הלהקה (והילדים!), גם לבצע שירים מהסרטים! \n\nפתיחת הדלת: 11:00 \nהמופע יתחיל ב-11:30 \nאורך: כ-80 דק' \nמתאים לילדים בגילאי 7+\nישיבה על מחצלת לילדים / כיסאות להורים על בסיס מקום פנוי.\nמחיר כרטיס אחיד, כל ילד וכל מבוגר צריך כרטיס.",
+  "notices": [
+   "הדלת נפתחת שעה עד שעה ורבע לפני שמתחיל העניין",
+   "מדובר במופע עמידה",
+   "הכניסה עם נשק למועדון אסורה — לפי הנחיות המשטרה ותנאי רישיון העסק"
+  ],
+  "producer_links": [],
+  "instagram_handles": [],
+  "images": [
+   "https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1.jpg",
+   "https://hameretz2.org/wp-content/uploads/2026/11/image.jpg"
+  ],
+  "images_meta": [
+   {
+    "id": 13642,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1-1024x576.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1.jpg 1920w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1-300x169.jpg 300w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1-1024x576.jpg 1024w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1-768x432.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1-1536x864.jpg 1536w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1-600x338.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F10%2Fhm2-m-11382-r1.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1920,
+    "height": 1080,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-m-11382-r1.jpg",
+    "focal": [
+     0.5,
+     0.4
+    ],
+    "og": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-og-11382-r1.jpg",
+    "og_w": 1200,
+    "og_h": 630,
+    "orig": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-65ebc68c2e8f244a.jpg",
+    "crop": "fit"
+   },
+   {
+    "id": 15716,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/image-1024x640.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/image.jpg 1600w, https://hameretz2.org/wp-content/uploads/2026/11/image-300x188.jpg 300w, https://hameretz2.org/wp-content/uploads/2026/11/image-1024x640.jpg 1024w, https://hameretz2.org/wp-content/uploads/2026/11/image-768x480.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/11/image-1536x960.jpg 1536w, https://hameretz2.org/wp-content/uploads/2026/11/image-600x375.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fimage.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1600,
+    "height": 1000,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/image.jpg"
+   }
+  ],
+  "credit": "",
+  "slug": "",
+  "link_slug": "hachug",
+  "event_slug": "hachug",
+  "event_slug_history": [],
+  "short": "בוקר מוזיקלי כייפי ומשכיל לילדים בגילאי 7+ ולהוריהם העייפים!",
+  "pixel": "",
+  "ticket_sale_link": "https://hameretz2.org/e/hachug/",
+  "price": 69,
+  "fee": 1,
+  "fee_label": "דמי פלטפורמה",
+  "member_price": 0,
+  "member_saving": 69,
+  "member_plan": "חבר המרץ2",
+  "member_quota": 2,
+  "member_unlimited": false,
+  "buy_url": "/?hm2_buy_event=ev_1226_028",
+  "product_id": 13640,
+  "in_stock": true,
+  "stock_quantity": 82,
+  "low_stock": false,
+  "cancel_days_left": 10,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "none",
+   "line": ""
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": true,
+  "category": "",
+  "scopes": [
+   "dept-live"
+  ],
+  "benefits": [],
+  "ticket_types": [
+   {
+    "id": 13644,
+    "name": "מוקדמת",
+    "price": 69,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 82,
+    "own_stock": true,
+    "fee": 1
+   }
+  ],
+  "tags": [
+   "פסטיבל2 2026",
+   "לייב 2026 (הופעות)",
+   "ילדים"
+  ],
+  "series": "פסטיבל2 2026",
+  "sales_state": "open",
+  "free_entry": "",
+  "fill_pct": 20
+ },
+ {
+  "event_code": "ev_1226_027",
+  "name": "120 | melting borders",
+  "name_king": "עד 120",
+  "type": "לילה",
+  "dept": "night",
+  "extra_worlds": [],
+  "status": "upcoming",
+  "postpone_days": 5,
+  "postponed_since": 0,
+  "site_status": "for_sale",
+  "times": null,
+  "start": "2026-12-11T22:00:00",
+  "door": "2026-12-11T22:00:00",
+  "end": "2026-12-12T05:00",
+  "promo": "לא יודעים מה המצב אצלכן.ם אבל כל ההתרחשויות לאחרונה עדיין מסחררות אותנו. \n\nבתוך המציאות הבלתי אפשרית הזו (והאמת, מהיום שהתחלנו המציאות כל פעם מעלה ומכפילה), אנחנו חוזרים להציע את מה שאנחנו עושים הכי טוב - מסיבה שהיא קפסולת זמן. \n\nלילה שבו שמים בצד את הדאגות ואת המציאות, ומתאחדים למסע מוזיקלי משותף על רחבת הריקודים מעשר בלילה ועד שנסיים לפנות בוקר. \n\nהדרך שלנו איטית, עקשנית, אבל מתבשלת לקתרזיס מוזיקלי רב שיאים. \n\nגם אתן.ם וגם אנחנו יודעים (וגאים!) שבאמת, אין עוד מסיבה כזו בנוף הקלאבינג המקומי.\n\nבתוך כל גבולות המודע והתת מודע שלנו, שנמסים לתוך מציאות מטורללת, אנחנו שמחים להזמין אתכן.ם לעוד מסיבה של עד 120, בבית שלנו בשנים האחרונות - המרץ2.\n\nעוד לילה קסום, בו נטפטף, נלטף, נשייף ונכשף את תעלות האוזניים, שרירי הרגליים ואולי, קצת, דמעות בעיניים. \n\nכמו תמיד, מתחילים מוקדם (22:00), אז שווה לפגוש אותנו בתחילת הטפטוף, לפני שיהפוך למבול.\n\nעד 120\nMELTING BORDERS\n11.12.26 | שישי |  22:00\nהמרץ2\n\nבאהבה \nנדב ודן",
+  "notices": [
+   "הכניסה עם נשק למועדון אסורה — לפי הנחיות המשטרה ותנאי רישיון העסק",
+   "הכניסה מגיל 18 בלבד. ייתכן שנבקש תעודה מזהה בכניסה"
+  ],
+  "producer_links": [
+   {
+    "key": "site",
+    "label": "אתר",
+    "url": "http://120isthekey.com",
+    "media": {
+     "kind": "site",
+     "host": "120isthekey.com",
+     "title": "120> — swimming upstream",
+     "desc": "ליין מסיבות מוזיקה אלקטרונית איטית מתחת ל-120 BPM. תל אביב.",
+     "thumb": "https://hameretz2.org/wp-content/uploads/hm2-link-media/1986b3c3e04251d680cea32e1366d849.jpg?v=77765190",
+     "tw": 1200,
+     "th": 630
+    }
+   },
+   {
+    "key": "video",
+    "label": "וידאו",
+    "url": "https://youtu.be/iqh-jN3g7aY",
+    "media": {
+     "kind": "youtube",
+     "id": "iqh-jN3g7aY",
+     "host": "youtu.be",
+     "title": "Nadav Ravid & Lt.Dan - 120 Is The Key",
+     "thumb": "https://hameretz2.org/wp-content/uploads/hm2-link-media/a7aaedb9f6b8e55b34a53a3d0b5f2739.jpg?v=525e2157",
+     "tw": 1280,
+     "th": 720
+    }
+   },
+   {
+    "key": "spotify",
+    "label": "ספוטיפיי",
+    "url": "https://open.spotify.com/playlist/1yRVScXmkcLu706yOgjsK9?si=0eb16e444de7464e&nd=1&dlsi=c83d4ca866784a28",
+    "media": {
+     "kind": "spotify",
+     "sub": "playlist",
+     "id": "1yRVScXmkcLu706yOgjsK9",
+     "host": "open.spotify.com",
+     "title": "The Sound of",
+     "thumb": "https://hameretz2.org/wp-content/uploads/hm2-link-media/98494036974a280732c2699f9fea13b6.jpg?v=f94576f6",
+     "tw": 300,
+     "th": 300
+    }
+   },
+   {
+    "key": "instagram",
+    "label": "אינסטגרם",
+    "url": "https://www.instagram.com/120isthekey/",
+    "media": {
+     "kind": "instagram",
+     "host": "instagram.com",
+     "handle": "120isthekey"
+    }
+   },
+   {
+    "key": "facebook",
+    "label": "פייסבוק",
+    "url": "https://www.facebook.com/120isthekey",
+    "media": {
+     "kind": "facebook",
+     "host": "facebook.com",
+     "handle": "120isthekey"
+    }
+   }
+  ],
+  "instagram_handles": [],
+  "images": [
+   "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5.jpg",
+   "https://hameretz2.org/wp-content/uploads/2026/11/MELTING.jpeg"
+  ],
+  "images_meta": [
+   {
+    "id": 13537,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5-1024x576.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5.jpg 1920w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5-300x169.jpg 300w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5-1024x576.jpg 1024w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5-768x432.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5-1536x864.jpg 1536w, https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5-600x338.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F10%2Fhm2-event-media-cdc07eda2248f2c5.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1920,
+    "height": 1080,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/10/hm2-event-media-cdc07eda2248f2c5.jpg"
+   },
+   {
+    "id": 13571,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/MELTING-724x1024.jpeg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/MELTING.jpeg 1131w, https://hameretz2.org/wp-content/uploads/2026/11/MELTING-212x300.jpeg 212w, https://hameretz2.org/wp-content/uploads/2026/11/MELTING-724x1024.jpeg 724w, https://hameretz2.org/wp-content/uploads/2026/11/MELTING-768x1086.jpeg 768w, https://hameretz2.org/wp-content/uploads/2026/11/MELTING-1086x1536.jpeg 1086w, https://hameretz2.org/wp-content/uploads/2026/11/MELTING-600x849.jpeg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2FMELTING.jpeg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 724px) 100vw, 724px",
+    "width": 1131,
+    "height": 1600,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/MELTING.jpeg"
+   }
+  ],
+  "credit": "",
+  "slug": "https-hameretz2-org-e-120meltingborders",
+  "link_slug": "120",
+  "event_slug": "120",
+  "event_slug_history": [],
+  "short": "נדב רביד ולוטננט דן חוזרים למרץ2 עם ליין המסיבות עד 120 - אלקטרוניקה בקצב הלב.",
+  "pixel": "",
+  "ticket_sale_link": "https://hameretz2.org/e/120/",
+  "price": 80,
+  "fee": 1,
+  "fee_label": "דמי פלטפורמה",
+  "member_price": 0,
+  "member_saving": 80,
+  "member_plan": "חבר המרץ2",
+  "member_quota": 1,
+  "member_unlimited": false,
+  "buy_url": "/?hm2_buy_event=ev_1226_027",
+  "product_id": 13531,
+  "in_stock": true,
+  "stock_quantity": 73,
+  "low_stock": false,
+  "cancel_days_left": 10,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "party",
+   "line": "הכניסה מגיל 18 בלבד. ייתכן שנבקש תעודה מזהה בכניסה"
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": true,
+  "category": "",
+  "scopes": [
+   "dept-night"
+  ],
+  "benefits": [],
+  "ticket_types": [
+   {
+    "id": 13532,
+    "name": "מוקדמת",
+    "price": 80,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 73,
+    "own_stock": true,
+    "fee": 1
+   },
+   {
+    "id": 13651,
+    "name": "כניסה",
+    "price": 95,
+    "in_stock": false,
+    "closed": true,
+    "closed_mode": "soldout",
+    "stock": 441,
+    "own_stock": false,
+    "fee": 1
+   }
+  ],
+  "tags": [
+   "פסטיבל2 2026"
+  ],
+  "series": "פסטיבל2 2026",
+  "sales_state": "open",
+  "free_entry": "",
+  "fill_pct": 50
+ },
+ {
+  "event_code": "ev_1226_045",
+  "name": "סדנת מחול פתוחה עם עינב ברקוביץ׳",
+  "name_king": "סדנאת מחול פתוחה עם עינב ברקוביץ׳",
+  "type": "מופע",
+  "dept": "theatre",
+  "extra_worlds": [],
+  "status": "upcoming",
+  "postpone_days": 5,
+  "postponed_since": 0,
+  "site_status": "for_sale",
+  "times": null,
+  "start": "2026-12-07T13:00:00",
+  "door": "",
+  "end": "2026-12-07T14:30:00",
+  "promo": "עינב ברקוביץ׳ היא כוריאוגרפית ורקדנית עכשווית, המתגוררת ויוצרת בין ישראל לברלין.\n\nהכשרתה כוללת את תוכנית ״בית הספר״ של להקת בת־שבע (2019–2020), בית הספר למחול עכשווי ״המסלול״ בתל אביב–יפו (2020–2023) והתמחות ב-TANZ_KASSEL בתיאטרון הממלכתי של קאסל, גרמניה (2023–2024).\n\nבמהלך דרכה המקצועית עבדה והופיעה ביצירותיהם של קריסטל ואן איסום (Kristel Van Issum), סיטה אוסטהיימר (Sita Ostheimer) ו-United Cowboys, ובהמשך כרקדנית עצמאית עם Cooperativa Maura Morales, ורוניקה ריץ׳ (Veronika Riz), Staatstheater Kassel ואופרת קלן (Oper Köln).\n\nבין עבודותיה ככוריאוגרפית ויוצרת: הסולו ״העור זוכר״ (2025), שזכה בפרסים בפסטיבלים הבינלאומיים SoloCoreografico ו-C10 Fest; הסולו ״לפה לשם והשם״ והדואט ״היקשרות סבך״, שעלו בבכורה במסגרת תוכנית 1|2|3 ליוצרים מתחילים במרכז סוזן דלל (2026),  וזכה בפרס הביצוע הטוב ביותר עבור ״לפה לשם והשם״. והדואט ״Foreshadow״, שיצרה יחד עם כליל אלה רוטשטיין ובשיתוף המוזיקאי דניאל הרלב, והוצג בבכורה בפסטיבל מחול מנשה 2026.\n\nכיום היא ממשיכה לפתח את שפתה הכוריאוגרפית ואת פרקטיקת היצירה שלה בישראל, בגרמניה ובזירה הבינלאומית.\n\nסדנת תנועה ואימפרוביזציה\n\nבסדנה נעבוד עם שפת התנועה והמחקר הגופני המאפיינים את עבודותיה של עינב. באמצעות הנחיות מבוססות דימויים, תרגילים תנועתיים ואימפרוביזציה מונחית, נחקור פיזיות המשלבת עקרונות מעולמות הריליס, עבודת הרצפה, הבוטו והתנועה האינטואיטיבית של הגוף.\n\nהסדנה תיפתח בחימום קצר מעולמות עבודת הרצפה, תמשיך לאימפרוביזציה דרך הנחיות תנועתיות ממוקדות, ותסתיים בלמידה משותפת של רצף תנועתי קצר שישלב את האלמנטים והכלים שפגשנו לאורך המפגש.\n\nהסדנה מתאימה לכל מי שאוהב ואוהבת לזוז, ליהנות מתנועה, למתוח את גבולות הגוף והדמיון ולגלות דרכים חדשות לביטוי אישי. לכל מי שמחפש לרקוד מהלב ומהבטן.",
+  "notices": [
+   "הדלת נפתחת שעה עד שעה ורבע לפני שמתחיל העניין",
+   "הכניסה עם נשק למועדון אסורה — לפי הנחיות המשטרה ותנאי רישיון העסק",
+   "הכניסה עם מזון ומשקאות לחלל המרץ2 אסורה"
+  ],
+  "producer_links": [],
+  "instagram_handles": [],
+  "images": [
+   "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-scaled.png",
+   "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-scaled.png",
+   "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f.png"
+  ],
+  "images_meta": [
+   {
+    "id": 14195,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-1024x651.png",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-scaled.png 2560w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-300x191.png 300w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-1024x651.png 1024w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-768x488.png 768w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-1536x977.png 1536w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-2048x1303.png 2048w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-600x382.png 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fhm2-event-media-0067bb982cdc6fe6-scaled.png",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 2560,
+    "height": 1628,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-0067bb982cdc6fe6-scaled.png"
+   },
+   {
+    "id": 14196,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-1024x651.png",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-scaled.png 2560w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-300x191.png 300w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-1024x651.png 1024w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-768x488.png 768w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-1536x977.png 1536w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-2048x1303.png 2048w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-600x382.png 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fhm2-event-media-959abe38cb4e0396-scaled.png",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 2560,
+    "height": 1628,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-959abe38cb4e0396-scaled.png"
+   },
+   {
+    "id": 14194,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-1024x1024.png",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f.png 1842w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-300x300.png 300w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-1024x1024.png 1024w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-150x150.png 150w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-768x768.png 768w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-1536x1536.png 1536w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-600x600.png 600w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f-100x100.png 100w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fhm2-event-media-84bdadeceb7c800f.png",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1842,
+    "height": 1842,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-84bdadeceb7c800f.png"
+   }
+  ],
+  "credit": "שי פלג",
+  "slug": "סדנאת מחול פתוחה עם עינב ברקוביץ׳",
+  "link_slug": "sdnat",
+  "event_slug": "sdnat",
+  "event_slug_history": [],
+  "short": "שיעור מחול מודרני פתוח לקהל הרחב!!\nבואו לרקוד עם עינב ברקוביץ׳ כחלק מפסטיבל2 בקריית המלאכה",
+  "pixel": "",
+  "ticket_sale_link": "https://hameretz2.org/e/sdnat/",
+  "price": 0,
+  "fee": 0,
+  "fee_label": "דמי פלטפורמה",
+  "member_price": null,
+  "member_saving": null,
+  "member_plan": null,
+  "member_quota": null,
+  "member_unlimited": null,
+  "buy_url": "/?hm2_buy_event=ev_1226_045",
+  "product_id": 14203,
+  "in_stock": true,
+  "stock_quantity": 9,
+  "low_stock": false,
+  "cancel_days_left": 6,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "none",
+   "line": ""
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": true,
+  "category": "",
+  "scopes": [
+   "dept-stage"
+  ],
+  "benefits": [],
+  "ticket_types": [],
+  "tags": [
+   "פסטיבל2 2026"
+  ],
+  "series": "פסטיבל2 2026",
+  "sales_state": "open",
+  "free_entry": "register",
+  "fill_pct": null
+ },
+ {
+  "event_code": "ev_1226_012",
+  "name": "אברי ג׳י",
+  "name_king": "אברי ג׳י",
+  "type": "לייב",
+  "dept": "music",
+  "extra_worlds": [],
+  "status": "upcoming",
+  "postpone_days": 5,
+  "postponed_since": 0,
+  "site_status": "for_sale",
+  "times": null,
+  "start": "2026-12-02T21:45",
+  "door": "2026-12-02T20:30",
+  "end": "2026-12-02T23:30",
+  "promo": "ידוע לשמצה כאחד הכותבים והמפיקים המשמעותיים של התקופה, אברי ער לכל המתרחש והדיו בעט שלו נובעת מסרים של שלום, אחדות, אהבה עם ביקורת בלתי מתפשרת אל החברה והממסד.\n\nעל הבמה לצידו: \nדיג׳יי סמיילז על העמדה\nניר מרדן על התופים\nיתארחו: אורית טשומה, חסן אמסי, שירו, סבסטיאן, מיכל טרבס, נמרוד רשף\nמופע פותח: נועמיתא\n\nhttps://youtu.be/v12ERULKNxQ?si=mxpiht4k24b2u7wa\nhttps://youtu.be/Du-fuuWmwXY?si=enGlZzkyeqxMvGaA\nhttps://youtu.be/8ld3a3GReIY?si=OTilNRP_NzfSFhZ4\n\nעיצוב גרפי: שחר פרנקל\nצילום: דודו רוזן\n\n~ לענייני מוזיקה במרץ2 - מדברים עם רנן / יש גם ווטסאפ שקט לעדכונים והנחות לחברות: https://hameretz2.org/contact",
+  "notices": [
+   "הדלת נפתחת שעה עד שעה ורבע לפני שמתחיל העניין",
+   "מדובר במופע עמידה",
+   "הכניסה עם נשק למועדון אסורה — לפי הנחיות המשטרה ותנאי רישיון העסק"
+  ],
+  "producer_links": [],
+  "instagram_handles": [],
+  "images": [
+   "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1.jpg",
+   "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1.jpg"
+  ],
+  "images_meta": [
+   {
+    "id": 14587,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1-1024x576.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1.jpg 1600w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1-300x169.jpg 300w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1-1024x576.jpg 1024w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1-768x432.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1-1536x864.jpg 1536w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1-600x338.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fhm2-m-14493-r1.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1600,
+    "height": 900,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14493-r1.jpg",
+    "focal": [
+     0.5,
+     0.4
+    ],
+    "og": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-og-14493-r1.jpg",
+    "og_w": 1200,
+    "og_h": 630,
+    "orig": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-9a033f2bc2383894.jpg",
+    "crop": "fit"
+   },
+   {
+    "id": 14580,
+    "src": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1-1024x576.jpg",
+    "srcset": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1.jpg 1920w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1-300x169.jpg 300w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1-1024x576.jpg 1024w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1-768x432.jpg 768w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1-1536x864.jpg 1536w, https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1-600x338.jpg 600w",
+    "rs": "https://hameretz2.org/wp-json/hm2/v1/img?src=https%3A%2F%2Fhameretz2.org%2Fwp-content%2Fuploads%2F2026%2F11%2Fhm2-m-14579-r1.jpg",
+    "rsw": [
+     320,
+     390,
+     480,
+     640,
+     828,
+     1200,
+     1600
+    ],
+    "sizes": "(max-width: 1024px) 100vw, 1024px",
+    "width": 1920,
+    "height": 1080,
+    "full": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-m-14579-r1.jpg",
+    "focal": [
+     0.5,
+     0.4
+    ],
+    "og": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-og-14579-r1.jpg",
+    "og_w": 1200,
+    "og_h": 630,
+    "orig": "https://hameretz2.org/wp-content/uploads/2026/11/hm2-event-media-967faaf3a6e85a03-1.jpg",
+    "crop": "fit"
+   }
+  ],
+  "credit": "דודו רוזן",
+  "slug": "שלום; עולמי - מהדמיון למציאות",
+  "link_slug": "avri",
+  "event_slug": "avri",
+  "event_slug_history": [],
+  "short": "חוזר אלינו יחד עם נבחרת החלומות של הראפ: אורית טשומה, חסן אמסי, שירו, סבסטיאן, מיכל טרבס, נמרוד רשף, ניר מרדן, דיג׳יי סמיילז",
+  "pixel": "",
+  "ticket_sale_link": "https://hameretz2.org/e/avri/",
+  "price": 69,
+  "fee": 1,
+  "fee_label": "דמי פלטפורמה",
+  "member_price": 0,
+  "member_saving": 69,
+  "member_plan": "חבר המרץ2",
+  "member_quota": 2,
+  "member_unlimited": false,
+  "buy_url": "/?hm2_buy_event=ev_1226_012",
+  "product_id": 14573,
+  "in_stock": true,
+  "stock_quantity": 283,
+  "low_stock": false,
+  "cancel_days_left": 2,
+  "min_age": 0,
+  "capacity_warning": false,
+  "age": {
+   "policy": "none",
+   "line": ""
+  },
+  "low_stock_label": "",
+  "img_has_text": false,
+  "is_public": true,
+  "category": "",
+  "scopes": [
+   "dept-live"
+  ],
+  "benefits": [],
+  "ticket_types": [
+   {
+    "id": 14576,
+    "name": "ראשונים",
+    "price": 69,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 33,
+    "own_stock": true,
+    "fee": 1
+   },
+   {
+    "id": 14577,
+    "name": "מוקדמת",
+    "price": 79,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 200,
+    "own_stock": true,
+    "fee": 1
+   },
+   {
+    "id": 14578,
+    "name": "בדלת",
+    "price": 99,
+    "in_stock": true,
+    "closed": false,
+    "closed_mode": "soldout",
+    "stock": 50,
+    "own_stock": true,
+    "fee": 1
+   }
+  ],
+  "tags": [
+   "לייב 2026 (הופעות)"
+  ],
+  "series": "לייב 2026 (הופעות)",
+  "sales_state": "open",
+  "free_entry": "",
+  "fill_pct": 10
+ }
+]

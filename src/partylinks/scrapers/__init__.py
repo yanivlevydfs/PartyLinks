@@ -69,6 +69,7 @@ from partylinks.scrapers.haezor import HaEzorScraper
 from partylinks.scrapers.haifamuni import HaifaMuniScraper
 from partylinks.scrapers.halutz import HalutzScraper
 from partylinks.scrapers.hamenagen import HamenagenScraper
+from partylinks.scrapers.hameretz2 import Hameretz2Scraper
 from partylinks.scrapers.hamesila import HaMesilaScraper
 from partylinks.scrapers.hangar11 import Hangar11Scraper
 from partylinks.scrapers.happening import HappeningNextScraper, StayHappeningScraper
@@ -377,6 +378,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BukiScraper,
         TlvJazzFestScraper,
         GaneyYehoshuaScraper,
+        Hameretz2Scraper,
         StandupFactoryScraper,
         TarbutScraper,
         TicketsiScraper,
