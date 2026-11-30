@@ -2597,8 +2597,10 @@ def _register_routes(app: FastAPI) -> None:
         # Every read in one short transaction, then the counting with none open: a read transaction held over
         # the counting (minutes for every event, anywhere=true, on a busy server) was killed by
         # idle_in_transaction_session_timeout, and the page answered 500 (2026-11-22, every few minutes).
+        # Every upcoming event's facets (~300k rows): the 2-minute statement cut-off cancelled the background refresh
+        # beside the running sources (30.11.2026), so it reads in a long read session (read-only, no row locks).
         db: Database = request.app.state.db
-        with db.session(write=False) as session:
+        with db.long_read() as session:
             rows = session.execute(query).all()
             listed = session.execute(listings).all()
             venue_profiles, linked = (
