@@ -2843,6 +2843,7 @@ search:
     ganeyyehoshua: ["גני יהושע", "ganei yehoshua", "ganey yehoshua", "park.co.il"]
     hameretz2: ["המרץ2", "המרץ 2", "hameretz2", "hameretz 2"]
     namaltlv: ["namal.co.il", "namal tlv", "אתר נמל תל אביב"]
+    namalyafo: ["namalyafo", "namal yafo", "אתר נמל יפו"]
     standupfactory: ["stand up factory", "standup factory", "סטנדאפ פקטורי", "סטנד אפ פקטורי", "סטנדאפ פאקטורי"]
     tarbut: ["tarbut.events", "tarbut events", "טרבות איוונטס"]
     ticketsi: ["טיקטסי", "ticketsi"]
@@ -7377,6 +7378,37 @@ sources:
     skip_slugs: [sport]
     tag_labels: {"מה חדש": "", "לייף סטייל": "", "תרבות וחיי לילה": ""}   # on nearly every post: no genre
     skip_title_words: ["קורס", "חוג ", "חוגים", "ווטסאפ", "חברי המועדון", "שעות פעילות"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.5
+
+  namalyafo:
+    # Jaffa Port (namalyafo.co.il, נמל יפו, run by Atarim): the port's own what's-on (Hanukkah / Sukkot parties at Beit
+    # HaMechulot, "ג'אז בעוגן" and concerts, talks, fairs, exhibitions, tours). WordPress + ACF; 5 requests a run:
+    # /wp-json/wp/v2/events (every post: ACF start / end day, time, body, ticket link, picture id), the event-categories
+    # and namal-location names, the pictures (/wp/v2/media?include=). One event per day of a span up to max_span_days.
+    # Sections (30.11.2026): the events page /אירועים-בנמל/ and its category / month filters (?f=, ?cd=) = the REST
+    # post type (17 posts); events-sitemap.xml (8) and event-categories-sitemap.xml (11 categories) name no other post.
+    # Not read: businesses, history, timeline, posts (news), projects, accessibility, terms (no events).
+    # 30.11: 17 posts -> 7 coming = 9 events (Hanukkah party 12.12, Nomzi-Con 9-11.12, 4 jazz nights, the 29.12 concert);
+    # left out: the jazz season umbrella and Paskolim (spans over 14 days; GoShow sells their dates), the
+    # exhibition ending 30.11, "הבארבי בנמל יפו" (2024-2029, Barby is read by barby), 2024 posts.
+    # Overlap: GoShow sells the ticketed shows (tickets_link = purchase link: dedup merges); Makore lists the jazz
+    # series; Habama lists Mahsan 2's dance. Access: Cloudflare refuses foreign and Railway-direct IPs (403); our
+    # Israeli VPN answers (30.11.2026). robots.txt allows all.
+    enabled: true
+    cron: "13 11,23 * * *"
+    vpn: true
+    may_be_empty: true   # a few posts a season: between holidays it may list nothing coming
+    site_url: https://www.namalyafo.co.il
+    city: תל אביב-יפו
+    port: {venue_name: נמל יפו, address: "נמל יפו, תל אביב-יפו", latitude: 32.053985, longitude: 34.750271}  # OSM "Jaffa Port"
+    places:
+      "בית המכולות": {venue_name: "בית המכולות, נמל יפו", address: "נמל יפו, תל אביב-יפו", latitude: 32.053985, longitude: 34.750271}
+      "אולם העוגן": {venue_name: "אולם העוגן, נמל יפו", address: "נמל יפו, תל אביב-יפו", latitude: 32.05123, longitude: 34.749317}  # makore's point
+    title_places: {"בעוגן": "אולם העוגן", "בבית המכולות": "בית המכולות"}
+    max_span_days: 14
+    skip_title_words: ["קורס", "חוג ", "חוגים", "אישור השתתפות", "לחברים"]
     http:
       concurrency: 1
       request_delay_seconds: 1.5

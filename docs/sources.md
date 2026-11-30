@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 199 configured sources, 198 on. Each one has its own module in
+SPOTX collects from 200 configured sources, 199 on. Each one has its own module in
 `src/partylinks/scrapers/` and its own block under `sources:` in `config/settings.yaml`.
 
 - **Schedule:** every source runs twice a day, on its own staggered minute (Israel time, the
@@ -83,6 +83,7 @@ pagination and what the listing and the event page provide.
 | `standupist` | Standupist (standupist.co.il), stand-up portal and box office: its EventON API in one call (repeats, pin, prices), post tags name the artists, the listing page marks sold out | 05:47, 17:47 | yes |
 | `hameretz2` | HaMeretz2 (hameretz2.org, המרץ2): the culture house in Kiryat HaMelacha, Tel Aviv (שביל המרץ 2), selling its own tickets: live shows, theatre, dance, club nights and its festivals; one call to its public programme API (`/wp-json/hm2/v1/events`: every ticket type, the free-entry flag, tags), the site's own venue point | 10:36, 22:36 | yes |
 | `namaltlv` | Tel Aviv Port (namal.co.il, נמל תל אביב): the port's own what's-on: free fairs and holiday festivals on the water, open yoga / Latin dance on the deck, history tours; the events page (first / last day of every post) + its REST posts (text, address, weekly hours, tags, pictures), one event per day, days the text calls off dropped; Israeli VPN only | 09:31, 21:31 | yes |
+| `namalyafo` | Jaffa Port (namalyafo.co.il, נמל יפו, Atarim): the port's own what's-on: holiday parties and fairs at Beit HaMechulot, "ג'אז בעוגן" and concerts, talks, tours; its REST posts (ACF days, time, text, ticket link: GoShow mostly, so the listings merge), categories, locations and pictures, one event per day of a span up to 14 days; Israeli VPN only | 11:13, 23:13 | yes |
 | `standupfactory` | Stand Up Factory (standupfactory.co.il): Tel Aviv's stand-up club (שביל המרץ 5), a show every night; the show board (~6 pages, nearest first), each date's post (GoShow's sale iframe: the purchase link, so it merges with `goshow`) and 2 wp-json calls (permalinks, categories: the comedian as artist, the series as genre); no price or text (GoShow's) | 10:27, 22:27 | yes |
 | `comy` | Comy (comy.co.il), stand-up box office. On beside the `comy` host under `pres` (prices, tickets left); dedup merges the two | 06:33, 18:33 | yes |
 | `concertevents` | Concert (concert-events.com): Mizrahi / Mediterranean shows and club nights nationwide; `/events` links every upcoming event page (cards + an index of the rest), backed up by the date-ordered sitemap (a binary search finds its first upcoming page, ~10 requests; it lags behind the site), then each upcoming page's MusicEvent JSON-LD, genre chips and contact block (phone, price). No coordinates (venues geocoded), mostly sold by phone | 08:55, 20:55 | yes |

@@ -124,6 +124,7 @@ from partylinks.scrapers.munievents import MuniEventsScraper
 from partylinks.scrapers.music80s import Music80sScraper
 from partylinks.scrapers.muzi import MuziScraper
 from partylinks.scrapers.namaltlv import NamalTlvScraper
+from partylinks.scrapers.namalyafo import NamalYafoScraper
 from partylinks.scrapers.nbn import NbnScraper
 from partylinks.scrapers.newacropolis import NewAcropolisScraper
 from partylinks.scrapers.nikonitai import NikoNitaiScraper
@@ -381,6 +382,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         GaneyYehoshuaScraper,
         Hameretz2Scraper,
         NamalTlvScraper,
+        NamalYafoScraper,
         StandupFactoryScraper,
         TarbutScraper,
         TicketsiScraper,

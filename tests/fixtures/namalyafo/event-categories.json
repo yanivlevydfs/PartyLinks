@@ -1,0 +1,86 @@
+[
+ {
+  "id": 23,
+  "count": 9,
+  "name": "הופעות",
+  "slug": "live-shows",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 24,
+  "count": 1,
+  "name": "תערוכות",
+  "slug": "exhibitions",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 25,
+  "count": 1,
+  "name": "סיורים",
+  "slug": "tours",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 26,
+  "count": 2,
+  "name": "פסטיבלים",
+  "slug": "festivals",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 132,
+  "count": 2,
+  "name": "הרצאה",
+  "slug": "%d7%94%d7%a8%d7%a6%d7%90%d7%94",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 133,
+  "count": 6,
+  "name": "ילדים",
+  "slug": "%d7%99%d7%9c%d7%93%d7%99%d7%9d",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 134,
+  "count": 1,
+  "name": "ירידים",
+  "slug": "%d7%99%d7%a8%d7%99%d7%93%d7%99%d7%9d",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 137,
+  "count": 1,
+  "name": "ריקודים",
+  "slug": "%d7%a8%d7%99%d7%a7%d7%95%d7%93%d7%99%d7%9d",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 140,
+  "count": 0,
+  "name": "גוף ונפש",
+  "slug": "%d7%a1%d7%a4%d7%95%d7%a8%d7%98",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 141,
+  "count": 1,
+  "name": "ערב",
+  "slug": "%d7%a2%d7%a8%d7%91",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 143,
+  "count": 3,
+  "name": "סדנאות",
+  "slug": "%d7%a1%d7%93%d7%a0%d7%90%d7%95%d7%aa",
+  "taxonomy": "event-categories"
+ },
+ {
+  "id": 144,
+  "count": 4,
+  "name": "קהילה",
+  "slug": "%d7%a7%d7%94%d7%99%d7%9c%d7%94",
+  "taxonomy": "event-categories"
+ }
+]
