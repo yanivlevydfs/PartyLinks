@@ -14,7 +14,7 @@ import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
 import { RowNote, RowSearch, ThemeChips } from "../row_filter/RowFilter";
 import { useRowFilterText } from "../row_filter/i18n";
-import { useRowFilter } from "../row_filter/rows";
+import { rowAnchor, useRowFilter } from "../row_filter/rows";
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -230,14 +230,15 @@ export function Trending({ rows, filter }: { rows?: number; filter?: boolean } =
       ? <Rail rail={key} title={t.trending} sub={t.trendingSub} pool={pool} />
       : key === "holiday" ? holiday && <Rail rail={key} title={t.holidayRail(holiday[lang])} sub={t.holidayRailSub} pool={pool} art={art[key]} />
       : t.rails[key] && <Rail rail={key} title={t.rails[key][0]} sub={t.rails[key][1]} pool={pool} art={art[key]} />;
-    return row ? (i < EAGER_ROWS ? <div key={key}>{row}</div> : <LazyRow key={key}>{row}</LazyRow>) : null;
+    // The id: the row search's jump list (row_filter) scrolls to it.
+    return row ? (i < EAGER_ROWS ? <div key={key} id={rowAnchor(key)}>{row}</div> : <LazyRow key={key} id={rowAnchor(key)}>{row}</LazyRow>) : null;
   })}</>;
 }
 
 const EAGER_ROWS = 6;
 
 /** Its row only once it is near the screen (a row's height of room until then, so the page doesn't jump). */
-function LazyRow({ children }: { children: React.ReactNode }) {
+function LazyRow({ children, id }: { children: React.ReactNode; id?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -250,7 +251,7 @@ function LazyRow({ children }: { children: React.ReactNode }) {
     seen.observe(el);
     return () => seen.disconnect();
   }, [near]);
-  return <div ref={box} className={near ? undefined : "rail-placeholder"}>{near ? children : null}</div>;
+  return <div ref={box} id={id} className={near ? undefined : "rail-placeholder"}>{near ? children : null}</div>;
 }
 
 /** A sideways row of cards: a random 12 of the row's pool (undefined: still loading). */

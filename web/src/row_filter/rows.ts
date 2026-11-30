@@ -17,6 +17,9 @@ function liveEvents(pool: EventSummary[], now = Date.now()): EventSummary[] {
 }
 const MIN_ROW = 3;
 
+/** A home row's id on the page (Home's Trending), for the jump list. */
+export const rowAnchor = (key: string) => `homerow-${key}`;
+
 /** A home row: its key, title and line in the page's language, its pool and how many of its cards are still to come. */
 export interface RowInfo { key: string; title: string; sub: string; pool: EventSummary[]; live: number }
 

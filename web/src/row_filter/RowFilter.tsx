@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_FILTERS, useStore } from "../store";
 import { useRowFilterText } from "./i18n";
-import { useRowFilter, useRowFilterStore } from "./rows";
+import { rowAnchor, useRowFilter, useRowFilterStore } from "./rows";
 import "./row_filter.css";
+
+/** Scroll to a row. A row far down draws only once near the screen (Home's LazyRow, a placeholder's height
+ *  until then), so a second scroll once it has drawn lands exactly. Focus stays put: the row gets no tabIndex. */
+function jumpTo(key: string) {
+  const go = () => document.getElementById(rowAnchor(key))?.scrollIntoView({ block: "start" });
+  go();
+  setTimeout(go, 350);
+}
 
 const RowsIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
@@ -19,8 +27,18 @@ export function RowSearch() {
   const { r } = useRowFilterText();
   const { q, setQ } = useRowFilterStore();
   const f = useRowFilter();
+  const [jump, setJump] = useState(false);
+  // The jump list closes on a tap or focus anywhere else.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!jump) return;
+    const away = (e: Event) => !box.current?.contains(e.target as Node) && setJump(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("focusin", away);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away); };
+  }, [jump]);
   return (
-    <div className="rowsearch" onKeyDown={(e) => e.key === "Escape" && q && setQ("")}>
+    <div className="rowsearch" ref={box} onKeyDown={(e) => e.key === "Escape" && (jump ? setJump(false) : q && setQ(""))}>
       <span className="rowsearch-icon"><RowsIcon /></span>
       <input id="rowsearch" className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
         placeholder={r.search} aria-label={r.searchLabel} enterKeyHint="search" autoComplete="off" spellCheck={false} />
@@ -28,6 +46,25 @@ export function RowSearch() {
         <span className={"rowsearch-n" + (f.filtered ? " on" : "")} aria-live="polite">{r.rows(f.shown.length)}</span>
       )}
       {q && <button type="button" className="rowsearch-x" onClick={() => setQ("")} aria-label={r.clearSearch}>✕</button>}
+      <button type="button" className={"rowsearch-jump" + (jump ? " open" : "")} onClick={() => setJump(!jump)} disabled={!f.shown.length}
+        aria-expanded={jump} aria-controls="rowsearch-list" aria-label={r.index} title={r.index}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M12 4v13M6 11l6 6 6-6M5 20h14" />
+        </svg>
+      </button>
+      {jump && f.shown.length > 0 && (
+        <nav id="rowsearch-list" className="rowsearch-list" aria-label={r.index}>
+          <ol>
+            {f.shown.map((x) => (
+              <li key={x.key}>
+                <button type="button" onClick={() => { setJump(false); jumpTo(x.key); }}>
+                  <span dir="auto">{x.title}</span><small>{x.live}</small>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
     </div>
   );
 }
