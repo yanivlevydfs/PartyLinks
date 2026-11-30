@@ -49,6 +49,21 @@
 .rowsearch-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rowsearch-list small { flex: none; font-size: 11.5px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
 .rowsearch-jump:focus-visible, .rowsearch-list button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* Phone: the rows button at the site search's end (the two boxes take turns there, Home). */
+.rows-toggle {
+  position: absolute; inset-inline-end: 7px; top: 50%; translate: 0 -50%; display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; color: var(--cyan); background: rgb(255 255 255 / .06);
+}
+.rows-toggle svg { width: 20px; height: 20px; }
+.rows-toggle em {
+  position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; padding: 1px 5px; border-radius: 999px;
+  font-style: normal; font-size: 10.5px; font-weight: 700; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums;
+  background: #0d2a33; color: var(--cyan); border: 1px solid rgb(25 227 255 / .4);
+}
+.rows-toggle.on em { background: var(--pink); color: #fff; border-color: var(--pink); }
+.rows-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.search-box:has(.rows-toggle) .search { padding-inline-end: 54px; }
+
 /* A jumped-to row lands under the sticky header. */
 [id^="homerow-"] { scroll-margin-top: 70px; }
 

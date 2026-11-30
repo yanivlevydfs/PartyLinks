@@ -18,12 +18,26 @@ const RowsIcon = () => (
   </svg>
 );
 
+/** Phone: at the site search's end, the rows left; a tap swaps the box for the row search (Home). */
+export function RowsToggle({ onClick }: { onClick: () => void }) {
+  const { r } = useRowFilterText();
+  const f = useRowFilter();
+  return (
+    <button type="button" className={"rows-toggle" + (f.filtered ? " on" : "")} onClick={onClick}
+      aria-label={`${r.search}: ${r.rows(f.shown.length)}`} title={r.search}>
+      <RowsIcon />
+      {f.live.length > 0 && <em aria-hidden>{f.shown.length}</em>}
+    </button>
+  );
+}
+
 /**
  * The row search, beside the site's search in the hero: finds the home page's rows (~100) by name in Hebrew or
  * English, forgiving of spelling, the rows left counted inside it. Works on the rows already loaded: no request
- * per keystroke.
+ * per keystroke. `onBack` (phone, where it takes the site search's place): a back button at its start, and the
+ * box takes focus as it opens.
  */
-export function RowSearch() {
+export function RowSearch({ onBack }: { onBack?: () => void } = {}) {
   const { r } = useRowFilterText();
   const { q, setQ } = useRowFilterStore();
   const f = useRowFilter();
@@ -37,15 +51,18 @@ export function RowSearch() {
     document.addEventListener("focusin", away);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away); };
   }, [jump]);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (onBack) input.current?.focus(); }, [onBack]);
   return (
     <div className="rowsearch" ref={box} onKeyDown={(e) => e.key === "Escape" && (jump ? setJump(false) : q && setQ(""))}>
       <span className="rowsearch-icon"><RowsIcon /></span>
-      <input id="rowsearch" className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+      <input id="rowsearch" ref={input} className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
         placeholder={r.search} aria-label={r.searchLabel} enterKeyHint="search" autoComplete="off" spellCheck={false} />
       {f.live.length > 0 && (
         <span className={"rowsearch-n" + (f.filtered ? " on" : "")} aria-live="polite">{r.rows(f.shown.length)}</span>
       )}
-      {q && <button type="button" className="rowsearch-x" onClick={() => setQ("")} aria-label={r.clearSearch}>✕</button>}
+      {onBack ? <button type="button" className="rowsearch-x rowsearch-back" onClick={onBack} aria-label={r.back}>✕</button>
+        : q && <button type="button" className="rowsearch-x" onClick={() => setQ("")} aria-label={r.clearSearch}>✕</button>}
       <button type="button" className={"rowsearch-jump" + (jump ? " open" : "")} onClick={() => setJump(!jump)} disabled={!f.shown.length}
         aria-expanded={jump} aria-controls="rowsearch-list" aria-label={r.index} title={r.index}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

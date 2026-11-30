@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CityBar } from "../city/CityBar";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ForYouRow } from "../alerts/ForYouRow";
 import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useRails, useSuggest, type Holiday } from "../api";
-import { Filters, filterParams, Relax } from "../Filters";
+import { Filters, filterParams, MOBILE, Relax, useMedia } from "../Filters";
 import { CITIES, genreLabel } from "../i18n";
 import { DEFAULT_FILTERS, useStore, type Filters as FilterState } from "../store";
 import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Related, useT, useTitle, venuePath } from "../ui";
@@ -12,7 +12,7 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
-import { RowNote, RowSearch, ThemeChips } from "../row_filter/RowFilter";
+import { RowNote, RowSearch, RowsToggle, ThemeChips } from "../row_filter/RowFilter";
 import { useRowFilterText } from "../row_filter/i18n";
 import { rowAnchor, useRowFilter } from "../row_filter/rows";
 
@@ -162,6 +162,11 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   // Everything on the site: the quiz's own unfiltered query, so the cache answers it, no extra request.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: f.sort })).data?.pages[0]?.total;
   const rowText = useRowFilterText().r;
+  // Phone: one box at a time, the site search with a rows button at its end, or the row search in its place.
+  const mobile = useMedia(MOBILE);
+  const [rowBox, setRowBox] = useState(false);
+  const rowsHere = quiz && mobile && rowBox;
+  const closeRows = useCallback(() => setRowBox(false), []);
   const again = () => {
     set({ ...DEFAULT_FILTERS, sort: f.sort });
     useStore.getState().setQuizDone(false);
@@ -174,13 +179,16 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
         {/* With the quiz, the home rows under it (~100) get a search of their own beside the site's (row_filter). */}
         <div className={quiz ? "search-pair" : undefined}>
-          <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
-            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
-            <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
-              placeholder={quiz ? rowText.site : t.search} aria-label={quiz ? rowText.site : t.search} />
-            {suggest && <Suggestions q={q} />}
-          </div>
-          {quiz && <RowSearch />}
+          {!rowsHere && (
+            <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
+              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
+              <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+                placeholder={quiz ? rowText.site : t.search} aria-label={quiz ? rowText.site : t.search} />
+              {suggest && <Suggestions q={q} />}
+              {quiz && mobile && <RowsToggle onClick={() => setRowBox(true)} />}
+            </div>
+          )}
+          {quiz && (!mobile || rowBox) && <RowSearch onBack={mobile ? closeRows : undefined} />}
         </div>
         {quiz && <ThemeChips />}
         {quiz && <RowNote />}
