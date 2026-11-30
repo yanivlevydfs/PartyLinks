@@ -181,13 +181,46 @@ home_rails:
   # No home row shows movies, the smart and holiday rows too (the owner's rule, 29.11.2026): cinema chains'
   # screenings filled the rows. Their events stay in search, the filter and the cinema pages.
   exclude_genres: [cinema]
+  # The home page's row filter (web/src/row_filter, the owner's ask 30.11.2026: ~100 rows to scroll): a chip per
+  # theme, multi-select, each showing only its rows. A row's themes come from its genres (and their sub-genres),
+  # its settings (flags: today, free_entry, region...) and the theme's own `rows` (the smart rows); a row's own
+  # `theme:` list replaces them (a row of many genres, "tonight", is not every genre's). `words`: more words the
+  # row search finds the theme's rows by.
+  themes:
+    - {key: soon, he: "הערב והסופ״ש", en: Tonight & weekend, icon: "⚡", flags: [today, weekend, day_of_week],
+       rows: [now, starting_soon, free_now, last_tickets, rainy, outside], words: [היום, עכשיו, הלילה, סופש, today, now, tonight, weekend]}
+    - {key: hot, he: "הכי חמים", en: Hottest, icon: "🔥", rows: [trending, popular, most_saved, new_today, big_parties],
+       words: [טרנדי, פופולרי, חם, trending, popular, hot]}
+    - {key: parties, he: "מסיבות", en: Parties, icon: "🎉", genre: [g_parties], words: [מסיבה, ריקודים, רייב, די ג׳יי, party, dance, rave, dj]}
+    - {key: live, he: "הופעות", en: Live shows, icon: "🎤", genre: [g_live], words: [הופעה, קונצרט, מוזיקה חיה, concert, gig, music]}
+    - {key: cinema, he: "קולנוע", en: Cinema, icon: "🍿", genre: [cinema], flags: [new_films], words: [סרט, סרטים, סינמה, film, movie, movies]}
+    - {key: kids, he: "ילדים ומשפחה", en: Kids & family, icon: "🧸", genre: [kids, parents_babies], flags: [kids_films],
+       words: [ילד, משפחה, הורים, תינוקות, נוער, family, children, kid]}
+    - {key: bars, he: "ברים ומועדונים", en: Bars & clubs, icon: "🍸", genre: [happy_hour, open_bar, nightclubs, bars],
+       words: [בר, פאב, מועדון, האפי האואר, bar, pub, club, drinks]}
+    - {key: culture, he: "תרבות ותיאטרון", en: Culture & theatre, icon: "🎭",
+       genre: [theatre, stand_up, dance, circus_magic, drag_cabaret, musicals, classical_opera, exhibitions, museums, lectures, culture, workshops, tours],
+       words: [הצגה, תיאטרון, סטנדאפ, מוזיאון, הרצאה, theater, standup, museum, lecture, art]}
+    - {key: food, he: "אוכל ושתייה", en: Food & drink, icon: "🍽️", genre: [food, fine_dining, tastings, coffee_carts, markets, cooking_class, restaurants],
+       words: [אוכל, מסעדה, קפה, יין, טעימות, food, eat, restaurant, coffee, wine]}
+    - {key: budget, he: "חינם וזול", en: Free & cheap, icon: "🆓", flags: [free_entry, max_price, discount], rows: [free_now, price_down],
+       words: [חינם, זול, הנחה, מבצע, בחינם, free, cheap, deal, discount]}
+    - {key: areas, he: "לפי אזור", en: By region, icon: "📍", flags: [region, abroad], words: [אזור, עיר, region, area, city]}
+    - {key: places, he: "מקומות לבלות", en: Places to go, icon: "🗺️", flags: [places], words: [מקום, מקומות, place, places, spot]}
+    - {key: holidays, he: "חגים ועונות", en: Holidays, icon: "✡️", genre: [g_holidays], flags: [holiday, month], rows: [holiday],
+       words: [חג, חגים, holiday, holidays, season]}
+    - {key: active, he: "ספורט ובריאות", en: Sport & wellness, icon: "🧘", genre: [sport, sports_matches, running, yoga_wellness, meditation],
+       words: [ספורט, יוגה, ריצה, כושר, sport, yoga, running, fitness]}
+    - {key: community, he: "קהילות", en: Communities, icon: "🌈", genre: [g_community],
+       words: [קהילה, גאווה, רווקים, סטודנטים, community, pride, singles, students]}
   rows:
-    - {key: trending, days: 14, multi: true}
+    - {key: trending, days: 14, multi: true, theme: [hot]}
     # Christmas up top in its season (1.12-20.1; a row of fewer than 3 events hides): rows 31-32 were too deep.
-    - {key: christmas_markets, holiday: christmas, genre: [christmas_markets], art: christmas}
-    - {key: christmas, holiday: christmas, genre: [christmas], exclude: [christmas_markets], art: christmas}
+    - {key: christmas_markets, holiday: christmas, genre: [christmas_markets], art: christmas, theme: [holidays, food]}
+    - {key: christmas, holiday: christmas, genre: [christmas], exclude: [christmas_markets], art: christmas, theme: [holidays]}
     # A night out: evening and night, music, parties and shows only, nothing for kids.
     - key: tonight
+      theme: [soon, parties, live]
       today: true
       time_slot: [evening, night]
       genre: [techno, house, trance, hip_hop, rnb, mainstream, pop, reggaeton_latin, afro, dancehall_reggae, mizrahi,
@@ -203,6 +236,7 @@ home_rails:
     # The places open latest tonight: bars, cafés, clubs and attractions, the latest to close first (their
     # opening hours of today, happytlv; 28.11.2026: a billiard hall to 04:30, a club to 04:00).
     - key: latest_tonight
+      theme: [soon, places, bars]
       today: true
       places: true
       sort: latest
@@ -221,25 +255,26 @@ home_rails:
       kids_films: true
       exclude: [theatre, live_show, stand_up, lectures, classical_opera, festival, sport, conference, workshops,
                 online, circus_magic, drag_cabaret, karaoke, quiz_games]
-    - {key: weekend, weekend: true, days: 7}
+    - {key: weekend, weekend: true, days: 7, theme: [soon]}
     - {key: parties_weekend, weekend: true, days: 7, genre: [g_parties], exclude: [kids, lectures, workshops, conference]}
     - {key: live_weekend, weekend: true, days: 7, genre: [live_show]}
     - {key: kids_weekend, weekend: true, days: 7, genre: [kids]}
     # Israel's own outings (prod 28.11.2026: Thursday night 591 cards, Friday noon 691, weekend mornings 893).
-    - {key: thursday_night, days: 7, day_of_week: [thursday], time_slot: [evening, night], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference]}
-    - {key: friday_noon, days: 7, day_of_week: [friday], time_slot: [morning, afternoon], exclude: [kids, conference]}
+    - {key: thursday_night, days: 7, day_of_week: [thursday], time_slot: [evening, night], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference], theme: [soon, parties]}
+    - {key: friday_noon, days: 7, day_of_week: [friday], time_slot: [morning, afternoon], exclude: [kids, conference], theme: [soon]}
     - key: weekend_morning
+      theme: [soon]
       days: 7
       day_of_week: [friday, saturday]
       time_slot: [morning]
       exclude: [nightclubs, conference, kids, parents_babies]
     # By region: going out away from Tel Aviv (30 days: Jerusalem 1,059, north 1,152, south 705, Sharon 954,
     # Gush Dan 1,250 cards).
-    - {key: jerusalem, region: [jerusalem], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference]}
-    - {key: north, region: [haifa, galilee], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference]}
-    - {key: south, region: [negev, eilat], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference]}
-    - {key: sharon, region: [sharon], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference]}
-    - {key: gush_dan, region: [gush_dan], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference]}
+    - {key: jerusalem, region: [jerusalem], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference], theme: [areas]}
+    - {key: north, region: [haifa, galilee], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference], theme: [areas]}
+    - {key: south, region: [negev, eilat], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference], theme: [areas]}
+    - {key: sharon, region: [sharon], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference], theme: [areas]}
+    - {key: gush_dan, region: [gush_dan], genre: [g_parties, g_live, g_stage, happy_hour, open_bar], exclude: [kids, lectures, workshops, conference], theme: [areas]}
     # Seasonal: the next dates of a holiday / month, however far (shown once 3+ events are listed; a holiday's
     # row gives way to the coming holiday's own row, holiday_pages.rail_days before it).
     - {key: new_year, holiday: new_year, exclude: [kids, lectures, workshops, conference], art: new_year}
@@ -248,7 +283,7 @@ home_rails:
     - {key: hanukkah_kids, holiday: hanukkah, genre: [kids], art: hanukkah}
     # Season holidays (holiday_pages.seasons): their own events through the season, beside the dated holiday's row.
     - {key: ramadan, holiday: ramadan, genre: [ramadan], art: ramadan}
-    - {key: pride_month, month: 6, genre: [lgbt, drag_cabaret]}
+    - {key: pride_month, month: 6, genre: [lgbt, drag_cabaret], theme: [holidays, community]}
     - {key: electronic, genre: [techno, house, trance, electronic, edm, drum_and_bass, bass_dubstep, hardstyle]}
     # Parties by style. Not drum & bass / bass alone (3 events) nor pool parties (0 in November).
     - {key: techno, genre: [techno]}
@@ -269,15 +304,16 @@ home_rails:
     - {key: live_free, free_entry: true, genre: [live_show]}
     - {key: live_cheap, max_price: 80, genre: [live_show]}
     - key: date_night
+      theme: [culture, food]
       time_slot: [evening]
       genre: [jazz, tastings, cooking_class, musicals, sensual, classical_opera, chanson]
       exclude: [kids, conference]
     - {key: singles, genre: [singles_dating], days: 60}
-    - {key: age21, min_age: 21, exclude: [kids]}  # a 21+ door policy (233 in 30 days)
+    - {key: age21, min_age: 21, exclude: [kids], theme: [parties, bars]}  # a 21+ door policy (233 in 30 days)
     - {key: meetups, genre: [meetups], exclude: [conference]}  # social nights, language clubs, board games
     # Adult nightlife (18+): kink / BDSM, liberal / swingers, tantra / burlesque. 60 days: few such nights.
     - {key: adult_parties, genre: [kink, liberal, sensual], days: 60}
-    - {key: friends, genre: [quiz_games, karaoke, gaming, escape_rooms]}
+    - {key: friends, genre: [quiz_games, karaoke, gaming, escape_rooms], theme: [bars, places]}
     # The least usual places: attractions and team activities (billiards, bowling, private karaoke rooms, a
     # clubhouse...) but not the escape rooms (98 of them: the usual one), the best rated first.
     - key: unusual
@@ -291,14 +327,14 @@ home_rails:
     - {key: open_bar, genre: [open_bar]}
     - {key: clubs, genre: [nightclubs]}
     - {key: karaoke, genre: [karaoke]}
-    - {key: quiz, genre: [quiz_games]}
+    - {key: quiz, genre: [quiz_games], theme: [bars]}
     - {key: fine_dining, genre: [fine_dining, tastings]}
     - {key: coffee_carts, genre: [coffee_carts]}
     # Places by what they offer (happytlv's amenities and tags) and by their Google rating (weighted by reviews).
     - {key: top_rated, places: true, sort: rating, min_reviews: 300, exclude: [volunteering, work_spaces]}
     - {key: date_spots, places: true, sort: rating, place_tag: [דייט, קוקטיילים, בר יין]}
     - {key: dog_friendly, places: true, sort: rating, amenity: [כלבים מותרים]}
-    - {key: kid_friendly_places, places: true, sort: rating, amenity: [מתאים לילדים]}
+    - {key: kid_friendly_places, places: true, sort: rating, amenity: [מתאים לילדים], theme: [kids, places]}
     - {key: splurge, places: true, sort: rating, genre: [fine_dining, happy_hour], min_price_level: 3}
     - {key: abroad_fest, abroad: true, genre: [festival], days: 180}
     - {key: live, genre: [live_show]}
@@ -326,24 +362,24 @@ home_rails:
     - {key: wellness, genre: [yoga_wellness, meditation]}
     - {key: sports, genre: [sports_matches, running]}
     - {key: active_sport, genre: [sport], exclude: [sports_matches]}  # doing sport: running groups, cycling, workouts
-    - {key: lgbt, genre: [lgbt, drag_cabaret]}
+    - {key: lgbt, genre: [lgbt, drag_cabaret], theme: [community, parties]}
     - {key: students, genre: [students]}
-    - {key: over40, genre: [over_40, eighties, nineties]}
+    - {key: over40, genre: [over_40, eighties, nineties], theme: [parties, community]}
     - {key: english, genre: [english]}
     - {key: russian, genre: [russian]}
     - {key: lectures, genre: [lectures, workshops, culture, exhibitions]}
     - {key: exhibitions, genre: [exhibitions]}
     - {key: museums, genre: [museums]}
-    - {key: workshops, genre: [workshops, cooking_class], exclude: [kids]}  # 2,297 in 30 days
+    - {key: workshops, genre: [workshops, cooking_class], exclude: [kids], theme: [culture]}  # 2,297 in 30 days
     - {key: tours, genre: [tours]}
-    - {key: markets, genre: [markets]}
-    - {key: escape, genre: [escape_rooms, attractions]}
-    - {key: youth, genre: [youth]}
+    - {key: markets, genre: [markets], theme: [food, culture]}
+    - {key: escape, genre: [escape_rooms, attractions], theme: [places]}
+    - {key: youth, genre: [youth], theme: [kids, parties]}
     - {key: seniors, genre: [seniors]}
     - {key: women, genre: [women_only]}
-    - {key: volunteering, genre: [volunteering, environment]}
+    - {key: volunteering, genre: [volunteering, environment], theme: [community]}
     # Not "conference" alone: a couples' or a fans' conference is not hi-tech (2026-11-13, as g_tech).
-    - {key: hitech, genre: [hi_tech, ai, cyber, software_dev, startups]}
+    - {key: hitech, genre: [hi_tech, ai, cyber, software_dev, startups], theme: [culture]}
 
 # Home rows only we can make (src/partylinks/smartrails), after the `after` row: open now, starting soon, free if you come
 # now, most viewed, most saved, price dropped, revealed today, last tickets, and tonight's weather. A card also shows its price before

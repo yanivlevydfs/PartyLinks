@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import TYPE_CHECKING, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from partylinks.holiday_pages.config import HolidaySeason
 
@@ -55,6 +55,9 @@ class HomeRail(BaseModel):
     new_films: int | None = Field(None, ge=1, le=120)
     # With new_films: kids' and family films only (partylinks.films.kids).
     kids_films: bool = False
+    # Its themes on the home page's row filter (home_rails.themes keys): these only, instead of the ones its
+    # genres and settings give it (a row of many genres, "tonight", is not every genre's theme).
+    theme: list[str] = Field(default_factory=list)
 
     def cache_tag(self, today: date) -> str:
         """Its settings, and the day for a row whose dates move with it: either changing rebuilds it at once."""
@@ -72,6 +75,27 @@ class HomeRail(BaseModel):
         return _next_month(today, self.month) if self.month else None
 
 
+# A row's settings that put it in a theme (RailTheme.flags): any of them set.
+RowFlag = Literal[
+    "today", "weekend", "day_of_week", "time_slot", "free_entry", "max_price", "discount", "region", "abroad",
+    "holiday", "month", "places", "new_films", "kids_films", "min_age",
+]  # fmt: skip
+
+
+class RailTheme(BaseModel):
+    """A chip of the home page's row filter (web/src/row_filter): the rows it shows, picked by their genres or
+    settings, so a new row finds its theme without the web knowing it (partylinks.home_rails.themes)."""
+
+    key: str = Field(min_length=1)
+    he: str = Field(min_length=1)
+    en: str = Field(min_length=1)
+    icon: str = ""
+    genre: list[str] = Field(default_factory=list)  # a row with any of these (or their sub-genres)
+    flags: list[RowFlag] = Field(default_factory=list)  # a row with any of these settings
+    rows: list[str] = Field(default_factory=list)  # these rows too (the smart rows: now, popular, rainy...)
+    words: list[str] = Field(default_factory=list)  # more words the row search finds it by (any language)
+
+
 class HomeRailsSettings(BaseModel):
     # In screen order.
     rows: list[HomeRail] = Field(default_factory=list)
@@ -83,6 +107,24 @@ class HomeRailsSettings(BaseModel):
     row_ttl_seconds: float = Field(900, ge=0)
     # ...and one rebuild refreshes at most this many stale rows (a row is ~0.5 s of queries on prod).
     rows_per_build: int = Field(10, ge=1)
+    # The home page's row filter, in chip order: a row may be in several themes, or in none.
+    themes: list[RailTheme] = Field(default_factory=list)
+
+    @field_validator("themes")
+    @classmethod
+    def _unique_themes(cls, themes: list[RailTheme]) -> list[RailTheme]:
+        keys = [t.key for t in themes]
+        if dupes := sorted({k for k in keys if keys.count(k) > 1}):
+            raise ValueError(f"theme keys used twice: {', '.join(dupes)}")
+        return themes
+
+    @model_validator(mode="after")
+    def _known_themes(self) -> HomeRailsSettings:
+        """A row's theme must be a home_rails.themes key (a typo would drop the row from its chip)."""
+        known = {t.key for t in self.themes}
+        if unknown := sorted({t for r in self.rows for t in r.theme if t not in known}):
+            raise ValueError(f"home_rails.rows[].theme: no such theme {', '.join(unknown)}")
+        return self
 
     @field_validator("rows")
     @classmethod
@@ -96,4 +138,5 @@ class HomeRailsSettings(BaseModel):
         """Genre names in the rows that are no genre, family or group (a typo would empty its row)."""
         known = {*enrichment.genres, *enrichment.declared_genres, *enrichment.genre_families, *enrichment.genre_groups}
         named = [g for r in self.rows for g in (*r.genre, *r.exclude)] + self.exclude_genres
+        named += [g for t in self.themes for g in t.genre]
         return sorted({g for g in named if g not in known})

@@ -78,6 +78,7 @@ from partylinks.holiday_pages.routes import HolidayOut
 from partylinks.home_pins import rails as home_pins
 from partylinks.home_rails import RowCache, films
 from partylinks.home_rails import log_once as broken_home_rail
+from partylinks.home_rails import themes as rail_themes
 from partylinks.home_rails.config import HomeRail
 from partylinks.lines.weekly import weekly as lines_weekly
 from partylinks.logs import setup_logging
@@ -361,6 +362,16 @@ class EventPage(BaseModel):
     widened_q: str | None = None
 
 
+class RailThemeOut(BaseModel):
+    """A chip of the home page's row filter."""
+
+    key: str
+    he: str
+    en: str
+    icon: str = ""
+    words: list[str] = []
+
+
 class RailsOut(BaseModel):
     """The home page's rows under "Trending": a pool per row (the page shows a random dozen)."""
 
@@ -368,6 +379,8 @@ class RailsOut(BaseModel):
     holiday: HolidayOut | None = None  # the coming holiday its "holiday" row is about (partylinks.holiday_pages)
     # Row -> its banner (web/public/holidays/<art>.webp): home_rails.rows[].art; the "holiday" row its holiday's.
     art: dict[str, str] = {}
+    themes: list[RailThemeOut] = []  # the row filter's chips (home_rails.themes)
+    row_themes: dict[str, list[str]] = {}  # row -> its themes (partylinks.home_rails.themes)
 
 
 def _kept_rails(cache: ResponseCache, path: str) -> dict[str, list[dict[str, Any]]]:
@@ -396,6 +409,8 @@ class RailsCompactOut(BaseModel):
     pinned: dict[str, list[str]] = {}  # per row, the ids pinned there (a card's ``pinned`` is its row's, not its own)
     holiday: HolidayOut | None = None
     art: dict[str, str] = {}
+    themes: list[RailThemeOut] = []
+    row_themes: dict[str, list[str]] = {}
 
 
 class MapEventOut(_Out):
@@ -2236,6 +2251,13 @@ def _register_routes(app: FastAPI) -> None:
             if out.holiday and (holiday_art := cfg.holiday_pages.art.get(out.holiday.key)):
                 art["holiday"] = holiday_art
             out.art = {k: v for k, v in art.items() if k in out.rails}
+            out.row_themes = rail_themes.row_themes(cfg.home_rails, cfg.enrichment, out.rails)
+            used = {t for ts in out.row_themes.values() for t in ts}
+            out.themes = [
+                RailThemeOut(key=t.key, he=t.he, en=t.en, icon=t.icon, words=t.words)
+                for t in cfg.home_rails.themes
+                if t.key in used
+            ]
             return out
 
         def build_compact(session: Session) -> RailsCompactOut:
@@ -2250,6 +2272,8 @@ def _register_routes(app: FastAPI) -> None:
                 pinned={key: ids for key, cards in full.rails.items() if (ids := [c.id for c in cards if c.pinned])},
                 holiday=full.holiday,
                 art=full.art,
+                themes=full.themes,
+                row_themes=full.row_themes,
             )
 
         return _cached(request, build_compact if compact else build)
