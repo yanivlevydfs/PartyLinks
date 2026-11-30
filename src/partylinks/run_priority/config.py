@@ -1,0 +1,32 @@
+"""``run_priority:`` in settings.yaml; the admin changes any of it in the config tab (config_overrides)."""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from partylinks.run_priority.levels import Priority
+
+
+class RunPrioritySettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Off: the run queue is first come, first served, with no per-level caps or reserved slots.
+    enabled: bool = True
+    # The level of a source whose block sets no `run_priority:`.
+    default: Priority = Priority.MID
+    # At most this many sources of a level run at once (a level not listed: no cap of its own).
+    max_running: dict[Priority, Annotated[int, Field(ge=1)]] = Field(default_factory=dict)
+    # Slots only that level (or a higher one) may take: a free slot is kept for it while lower levels wait.
+    reserved_slots: dict[Priority, Annotated[int, Field(ge=0)]] = Field(default_factory=dict)
+    # A waiting run goes up one level (in the queue's order only) for each this many minutes it waited; 0: never.
+    aging_minutes: float = Field(0, ge=0)
+    # Aging never lifts a run above this level.
+    aging_top: Priority = Priority.MID
+    # A run waiting this long is logged as a warning (once); 0: never.
+    warn_wait_minutes: float = Field(0, ge=0)
+    # How often waiting runs are looked at between starts (aging and long-wait logs); 0: only when a slot frees.
+    check_seconds: float = Field(0, ge=0)
+    # Runs started by these triggers go before every level (a person waiting for them).
+    first_triggers: list[str] = Field(default_factory=list)

@@ -25,6 +25,7 @@ from partylinks import page_codes, shortlinks
 from partylinks.config import Settings
 from partylinks.config_store import store as config_overrides
 from partylinks.db import Database, utcnow
+from partylinks.run_priority.live import APPLY_COMMAND, QUEUE_COMMAND, with_levels
 from partylinks.scheduler import build_scheduler, retime_startup
 from partylinks.scrapers import configured_sources
 from partylinks.service import RunResult, ScrapeService, SourceBusyError
@@ -142,6 +143,10 @@ class Worker:
                 return self._scan(args.get("sources") or [])
             if command == "reload":
                 return self._reload()
+            if command == APPLY_COMMAND:
+                return self._apply_run_priority()
+            if command == QUEUE_COMMAND:
+                return self.service.run_queue()
         except JobLookupError:
             return {"error": f"no scheduled job {args.get('id')!r}"}
         except Exception as exc:  # reported to the admin, never kills the worker
@@ -174,6 +179,13 @@ class Worker:
         self.scheduler = build_scheduler(self.settings, self.service)
         self.scheduler.start()
         old.shutdown()
+        return {"applied": True}
+
+    def _apply_run_priority(self) -> dict[str, Any]:
+        """The admin's newest run priority levels in force now; the rest of that version waits for a reload."""
+        newest = config_overrides.newest_settings(self.db)
+        self.settings = with_levels(self.settings, newest)
+        self.service.settings = with_levels(self.service.settings, newest)
         return {"applied": True}
 
     # ------------------------------------------------------------------ the two tables

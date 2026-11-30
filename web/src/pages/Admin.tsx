@@ -11,6 +11,7 @@ import { AdminPromote } from "../promote/AdminPromote";
 import { AdminCommunity } from "../community/AdminCommunity";
 import { AdminContact } from "../contact/AdminContact";
 import { Overrides } from "../config_store/AdminOverrides";
+import { AdminRunPriority } from "../run_priority/AdminRunPriority";
 import { SignInButton } from "../accounts/AccountSlot";
 import { AdminEmail } from "../accounts/AdminEmail";
 import { AdminUsers } from "../accounts/AdminUsers";
@@ -69,7 +70,7 @@ export const ago = (iso: string | null | undefined) => {
 const adminClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } } });
 
 // --------------------------------------------------------------------------- page
-const TABS = ["overview", "features", "quality", "health", "clicks", "searches", "bot", "users", "email", "sponsored", "pins", "submissions", "requests", "sources", "runs", "config", "maintenance"] as const;
+const TABS = ["overview", "features", "quality", "health", "clicks", "searches", "bot", "users", "email", "sponsored", "pins", "submissions", "requests", "sources", "priority", "runs", "config", "maintenance"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminPage() {
@@ -139,6 +140,7 @@ function Admin() {
       {tab === "submissions" && <AdminCommunity />}
       {tab === "requests" && <><AdminContact /><AdminPromote /></>}
       {tab === "sources" && <Sources />}
+      {tab === "priority" && <AdminRunPriority />}
       {tab === "runs" && <Runs />}
       {tab === "config" && <Overrides />}
       {tab === "maintenance" && <Maintenance data={ov.data} />}

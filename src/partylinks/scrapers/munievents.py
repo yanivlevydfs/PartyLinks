@@ -39,11 +39,12 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
-from partylinks.config import RetentionSettings
+from partylinks.config import RetentionSettings, get_settings
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
 from partylinks.parsing import clean_str, html_to_text, is_site_logo, zone
 from partylinks.places import PlaceIndex, israeli_places
 from partylinks.retention import is_current
+from partylinks.run_priority.levels import Priority, by_priority
 from partylinks.scrapers.base import BaseScraper, SourceBlockedError, SourceSettings
 from partylinks.scrapers.seller_page import fetch_seller_page, seller_tiers
 from partylinks.scrapers.text_prices import says_free
@@ -85,6 +86,9 @@ class MuniSite(BaseModel):
     # through the paid `http.municipal_proxy` first, this source's own route (the VPN) behind it. Off-site seller
     # pages stay on the own route: the one paid IP carries these sites only.
     municipal_proxy: bool = False
+    # Its turn in the run (partylinks.run_priority): high sites are read first, low ones (blocked on every route,
+    # each waiting out its timeouts) last. Unset: the source's own level.
+    run_priority: Priority | None = None
 
 
 class MuniEventsSettings(SourceSettings):
@@ -129,7 +133,8 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
         # short (a deploy, Nov 2026) held the first sites' whole season and nothing of the rest.
         work: list[tuple[Card, Callable[[Card], Awaitable[ScrapedEvent | None]]]] = []
         sites_broken: list[tuple[str, dict[str, int]]] = []
-        for site in self.settings.sites:
+        own = self.settings.run_priority or get_settings().run_priority.default
+        for site in by_priority(self.settings.sites, lambda s: s.run_priority or own):
             # The site's own requests: through the municipal proxy where it is set (a route per site, so one
             # dead site moving to the VPN leaves the next on the proxy), else on this source's route.
             net = (self.via_municipal_proxy() if site.municipal_proxy else None) or self

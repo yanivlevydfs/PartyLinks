@@ -52,6 +52,7 @@ from partylinks.logs import first_line
 from partylinks.models import ScrapedEvent
 from partylinks.pace import Pace
 from partylinks.parsing import ParseError, cf_emails, to_int
+from partylinks.run_priority.levels import Priority
 
 T = TypeVar("T")
 R = TypeVar("R")
@@ -116,6 +117,8 @@ class SourceSettings(BaseModel):
     # Titles holding any of these words (case-insensitive) are not events: classes, courses, rentals.
     # Every source has it, applied once in BaseScraper.events(), so a source needs only the config line.
     skip_title_words: list[str] = Field(default_factory=list)
+    # Its place in the run queue (partylinks.run_priority); unset: `run_priority.default`.
+    run_priority: Priority | None = None
 
     @field_validator("cron")
     @classmethod

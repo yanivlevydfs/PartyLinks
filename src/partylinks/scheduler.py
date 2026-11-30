@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
@@ -14,6 +15,7 @@ from apscheduler.triggers.cron import CronTrigger
 
 from partylinks import indexnow
 from partylinks.config import Settings
+from partylinks.run_priority import Priority, by_priority
 from partylinks.scrapers import configured_sources
 from partylinks.service import ScrapeService, SourceBusyError
 
@@ -111,6 +113,16 @@ def overdue_sources(
     return [name for _, name in sorted(found)]
 
 
+def startup_order(
+    overdue: list[str], resume: set[str] | frozenset[str], level_of: Callable[[str], Priority], by_level: bool
+) -> list[str]:
+    """The startup runs: overdue first, oldest first (a source that never ran leads), then the interrupted ones:
+    those are the long runs (makore, posh, eventbrite) that held every slot for an hour while the overdue waited.
+    Within that, by run priority (``by_level``, partylinks.run_priority): high first, low last."""
+    order = [*overdue, *sorted(resume)]
+    return by_priority(order, level_of) if by_level else order
+
+
 # Each scheduler's startup runs in their order (retime_startup): kept beside it, not on it.
 _STARTUP: WeakKeyDictionary[AsyncIOScheduler, list[str]] = WeakKeyDictionary()
 
@@ -149,9 +161,11 @@ def build_scheduler(settings: Settings, service: ScrapeService) -> AsyncIOSchedu
     overdue = [n for n in overdue if n not in resume]
     if overdue:
         log.warning("starting %d sources whose scheduled run never started: %s", len(overdue), ", ".join(overdue))
-    # Overdue first, oldest first (a source that never ran leads), then the interrupted ones: those are the
-    # long runs (makore, posh, eventbrite) that held every slot for an hour while the overdue waited.
-    order = [*overdue, *sorted(resume)]
+    order = startup_order(overdue, resume, service.run_level, settings.run_priority.enabled)
+    if settings.run_priority.enabled:
+        enabled = by_priority(enabled, lambda pair: service.run_level(pair[0]))
+    if order:
+        log.info("startup runs by priority: %s", ", ".join(f"{n} ({service.run_level(n)})" for n in order))
     slot = {n: i for i, n in enumerate(order)}
     first = now + timedelta(seconds=settings.scheduler.startup_delay_seconds)  # the site's pages build first
     _STARTUP[scheduler] = [n for n, _ in enabled] if settings.scheduler.run_on_startup else order

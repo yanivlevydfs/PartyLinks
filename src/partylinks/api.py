@@ -2114,6 +2114,9 @@ def _register_routes(app: FastAPI) -> None:
     from partylinks.config_store.routes import router as config_overrides_router
 
     app.include_router(config_overrides_router)
+    from partylinks.run_priority.routes import router as run_priority_router
+
+    app.include_router(run_priority_router)  # the admin's scan priority tab
 
     @app.get("/events/rails", response_model=RailsOut | RailsCompactOut, tags=["events"])
     def rails(request: Request, compact: bool = False) -> Response:

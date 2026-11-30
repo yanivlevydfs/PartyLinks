@@ -47,6 +47,7 @@ from partylinks.placeinfo.config import PlaceInfoSettings
 from partylinks.plans.config import PlansSettings
 from partylinks.popularity.config import PopularitySettings
 from partylinks.promote.config import PromoteSettings
+from partylinks.run_priority.config import RunPrioritySettings
 from partylinks.similar.config import SimilarSettings
 from partylinks.smartrails.config import SmartRailsSettings
 from partylinks.weekly_top.config import WeeklyTopSettings
@@ -1023,6 +1024,9 @@ class Settings(BaseSettings):
     seo: SeoSettings = Field(default_factory=SeoSettings)  # server-rendered pages, sitemap (partylinks.seo)
     search: SearchSettings = Field(default_factory=SearchSettings)  # smart search (partylinks.search)
     blog: BlogSettings = Field(default_factory=BlogSettings)  # partylinks.blog
+    # Which waiting scan starts first, per-level caps and reserved slots (partylinks.run_priority); a source's
+    # own level is `run_priority:` in its block.
+    run_priority: RunPrioritySettings = Field(default_factory=RunPrioritySettings)
     # Raw per-source blocks; each scraper validates its own block with its own model.
     # None = a block whose keys are all commented out (reported as invalid, not a crash).
     sources: dict[str, dict[str, Any] | None] = Field(default_factory=dict)

@@ -665,6 +665,26 @@ scheduler:
   # what had not started yet (96 still overdue at 17:57, 24.11.2026): 20 s starts them all in ~35 min.
   startup_stagger_seconds: 20
 
+# Scan priority (partylinks/run_priority): which waiting scan takes a free slot (scheduler.max_parallel_runs)
+# first. A source's level is `run_priority: high | mid | low` in its block (the admin's Sources tab sets it);
+# a munievents site may set its own (high sites read first, low ones last). Startup runs after a deploy go
+# in this order too.
+run_priority:
+  enabled: true
+  default: mid
+  # low: the sites every route fails on (munievents' blocked municipalities) wait out their timeouts,
+  # so one of them at a time; a level not listed has no cap of its own.
+  max_running: {low: 1}
+  # One slot kept free for a high source (GO-OUT) while mid / low sources wait.
+  reserved_slots: {high: 1}
+  # A waiting scan moves up one level for each hour it waits, at most to mid: low never starves.
+  aging_minutes: 60
+  aging_top: mid
+  warn_wait_minutes: 120   # a scan waiting this long is logged as a warning
+  check_seconds: 60        # waiting scans looked at this often between starts (aging, long-wait logs)
+  # A person waiting for these: before every level.
+  first_triggers: [admin, api, cli, manual]
+
 # Transport defaults. Each source gets its own isolated HTTP client built from
 # these values; any key can be overridden per source under `sources.<name>.http`.
 http:
@@ -2871,6 +2891,7 @@ search:
 sources:
   goout:
     enabled: true
+    run_priority: high  # the main nightlife source: first in the run queue
     # The by-type API filters by the caller's IP: an Israeli IP gets ~350 events, Railway's ~40 (Nov 2026).
     vpn: true  # our Israeli VPN only (Railway production)
     cron: "35 6,18 * * *"
@@ -5947,7 +5968,7 @@ sources:
       request_delay_seconds: 0.3
     cron: "3 6,18 * * *"
     sites:
-      - {url: https://www.rosh-haayin.muni.il, city: ראש העין, municipal_proxy: true}
+      - {url: https://www.rosh-haayin.muni.il, city: ראש העין, municipal_proxy: true, run_priority: low}
       - {url: https://www.kfar-saba.muni.il, city: כפר סבא}
       - {url: https://www.rehovot.muni.il, city: רחובות}
       - {url: https://www.bat-yam.muni.il/he, city: בת ים}
@@ -5959,22 +5980,22 @@ sources:
       - {url: https://www.qiryat-gat.muni.il, city: קריית גת, sold_by: [matnaskg.smarticket.co.il]}
       - {url: https://www.eilat.muni.il, city: אילת, sold_by: [eilatmuni.smarticket.co.il]}
       - {url: https://www.akko.muni.il/he, city: עכו, sold_by: [www.htakko.co.il]}
-      - {url: https://www.ariel.muni.il, city: אריאל, municipal_proxy: true}
+      - {url: https://www.ariel.muni.il, city: אריאל, municipal_proxy: true, run_priority: low}
       - {url: https://www.ofaqim.muni.il, city: אופקים, sold_by: [ofektivi.smarticket.co.il]}
       - {url: https://www.k-m.org.il, city: קריית מלאכי, sold_by: [matnaskm.smarticket.co.il]}
       - {url: https://www.kiryatono.muni.il, city: קריית אונו}
       - {url: https://www.k-8.co.il/he, city: קריית שמונה, sold_by: [matnas8.smarticket.co.il]}
-      - {url: https://www.nahariya.muni.il, city: נהריה, municipal_proxy: true}
+      - {url: https://www.nahariya.muni.il, city: נהריה, municipal_proxy: true, run_priority: low}
       - {url: https://www.b-y.org.il, city: באר יעקב}
       - {url: https://www.kiryat-yam.muni.il, city: קריית ים}
       - {url: https://www.afula.muni.il/he, city: עפולה}
       - {url: https://www.herzliya.muni.il, city: הרצליה, feed: false}
-      - {url: https://www.lod.muni.il/he, city: לוד, feed: false, municipal_proxy: true}
+      - {url: https://www.lod.muni.il/he, city: לוד, feed: false, municipal_proxy: true, run_priority: low}
       - {url: https://www.maale-adummim.muni.il, city: מעלה אדומים, feed: false}
       - {url: https://www.nof-hagalil.muni.il, city: נוף הגליל, feed: false}
       - {url: https://www.givat-shmuel.muni.il, city: גבעת שמואל, feed: false}
       - {url: https://www.givatshmuel.org.il, city: גבעת שמואל, organizer: 'מתנ"ס גבעת שמואל'}
-      - {url: https://www.oryehuda.muni.il, city: אור יהודה, feed: false, municipal_proxy: true}
+      - {url: https://www.oryehuda.muni.il, city: אור יהודה, feed: false, municipal_proxy: true, run_priority: low}
       - {url: https://www.dimona.muni.il, city: דימונה, feed: false}
       - {url: https://www.kiryat-motzkin.muni.il, city: קריית מוצקין}
       - {url: https://www.nesher.muni.il, city: נשר, feed: false}
@@ -5982,7 +6003,7 @@ sources:
       - {url: https://www.netivot.muni.il, city: נתיבות}
       - {url: https://www.tamra.muni.il/he, city: טמרה, feed: false}
       - {url: https://www.sakhnin.muni.il/he, city: "סח'נין", feed: false}
-      - {url: https://www.arraba.muni.il/he, city: עראבה, feed: false, municipal_proxy: true}
+      - {url: https://www.arraba.muni.il/he, city: עראבה, feed: false, municipal_proxy: true, run_priority: low}
       - {url: https://www.kfar-qasem.muni.il/he, city: כפר קאסם}
       - {url: https://www.kfar-yona.muni.il, city: כפר יונה}
       - {url: https://www.ramle.org.il, city: רמלה}
@@ -6016,7 +6037,7 @@ sources:
       - {url: https://www.hefer.org.il, city: מועצה אזורית עמק חפר, regional: true, feed: false}
       - {url: https://www.emekyizrael.org.il, city: מועצה אזורית עמק יזרעאל, regional: true}
       - {url: https://www.sdotnegev.org.il, city: מועצה אזורית שדות נגב, regional: true, sold_by: [sdotnegev.smarticket.co.il]}
-      - {url: https://www.shomron.org.il, city: מועצה אזורית שומרון, regional: true, municipal_proxy: true}
+      - {url: https://www.shomron.org.il, city: מועצה אזורית שומרון, regional: true, municipal_proxy: true, run_priority: low}
       - {url: https://www.sng.org.il, city: מועצה אזורית שער הנגב, regional: true, feed: false}
       - {url: https://www.brener.org.il, city: מועצה אזורית ברנר, regional: true, feed: false}
       - {url: https://www.gderot.muni.il, city: מועצה אזורית גדרות, regional: true}

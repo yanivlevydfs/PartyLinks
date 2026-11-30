@@ -68,6 +68,7 @@ from partylinks.parsing import is_site_logo
 from partylinks.places import all_cities
 from partylinks.popularity import models as popularity
 from partylinks.retention import is_current, purge_expired
+from partylinks.run_priority import Priority, PriorityRunQueue, resolve
 from partylinks.runs.health import RunHealth
 from partylinks.scrapers import SCRAPERS, build_scraper, source_settings
 from partylinks.scrapers.base import SourceBlockedError, links_to_hosts
@@ -154,9 +155,13 @@ class ScrapeService:
         # After a run: shared by all sources finishing together (see Coalesced).
         self._regroup_soon, self._geocode_soon = Coalesced(self.regroup), Coalesced(self.geocode)
         self._stopping = threading.Event()
-        # At most max_parallel_runs sources at once (proxy pool, memory); the rest queue. Retention has its own.
-        self._executor = ThreadPoolExecutor(
-            max_workers=settings.scheduler.max_parallel_runs, thread_name_prefix="partylinks-src"
+        # At most max_parallel_runs sources at once (proxy pool, memory); the rest queue and start by priority
+        # (partylinks.run_priority). Retention has its own thread.
+        self._runs = PriorityRunQueue(
+            slots=settings.scheduler.max_parallel_runs,
+            policy=lambda: self.settings.run_priority,
+            level_of=self.run_level,
+            thread_prefix="partylinks-src",
         )
         self._queued: set[str] = set()  # claimed, waiting for a free slot
         self.health = RunHealth(settings, db, self.start_source, self._stopping)
@@ -172,6 +177,14 @@ class ScrapeService:
     def is_queued(self, source: str) -> bool:
         return source in self._queued
 
+    def run_level(self, source: str) -> Priority:
+        """The source's run priority: its block's `run_priority:`, else `run_priority.default`."""
+        return resolve(source, self.settings.sources.get(source), self.settings.run_priority.default)
+
+    def run_queue(self) -> dict[str, Any]:
+        """The run queue now: running per level, waiting runs in their start order."""
+        return self._runs.snapshot()
+
     @property
     def retention_running(self) -> bool:
         return self._retention_lock.locked()
@@ -180,7 +193,7 @@ class ScrapeService:
         """Ask running sources to stop at the next event and stop accepting work."""
         self._stopping.set()
         self.media.stop()
-        self._executor.shutdown(wait=False, cancel_futures=True)
+        self._runs.shutdown()
         self._maintenance.shutdown(wait=False, cancel_futures=True)
 
     # ------------------------------------------------------------------ starting runs
@@ -193,7 +206,7 @@ class ScrapeService:
             raise SourceBusyError(f"{source} is already running")
         self._queued.add(source)
         try:
-            future = self._executor.submit(self._run_in_thread, source, trigger, lock)
+            future = self._runs.submit(source, trigger, self._run_in_thread, source, trigger, lock)
         except BaseException:
             self._queued.discard(source)
             lock.release()

@@ -73,7 +73,7 @@ def test_runs_wait_for_a_free_slot(monkeypatch) -> None:
     db.create_schema()
     service = ScrapeService(settings, db)
     try:
-        assert service._executor._max_workers == 2
+        assert service._runs.slots == 2
     finally:
         service.shutdown()
 

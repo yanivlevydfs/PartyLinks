@@ -169,7 +169,7 @@ def _scheduler_overview(request: Request, cfg: Settings, scheduler: AsyncIOSched
     }
 
 
-def _ask_worker(request: Request, command: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
+def ask_worker(request: Request, command: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
     """Send an admin command to the worker process and return its answer (404 / 504 on failure)."""
     try:
         result = request.app.state.worker.send(command, args)
@@ -227,7 +227,7 @@ def scheduler_control(action: str, request: Request) -> dict[str, str]:
     if action not in ("pause", "resume"):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "action must be pause or resume")
     if request.app.state.worker:
-        return _ask_worker(request, action)
+        return ask_worker(request, action)
     scheduler = _scheduler(request)
     if action == "pause":
         scheduler.pause()
@@ -252,7 +252,7 @@ async def scan(request: Request, body: ScanIn | None = None) -> dict[str, list[s
     if unknown := [n for n in chosen if n not in configured]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown sources: {', '.join(unknown)}")
     if request.app.state.worker:  # sources run in the worker process, never in the one serving pages
-        return await asyncio.to_thread(_ask_worker, request, "scan", {"sources": chosen})
+        return await asyncio.to_thread(ask_worker, request, "scan", {"sources": chosen})
     started, busy = [], []
     for name in chosen:
         try:
@@ -300,7 +300,7 @@ def job_control(job_id: str, action: str, request: Request) -> dict[str, Any]:
     if job_id in configured_sources(request.app.state.settings):
         set_paused(request.app.state.db, job_id, action == "pause")
     if request.app.state.worker:
-        return _ask_worker(request, f"{action}_job", {"id": job_id})
+        return ask_worker(request, f"{action}_job", {"id": job_id})
     scheduler = _scheduler(request)
     if scheduler.get_job(job_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"no scheduled job {job_id!r} (disabled in config?)")
@@ -428,7 +428,7 @@ async def apply_config(request: Request) -> dict[str, Any]:
     app: FastAPI = request.app
     old: ScrapeService = app.state.service
     if app.state.worker:
-        answer = await asyncio.to_thread(_ask_worker, request, "reload")
+        answer = await asyncio.to_thread(ask_worker, request, "reload")
         if not answer.get("applied"):
             # The worker waits for its running sources (after a deploy: hours). What the site shows (site.*: cards
             # per row, texts...) needs no scraper rebuilt: in force here now, the rest when the worker applies.

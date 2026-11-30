@@ -114,15 +114,21 @@ def in_force() -> dict[str, Any]:
     return active()
 
 
-def newest_site(db: Database) -> Any:
-    """The ``site`` settings of the newest saved version (file + overrides + environment), without putting the
-    rest of it in force in this process: the web process shows a display change (cards per row...) at once while
-    the worker still waits for its running sources to apply the whole version."""
+def newest_settings(db: Database) -> Settings:
+    """The settings of the newest saved version (file + overrides + environment), without putting it in force in
+    this process: a part of it (site display, run priority) applies at once while the rest waits for the worker's
+    running sources."""
     held = active()
     try:
         set_active(latest(db))
         get_settings.cache_clear()
-        return get_settings().site
+        return get_settings()
     finally:
         set_active(held)
         get_settings.cache_clear()
+
+
+def newest_site(db: Database) -> Any:
+    """The ``site`` settings of the newest saved version: the web process shows a display change (cards per
+    row...) at once while the worker still waits for its running sources to apply the whole version."""
+    return newest_settings(db).site

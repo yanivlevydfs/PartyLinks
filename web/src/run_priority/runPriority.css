@@ -1,0 +1,16 @@
+/* Admin "priority" tab (AdminRunPriority.tsx). */
+.rp .rp-levels { display: inline-flex; gap: 4px; }
+.rp .rp-chip {
+  display: inline-block; min-width: 3.2em; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor;
+  background: transparent; font: inherit; font-size: 0.85em; text-align: center; opacity: 0.55; cursor: pointer;
+}
+.rp span.rp-chip { cursor: default; opacity: 1; }
+.rp .rp-chip.on { opacity: 1; font-weight: 600; }
+.rp .rp-chip:disabled { cursor: wait; }
+.rp .rp-chip.high { color: #fb923c; }
+.rp .rp-chip.mid { color: #60a5fa; }
+.rp .rp-chip.low { color: #a1a1aa; }
+.rp .rp-chip.on.high { background: rgba(251, 146, 60, 0.18); }
+.rp .rp-chip.on.mid { background: rgba(96, 165, 250, 0.18); }
+.rp .rp-chip.on.low { background: rgba(161, 161, 170, 0.18); }
+.rp tr.rp-off { opacity: 0.6; }
