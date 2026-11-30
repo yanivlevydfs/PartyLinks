@@ -162,7 +162,7 @@ async def _fetch(lat: float, lng: float, user_agent: str, path: Path, cfg: Weath
             response = await _get_met(cell, user_agent, cfg)
             slots, ttl = parse_forecast(response.json()), _ttl(response.headers.get("expires"), cfg.min_ttl_seconds)
         except (httpx.HTTPError, ValueError, AttributeError) as exc:  # AttributeError: JSON that is not MET's shape
-            log.warning("weather for %s failed: %s", cell, exc)
+            log.warning("weather for %s failed: %s: %s", cell, type(exc).__name__, exc)  # a timeout has no text
             slots, ttl = (cached[1] if cached else []), cfg.failure_ttl_seconds
         _cache[cell] = (time.time() + ttl, slots)
         _save(path)
