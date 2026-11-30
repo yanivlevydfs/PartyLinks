@@ -207,8 +207,11 @@ def run(settings: Settings, db: Database) -> int:
             rows += [(a, e, u, stamp) for e in soonest for a in events[e]]
             if len(shows) > len(soonest):
                 log.warning(
-                    "alerts: user %s had %d new matches in one pass, kept the soonest %d", u, len(shows), len(soonest)
-                )
+                    "alerts: user %s had %d new matches in one pass, kept the soonest %d (cap: %d a pass, %d a day, %d "
+                    "already in the last 24 h)",
+                    u, len(shows), len(soonest), settings.accounts.max_hits_per_pass,
+                    settings.accounts.max_hits_per_day, had.get(u, 0),
+                )  # fmt: skip
         _insert_hits(session, rows)
     log.info(
         "alerts: %d new events, %d alerts (%d distinct), %d queries, %d hits",
