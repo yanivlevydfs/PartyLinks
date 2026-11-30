@@ -1689,6 +1689,7 @@ def _register_routes(app: FastAPI) -> None:
             "card_sources_shown": site.card_sources_shown,  # names on a card before "+N" (web/src/card_stores)
             "passkey_offer_days": site.passkey_offer_days,  # web/src/passkeys/PasskeyOffer.tsx
             "web": site.web.model_dump(),  # web/src/site_params/useWeb.ts
+            "hero_titles": [t.model_dump() for t in site.hero_titles],  # web/src/pages/Home.tsx heroTitle
         }
 
     @app.get("/health", tags=["meta"])

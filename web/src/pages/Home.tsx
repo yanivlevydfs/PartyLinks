@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CityBar } from "../city/CityBar";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ForYouRow } from "../alerts/ForYouRow";
 import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useRails, useSuggest, type Holiday } from "../api";
 import { Filters, filterParams, MOBILE, Relax, useMedia } from "../Filters";
 import { CITIES, genreLabel } from "../i18n";
 import { DEFAULT_FILTERS, useStore, type Filters as FilterState } from "../store";
-import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Related, useT, useTitle, venuePath } from "../ui";
+import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Related, TZ, useT, useTitle, venuePath } from "../ui";
 import type { EventSummary } from "../types";
 import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
@@ -15,6 +16,24 @@ import { useWeb } from "../site_params/useWeb";
 import { RowNote, RowSearch, RowsToggle, ThemeChips } from "../row_filter/RowFilter";
 import { useRowFilterText } from "../row_filter/i18n";
 import { rowAnchor, useRowFilter } from "../row_filter/rows";
+
+export type HeroTitle = { days: string[]; start: number; end: number; he: string; en: string };
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+/** The home hero's headline at this Israel time from site.hero_titles (settings.yaml, the first match), else null. */
+export function heroTitle(rules: HeroTitle[] | undefined, now = new Date()): HeroTitle | null {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "numeric", hourCycle: "h23" }).formatToParts(now);
+  const day = DAYS.indexOf((parts.find((p) => p.type === "weekday")?.value ?? "").toLowerCase());
+  const hour = Number(parts.find((p) => p.type === "hour")?.value) % 24;
+  for (const r of rules ?? []) {
+    const wraps = r.end <= r.start; // 22 → 5 past midnight; start == end the whole day
+    const inside = wraps ? hour >= r.start || hour < r.end : hour >= r.start && hour < r.end;
+    // After midnight a wrapped span is still the day it began on.
+    const begun = wraps && hour < r.end ? (day + 6) % 7 : day;
+    if (inside && (!r.days?.length || r.days.includes(DAYS[begun]))) return r;
+  }
+  return null;
+}
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -159,6 +178,14 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   // The plain home page asks "where to?" first; a search, a landing page or an answered quiz shows the list.
   const quizDone = useStore((s) => s.quizDone);
   const quiz = !landing && !f.q && !quizDone;
+  // The headline by the hour (site.hero_titles), from the ["site"] query other parts share; checked every 5 minutes.
+  const heroRules = useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json() as Promise<{ hero_titles?: HeroTitle[] }>) }).data?.hero_titles;
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setClock(new Date()), 5 * 60e3);
+    return () => clearInterval(id);
+  }, []);
+  const hero = heroTitle(heroRules, clock);
   // Everything on the site: the quiz's own unfiltered query, so the cache answers it, no extra request.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: f.sort })).data?.pages[0]?.total;
   const rowText = useRowFilterText().r;
@@ -174,7 +201,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 
   return (
     <>
-      <Hero title={quiz ? t.quiz.title : heading} className={quiz ? "hero-quiz" : undefined}>
+      <Hero title={quiz ? (hero?.[lang] ?? t.quiz.title) : heading} className={quiz ? "hero-quiz" : undefined}>
         {quiz && !!all && <p className="hero-pitch"><b>{all.toLocaleString(t.locale)}</b> {t.quiz.pitch}</p>}
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
         {/* With the quiz, the home rows under it (~100) get a search of their own beside the site's (row_filter). */}

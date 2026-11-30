@@ -777,6 +777,20 @@ class WebSettings(BaseModel):
     saved_local_max: int = Field(500, ge=10, le=5000)  # saved events kept on a signed-out device
 
 
+class HeroTitle(BaseModel):
+    """One home-hero headline (web/src/pages/Home.tsx heroTitle): shown in these Israel-time hours on these days.
+
+    end <= start wraps past midnight (22 → 5), start == end is the whole day; a wrapped span after midnight
+    belongs to the day it began (Friday 02:00 of a "thu" 22 → 5 span is Thursday's night)."""
+
+    # Empty: every day.
+    days: list[Literal["sun", "mon", "tue", "wed", "thu", "fri", "sat"]] = Field(default_factory=list)
+    start: int = Field(0, ge=0, le=23)
+    end: int = Field(0, ge=0, le=24)
+    he: str
+    en: str
+
+
 class SiteSettings(BaseModel):
     # Public address of the website (no trailing slash): canonical links, sitemap, JSON-LD, share previews.
     base_url: str = "http://localhost:8000"
@@ -803,6 +817,8 @@ class SiteSettings(BaseModel):
     indexnow: IndexNowSettings = Field(default_factory=IndexNowSettings)
     verification: VerificationSettings = Field(default_factory=VerificationSettings)
     web: WebSettings = Field(default_factory=WebSettings)  # the website's lists, delays and polls (GET /site → web)
+    # The home hero by Israel time (GET /site → hero_titles); the first that matches wins, none: "לאן יוצאים?".
+    hero_titles: list[HeroTitle] = Field(default_factory=list)
 
     @field_validator("base_url")
     @classmethod
