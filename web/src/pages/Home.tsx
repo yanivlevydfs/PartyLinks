@@ -12,7 +12,6 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
-import { liveEvents, MIN_ROW, rowAnchor, useRowFilter } from "../row_filter/RowFilter";
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -181,7 +180,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
           <>
             <Quiz />
             <ForYouRow />
-            <Trending filter />
+            <Trending />
           </>
         ) : (
           <>
@@ -204,34 +203,22 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 
 /** "Trending" (sold on the most ticket sites in two weeks), then a row per audience for the month ahead:
  *  all from one cached request (/events/rails), drawn from the visitor's last copy until it arrives. */
-export function Trending({ rows, filter }: { rows?: number; filter?: boolean } = {}) {
+export function Trending({ rows }: { rows?: number } = {}) {
   const { t, lang } = useT();
   const q = useRails();
+  const rails = Object.entries(q.data?.rails ?? {}).slice(0, rows);
+  if (q.isPending) return <Rail title={t.trending} sub={t.trendingSub} pool={undefined} />;
   const holiday = q.data?.holiday;
-  // Each row's title and line (a row without one is not shown), and its cards still to come, for the row filter.
-  const info = useMemo(() => Object.entries(q.data?.rails ?? {}).slice(0, rows).flatMap(([key, pool]) => {
-    const head: readonly [string, string] | undefined = key === "trending" ? [t.trending, t.trendingSub]
-      : key === "holiday" ? (holiday ? [t.holidayRail(holiday[lang]), t.holidayRailSub] : undefined) : t.rails[key];
-    return head ? [{ key, title: head[0], sub: head[1], pool, live: liveEvents(pool).length }] : [];
-  }), [q.data, rows, t, holiday, lang]);
-  const pick = useRowFilter(info, q.data?.themes, q.data?.row_themes);
-  if (q.isPending) return <>{filter && pick.panel}<Rail title={t.trending} sub={t.trendingSub} pool={undefined} /></>;
   const art = q.data?.art ?? {}; // a row's banner, from the server (home_rails.rows[].art, holiday_pages.art)
   // The first rows draw at once; each later one only as the visitor scrolls near it (~100 rows of 12 cards
-  // drawn together made the home page slow, 28.11.2026). The row filter (row_filter) leaves the rows it picks.
-  const shown = filter ? info.filter((x) => pick.shown.has(x.key)) : info;
-  return <>
-    {filter && pick.panel}
-    {shown.map(({ key, title, sub, pool }, i) => {
-      const row = <Rail rail={key} title={title} sub={sub} pool={pool} art={art[key]} />;
-      return (
-        <div key={key} id={rowAnchor(key)} tabIndex={-1} className="rowf-target">
-          {i < EAGER_ROWS ? row : <LazyRow>{row}</LazyRow>}
-        </div>
-      );
-    })}
-    {filter && pick.fab}
-  </>;
+  // drawn together made the home page slow, 28.11.2026).
+  return <>{rails.map(([key, pool], i) => {
+    const row = key === "trending"
+      ? <Rail rail={key} title={t.trending} sub={t.trendingSub} pool={pool} />
+      : key === "holiday" ? holiday && <Rail rail={key} title={t.holidayRail(holiday[lang])} sub={t.holidayRailSub} pool={pool} art={art[key]} />
+      : t.rails[key] && <Rail rail={key} title={t.rails[key][0]} sub={t.rails[key][1]} pool={pool} art={art[key]} />;
+    return row ? (i < EAGER_ROWS ? <div key={key}>{row}</div> : <LazyRow key={key}>{row}</LazyRow>) : null;
+  })}</>;
 }
 
 const EAGER_ROWS = 6;
@@ -263,7 +250,11 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
   // A fresh copy with a newly pinned event reshuffles once, so the pin shows without waiting for the next visit.
   const pins = (pool ?? []).filter((e) => e.pinned).map((e) => e.id).join();
   const items = useMemo(() => {
-    const list = liveEvents(pool ?? []);
+    const now = Date.now();
+    // No end time: over 3 hours after the start (the server's retention.assumed_duration_hours), not at the start;
+    // a place without hours ("open today" from 00:00) at the day's end.
+    const over = (e: EventSummary) => (e.end_at ? Date.parse(e.end_at) : Date.parse(e.start_at!) + (e.place ? 24 : 3) * 3600_000);
+    const list = (pool ?? []).filter((e) => !e.start_at || over(e) > now);
     // The new-films row keeps the server's order, the newest release first (home_rails.films); the others shuffle.
     if (!list.some((e) => e.released)) for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -271,7 +262,7 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
     }
     return [...list.filter((e) => e.pinned), ...list.filter((e) => !e.pinned)].slice(0, shown); // pinned first, always shown
   }, [loaded, pins, shown]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (loaded && items.length < MIN_ROW) return null;
+  if (loaded && items.length < 3) return null;
   const scroll = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth, behavior: "smooth" });
   return (
     <section className={art ? `trending holiday-art art-${art}` : "trending"}>
