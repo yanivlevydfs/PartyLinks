@@ -987,6 +987,22 @@ def _count_cached_search(db: Database, q: str, body: bytes) -> None:
     asyncio.get_running_loop().run_in_executor(None, searches.record, db, q, total)
 
 
+class _LiveFilters(list):
+    """A request's event filters with the means to build them again. They hold the time ("upcoming", "open now",
+    free entry still on, today / tomorrow in a search) as SQL literals, and the response cache keeps a route's build
+    to refresh its stale entry without the route: a refresh reused the first request's filters, so a busy cached
+    list (open now, a search for "היום", a free filter) stayed at the moment of its first build (1.12.2026)."""
+
+    def __init__(self, items: list[ColumnElement[bool]], make: Callable[[], list[ColumnElement[bool]]]) -> None:
+        super().__init__(items)
+        self.make = make
+
+
+def _fresh(filters: list[ColumnElement[bool]]) -> list[ColumnElement[bool]]:
+    """The filters built now (a build of the response cache, possibly long after the request)."""
+    return filters.make() if isinstance(filters, _LiveFilters) else filters
+
+
 # Set per request by CachedPages; the sync routes' threads see it (Starlette copies the context into them).
 CRAWLING: ContextVar[bool] = ContextVar("crawling", default=False)
 # Google and Bing bring the visitors: their crawlers build on a slot of their own (BuildGate.crawler).
@@ -1855,9 +1871,13 @@ def _register_routes(app: FastAPI) -> None:
         """WHERE clauses of the event filters, shared by the list and the map."""
         params = dict(locals())  # every query parameter, by name
         del params["request"]
-        return build_event_filters(
-            request.app.state.settings, sounds_like=_sounds_like(request, q) if q else (), **params
-        )
+
+        def make() -> list[ColumnElement[bool]]:
+            return build_event_filters(
+                request.app.state.settings, sounds_like=_sounds_like(request, q) if q else (), **params
+            )
+
+        return _LiveFilters(make(), make)
 
     # A default, not Annotated: string annotations (``from __future__``) cannot see this local function.
     event_filters_dep = Depends(event_filters)
@@ -1885,6 +1905,7 @@ def _register_routes(app: FastAPI) -> None:
         names_only = rank is not None and free_text(q or "", cfg)
 
         def build(session: Session) -> EventPage:
+            live = _fresh(filters)  # the time in them is this build's, not the first request's
             # Cards never show the long text columns.
             card = select(EventRow).options(
                 selectinload(EventRow.images), defer(EventRow.description), defer(EventRow.extra)
@@ -1895,7 +1916,7 @@ def _register_routes(app: FastAPI) -> None:
                 ads.promoted_for(
                     session,
                     card,
-                    [*filters, *mourning.clauses(cfg, datetime.now(UTC))],
+                    [*live, *mourning.clauses(cfg, datetime.now(UTC))],
                     page,
                     min(cfg.api.sponsored_results, size),
                 )  # a day of mourning's parties are listed, not paid-first (partylinks.mourning)
@@ -1903,7 +1924,7 @@ def _register_routes(app: FastAPI) -> None:
                 else None
             )
             first, drop = paid if paid else ([], [])
-            where = [*filters, EventRow.id.not_in(drop)] if drop else filters
+            where = [*live, EventRow.id.not_in(drop)] if drop else live
             where = [*where, placecards.first_opening(where)]  # a place is one card, not one per day
             start, stop = max((page - 1) * size - len(drop), 0), page * size - len(drop)
             weak: set[str] = set()
@@ -1969,7 +1990,7 @@ def _register_routes(app: FastAPI) -> None:
             )
             if fixed:
                 alike = _sounds_like(request, fixed)
-                respelled = [*filters[:-1], *smart_filters(fixed, cfg, alike)]  # the search is the last filter
+                respelled = [*live[:-1], *smart_filters(fixed, cfg, alike)]  # the search is the last filter
                 respelled.append(placecards.first_opening(respelled))
                 again = relevance(fixed, cfg, alike) if rank is not None else None
                 total, rows, weak = (
@@ -1986,7 +2007,7 @@ def _register_routes(app: FastAPI) -> None:
                 named = understand.kinds(text, cfg, understand.today_in(cfg))
                 for kind in ("date", "place"):
                     if named[kind] and (wider := understand.without(text, named[kind])):
-                        total, rows = by_date([*filters[:-1], *smart_filters(wider, cfg)])
+                        total, rows = by_date([*live[:-1], *smart_filters(wider, cfg)])
                         if total:
                             widened, widened_q = kind, wider
                             break
@@ -1995,7 +2016,7 @@ def _register_routes(app: FastAPI) -> None:
                 names = (n for names in _sound_index(request).values() for n in names)
                 if (near := did_you_mean(q, cfg, names)) and session.scalar(
                     # the search is the last filter: the other filters stay
-                    select(EventRow.id).where(*filters[:-1], *smart_filters(near, cfg)).limit(1)
+                    select(EventRow.id).where(*live[:-1], *smart_filters(near, cfg)).limit(1)
                 ):
                     suggestion = near
             extras = _summary_extras(session, rows, cfg)
@@ -2034,6 +2055,7 @@ def _register_routes(app: FastAPI) -> None:
         """All matching events with coordinates at once (the list's filters, no paging)."""
 
         def read(session: Session) -> tuple[list[Any], int, dict[str, list[str]]]:
+            live = _fresh(filters)
             # A Zoom talk has no place: never a pin, even with its organiser's address (counted as unplaced).
             located = and_(EventRow.latitude.is_not(None), EventRow.longitude.is_not(None), in_person())
             rows = session.execute(
@@ -2042,10 +2064,10 @@ def _register_routes(app: FastAPI) -> None:
                     EventRow.time_zone, EventRow.local_date, EventRow.venue_name,
                     EventRow.latitude, EventRow.longitude, EventRow.source, EventRow.group_id,
                 )
-                .where(*filters, located, placecards.first_opening(filters))  # a place: one pin
+                .where(*live, located, placecards.first_opening(live))  # a place: one pin
                 .order_by(_START, EventRow.id)
             ).all()  # fmt: skip
-            unplaced = session.scalar(select(func.count()).select_from(EventRow).where(*filters, not_(located))) or 0
+            unplaced = session.scalar(select(func.count()).select_from(EventRow).where(*live, not_(located))) or 0
             return list(rows), unplaced, _group_sources(session, rows)  # type: ignore[arg-type]
 
         def build(session: Session) -> MapOut:
@@ -2501,7 +2523,7 @@ def _register_routes(app: FastAPI) -> None:
         cache: ResponseCache = request.app.state.response_cache
 
         def body() -> bytes:  # not _cached: build_categories opens its own short session
-            built = build_categories(request, filters, upcoming, lists)
+            built = build_categories(request, _fresh(filters), upcoming, lists)
             # A filter needs no venue / artist names: abroad's were 4,567 + 1,709 of its 782 KB (Germany, 25.11.2026),
             # handed to every visitor of the page, a copy of the whole index in one call.
             drop = None if lists else {"venues", "lineup"}

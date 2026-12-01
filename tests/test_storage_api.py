@@ -1668,3 +1668,23 @@ def test_compact_map_carries_the_same_pins_in_columns(tmp_path: Path) -> None:
         assert compact["site_sets"][got["sites"]] == pin["sources"]
         assert (compact["venues"][got["venue"]] if got["venue"] is not None else None) == pin["venue_name"]
         assert got["local_date"] == pin["local_date"] and bool(got["time_known"]) == pin["time_known"]
+
+
+def test_a_cached_list_refreshes_with_the_time_of_its_refresh(tmp_path: Path) -> None:
+    """The filters hold the time as SQL literals and the cache refreshes a stale entry with the route's stored
+    build: "open now" stayed at its first build's moment and never listed an event that started after it
+    (1.12.2026)."""
+    settings = settings_for(tmp_path)
+    settings.api.cache_ttl_seconds, settings.api.cache_min_fresh_seconds = 0.5, 0
+    with TestClient(create_app(settings), headers={"user-agent": "Mozilla/5.0"}) as client:
+        starts = datetime.now(UTC) + timedelta(seconds=4)  # after the app's startup, however slow the machine
+        seed(settings, [event("soon", starts)])
+        assert client.get("/events?open_now=true").json()["total"] == 0  # not started yet
+        while datetime.now(UTC) < starts + timedelta(seconds=1):
+            clock.sleep(0.2)
+        deadline = clock.monotonic() + 10
+        total = 0
+        while not total and clock.monotonic() < deadline:  # a stale copy first, then the refreshed one
+            total = client.get("/events?open_now=true").json()["total"]
+            clock.sleep(0.3)
+        assert total == 1
