@@ -296,6 +296,30 @@ function LazyRow({ children, id }: { children: React.ReactNode; id?: string }) {
   return <div ref={box} id={id} className={near ? undefined : "rail-placeholder"}>{near ? children : null}</div>;
 }
 
+/** Whether a sideways row can still go back / forward (its arrows go dark at an end), and its direction. RTL rows
+ *  scroll to negative scrollLeft (0 at their start, on the right), LTR ones to positive. Re-read on scroll and resize. */
+function useRowEnds(row: React.RefObject<HTMLDivElement | null>, count: number): { back: boolean; forward: boolean; rtl: boolean } {
+  const [ends, setEnds] = useState({ back: false, forward: false, rtl: false });
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const read = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const x = el.scrollLeft;
+      const rtl = getComputedStyle(el).direction === "rtl";
+      const gone = rtl ? -x : x; // how far along the row, either direction
+      const room = { back: gone > 2, forward: gone < max - 2, rtl };
+      setEnds((was) => (was.back === room.back && was.forward === room.forward && was.rtl === room.rtl ? was : room));
+    };
+    read();
+    el.addEventListener("scroll", read, { passive: true });
+    const sized = new ResizeObserver(read);
+    sized.observe(el);
+    return () => { el.removeEventListener("scroll", read); sized.disconnect(); };
+  }, [row, count]);
+  return ends;
+}
+
 /** A sideways row of cards: a random 12 of the row's pool (undefined: still loading). */
 export function Rail({ title, sub, pool, rail, art }: { title: string; sub: string; pool: EventSummary[] | undefined; rail?: string; art?: string }) {
   const row = useRef<HTMLDivElement>(null);
@@ -318,8 +342,14 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
     }
     return [...list.filter((e) => e.pinned), ...list.filter((e) => !e.pinned)].slice(0, shown); // pinned first, always shown
   }, [loaded, pins, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ends = useRowEnds(row, items.length);
   if (loaded && items.length < 3) return null;
-  const scroll = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth, behavior: "smooth" });
+  // › is always "the next cards", as a swipe toward it shows them: in Hebrew a swipe to the right brings the next
+  // cards in from the left, so › moves the row on in both languages, ‹ back (they were swapped in Hebrew, 1.12.2026).
+  const scroll = (forward: boolean) => {
+    const el = row.current;
+    if (el) el.scrollBy({ left: (forward === ends.rtl ? -1 : 1) * el.clientWidth, behavior: "smooth" });
+  };
   return (
     <section className={art ? `trending holiday-art art-${art}` : "trending"}>
       <div className="trending-head" style={art ? { "--art": `url(/holidays/${art}.webp)` } as React.CSSProperties : undefined}>
@@ -329,8 +359,8 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
         </div>
         <div className="trending-nav">
           <RailPinButton rail={rail} />
-          <button onClick={() => scroll(-1)} aria-label="‹">‹</button>
-          <button onClick={() => scroll(1)} aria-label="›">›</button>
+          <button onClick={() => scroll(false)} aria-label="‹" disabled={!ends.back}>‹</button>
+          <button onClick={() => scroll(true)} aria-label="›" disabled={!ends.forward}>›</button>
         </div>
       </div>
       <div className="trending-row" ref={row}>

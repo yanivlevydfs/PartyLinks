@@ -510,6 +510,8 @@ select option { background: var(--panel-solid); color: var(--text); }
   color: var(--text); font-size: 20px; line-height: 1; cursor: pointer;
 }
 .trending-nav button:hover { border-color: var(--line-hot); }
+/* Nothing further that way: the arrow goes dark. */
+.trending-nav button:disabled { opacity: .3; cursor: default; border-color: var(--line); }
 .trending-row {
   display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
   padding: 6px 0 4px; margin-inline: 22px; /* margin, not padding: no next card peeking in the gutter */
