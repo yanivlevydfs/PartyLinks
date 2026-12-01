@@ -34,7 +34,8 @@ from partylinks.parsing import (
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 
 _PUSH = "self.__next_f.push("
-_EVENT_START = re.compile(r'\{"id":"\d+"')
+# An event object's start: its id was a string ("123") and is a number (123) since 1.12.2026 (0 events found).
+_EVENT_START = re.compile(r'\{"id":"?\d+')
 _REF = re.compile(r"\$[0-9a-f]+")
 _MIN_AGE = re.compile(r"גילאי\s*(\d+)")
 _COUNTRY = {"ישראל", "Israel"}
@@ -93,6 +94,7 @@ def event_objects(rsc: str) -> list[dict[str, Any]]:
         except ValueError:
             continue
         if isinstance(obj, dict) and "eventTimeMs" in obj:
+            obj["id"] = str(obj["id"])  # one type for both payloads: the source id is text
             found.setdefault(obj["id"], obj)
     return list(found.values())
 

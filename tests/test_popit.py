@@ -37,3 +37,10 @@ def test_popit_listing_payload_events() -> None:
     secret = events["2251"]
     assert secret.latitude is None and secret.venue_name is None and secret.address is None
     assert secret.city == "כינרת" and secret.min_age == 21
+
+
+def test_an_event_id_that_is_a_number_is_found_too() -> None:
+    """Since 1.12.2026 the payload gives the id as a number ("id":2386): the run found 0 of 109 events."""
+    rsc = '[{"id":2386,"name":"BEAT","eventTimeMs":1796000000000},{"id":"77","name":"OLD","eventTimeMs":1796000000000}]'
+    found = popit.event_objects(rsc)
+    assert sorted(o["id"] for o in found) == ["2386", "77"]  # both forms, the id always text
