@@ -1750,3 +1750,26 @@ def test_a_crawlers_search_is_not_counted(tmp_path: Path) -> None:
         clock.sleep(0.5)  # any late write of the crawler's
         top = client.get("/admin/api/searches?days=7").json()["top"]
     assert [t["q"] for t in top] == ["jazz"]
+
+
+def test_an_event_beyond_the_green_line_outside_israeli_towns_is_off_the_site(tmp_path: Path) -> None:
+    """The owner's rule (2.12.2026): an event pinned in a Palestinian town (Ramallah) is never shown, in lists or on
+    the map; one in an Israeli town there (Ariel) is, with its city."""
+    from partylinks.service import ScrapeService
+
+    settings = settings_for(tmp_path)
+    soon = datetime.now(UTC) + timedelta(days=2)
+    db = seed(settings, [
+        event("ramallah", soon, address=None, city=None, latitude=31.9038, longitude=35.2034, title="Night in Ramallah"),
+        event("ariel", soon, address=None, city=None, latitude=32.1061, longitude=35.1878, title="Night in Ariel"),
+    ])  # fmt: skip
+    service = ScrapeService(settings, db)
+    try:
+        service.recompute_areas()
+    finally:
+        service.shutdown()
+    with TestClient(create_app(settings), headers={"user-agent": "Mozilla/5.0"}) as client:
+        listed = {e["title"]: e for e in client.get("/events?page_size=50").json()["items"]}
+        pins = {e["title"] for e in client.get("/events/map").json()["items"]}
+    assert "Night in Ramallah" not in listed and "Night in Ramallah" not in pins
+    assert listed["Night in Ariel"]["city"] == "אריאל" and "Night in Ariel" in pins

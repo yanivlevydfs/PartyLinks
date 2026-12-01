@@ -84,6 +84,14 @@ class PinCities:
         # The settlements: GeoNames lists them outside Israel's towns, so their name and point come from config.
         self._area_towns = [*allowed, *((name, (lat, lon), reach) for name, lat, lon, reach in cfg.area_towns)]
 
+    def beyond(self, lat: float | None, lon: float | None) -> bool:
+        """A point in a no-city area (beyond the Green Line, Aqaba, Taba) outside every Israeli town there: a
+        Palestinian town or open country, never shown on the site (the owner's rule, 2.12.2026)."""
+        if not self.enabled or lat is None or lon is None:
+            return False
+        point = (lat, lon)
+        return any(_inside(point, area) for area in self._areas) and self.city_at(lat, lon) is None
+
     def city_at(self, lat: float | None, lon: float | None) -> str | None:
         if not self.enabled or lat is None or lon is None:
             return None

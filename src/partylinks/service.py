@@ -47,6 +47,7 @@ from partylinks.ads import paid
 from partylinks.artistdb import ArtistBook
 from partylinks.config import Settings
 from partylinks.db import (
+    BEYOND_AREA,
     SHUTDOWN_ERROR,
     Database,
     EventRow,
@@ -337,7 +338,9 @@ class ScrapeService:
         cities = [city_of(r.city, r.address, r.venue_name) for r in rows]
         # An event in Israel naming no town takes its point's (pin_city; ~1,700 upcoming events, 2.12.2026).
         # Runs after drop_bad_points in a geocoding pass, so only points it kept name a town. Memoized too.
-        town_at = functools.lru_cache(maxsize=None)(PinCities(self.settings.enrichment).city_at)
+        pins = PinCities(self.settings.enrichment)
+        town_at = functools.lru_cache(maxsize=None)(pins.city_at)
+        beyond = functools.lru_cache(maxsize=None)(pins.beyond)
         abroad_only = {name for name, scraper in SCRAPERS.items() if scraper.abroad_only}
         cities = [
             c or (None if r.country or r.source in abroad_only else town_at(r.latitude, r.longitude))
@@ -359,6 +362,8 @@ class ScrapeService:
             if here is None and row.latitude is not None and row.longitude is not None and target and target.center:
                 here = meters(target.center, (row.latitude, row.longitude)) <= target.radius_m
             area = area_of(row.venue_name, row.address, row.latitude, row.longitude, here, city, row.country)
+            if not city and not row.country and beyond(row.latitude, row.longitude):
+                area = BEYOND_AREA  # a Palestinian town or open country beyond the line: off the site
             scraper = SCRAPERS.get(row.source)
             abroad = area == ABROAD_AREA or (scraper is not None and scraper.abroad_only)
             country = row.country or (UNKNOWN_COUNTRY if abroad else None)

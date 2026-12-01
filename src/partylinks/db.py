@@ -431,8 +431,16 @@ def upcoming_filter() -> ColumnElement[bool]:
     from partylinks.retention import current_clause  # local: retention imports db
 
     settings = get_settings()
-    # ...and still listed by its source (see EventRow.is_listed).
-    return EventRow.is_listed.is_not(False) & current_clause(settings.retention, settings.timezone)
+    # ...and still listed by its source (see EventRow.is_listed), and not beyond the Green Line outside an Israeli
+    # town (area BEYOND_AREA, set by the areas pass: never on the site or the map, the owner's rule of 2.12.2026).
+    return (
+        EventRow.is_listed.is_not(False)
+        & EventRow.area.is_distinct_from(BEYOND_AREA)
+        & current_clause(settings.retention, settings.timezone)
+    )
+
+
+BEYOND_AREA = "beyond"
 
 
 def in_person() -> ColumnElement[bool]:
