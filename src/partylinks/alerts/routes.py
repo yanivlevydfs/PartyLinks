@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -23,8 +24,29 @@ from partylinks.saved.routes import cards
 
 NO_STORE = {"Cache-Control": "private, no-store"}
 WRITE = [SameOrigin, limited("me", "me")]
+class _LockedTTL:
+    """A TTLCache behind a lock: these routes run on the threadpool, and cachetools' TTLCache is not thread-safe
+    (its expiry inside get / set can raise or corrupt its order list when two threads meet, 1.12.2026)."""
+
+    def __init__(self, maxsize: int, ttl: float) -> None:
+        self._cache: TTLCache[str, list[dict[str, Any]]] = TTLCache(maxsize=maxsize, ttl=ttl)
+        self._lock = threading.Lock()
+
+    def get(self, key: str) -> list[dict[str, Any]] | None:
+        with self._lock:
+            return self._cache.get(key)
+
+    def pop(self, key: str, default: None = None) -> list[dict[str, Any]] | None:
+        with self._lock:
+            return self._cache.pop(key, default)
+
+    def __setitem__(self, key: str, value: list[dict[str, Any]]) -> None:
+        with self._lock:
+            self._cache[key] = value
+
+
 # "For you" per user for 10 minutes; an alert change clears that user's entry.
-_for_you: TTLCache[str, list[dict[str, Any]]] = TTLCache(maxsize=10_000, ttl=600)
+_for_you = _LockedTTL(maxsize=10_000, ttl=600)
 
 router = APIRouter(prefix="/api/me", tags=["alerts"], include_in_schema=False)
 

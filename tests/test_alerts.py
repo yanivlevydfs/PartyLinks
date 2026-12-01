@@ -271,3 +271,30 @@ def test_price_band_criteria() -> None:
     assert Criteria(q="techno").digest() == Criteria(q="techno", price="").digest()
     with pytest.raises(ValueError):
         Criteria(price="cheap")
+
+
+def test_the_for_you_cache_takes_many_threads_at_once() -> None:
+    """The "For you" routes run on the threadpool; cachetools' TTLCache is not thread-safe (1.12.2026)."""
+    import threading
+
+    from partylinks.alerts.routes import _LockedTTL
+
+    cache = _LockedTTL(maxsize=50, ttl=0.001)  # tiny and expiring: every call evicts
+    errors: list[BaseException] = []
+
+    def hammer(n: int) -> None:
+        try:
+            for i in range(2000):
+                key = f"u{(n * 7 + i) % 120}"
+                cache[key] = [{"id": key}]
+                cache.get(key)
+                cache.pop(f"u{i % 120}", None)
+        except BaseException as exc:  # noqa: BLE001 - any error is the failure
+            errors.append(exc)
+
+    threads = [threading.Thread(target=hammer, args=(n,)) for n in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors
