@@ -158,6 +158,20 @@ _BLOCKED_TEXT = {
 }
 
 
+
+# A picture posted on /submit may be up to community.upload_max_bytes (10 MB): every other request stays under
+# security.max_body_bytes (1 MB). A phone photo (2-6 MB) was refused with 413 before the route (1.12.2026).
+UPLOAD_PATH = "/api/community/uploads"
+_MULTIPART_ROOM = 64_000  # the form's boundaries and headers around the file
+
+
+def _body_limit(path: str, cfg: Any, scope: dict[str, Any]) -> int:
+    if path == UPLOAD_PATH and scope["method"] == "POST":
+        community = getattr(scope["app"].state.settings, "community", None)
+        if community is not None:
+            return max(cfg.max_body_bytes, community.upload_max_bytes + _MULTIPART_ROOM)
+    return cfg.max_body_bytes
+
 class Guard:
     """In-memory counters (one process). ponytail: per-process state, move to Redis if the API
     ever runs as several workers."""
@@ -346,7 +360,7 @@ class SecurityMiddleware:
             length = int(headers.get("content-length") or 0)
         except ValueError:
             return await reject(400, "bad content-length")
-        if length > cfg.max_body_bytes:
+        if length > _body_limit(path, cfg, scope):
             return await reject(413, "request too large")
 
         docs = path.startswith(DOCS_PATHS)  # Swagger UI needs inline scripts and a CDN

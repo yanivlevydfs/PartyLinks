@@ -5,6 +5,7 @@ the CAPTCHA; pictures (WebP only, no EXIF); delete, block and the sponsored-link
 from __future__ import annotations
 
 import io
+import os
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -204,6 +205,19 @@ def test_scripts_and_other_sites_are_refused(site: TestClient) -> None:
     from partylinks.security import APP_API_PATHS  # script user agents are refused there (local test clients are not)
 
     assert API.startswith(APP_API_PATHS) and "/api/community/uploads".startswith(APP_API_PATHS)
+
+
+def test_a_phone_sized_picture_uploads_while_other_requests_stay_small(site: TestClient) -> None:
+    """The site-wide 1 MB body limit refused every phone photo (2-6 MB) with 413 before the route, while the form
+    promises 10 MB (1.12.2026). Only the upload path takes the picture's size."""
+    out = io.BytesIO()
+    Image.frombytes("RGB", (1600, 1200), os.urandom(1600 * 1200 * 3)).save(out, "JPEG", quality=95)
+    big = out.getvalue()
+    assert len(big) > 2_000_000
+    res = site.post("/api/community/uploads", files={"file": ("big.jpg", big, "image/jpeg")}, headers=OURS)
+    assert res.status_code == 201, res.text
+    padded = form(description="x" * 1_100_000)
+    assert site.post(API, json=padded, headers=OURS).status_code == 413  # the rest: still 1 MB
 
 
 def test_pictures_are_stored_as_webp_only_and_shown_on_the_listing(site: TestClient) -> None:
