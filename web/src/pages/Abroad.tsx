@@ -78,8 +78,9 @@ export default function Abroad() {
           onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
           <input className="search" type="search" value={text} onChange={(e) => setText(e.target.value)}
             placeholder={t.abroad.searchHint} aria-label={t.search} />
+          {/* On a country's page its own cities only: "par" on /abroad/germany offered Paris, an empty list (1.12.2026). */}
           {suggest && all && (
-            <Suggestions text={text} countries={country ? [] : countries} cities={place ? [] : all.cities} artists={named?.artists ?? []} venues={named?.venues ?? []}
+            <Suggestions text={text} countries={country ? [] : countries} cities={place ? [] : code ? cities : all.cities} artists={named?.artists ?? []} venues={named?.venues ?? []}
               countryName={name} onCountry={(c) => go({ country: c, city: "", q: "" })} onCity={(c) => go({ city: c, q: "" })}
               onText={(v) => { setText(v); go({ q: v }); }} />
           )}
