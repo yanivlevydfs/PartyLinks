@@ -336,6 +336,28 @@ def test_artwork_run_with_successes_and_failures_persists_both(tmp_path: Path, m
     assert rows["https://img.example/broken.jpg"][0] is False and "not an image" in rows["https://img.example/broken.jpg"][1]
 
 
+def test_a_throttled_picture_is_tried_again_next_batch_not_parked(tmp_path: Path, monkeypatch: Any) -> None:
+    """A 429 from the image host was saved with error_at like a dead link and the picture waited
+    retry_failed_after_hours (6 h) on a drawn card (1.12.2026). A throttled one is left as never tried."""
+    settings, db = db_for(tmp_path)
+    settings.media.storage = "database"
+    with db.session() as session:
+        upsert_events(session, [event("a", images=["https://img.example/busy.jpg", "https://img.example/broken.jpg"])])
+    media = MediaStore(settings.media, db)
+
+    async def fake_fetch(client: Any, url: str) -> tuple[bytes, str]:
+        request = httpx.Request("GET", url)
+        code = 429 if "busy" in url else 404
+        raise httpx.HTTPStatusError(f"{code}", request=request, response=httpx.Response(code, request=request))
+
+    monkeypatch.setattr(media, "_fetch", fake_fetch)
+    asyncio.run(media.download_pending("test", HttpSettings()))
+    with db.session() as session:
+        rows = {r.url: r.error_at for r in session.execute(text("select url, error_at from event_images"))}
+    assert rows["https://img.example/busy.jpg"] is None  # not parked: the next batch tries it
+    assert rows["https://img.example/broken.jpg"] is not None  # a dead link still waits its hours
+
+
 def test_source_proxy_reaches_every_source_unless_opted_out() -> None:
     http = HttpSettings(source_proxy="http://p:1")
     default = _Probe(SourceSettings(cron="0 * * * *"), http, "UTC")

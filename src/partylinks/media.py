@@ -22,6 +22,7 @@ import hashlib
 import logging
 import mimetypes
 import os
+import re
 import threading
 import time
 from collections.abc import Callable, Iterable
@@ -184,6 +185,12 @@ def _chunks[X](items: list[X], size: int) -> Iterable[list[X]]:
         yield items[start : start + size]
 
 
+
+def _throttled(error: str) -> bool:
+    """A download error that means "slow down", not a broken picture: 429 / 503 from the image host."""
+    return bool(re.search(r"\b(?:429|503)\b", error))
+
+
 class MediaStore:
     def __init__(self, settings: MediaSettings, db: Database) -> None:
         self.settings = settings
@@ -315,13 +322,17 @@ class MediaStore:
                 # Success rows carry error=None (to clear an earlier failure), so test the value.
                 stored = [r for r in results if r.get("error") is None]
                 failed = [r for r in results if r.get("error") is not None]
+                # A "slow down" (429 / 503) is no broken picture: not recorded, so the next batch tries it again. It
+                # was saved with error_at like a dead link and waited retry_failed_after_hours (6 h) on a drawn card.
+                throttled = [r for r in failed if _throttled(r.get("error") or "")]
+                failed = [r for r in failed if not _throttled(r.get("error") or "")]
                 await asyncio.to_thread(with_db_retry, f"{source} artwork", lambda s=stored, f=failed: self._persist(s, f))
                 stored_count, failed_count = stored_count + len(stored), failed_count + len(failed)
                 if progress is not None:
                     progress()
                 # The host says slow down: the rest wait for the next batch, not marked failed for hours
                 # (posh, 2026-11-08: a 6,800-image backlog in one burst, 4,284 refused, kept as errors).
-                if any("429" in (r.get("error") or "") for r in failed):
+                if throttled:
                     log.debug("%s artwork: 429 from the image host, %d left for later", source, len(pending) - stored_count - failed_count)
                     break
         log.debug("%s artwork: %d stored, %d failed", source, stored_count, failed_count)
