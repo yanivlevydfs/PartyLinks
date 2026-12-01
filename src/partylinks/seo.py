@@ -2105,6 +2105,9 @@ def register(app: FastAPI, site_dir: Path) -> None:
     )  # fmt: skip
     app.state.html_cache = rendered  # api.CachedPages serves hits before routing
 
+    # Addresses anyone can make up without end (an event, venue or artist by id / code / name).
+    UNBOUNDED_PATHS = ("/e/", "/event/", "/v/", "/a/", "/venue/", "/artist/")
+
     class _Missing(Uncached):
         """No page at this address: served, never cached (the cache forgets an Uncached build)."""
 
@@ -2117,10 +2120,13 @@ def register(app: FastAPI, site_dir: Path) -> None:
                 result = build(session, settings, lang)
                 # The other language too, for the bilingual link preview (once per cached page).
                 alt = build(session, settings, "he" if lang == "en" else "en") if result and len(result.langs) > 1 else None
-            if result is None:
+            if result is None and request.url.path.startswith(UNBOUNDED_PATHS):
                 # Not cached: crawlers walking thousands of expired /e/ links (and made-up /v/, /a/ codes) filled the
-                # page cache with ~7 KB "gone" pages, and the busy pages went first (1.12.2026).
+                # page cache with ~7 KB "gone" pages, and the busy pages went first (1.12.2026). A landing page's
+                # 410 (a genre with no events) stays cached: a small set, answered before routing.
                 raise _Missing(request.url.path)
+            if result is None:
+                return missing_page()
             return render(index.read_text(encoding="utf-8"), result, settings, alt).encode(), result.status
 
         def missing_page() -> tuple[bytes, int]:
