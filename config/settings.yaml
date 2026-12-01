@@ -2744,6 +2744,7 @@ search:
     secrettelavivplaces: ["secret tel aviv places"]
     klika: ["klika", "קליקה"]
     inperson: ["inperson", "in person", "אינפרסון"]
+    mekirimaheret: ["מכירים אחרת", "mekirim aheret", "mekirimaheret"]
     gototlv: ["gototlv", "daniel tel aviv", "דניאל תל אביב"]
     mugics: ["mugics", "מיוזיקס", "מוגיקס"]
     efokulam: ["efokulam", "efo kulam", "אפו כולם", "איפה כולם"]
@@ -4049,6 +4050,30 @@ sources:
       secret: ["דייטינג", "מסיבות"]
       box-meeting: ["דייטינג"]
       handson: ["סדנה"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  mekirimaheret:
+    # Mekirim Aheret (mekirimaheret.co.il, מכירים אחרת): weekend dating retreats for singles (Thu-Sat) at ALAYA
+    # Poleg, Netanya; open sign-up by age group, a PayPlus card hold charged once the organisers approve. Wix:
+    # pages-sitemap.xml (8 pages) -> each page (Event JSON-LD + the hand-written dates under "הריטריטים הקרובים",
+    # which win over the JSON-LD's: the 27-42 page's said 15.10.2026, its text 25-27.02.2027) = ~4 requests.
+    # Sections (1.12.2026): menu גילאי 27-42 (/in-nature) and גילאי 43-55 (/retreat-40-plus): read (1 retreat
+    # each); home: links to those two only, its bar / Zoom meetups are undated (a Google Form): not read;
+    # אימון למציאת זוגיות (/coaching, a service), בלוג + blog-posts / blog-categories sitemaps (articles), מהתקשורת /
+    # מי אנחנו (home anchors), תקנון / פרטיות / נגישות, zz-test-source (empty test page): no events. Every slug:
+    # pages-sitemap.xml is the whole site (sitemap.xml's 3 children); nothing else names a page. Not sold
+    # anywhere we read (PayPlus only; no Eventer / Smarticket / Go-Out page). Answers direct; robots.txt allows /.
+    enabled: true
+    cron: "16 9,21 * * *"
+    run_priority: mid
+    venue_name: ALAYA Poleg
+    address: שולמית 3, נתניה
+    city: נתניה
+    latitude: 32.2698104    # Nominatim: Shulamit St, Wingate, Netanya (ALAYA's street; the village is not in OSM)
+    longitude: 34.8380682
+    may_be_empty: true      # one or two retreats a season: a page may list none between editions
+    skip_title_words: ["אימון", "קורס", "סדנה אישית"]
     http:
       concurrency: 2
       request_delay_seconds: 1.0
