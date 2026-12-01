@@ -14,6 +14,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import threading
+from collections.abc import Callable
+from typing import Any
 
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -85,12 +88,31 @@ def _serve(reload: bool = False) -> int:
         supervisor = WorkerProcess(settings.scheduler, state) if separate else None
         if supervisor:
             supervisor.start()
+        # A deploy's SIGTERM stops the worker at once, beside uvicorn's own shutdown: Railway kills the container 30 s
+        # after it, and the worker was stopped only once uvicorn returned (28 s waiting on open connections), so
+        # its running runs died unrecorded on every deploy (1.12.2026). uvicorn gets 5 s to close its connections.
+        on_exit = (lambda: threading.Thread(target=supervisor.stop, name="worker-stop", daemon=True).start()) if supervisor else None
+        config = uvicorn.Config(app, host=settings.api.host, port=settings.api.port, log_config=None,
+                                timeout_graceful_shutdown=5, **net)  # fmt: skip
         try:
-            uvicorn.run(app, host=settings.api.host, port=settings.api.port, log_config=None, **net)
+            _uvicorn_server(config, on_exit).run()
         finally:
             if supervisor:
                 supervisor.stop()
     return 0
+
+
+def _uvicorn_server(config: Any, on_exit: Callable[[], None] | None) -> Any:
+    """uvicorn's server, calling ``on_exit`` on the first stop signal (before uvicorn's own shutdown)."""
+    import uvicorn
+
+    class Server(uvicorn.Server):
+        def handle_exit(self, sig: int, frame: Any) -> None:
+            if on_exit is not None and not self.should_exit:
+                on_exit()
+            super().handle_exit(sig, frame)
+
+    return Server(config)
 
 
 def _worker() -> int:

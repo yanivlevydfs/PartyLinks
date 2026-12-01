@@ -26,6 +26,7 @@ import logging
 import math
 import re
 import threading
+import time
 from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -221,6 +222,17 @@ class ScrapeService:
         self.media.stop()
         self._runs.shutdown()
         self._maintenance.shutdown(wait=False, cancel_futures=True)
+
+    def wait_stopped(self, timeout: float) -> list[str]:
+        """After ``shutdown``: wait up to ``timeout`` s for the running sources to record how they ended (their
+        threads are daemons, so the process exiting at once cut them before that row: every deploy left 8 runs
+        "running" for the next start to mark, 1.12.2026). Returns the sources still running at the end."""
+        deadline = time.monotonic() + timeout
+        while running := [n for n, lock in self._locks.items() if lock.locked()]:
+            if time.monotonic() >= deadline:
+                return running
+            time.sleep(0.2)
+        return []
 
     # ------------------------------------------------------------------ starting runs
     def start_source(self, source: str, trigger: str = "manual") -> Future[RunResult]:

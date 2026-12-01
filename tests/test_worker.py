@@ -219,3 +219,40 @@ def test_the_source_run_endpoint_goes_through_the_worker(tmp_path: Path) -> None
     assert ok.status_code == 202 and ok.json() == {"status": "started", "source": "goout"}
     assert busy.status_code == 409
     assert sent == [("scan", {"sources": ["goout"]}), ("scan", {"sources": ["barby"]})]
+
+
+def test_a_stop_signal_stops_the_worker_before_uvicorn_closes(tmp_path: Path) -> None:
+    """A deploy's SIGTERM: the worker was stopped only once uvicorn returned (28 s on open connections) and Railway
+    killed the container at 30 s, so every running run died unrecorded (1.12.2026). The first signal stops it now."""
+    import signal
+
+    import uvicorn
+
+    from partylinks.cli import _uvicorn_server
+
+    calls: list[int] = []
+    server = _uvicorn_server(uvicorn.Config(lambda *a: None, timeout_graceful_shutdown=5), lambda: calls.append(1))
+    server.handle_exit(signal.SIGTERM, None)
+    server.handle_exit(signal.SIGTERM, None)  # a second signal (force exit) does not stop it twice
+    assert calls == [1] and server.should_exit
+    assert server.config.timeout_graceful_shutdown == 5
+
+
+def test_a_stopping_service_waits_for_its_runs_to_record_their_end(tmp_path: Path) -> None:
+    """The run threads are daemons: the worker exited before they wrote "interrupted"."""
+    db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
+    db.create_schema()
+    from partylinks.service import ScrapeService
+
+    service = ScrapeService(settings_for(tmp_path), db)
+    lock = service._locks["goout"]
+    lock.acquire()  # goout runs
+    threading.Timer(0.3, lock.release).start()  # and records its end a moment later
+    started = time.monotonic()
+    assert service.wait_stopped(5) == [] and time.monotonic() - started >= 0.25
+    lock.acquire()  # one that never ends in time
+    try:
+        assert service.wait_stopped(0.3) == ["goout"]
+    finally:
+        lock.release()
+        service.shutdown()

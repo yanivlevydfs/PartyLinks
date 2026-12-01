@@ -71,6 +71,11 @@ class Worker:
             for task in self._tasks:
                 task.cancel()
             self.service.shutdown()
+            # The runs record "interrupted" at their next event; the supervisor kills the worker after
+            # worker_stop_seconds and Railway the container 30 s after its SIGTERM.
+            wait = max(0.0, min(20.0, self.settings.scheduler.worker_stop_seconds - 5))
+            if left := await asyncio.to_thread(self.service.wait_stopped, wait):
+                log.warning("worker: %d sources still running after %.0fs: %s", len(left), wait, ", ".join(sorted(left)))
             with contextlib.suppress(Exception):  # the database may be the reason we stop
                 await asyncio.to_thread(self._publish, "stopped")
             self._beat_thread.shutdown(wait=False)
