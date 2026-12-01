@@ -362,6 +362,10 @@ class SecurityMiddleware:
             return await reject(400, "bad content-length")
         if length > _body_limit(path, cfg, scope):
             return await reject(413, "request too large")
+        # A body with no stated length (chunked) was counted as 0 and read whole, up to the proxy's 100 MB, into the
+        # one web process before any route check (1.12.2026). Our pages, Telegram and Meta always state it.
+        if not length and "content-length" not in headers and "chunked" in headers.get("transfer-encoding", "").lower():
+            return await reject(411, "length required")
 
         docs = path.startswith(DOCS_PATHS)  # Swagger UI needs inline scripts and a CDN
         https = scope.get("scheme") == "https"

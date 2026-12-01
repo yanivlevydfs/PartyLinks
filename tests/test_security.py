@@ -400,3 +400,18 @@ def test_weather_has_its_own_limit_and_never_strikes(tmp_path: Path, monkeypatch
         assert codes == [200] * 6  # over the site-wide 3, under the forecasts' own 6
         assert visitor.get("/weather/many", params={"p": "32.1,34.8"}).status_code == 429
         assert visitor.get("/health").status_code == 200  # no strike, no ban
+
+
+def test_a_body_without_a_length_is_refused(tmp_path: Path) -> None:
+    """A chunked body has no Content-Length: counted as 0 it passed the size limit and was read whole into the web
+    process (up to the proxy's 100 MB) before any route check (1.12.2026)."""
+    app = create_app(settings_for(tmp_path), start_scheduler=False)
+
+    def chunks() -> Any:
+        yield b'{"name": "x", '
+        yield b'"message": "' + b"a" * 2_000_000 + b'"}'
+
+    with TestClient(app) as c:
+        res = c.post("/api/contact", content=chunks(), headers={"content-type": "application/json"})
+        assert res.status_code == 411
+        assert c.post("/api/contact", json={"name": "x"}).status_code != 411  # a stated length passes this check
