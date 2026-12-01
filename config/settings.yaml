@@ -3468,7 +3468,7 @@ sources:
     # every Common Crawl since the site began (shops back to 2015; was the newest 12); not read: /robots.txt
     # and /sitemap.xml (404), /<country>/ (the organizers' sign-up page), checkout / help / lost-tickets.
     enabled: true
-    cron: "33 4,16 * * *"
+    cron: "33 4 * * *"  # once a day (abroad, 2-4 h a run): the 8 slots were 94% used (1.12.2026)
     site_url: https://www.eventim-light.com
     shop_path: "/{country}/a/{shop}/"
     event_path: "/{country}/a/{shop}/e/{event}"
@@ -4462,7 +4462,7 @@ sources:
     # Direct, no proxy: from Railway each page answers in 0.1-0.2 s, through the proxy ~3 s (13,000
     # requests: over 3 h). 120 pages 2 at once, all 200, no 429 (2026-11-11). The pace slows it on a 429.
     proxied: false
-    cron: "52 8,20 * * *"
+    cron: "52 0 * * *"  # once a day (abroad, ~2 h a run): the 8 slots were 94% used (1.12.2026)
     site_url: https://shotgun.live
     country_path: /en/venues/-/israel
     city_paths: ["/en/cities/tel-aviv", "/en/cities/jerusalem", "/en/cities/haifa", "/en/cities/eilat"]
@@ -4485,7 +4485,7 @@ sources:
     # the abroad section.
     enabled: true
     proxied: false
-    cron: "17 9,21 * * *"
+    cron: "17 3 * * *"  # once a day (abroad, ~2.5 h a run): the 8 slots were 94% used (1.12.2026)
     site_url: https://posh.vip
     http:
       concurrency: 8
@@ -4512,7 +4512,7 @@ sources:
     enabled: true
     proxied: false
     unlist_missing: false
-    cron: "43 9,21 * * *"
+    cron: "43 1 * * *"  # once a day (abroad, 2-4 h a run): the 8 slots were 94% used (1.12.2026)
     rotation_hours: 12          # = the cron's interval
     cycle_runs: 28
     skip_title_words: ["course", "masterclass", "webinar", "gift card", "gift voucher", "certification", "bootcamp"]
@@ -6370,7 +6370,7 @@ sources:
     enabled: true
     proxied: false  # as ogo: Cloudflare 403s the evomi pool
     vpn: false  # our VPN exits in Israel: no use for a US / German site
-    cron: "33 9,21 * * *"
+    cron: "33 2 * * *"  # once a day (abroad, ~2 h a run): the 8 slots were 94% used (1.12.2026)
     site_url: https://us.ogo.events
     sitemap_path: /sitemap.xml
     locale: he
