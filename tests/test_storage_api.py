@@ -1706,3 +1706,20 @@ def test_a_cached_list_refreshes_with_the_time_of_its_refresh(tmp_path: Path) ->
             total = client.get("/events?open_now=true").json()["total"]
             clock.sleep(0.3)
         assert total == 1
+
+
+def test_a_crawlers_search_is_not_counted(tmp_path: Path) -> None:
+    """Crawlers' searches filled the admin's searches tab, built or from the cache (1.12.2026)."""
+    settings = settings_for(tmp_path)
+    seed(settings, [event("a", datetime.now(UTC) + timedelta(days=1))])
+    bot = {"user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}
+    with TestClient(create_app(settings), headers={"user-agent": "Mozilla/5.0"}) as client:
+        for _ in range(2):  # built, then from the cache
+            assert client.get("/events?q=techno&sponsored=true", headers=bot).status_code == 200
+        client.get("/events?q=jazz&sponsored=true")  # a visitor's: counted
+        deadline = clock.monotonic() + 5
+        while (top := client.get("/admin/api/searches?days=7").json()["top"]) == [] and clock.monotonic() < deadline:
+            clock.sleep(0.1)
+        clock.sleep(0.5)  # any late write of the crawler's
+        top = client.get("/admin/api/searches?days=7").json()["top"]
+    assert [t["q"] for t in top] == ["jazz"]

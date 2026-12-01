@@ -969,13 +969,19 @@ def _visitor_search(scope: dict[str, Any], query: str) -> str | None:
     admin), else None: the rule list_events counts by. CachedPages answers a repeated search from the cache before
     the route runs, so it counts it itself; before 1.12.2026 only the search that built the cache entry was counted
     and the admin's searches tab undercounted the popular ones."""
-    if not scope["path"].endswith("/events") or b"authorization" in dict(scope.get("headers") or []):
+    headers = dict(scope.get("headers") or [])
+    if not scope["path"].endswith("/events") or b"authorization" in headers:
         return None
+    if is_crawler(headers.get(b"user-agent", b"").decode("latin-1")):
+        return None  # a crawler's search is no visitor's: the admin's searches tab counted them (1.12.2026)
     params = urllib.parse.parse_qs(query)
     q = (params.get("q") or [""])[0].strip()
     first = (params.get("page") or ["1"])[0] == "1"
     sponsored = (params.get("sponsored") or [""])[0].lower() in _TRUE
     return q if q and first and sponsored else None
+
+
+_SEARCH_WRITES = ThreadPoolExecutor(max_workers=1, thread_name_prefix="search-count")
 
 
 def _count_cached_search(db: Database, q: str, body: bytes) -> None:
@@ -984,7 +990,9 @@ def _count_cached_search(db: Database, q: str, body: bytes) -> None:
         total = int(json.loads(body)["total"])
     except (ValueError, KeyError, TypeError):
         return
-    asyncio.get_running_loop().run_in_executor(None, searches.record, db, q, total)
+    # One thread of its own: on the loop's default executor a burst of cached searches queued without end there,
+    # beside the page builds and the database calls that executor also runs.
+    _SEARCH_WRITES.submit(searches.record, db, q, total)
 
 
 class _LiveFilters(list):
@@ -2039,7 +2047,7 @@ def _register_routes(app: FastAPI) -> None:
         response = _cached(request, build)
         # A visitor's search, counted once: the site's results grid (sponsored=true), not the side counts
         # ("without this filter: N") that ask with the same words; later pages and the admin's own neither.
-        if q and page == 1 and sponsored and "authorization" not in request.headers:
+        if q and page == 1 and sponsored and "authorization" not in request.headers and not CRAWLING.get():
             total = json.loads(bytes(response.body))["total"]
             background.add_task(searches.record, request.app.state.db, q, total)
         return response
