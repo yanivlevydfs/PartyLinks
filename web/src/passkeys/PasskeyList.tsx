@@ -1,6 +1,6 @@
 // /account: the devices that sign in with a fingerprint / face, "Add this device", and removing one.
 import { useState } from "react";
-import { useT } from "../ui";
+import { TZ, useT } from "../ui";
 import { supported, usePasskeyActions, usePasskeys } from "./passkeys";
 import { usePasskeyText } from "./i18n";
 import "./passkeys.css";
@@ -12,7 +12,8 @@ export function PasskeyList() {
   const { add, remove } = usePasskeyActions();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
-  const date = (iso: string) => new Date(iso).toLocaleDateString(ui.locale, { day: "numeric", month: "short", year: "numeric" });
+  // Israel time, as every date on the site; the browser's own zone showed another day abroad (1.12.2026).
+  const date = (iso: string) => new Date(iso).toLocaleDateString(ui.locale, { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
 
   const onAdd = async () => {
     setBusy(true);

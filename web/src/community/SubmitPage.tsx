@@ -521,7 +521,7 @@ function MyEvents() {
           <li key={e.id}>
             <div>
               <b>{e.event_path ? <Link to={e.event_path}>{e.title}</Link> : e.title}</b>
-              <small>{new Date(e.start_date).toLocaleDateString(s.locale)}</small>
+              <small>{new Date(e.start_date + "T12:00:00Z").toLocaleDateString(s.locale, { timeZone: "UTC" })}</small>
               {e.reject_reason && <small className="cm-reason">{s.reason}{e.reject_reason}</small>}
             </div>
             <span className={`cm-status ${e.status}`}>{s.status[e.status] ?? e.status}</span>
