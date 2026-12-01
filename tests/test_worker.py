@@ -154,3 +154,32 @@ def test_a_hung_worker_is_stopped_and_started_again(monkeypatch) -> None:  # typ
         time.sleep(0.01)
     process.stop()
     assert len(processes) == 2 and processes[0].stopped_at_read == 5  # only the stale heartbeat stopped it
+
+
+def test_the_source_run_endpoint_goes_through_the_worker(tmp_path: Path) -> None:
+    """POST /sources/{name}/run ran the scan in the web process, outside the run queue (looping it once
+    exhausted the web's DB pool); with a worker it is the worker's scan command."""
+    from fastapi.testclient import TestClient
+
+    from partylinks.api import create_app
+
+    sent: list[tuple[str, Any]] = []
+
+    class FakeWorker:
+        def send(self, command: str, args: Any = None) -> dict:
+            sent.append((command, args))
+            busy = args["sources"] == ["barby"]
+            return {"started": [] if busy else args["sources"], "busy": args["sources"] if busy else []}
+
+    app = create_app(settings_for(tmp_path), start_scheduler=False)
+    with TestClient(app) as client:
+        app.state.service.start_source = lambda *a, **k: (_ for _ in ()).throw(AssertionError("ran in the web"))
+        app.state.worker = FakeWorker()
+        try:
+            ok = client.post("/sources/goout/run")
+            busy = client.post("/sources/barby/run")
+        finally:
+            app.state.worker = None
+    assert ok.status_code == 202 and ok.json() == {"status": "started", "source": "goout"}
+    assert busy.status_code == 409
+    assert sent == [("scan", {"sources": ["goout"]}), ("scan", {"sources": ["barby"]})]

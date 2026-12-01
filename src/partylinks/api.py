@@ -44,7 +44,7 @@ from partylinks import clicks, placecards, searches, seo, shortlinks, utm
 from partylinks import status as server_status
 from partylinks.accounts import install as install_accounts
 from partylinks.accounts import sign_in_state
-from partylinks.admin import AdminDep, require_admin
+from partylinks.admin import AdminDep, ask_worker, require_admin
 from partylinks.admin import router as admin_router
 from partylinks.ads import service as ads
 from partylinks.artist_links.models import links_for as artist_links_for
@@ -2702,6 +2702,13 @@ def _register_routes(app: FastAPI) -> None:
     async def trigger_source(name: str, request: Request) -> dict[str, str]:
         if name not in SCRAPERS or name not in request.app.state.settings.sources:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown source {name!r}")
+        if request.app.state.worker:
+            # Sources run in the worker, through its run queue, never in the process serving pages: this endpoint
+            # ran the scan here, outside the queue's slots, and looping it once exhausted the web's DB pool.
+            answer = await asyncio.to_thread(ask_worker, request, "scan", {"sources": [name]})
+            if name not in answer.get("started", []):
+                raise HTTPException(status.HTTP_409_CONFLICT, f"{name} is already running")
+            return {"status": "started", "source": name}
         service: ScrapeService = request.app.state.service
         try:  # claim the source now, so "started" is only returned when it really started
             future = service.start_source(name, trigger="api")
