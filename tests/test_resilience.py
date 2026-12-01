@@ -358,6 +358,25 @@ def test_a_throttled_picture_is_tried_again_next_batch_not_parked(tmp_path: Path
     assert rows["https://img.example/broken.jpg"] is not None  # a dead link still waits its hours
 
 
+def test_a_picture_error_never_stores_the_proxy_password(tmp_path: Path, monkeypatch: Any) -> None:
+    """The source's client goes through its proxy and an HTTP library may echo the proxy URL in its error; the
+    error is stored and shown in the admin (1.12.2026)."""
+    settings, db = db_for(tmp_path)
+    settings.media.storage = "database"
+    with db.session() as session:
+        upsert_events(session, [event("a", images=["https://img.example/p.jpg"])])
+    media = MediaStore(settings.media, db)
+
+    async def fake_fetch(client: Any, url: str) -> tuple[bytes, str]:
+        raise httpx.ProxyError("Cannot connect to proxy http://user1:s3cret@proxy.example:8080")
+
+    monkeypatch.setattr(media, "_fetch", fake_fetch)
+    asyncio.run(media.download_pending("test", HttpSettings()))
+    with db.session() as session:
+        error = session.execute(text("select error from event_images")).scalar_one()
+    assert "s3cret" not in error and "user1" not in error and "proxy.example" in error
+
+
 def test_source_proxy_reaches_every_source_unless_opted_out() -> None:
     http = HttpSettings(source_proxy="http://p:1")
     default = _Probe(SourceSettings(cron="0 * * * *"), http, "UTC")

@@ -387,7 +387,12 @@ class MediaStore:
                     row["local_path"] = _relative_path(source, url, content_type)
                     await asyncio.to_thread(self._store, row["local_path"], data)  # off the event loop: resizing is CPU
             except Exception as exc:  # noqa: BLE001 - record and continue with other images
-                return {"id": image_id, "error": f"{type(exc).__name__}: {exc}"[:500], "error_at": utcnow()}
+                from partylinks.scrapers.base import redact  # local: the scrapers import this module
+
+                # The source's client may go through a proxy whose URL (user:password) the HTTP library echoes: the
+                # error is stored and shown in the admin (1.12.2026).
+                error = redact(f"{type(exc).__name__}: {exc}")[:500]
+                return {"id": image_id, "error": error, "error_at": utcnow()}
         return row
 
     def _store(self, relative: str, data: bytes) -> None:
