@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SignInSheet, returnTo } from "../accounts/SignInSheet";
 import { useAccountsOn, useMe } from "../accounts/useMe";
+import { HeartIcon } from "../anim/AnimatedIcons";
 import { useSavedText } from "./i18n";
 import { useSaved } from "./useSaved";
 import "./saved.css";
@@ -30,9 +31,7 @@ export function SaveButton({ eventId, large = false }: { eventId: string; large?
         title={saved ? t.unsave : t.save}
         onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); press(); }}
       >
-        <svg viewBox="0 0 24 24" aria-hidden width="18" height="18">
-          <path d="M12 20s-7.5-4.6-9.3-9.1C1.5 7.8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.4C19.5 15.4 12 20 12 20z" />
-        </svg>
+        <HeartIcon on={saved} size={large ? 22 : 18} />
       </button>
       {ask && <SignInSheet title={t.signInTitle} text={t.signInText} next={returnTo(SAVE_EVENT, eventId)} onClose={() => setAsk(false)} />}
     </>

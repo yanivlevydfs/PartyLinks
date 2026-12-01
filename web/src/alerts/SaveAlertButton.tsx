@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { SignInSheet } from "../accounts/SignInSheet";
 import { useAccountsOn, useMe } from "../accounts/useMe";
+import { DoneCheck, HoverBell, withoutLead } from "../anim/AnimatedIcons";
 import type { Filters } from "../store";
 import { useAlertText } from "./i18n";
 import { useT } from "../ui";
@@ -92,7 +93,7 @@ export function SaveAlertButton({ filters, q, label }: { filters?: Filters; q?: 
     <>
       {state.k === "saved" ? (
         <span className="alert-done" role="status">
-          <Link className="alert-save done" to="/alerts">{t.savedManage}</Link>
+          <Link className="alert-save done" to="/alerts"><DoneCheck /> {withoutLead(t.savedManage, "✓")}</Link>
           {state.id !== null && <button type="button" className="link-btn" onClick={() => undo(state.id!)}>{t.undo}</button>}
         </span>
       ) : state.k === "confirm" || state.k === "saving" ? (
@@ -110,7 +111,7 @@ export function SaveAlertButton({ filters, q, label }: { filters?: Filters; q?: 
         </span>
       ) : (
         <button type="button" className="alert-save" onClick={open}>
-          {state.k === "failed" ? t.failed : state.k === "full" ? t.tooMany : label ?? t.save}
+          {state.k === "failed" ? t.failed : state.k === "full" ? t.tooMany : <><HoverBell /> {withoutLead(label ?? t.save, "🔔")}</>}
         </button>
       )}
       {ask && (

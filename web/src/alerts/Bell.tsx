@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { Link } from "react-router-dom";
 import { meJSON, send, useMe } from "../accounts/useMe";
+import { RingingBell } from "../anim/AnimatedIcons";
 import { eventPath, Img, sized, TZ, useT, when } from "../ui";
 import { useAlertText } from "./i18n";
 import { pendingCriteria, SAVE_PARAM, takePending } from "./SaveAlertButton";
@@ -117,9 +118,7 @@ export function Bell() {
     <div className="bell" ref={box}>
       <button className="bell-btn" aria-haspopup="true" aria-expanded={open} onClick={toggle}
         aria-label={unseen ? `${t.bell}: ${t.unseen(unseen)}` : t.bell}>
-        <svg viewBox="0 0 24 24" aria-hidden width="18" height="18">
-          <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0" />
-        </svg>
+        <RingingBell count={unseen} />
         {unseen > 0 && <b aria-hidden>{unseen > 99 ? "99+" : unseen}</b>}
       </button>
       <span className="sr-only" aria-live="polite">{unseen ? t.unseen(unseen) : ""}</span>

@@ -4,6 +4,7 @@
   font: 700 13px/1.2 var(--display); color: #fff; background: rgb(255 46 147 / .14); border: 1px solid var(--line-hot);
 }
 .alert-save:hover { background: rgb(255 46 147 / .26); text-shadow: none; }
+.alert-save .anim-icon { display: inline-flex; vertical-align: -3px; } /* animated bell / check */
 .alert-save.done { color: var(--green); border-color: var(--green); background: transparent; }
 .alert-save:disabled { opacity: .6; cursor: progress; }
 /* The ask before saving, and Saved · Manage · Undo after. */
@@ -26,7 +27,7 @@
   border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--text);
 }
 .bell-btn:hover { border-color: var(--cyan); }
-.bell-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.bell-btn .anim-icon { display: inline-flex; } /* the animated bell (anim/AnimatedIcons) */
 .bell-btn b {
   position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
   background: var(--pink); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
