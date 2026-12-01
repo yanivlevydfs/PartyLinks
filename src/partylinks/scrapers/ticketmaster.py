@@ -106,6 +106,15 @@ class TicketmasterScraper(BaseScraper[TicketmasterSettings]):
     async def _api(self, path: str) -> Any:
         return unwrap(await self.get_json(self.settings.site_url + path, expect=dict))
 
+    async def _prices(self, code: str, performance: Any) -> Any:
+        """A date's ticket prices; None when the box office has not set its sale up (``NOT_SET_UP``)."""
+        try:
+            return await self._api(self.settings.prices_path.format(code=code, perf=performance))
+        except ParseError as exc:
+            if NOT_SET_UP in str(exc):
+                return None
+            raise
+
     async def _fetch_event(self, code: str) -> tuple[str | None, list[ScrapedEvent]]:
         """The event's venue code (its venue page may list more events) and its upcoming dates."""
         s = self.settings
@@ -120,13 +129,17 @@ class TicketmasterScraper(BaseScraper[TicketmasterSettings]):
             event = parse_event(detail, perf, None, s, self.timezone)
             if self.wanted(event):  # tier prices cost one request per date: only for kept events
                 prices = await self.optional(
-                    f"{event.source_event_id} prices",
-                    self._api(s.prices_path.format(code=code, perf=perf.get("performanceCode"))),
+                    f"{event.source_event_id} prices", self._prices(code, perf.get("performanceCode"))
                 )
                 if prices:
                     event = parse_event(detail, perf, prices, s, self.timezone)
             events.append(event)
         return venue, events
+
+
+# The box office's answer for a date whose sale it has not set up ("WTS - 05": "פרפורמנס לא תקין", MYH01-002,
+# 1.12.2026): no prices to read, not a scraper fault.
+NOT_SET_UP = "WTS - 05"
 
 
 def unwrap(payload: dict[str, Any]) -> Any:

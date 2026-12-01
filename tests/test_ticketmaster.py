@@ -94,3 +94,27 @@ def test_codes_beyond_the_sitemap() -> None:
 def test_low_availability_still_sells() -> None:
     assert _status("s18_low_availability") is TierStatus.ON_SALE
     assert _status("s13_old_over") is TierStatus.CLOSED
+
+
+def test_a_date_the_box_office_has_not_set_up_has_no_prices_not_a_failure() -> None:
+    """'WTS - 05' (פרפורמנס לא תקין) for one date of MYH01 (1.12.2026): no prices, the event still saved."""
+    import asyncio
+
+    import pytest
+
+    from partylinks.scrapers.base import ParseError
+    from partylinks.scrapers.ticketmaster import TicketmasterScraper
+
+    scraper = TicketmasterScraper.__new__(TicketmasterScraper)
+    scraper.settings = type("S", (), {"prices_path": "/p/{code}/{perf}"})()  # type: ignore[assignment]
+
+    answer = {"code": "WTS - 05"}
+
+    async def api(path: str) -> object:
+        raise ParseError(f"API status ERROR: [{{'code': '{answer['code']}', 'message': 'x'}}]")
+
+    scraper._api = api  # type: ignore[method-assign]
+    assert asyncio.run(scraper._prices("MYH01", "002")) is None
+    answer["code"] = "WTS - 99"
+    with pytest.raises(ParseError):  # any other error still counts
+        asyncio.run(scraper._prices("MYH01", "002"))
