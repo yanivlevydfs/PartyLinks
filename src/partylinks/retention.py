@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+import time as clock
 import typing
 from datetime import UTC, datetime, time, timedelta
 from typing import Any
@@ -102,6 +103,10 @@ def _current_until(settings: RetentionSettings, timezone: str, now: datetime) ->
     return or_(no_end, with_end, in_progress)
 
 
+SWEEP_EVERY_SECONDS = 24 * 3600
+_last_sweep: list[float] = [-float(SWEEP_EVERY_SECONDS)]  # monotonic time of the last orphan sweep in this process (the first pass sweeps)
+
+
 def purge_expired(
     db: Database, media: MediaStore, settings: RetentionSettings, timezone: str, drop_other_cities: bool = False
 ) -> int:
@@ -141,9 +146,12 @@ def purge_expired(
         )
         runs = typing.cast("CursorResult[Any]", result).rowcount  # a DELETE returns a CursorResult
     removed_files = media.delete_files(files)  # originals and their WebP copies, unless still shared
-    if media.settings.storage == "filesystem":
+    # Anything else no row claims (crashes, earlier bugs): once a day, not every hourly pass. Each sweep reads every
+    # stored image (~330k rows, four paths each) and walks the whole volume, 24 times a day (1.12.2026).
+    if media.settings.storage == "filesystem" and clock.monotonic() - _last_sweep[0] >= SWEEP_EVERY_SECONDS:
         try:
-            media.sweep_orphans()  # anything else no row claims (crashes, earlier bugs)
+            media.sweep_orphans()
+            _last_sweep[0] = clock.monotonic()
         except Exception:  # the purge itself already succeeded
             log.exception("retention: artwork sweep failed")
     log.info(

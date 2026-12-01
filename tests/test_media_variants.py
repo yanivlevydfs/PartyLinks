@@ -474,3 +474,20 @@ def test_an_image_the_proxy_fails_or_is_refused_is_tried_once_directly(tmp_path:
         assert exc.response.status_code == 404
     else:
         raise AssertionError("a 404 is not retried")
+
+
+def test_the_orphan_sweep_runs_once_a_day_not_every_retention_pass(tmp_path: Path, monkeypatch: Any) -> None:
+    """Retention is hourly and each pass swept: ~330k image rows read and the whole volume walked, 24 times a day
+    (1.12.2026). The sweep runs on the first pass, then once a day."""
+    from partylinks import retention
+    from tests.test_resilience import db_for
+
+    settings, db = db_for(tmp_path)
+    settings.media.storage = "filesystem"
+    media = MediaStore(settings.media, db)
+    sweeps: list[int] = []
+    monkeypatch.setattr(media, "sweep_orphans", lambda *a, **k: sweeps.append(1) or {})
+    monkeypatch.setattr(retention, "_last_sweep", [-float(retention.SWEEP_EVERY_SECONDS)])
+    for _ in range(3):
+        retention.purge_expired(db, media, settings.retention, settings.timezone)
+    assert sweeps == [1]
