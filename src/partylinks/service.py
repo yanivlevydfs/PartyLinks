@@ -589,7 +589,7 @@ class ScrapeService:
 
         if not self._stopping.is_set():  # shutting down: the run is recorded as interrupted on next start
             try:
-                await asyncio.to_thread(_with_db_retry, "track changes", lambda: self._track_changes(source, run_id, status, found, resumed))
+                await asyncio.to_thread(_with_db_retry, "track changes", lambda: self._track_changes(source, run_id, status, saved, resumed))
             except Exception:
                 log.exception("source %s: change tracking failed", source)
 
@@ -804,7 +804,9 @@ class ScrapeService:
             )
             run.events_unlisted = 0
             # Only a complete run proves an event is gone; a partial / failed / blocked one proves nothing,
-            # nor does one that found nothing at all (a changed page layout reads as an empty listing).
+            # nor does one that kept nothing (a changed page layout reads as an empty listing). ``found`` is the run's
+            # saved events: counted as found, a site change that dated every event in the past "found" N, saved 0 and
+            # unlisted every upcoming row of the source (1.12.2026).
             if status == "success" and found != 0 and source_settings(source, self.settings).unlist_missing:
                 seen_from = min(started, resumed) if resumed else started  # pages skipped after an interrupted run
                 gone = session.scalars(
