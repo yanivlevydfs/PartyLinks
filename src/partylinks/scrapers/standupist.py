@@ -80,16 +80,8 @@ class StandupistScraper(BaseScraper[StandupistSettings]):
     async def _artists(self) -> dict[int, list[str]]:
         """Event id -> performers, from the tags of the WordPress posts."""
         s = self.settings
-        slugs: dict[int, list[str]] = {}
-        page = 1
-        while True:
-            posts = await self.get_json(
-                s.site_url + s.posts_path, params={"per_page": s.page_size, "page": page, "_fields": "id,class_list"}
-            )
-            slugs |= {p["id"]: tag_slugs(p.get("class_list")) for p in posts}
-            if len(posts) < s.page_size:
-                break
-            page += 1
+        posts = await self.wp_rows(s.site_url + s.posts_path, s.page_size, {"_fields": "id,class_list"})
+        slugs: dict[int, list[str]] = {p["id"]: tag_slugs(p.get("class_list")) for p in posts if isinstance(p, dict)}
 
         wanted = sorted({t for tags in slugs.values() for t in tags} - set(s.not_artists))
         names: dict[str, str] = {}

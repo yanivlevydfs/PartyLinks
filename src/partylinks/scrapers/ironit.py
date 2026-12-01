@@ -105,16 +105,14 @@ class IronitScraper(BaseScraper[IronitSettings]):
                 names[int(term["id"])] = html_to_text(str(term.get("name") or "")) or ""
         fields = ",".join(["link", *s.term_paths])
         out: dict[str, list[str]] = {}
-        page = 1
-        while True:
-            url = f"{s.site_url}{s.events_rest_path}?pastime={s.event_pastime_id}&per_page=100&page={page}&_fields={fields}"
-            posts = await self.get_json(url, expect=list)
-            for post in posts:
+        posts = await self.wp_rows(
+            f"{s.site_url}{s.events_rest_path}", 100, {"pastime": s.event_pastime_id, "_fields": fields}
+        )
+        for post in posts:
+            if isinstance(post, dict):
                 ids = [i for tax in s.term_paths for i in post.get(tax) or []]
                 out[_key(str(post.get("link") or ""))] = [names[i] for i in ids if names.get(i)]
-            if len(posts) < 100:
-                return out
-            page += 1
+        return out
 
 
 def _key(url: str) -> str:

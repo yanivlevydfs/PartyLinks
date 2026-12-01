@@ -70,16 +70,7 @@ class NamalYafoScraper(BaseScraper[NamalYafoSettings]):
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
-        rows: list[dict[str, Any]] = []
-        page = 1
-        while True:
-            batch = await self.get_json(
-                urljoin(s.site_url, s.events_api), params={"per_page": s.per_page, "page": page}, expect=list
-            )
-            rows += [r for r in batch if isinstance(r, dict)]
-            if len(batch) < s.per_page:
-                break
-            page += 1
+        rows = [r for r in await self.wp_rows(urljoin(s.site_url, s.events_api), s.per_page) if isinstance(r, dict)]
         categories = await self.optional("categories", self._names(s.categories_api)) or {}
         locations = await self.optional("locations", self._names(s.locations_api)) or {}
         media = (

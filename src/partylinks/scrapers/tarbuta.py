@@ -177,17 +177,12 @@ class TarbutaScraper(BaseScraper[TarbutaSettings]):
             for t in terms if isinstance(t, dict)
         }  # fmt: skip
         out: dict[str, str] = {}
-        for page in range(1, s.max_pages + 1):
-            rows = await self.get_json(
-                s.site_url + s.product_terms_path, params={"per_page": 100, "page": page, "_fields": "id,city"}
-            )
-            rows = [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
-            for row in rows:
+        rows = await self.wp_rows(s.site_url + s.product_terms_path, 100, {"_fields": "id,city"}, s.max_pages)
+        for row in rows:
+            if isinstance(row, dict):
                 ids = [str(i) for i in row.get("city") or [] if str(i) in names]
                 if ids:
                     out[str(row.get("id"))] = names[ids[0]]
-            if len(rows) < 100:
-                break
         return out
 
     async def _hidden_product_urls(self) -> list[str]:

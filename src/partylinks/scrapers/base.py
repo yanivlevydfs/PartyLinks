@@ -664,6 +664,28 @@ class BaseScraper[S: SourceSettings](ABC):
     async def get_json(self, url: str, *, expect: Any = None, **kwargs: Any) -> Any:
         return _json(await self.request("GET", url, **kwargs), expect)
 
+    async def wp_rows(
+        self, url: str, per_page: int, params: dict[str, Any] | None = None, max_pages: int = 500
+    ) -> list[Any]:
+        """Every page of a WordPress REST listing (``/wp-json/wp/v2/<type>``), up to ``X-WP-TotalPages``. A page
+        past the last is a 400 (``rest_post_invalid_page_number``), not an empty list: a loop that stopped only on
+        a short page failed the run whenever the count was a multiple of ``per_page`` (namaltlv, namalyafo,
+        1.12.2026). A 400 after the first page still ends the listing (a header some proxies drop)."""
+        rows: list[Any] = []
+        for page in range(1, max_pages + 1):
+            try:
+                response = await self.request("GET", url, params={**(params or {}), "per_page": per_page, "page": page})
+            except httpx.HTTPStatusError as exc:
+                if page > 1 and exc.response.status_code == 400:
+                    break
+                raise
+            batch = _json(response, list)
+            rows += batch
+            pages = to_int(response.headers.get("X-WP-TotalPages"))
+            if len(batch) < per_page or (pages is not None and page >= pages):
+                break
+        return rows
+
     async def post_json(self, url: str, *, expect: type | None = None, **kwargs: Any) -> Any:
         return _json(await self.request("POST", url, **kwargs), expect)
 
