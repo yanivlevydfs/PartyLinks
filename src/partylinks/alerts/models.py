@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, delete
@@ -67,6 +67,9 @@ class AlertStateRow(Base):
 
 
 def delete_hits(session: Session, event_ids: list[str]) -> None:
-    """Called by ``db.delete_events``: matches go with their event (never past events)."""
-    session.execute(delete(AlertHitRow).where(AlertHitRow.event_id.in_(event_ids)))
+    """Called by ``db.delete_events``: matches go with their event (never past events), except the last day's: the
+    daily cap counts them (alerts.matcher.prune_ended takes them once the day is past)."""
+    session.execute(delete(AlertHitRow).where(
+        AlertHitRow.event_id.in_(event_ids), AlertHitRow.matched_at < utcnow() - timedelta(days=1)
+    ))
     session.execute(delete(AlertHeldRow).where(AlertHeldRow.event_id.in_(event_ids)))

@@ -141,3 +141,23 @@ def test_the_retirement_cutoff_is_utc_whatever_the_server_zone(tmp_path: Path, f
         assert matcher.retire_unasked(db) == 1
         assert [a["active"] for a in c.get("/api/me/alerts").json()["items"]] == [False]
         assert made
+
+
+def test_ended_matches_still_count_toward_the_days_cap(tmp_path: Path, fake: FakeGoogle) -> None:
+    """The matcher deleted the matches of ended events before counting the last 24 hours, so a party matched at 20:00
+    and over at 03:00 freed its slot: a user got more than max_hits_per_day (1.12.2026)."""
+    settings = _settings(tmp_path)
+    settings.accounts.max_hits_per_day = 2
+    db = seed(settings, [])
+    app = create_app(settings, start_scheduler=False)
+    matcher.run(settings, db)
+    with TestClient(app) as c:
+        sign_in(c, fake)
+        c.post("/api/me/alerts", json={"criteria": {"q": "techno"}}, headers=OURS)
+        seed(settings, [event(f"a{i}", SOON + timedelta(hours=i), title=f"Techno night a{i}") for i in range(2)])
+        assert matcher.run(settings, db) == 2  # the day's 2
+        with db.session() as s:  # both parties are over now
+            s.execute(update(EventRow).where(EventRow.id.in_(["test:a0", "test:a1"])).values(
+                start_at=datetime.now(UTC) - timedelta(hours=9), end_at=datetime.now(UTC) - timedelta(hours=3)))  # fmt: skip
+        seed(settings, [event("b", SOON + timedelta(hours=5), title="Techno night b")])
+        assert matcher.run(settings, db) == 0  # still the same 24 hours: it waits (held), not a third today

@@ -162,8 +162,12 @@ def test_matcher_matches_what_events_shows(tmp_path: Path, fake: FakeGoogle) -> 
         assert c.get("/api/me/bell").json()["unseen"] == 0
         assert {e["id"] for e in c.get("/api/me/for-you").json()["items"]} == techno
         with db.session() as s:
-            delete_events(s, ["test:t1"])  # retention: matches go with their event
             gone = select(func.count()).select_from(AlertHitRow).where(AlertHitRow.event_id == "test:t1")
+            before = s.scalar(gone)
+            delete_events(s, ["test:t1"])  # retention: matches go with their event, past the day's cap window
+            assert before and s.scalar(gone) == before  # matched today: kept (shown nowhere) while they count
+            s.execute(update(AlertHitRow).values(matched_at=datetime.now(UTC) - timedelta(days=2)))
+            delete_events(s, ["test:t1"])
             assert s.scalar(gone) == 0
 
 
@@ -215,9 +219,14 @@ def test_ended_events_leave_the_bell_and_users_can_remove_notifications(tmp_path
         bell = c.get("/api/me/bell").json()
         assert bell["unseen"] == 2 and {i["event"]["id"] for i in bell["items"]} == {"test:b", "test:c"}
         assert c.get("/api/me/alerts").json()["items"][0]["unseen"] == 2
+        a_rows = select(func.count()).select_from(AlertHitRow).where(AlertHitRow.event_id == "test:a")
         matcher.run(settings, db)
+        with db.session() as s:  # kept, not shown, for the day it counts toward the cap (1.12.2026)
+            assert s.scalar(a_rows) == 1
+            s.execute(update(AlertHitRow).values(matched_at=datetime.now(UTC) - timedelta(days=2)))
+        matcher.run(settings, db)  # a day on: the next pass deletes it
         with db.session() as s:
-            assert s.scalar(select(func.count()).select_from(AlertHitRow).where(AlertHitRow.event_id == "test:a")) == 0
+            assert s.scalar(a_rows) == 0
         # The user removes one, then all.
         assert c.delete("/api/me/bell", params={"event_id": "test:b"}).status_code == 403  # not from our pages
         assert c.delete("/api/me/bell", params={"event_id": "test:b"}, headers=OURS).status_code == 204

@@ -98,9 +98,15 @@ def _insert_hits(session: Session, rows: list[tuple[int, str, str, datetime]]) -
 
 
 def prune_ended(db: Database) -> int:
-    """Matches of events that are over leave the table at once, not only when retention deletes the event."""
+    """Matches of events that are over leave the table, not only when retention deletes the event. Not before a day:
+    the daily cap counts the matches of the last 24 hours, and a party matched at 20:00 and over at 03:00 freed its
+    slot when deleted, so a user got more than max_hits_per_day (1.12.2026). Every reader of the table (the bell, For
+    you, the emails) shows live events only, so a kept ended match is never shown."""
     with db.session() as session:
-        ended = delete(AlertHitRow).where(AlertHitRow.event_id.not_in(select(EventRow.id).where(upcoming_filter())))
+        ended = delete(AlertHitRow).where(
+            AlertHitRow.event_id.not_in(select(EventRow.id).where(upcoming_filter())),
+            AlertHitRow.matched_at < utcnow() - timedelta(days=1),
+        )
         return cast("CursorResult[Any]", session.execute(ended)).rowcount or 0
 
 
