@@ -13,6 +13,7 @@ Events abroad (not on the map) take their city's point instead, for the weather 
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
 import threading
@@ -336,6 +337,9 @@ class Geocoder:
         }
         self._pins = {k.lower(): v for k, v in settings.venues.items()}
         self._city_pins = {town: {k.lower(): v for k, v in pins.items()} for town, pins in settings.city_venues.items()}
+        # One look-up per venue / address / town: a bad-points pass tested ~660 pin names against every placed row
+        # (~250k), ~6.5 s of CPU a pass, while rows share venues heavily (1.12.2026). The pins never change here.
+        self._pin_lookup = functools.lru_cache(maxsize=100_000)(self._pin_text_match)
         # A building of many venues (Rothschild 24: Jimmy Who, GOAT, John Doe; Holon's Mediatheque and its halls) has
         # one real point under many unrelated names. A pinned point is checked by hand: never a placeholder (511
         # events off the map, Nov 2026).
@@ -542,8 +546,11 @@ class Geocoder:
 
     def _pin_match(self, row: Place) -> tuple[str, Point] | None:
         """The pin's key and point (see _pin)."""
-        text = f"{row.venue_name or ''} | {row.address or ''}".lower()
-        local = self._city_pins.get(row.city or "", {})
+        return self._pin_lookup(row.venue_name or "", row.address or "", row.city or "")
+
+    def _pin_text_match(self, venue: str, address: str, city: str) -> tuple[str, Point] | None:
+        text = f"{venue} | {address}".lower()
+        local = self._city_pins.get(city, {})
         return next(((k, tuple(v)) for pins in (local, self._pins) for k, v in pins.items() if k in text), None)  # type: ignore[misc]
 
     @staticmethod
