@@ -260,3 +260,15 @@ def test_a_missing_page_is_served_but_never_cached(tmp_path: Path) -> None:
             assert "<h1>" in first.text
         cache = c.app.state.html_cache
         assert not any(k[0].startswith(("/e/", "/v/", "/a/")) for k in cache._items)
+
+
+def test_landing_info_comes_from_the_response_cache(tmp_path: Path) -> None:
+    """The web app asks /landing-info on every landing page; it was built afresh each time, outside the cache and
+    its build gate (1.12.2026)."""
+    app = create_app(settings_for(tmp_path), start_scheduler=False)
+    with TestClient(app) as c:
+        assert isinstance(c.app, FastAPI)
+        first = c.get("/landing-info", params={"path": "/genre/techno"})
+        assert first.status_code == 200 and first.headers["content-type"].startswith("application/json")
+        assert c.get("/landing-info", params={"path": "/genre/techno"}).json() == first.json()
+        assert any(k[0] == "/landing-info" for k in c.app.state.response_cache._items)

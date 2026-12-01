@@ -44,7 +44,8 @@ DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
 # The places hub, the cities index, holidays, this week's top and similar artists are listings too (the pages of the same
 # names stay open: crawlers read those).
 DATA_PATHS = ("/events", "/categories", "/posts", "/ticket-sites", "/locate",
-              "/places/categories", "/holidays/list", "/top/list", "/artists/similar", "/artists/tags", "/facets", "/cities-index")
+              "/places/categories", "/holidays/list", "/top/list", "/artists/similar", "/artists/tags", "/facets", "/cities-index",
+              "/landing-info")
 # The app's own JSON (group plans, a user's account): only our pages call it, so script clients are
 # refused there too. Not /plan/<id>: WhatsApp's link preview reads that page.
 # "/api/community": the /submit form's API (posting events, pictures): script clients refused before sign-in is read.

@@ -2145,10 +2145,18 @@ def register(app: FastAPI, site_dir: Path) -> None:
         return HTMLResponse(body, status_code=code)
 
     @app.get("/landing-info", tags=["meta"])
-    def landing_info_(path: str, request: Request, lang: str = "he") -> dict[str, Any]:
-        """Title, intro and related links of a landing page (the web app shows what the server renders)."""
-        with request.app.state.db.session(write=False) as session:
-            return landing_info(session, cfg(request), "en" if lang == "en" else "he", path)
+    def landing_info_(path: str, request: Request, lang: str = "he") -> Response:
+        """Title, intro and related links of a landing page (the web app shows what the server renders). From the
+        response cache and its build gate like every public read: the web app asks on every landing page and a city's
+        page counts its venues' upcoming events, built afresh per request before (1.12.2026)."""
+
+        def body() -> bytes:
+            with request.app.state.db.session(write=False) as session:
+                info = landing_info(session, cfg(request), "en" if lang == "en" else "he", path)
+            return json.dumps(info, ensure_ascii=False, default=str).encode()
+
+        cache = request.app.state.response_cache
+        return Response(cache.get((request.url.path, request.url.query), body)[0], media_type="application/json")
 
     blog.register(app, page if index.is_file() else None)
     if not index.is_file():
