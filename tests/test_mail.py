@@ -135,6 +135,19 @@ def test_an_account_error_mid_run_keeps_what_was_already_sent(
     assert (run.sent, run.failed) == (1, 2) and "quota" in (run.error or "")
 
 
+def test_a_welcome_switched_on_late_skips_old_accounts(tmp_path: Path, fake: FakeGoogle, outbox: Outbox) -> None:
+    """With the welcome off nothing is stamped; turning it on mailed every account made meanwhile (1.12.2026)."""
+    app, db, settings = _app(tmp_path)
+    with TestClient(app) as c:
+        sign_in(c, fake)
+    _age(db, minutes=60 * 24 * 30)  # signed up a month ago
+    jobs.welcome(settings, db)
+    assert outbox.messages == []
+    _age(db)  # and one of ten minutes
+    jobs.welcome(settings, db)
+    assert len(outbox.messages) == 1
+
+
 def test_the_welcome_names_the_sign_in_the_user_used() -> None:
     """A Facebook user was told they signed up "with Google" (1.12.2026)."""
     from partylinks.config import Settings

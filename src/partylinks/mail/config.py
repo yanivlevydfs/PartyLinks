@@ -28,6 +28,9 @@ class MailSettings(BaseModel):
     digest_filler: int = Field(6, ge=0, le=20)  # events in each of those added sections (free, weekend highlights)
     welcome_delay_minutes: int = Field(2, ge=0, le=1440)  # the welcome email waits this long after sign-up
     welcome_batch: int = Field(500, ge=1, le=5000)  # welcome emails sent in one pass at most
+    # Only accounts this new get a welcome: with the switch off (or no Resend key) nothing is stamped, and turning
+    # it on mailed "welcome" to every account made meanwhile, months old (1.12.2026).
+    welcome_max_age_days: int = Field(2, ge=1, le=60)
     send_pause_seconds: float = Field(0.6, ge=0, le=10)  # between Resend requests: under its 2 a second
     image_quality: int = Field(82, ge=30, le=100)  # JPEG quality of the pictures in emails (new files only)
     image_cache_seconds: int = Field(604800, ge=0, le=31536000)  # browser / mail proxy cache of those pictures

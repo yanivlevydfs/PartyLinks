@@ -17,7 +17,7 @@ admin can change them in the config tab). Hours are Israel time.
 
 | Email | When | To whom | Switch |
 | --- | --- | --- | --- |
-| Welcome | job `mail:welcome` every 5 minutes, for accounts made `mail.welcome_delay_minutes` (2) ago or more, up to `mail.welcome_batch` (500) a pass | every new account, once (`users.welcome_sent_at`), not blocked users | admin switch `welcome` |
+| Welcome | job `mail:welcome` every 5 minutes, for accounts made `mail.welcome_delay_minutes` (2) ago or more and at most `mail.welcome_max_age_days` (2 days) ago, up to `mail.welcome_batch` (500) a pass | every new account, once (`users.welcome_sent_at`), not blocked users | admin switch `welcome` |
 | Weekly digest | job `mail:digest` at `mail.digest_cron` `0 10 * * thu`: **Thursday 10:00**; a deploy at that hour still sends it (6 hours' grace) | only users who ticked it (`users.digest_opt_in`, off by default), not blocked, at most once in 6 days | admin switch `digest` |
 | Instant alert | after each alert matcher pass (every 15 minutes) | alerts set to "email me at once" | **off**: `mail.instant_enabled: false`, plus admin switch `instant` |
 | Source paused (admins) | when a source is paused after repeated bad runs | `accounts.admin_emails` | **off**: `scheduler.email_on_pause: false` (the owner asked for none) |

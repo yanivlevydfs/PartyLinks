@@ -98,7 +98,8 @@ def welcome(settings: Settings, db: Database) -> None:
     with db.session() as session:
         users = session.scalars(
             select(UserRow).where(
-                UserRow.welcome_sent_at.is_(None), UserRow.blocked_at.is_(None), UserRow.created_at < started - timedelta(minutes=settings.mail.welcome_delay_minutes)
+                UserRow.welcome_sent_at.is_(None), UserRow.blocked_at.is_(None), UserRow.created_at < started - timedelta(minutes=settings.mail.welcome_delay_minutes),
+                UserRow.created_at >= started - timedelta(days=settings.mail.welcome_max_age_days),
             ).limit(settings.mail.welcome_batch)
         ).all()  # fmt: skip
         session.expunge_all()
