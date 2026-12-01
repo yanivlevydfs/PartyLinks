@@ -28,7 +28,8 @@ def test_a_holiday_page_lists_its_events(tmp_path: Path) -> None:
     settings = settings_for(tmp_path)
     tz = ZoneInfo(settings.timezone)
     h = next(x for x in upcoming(settings, datetime.now(tz).date()) if x.key == "hanukkah")
-    night = datetime.combine(h.start + timedelta(days=1), time(21), tz)
+    # Its first day still ahead (h.start is today at the latest): the day after was past the end on its last day.
+    night = datetime.combine(h.start, time(21), tz)
     seed(settings, [event(str(i), night + timedelta(hours=i), title=f"מסיבת חנוכה {i}") for i in range(3)]
          + [event("after", datetime.combine(h.end + timedelta(days=3), time(21), tz), title="After the holiday")])
     with TestClient(create_app(settings, start_scheduler=False)) as client:

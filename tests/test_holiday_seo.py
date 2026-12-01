@@ -28,7 +28,7 @@ def _jsonld(html: str, kind: str) -> dict[str, Any]:
 def test_holiday_pages_for_search_and_ai(tmp_path: Path) -> None:
     settings = settings_for(tmp_path)
     xmas = next(h for h in upcoming(settings, datetime.now(TZ).date()) if h.key == "christmas")
-    night = datetime.combine(xmas.start + timedelta(days=1), time(20), TZ)
+    night = datetime.combine(xmas.start, time(20), TZ)  # today at the latest: the day after fell off its last day
     seed(settings, [event(str(i), night + timedelta(hours=i), title=f"Christmas Market Ramada – Friday Entry {i}")
                     for i in range(3)])  # fmt: skip
     year = xmas.start.year

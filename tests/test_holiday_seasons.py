@@ -82,7 +82,7 @@ def test_the_christmas_page_lists_christmas_events_only(tmp_path: Path) -> None:
     today = datetime.now(TZ).date()
     xmas = next(h for h in upcoming(settings, today) if h.key == "christmas")
     assert xmas.genre == "christmas"
-    night = datetime.combine(max(xmas.start, today) + timedelta(days=2), time(20), TZ)
+    night = datetime.combine(max(xmas.start, today), time(20), TZ)  # two days on fell off the season's last days
     seed(
         settings,
         [

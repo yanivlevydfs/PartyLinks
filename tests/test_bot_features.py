@@ -254,7 +254,7 @@ def test_the_digest_is_opt_in_weekly_and_once(tmp_path: Path) -> None:
 
 def test_the_channel_never_posts_an_event_twice(tmp_path: Path) -> None:
     _, db, settings = _talk(tmp_path)
-    settings = settings.model_copy(update={"bot": settings.bot.model_copy(update={"digest_weekday": NOW.weekday()})})
+    settings = settings.model_copy(update={"bot": settings.bot.model_copy(update={"digest_weekday": datetime.now(ZoneInfo("Asia/Jerusalem")).weekday()})})
     first = channel.due(settings, db, "@spotx")
     assert "test:w" in first  # the weekend's picks
     assert set(channel.due(settings, db, "@spotx")).isdisjoint(first)
