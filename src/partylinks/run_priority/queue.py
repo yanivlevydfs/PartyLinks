@@ -204,10 +204,28 @@ class PriorityRunQueue:
 
     # ------------------------------------------------------------------ worker threads
     def _start_threads(self) -> None:
-        while len(self._threads) < self.slots:
+        if not any(t.name == f"{self._prefix}_watch" for t in self._threads):
+            watch = threading.Thread(target=self._watch, name=f"{self._prefix}_watch", daemon=True)
+            self._threads.append(watch)
+            watch.start()
+        while len([t for t in self._threads if not t.name.endswith("_watch")]) < self.slots:
             thread = threading.Thread(target=self._work, name=f"{self._prefix}_{len(self._threads)}", daemon=True)
             self._threads.append(thread)
             thread.start()
+
+    def _watch(self) -> None:
+        """Every check_seconds, the waiting runs' aging and long-wait logs. Only a free run thread looked at them, and
+        with every slot busy none is free: a run was noted only when a slot freed, so every "has waited" line said
+        "7 of 8 busy" at the second a run ended (1.12.2026)."""
+        with self._cond:
+            while not self._stopping:
+                every = self._policy().check_seconds
+                self._cond.wait(every or 60)
+                if not every or self._stopping:
+                    continue
+                policy, now = self._policy(), self._clock()
+                for item in list(self._waiting):
+                    self._note_wait(item, policy, now)
 
     def _work(self) -> None:
         try:

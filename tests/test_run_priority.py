@@ -368,3 +368,26 @@ def test_the_admin_sets_a_level_that_applies_at_once_and_goes_back_to_the_file(t
             assert client.get("/admin/api/run-priority").status_code in (401, 403)
         finally:
             clean(db)
+
+
+def test_a_long_wait_is_logged_while_every_slot_is_busy(caplog: pytest.LogCaptureFixture) -> None:
+    """Only a free run thread looked at the waiting runs, and with every slot busy none was free: the "has waited"
+    line came only as a slot freed, always reading "7 of 8 busy" (1.12.2026). A watcher looks every check_seconds."""
+    import logging
+    import time
+
+    clock, gate = _Clock(), _Gate()
+    q = _queue(1, {"a": Priority.MID, "b": Priority.MID}, clock, check_seconds=0.05, warn_wait_minutes=1)
+    try:
+        _submit(q, gate, "a")
+        gate.wait_started(1)  # the one slot is busy
+        _submit(q, gate, "b")
+        clock.now += 120  # b has waited 2 minutes, a still runs
+        with caplog.at_level(logging.WARNING, logger="partylinks.run_priority.queue"):
+            deadline = time.monotonic() + 3
+            while "has waited" not in caplog.text and time.monotonic() < deadline:
+                time.sleep(0.05)
+        assert "b (level mid) has waited 2 min for a slot: 1 of 1 busy" in caplog.text
+    finally:
+        gate.finish("a")
+        q.shutdown()
