@@ -5973,7 +5973,7 @@ sources:
       request_delay_seconds: 0.3
     cron: "3 6,18 * * *"
     sites:
-      - {url: https://www.rosh-haayin.muni.il, city: ראש העין, municipal_proxy: true, run_priority: low}
+      - {url: https://www.rosh-haayin.muni.il, city: ראש העין, municipal_proxy: true}
       - {url: https://www.kfar-saba.muni.il, city: כפר סבא}
       - {url: https://www.rehovot.muni.il, city: רחובות}
       - {url: https://www.bat-yam.muni.il/he, city: בת ים}
@@ -5985,22 +5985,22 @@ sources:
       - {url: https://www.qiryat-gat.muni.il, city: קריית גת, sold_by: [matnaskg.smarticket.co.il]}
       - {url: https://www.eilat.muni.il, city: אילת, sold_by: [eilatmuni.smarticket.co.il]}
       - {url: https://www.akko.muni.il/he, city: עכו, sold_by: [www.htakko.co.il]}
-      - {url: https://www.ariel.muni.il, city: אריאל, municipal_proxy: true, run_priority: low}
+      - {url: https://www.ariel.muni.il, city: אריאל, municipal_proxy: true}
       - {url: https://www.ofaqim.muni.il, city: אופקים, sold_by: [ofektivi.smarticket.co.il]}
       - {url: https://www.k-m.org.il, city: קריית מלאכי, sold_by: [matnaskm.smarticket.co.il]}
       - {url: https://www.kiryatono.muni.il, city: קריית אונו}
       - {url: https://www.k-8.co.il/he, city: קריית שמונה, sold_by: [matnas8.smarticket.co.il]}
-      - {url: https://www.nahariya.muni.il, city: נהריה, municipal_proxy: true, run_priority: low}
+      - {url: https://www.nahariya.muni.il, city: נהריה, municipal_proxy: true}
       - {url: https://www.b-y.org.il, city: באר יעקב}
       - {url: https://www.kiryat-yam.muni.il, city: קריית ים}
       - {url: https://www.afula.muni.il/he, city: עפולה}
       - {url: https://www.herzliya.muni.il, city: הרצליה, feed: false}
-      - {url: https://www.lod.muni.il/he, city: לוד, feed: false, municipal_proxy: true, run_priority: low}
+      - {url: https://www.lod.muni.il/he, city: לוד, feed: false, municipal_proxy: true}
       - {url: https://www.maale-adummim.muni.il, city: מעלה אדומים, feed: false}
       - {url: https://www.nof-hagalil.muni.il, city: נוף הגליל, feed: false}
       - {url: https://www.givat-shmuel.muni.il, city: גבעת שמואל, feed: false}
       - {url: https://www.givatshmuel.org.il, city: גבעת שמואל, organizer: 'מתנ"ס גבעת שמואל'}
-      - {url: https://www.oryehuda.muni.il, city: אור יהודה, feed: false, municipal_proxy: true, run_priority: low}
+      - {url: https://www.oryehuda.muni.il, city: אור יהודה, feed: false, municipal_proxy: true}
       - {url: https://www.dimona.muni.il, city: דימונה, feed: false}
       - {url: https://www.kiryat-motzkin.muni.il, city: קריית מוצקין}
       - {url: https://www.nesher.muni.il, city: נשר, feed: false}
@@ -6008,7 +6008,7 @@ sources:
       - {url: https://www.netivot.muni.il, city: נתיבות}
       - {url: https://www.tamra.muni.il/he, city: טמרה, feed: false}
       - {url: https://www.sakhnin.muni.il/he, city: "סח'נין", feed: false}
-      - {url: https://www.arraba.muni.il/he, city: עראבה, feed: false, municipal_proxy: true, run_priority: low}
+      - {url: https://www.arraba.muni.il/he, city: עראבה, feed: false, municipal_proxy: true}
       - {url: https://www.kfar-qasem.muni.il/he, city: כפר קאסם}
       - {url: https://www.kfar-yona.muni.il, city: כפר יונה}
       - {url: https://www.ramle.org.il, city: רמלה}
@@ -6018,7 +6018,7 @@ sources:
       - {url: https://www.hamatnas.co.il, city: קריית אונו, organizer: 'המתנ"ס קריית אונו', sold_by: [kono.smarticket.co.il]}
       - {url: https://www.matnasyavne.co.il, city: יבנה, organizer: 'מתנ"סי יבנה', sold_by: [yavne-matnasim.smarticket.co.il]}
       - {url: https://www.ofektivi.org.il, city: אופקים, organizer: אופק תרבות אופקים, sold_by: [ofektivi.smarticket.co.il]}
-      - {url: https://www.gvanim-ariel.com, city: אריאל, organizer: גוונים אריאל, municipal_proxy: true, run_priority: low}
+      - {url: https://www.gvanim-ariel.com, city: אריאל, organizer: גוונים אריאל, municipal_proxy: true}
       - {url: https://www.eshkol.info, city: מועצה אזורית אשכול, regional: true, feed: false}
       - {url: https://www.beer-tuvia.org.il, city: מועצה אזורית באר טוביה, regional: true}
       # The council site (golan.org.il) lists the same events, linking to its matnas's pages.
@@ -6042,19 +6042,19 @@ sources:
       - {url: https://www.hefer.org.il, city: מועצה אזורית עמק חפר, regional: true, feed: false}
       - {url: https://www.emekyizrael.org.il, city: מועצה אזורית עמק יזרעאל, regional: true}
       - {url: https://www.sdotnegev.org.il, city: מועצה אזורית שדות נגב, regional: true, sold_by: [sdotnegev.smarticket.co.il]}
-      - {url: https://www.shomron.org.il, city: מועצה אזורית שומרון, regional: true, municipal_proxy: true, run_priority: low}
+      - {url: https://www.shomron.org.il, city: מועצה אזורית שומרון, regional: true, municipal_proxy: true}
       - {url: https://www.sng.org.il, city: מועצה אזורית שער הנגב, regional: true, feed: false}
       - {url: https://www.brener.org.il, city: מועצה אזורית ברנר, regional: true, feed: false}
       - {url: https://www.gderot.muni.il, city: מועצה אזורית גדרות, regional: true}
       - {url: https://gezer-region.muni.il, city: מועצה אזורית גזר, regional: true}
       - {url: https://www.hagilboa.org.il, city: מועצה אזורית הגלבוע, regional: true}
       - {url: https://www.lev-hasharon.com, city: מועצה אזורית לב השרון, regional: true}
-      - {url: https://www.rng.org.il, city: מועצה אזורית רמת נגב, regional: true, municipal_proxy: true, run_priority: low}
+      - {url: https://www.rng.org.il, city: מועצה אזורית רמת נגב, regional: true, municipal_proxy: true}
       - {url: https://www.zvulun.org.il, city: מועצה אזורית זבולון, regional: true, sold_by: [yadal.smarticket.co.il]}
       - {url: https://www.shaffir.org.il, city: מועצה אזורית שפיר, regional: true}
       - {url: https://www.sdan.org.il, city: מועצה אזורית שדות דן, regional: true}
       - {url: https://www.ma-soreq.org.il, city: מועצה אזורית נחל שורק, regional: true}
-      - {url: https://www.mvhr.org.il, city: מועצה אזורית מבואות החרמון, regional: true, municipal_proxy: true, run_priority: low}
+      - {url: https://www.mvhr.org.il, city: מועצה אזורית מבואות החרמון, regional: true, municipal_proxy: true}
       - {url: https://www.hrhevron.co.il, city: מועצה אזורית הר חברון, regional: true}
       - {url: https://www.j-v.org.il, city: מועצה אזורית עמק הירדן, regional: true}  # Emek HaYarden (Kinneret), not Arvot HaYarden
       - {url: https://www.merchavim.org.il, city: מועצה אזורית מרחבים, regional: true, feed: false}
@@ -6082,7 +6082,7 @@ sources:
       # The council's own feed is empty; its community centre (same Bina CMS) holds the programme:
       # 31 upcoming events in a prod dry run, 29.11.2026 (shows, Hanukkah, lectures, trips).
       - {url: https://www.matnasry.co.il, city: רמת ישי, organizer: המרכז הקהילתי רמת ישי}
-      - {url: https://www.efrat.muni.il/he, city: אפרת, organizer: מועצה מקומית אפרת, feed: false, municipal_proxy: true, run_priority: low}
+      - {url: https://www.efrat.muni.il/he, city: אפרת, organizer: מועצה מקומית אפרת, feed: false, municipal_proxy: true}
       - {url: https://www.bin-ada.co.il, city: בנימינה-גבעת עדה, organizer: מועצה מקומית בנימינה-גבעת עדה}  # ticks.co.il rows skipped
       - {url: https://www.baitisraeli.co.il, city: מועצה אזורית גוש עציון, regional: true, feed: false}
 
