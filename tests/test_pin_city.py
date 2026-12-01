@@ -54,3 +54,26 @@ def test_disabled_or_no_point(pins: PinCities) -> None:
     settings = get_settings().enrichment.model_copy(deep=True)
     settings.pin_city.enabled = False
     assert PinCities(settings).city_at(32.08, 34.78) is None
+
+
+def test_settlements_beyond_the_green_line_get_their_town_but_palestinian_towns_none() -> None:
+    """The owner's rule (2.12.2026): Israeli towns beyond the Green Line get a city from their pin (pin_city.area_towns,
+    from Wikidata); a Palestinian town beside one never takes its name."""
+    from partylinks.config import Settings
+    from partylinks.pin_city import PinCities
+
+    pc = PinCities(Settings().enrichment)
+    towns = {
+        "אריאל": (32.1061, 35.1878), "מעלה אדומים": (31.775, 35.2981), "מודיעין עילית": (31.9333, 35.0429),
+        "ביתר עילית": (31.6978, 35.1153), "אפרת": (31.6581, 35.1531), "קריית ארבע": (31.5283, 35.1186),
+        "ירושלים": (31.825, 35.2417),  # Pisgat Ze'ev
+    }  # fmt: skip
+    for name, (lat, lon) in towns.items():
+        assert pc.city_at(lat, lon) == name, name
+    palestinian = {
+        "Ramallah": (31.9038, 35.2034), "Bethlehem": (31.7054, 35.2024), "Hebron": (31.5326, 35.0998),
+        "Salfit": (32.0847, 35.1806), "Nablus": (32.2211, 35.2544), "Qalqilya": (32.1897, 34.9706),
+        "al-Eizariya": (31.7713, 35.2589), "Beit Jala": (31.7158, 35.1872), "Abu Dis": (31.7623, 35.2614),
+    }  # fmt: skip
+    for name, (lat, lon) in palestinian.items():
+        assert pc.city_at(lat, lon) is None, name

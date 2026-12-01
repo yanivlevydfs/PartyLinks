@@ -80,14 +80,16 @@ class PinCities:
                 for c in range(c0, c1 + 1):
                     self._grid.setdefault((r, c), []).append(town)
         self._areas = [p for p in cfg.no_city_areas if len(p) >= 3]
-        self._area_towns = {t: (c, cfg.no_city_area_towns[t]) for t, c, _ in towns if t and t in cfg.no_city_area_towns}
+        allowed = [(t, c, cfg.no_city_area_towns[t]) for t, c, _ in towns if t and t in cfg.no_city_area_towns]
+        # The settlements: GeoNames lists them outside Israel's towns, so their name and point come from config.
+        self._area_towns = [*allowed, *((name, (lat, lon), reach) for name, lat, lon, reach in cfg.area_towns)]
 
     def city_at(self, lat: float | None, lon: float | None) -> str | None:
         if not self.enabled or lat is None or lon is None:
             return None
         point = (lat, lon)
         if any(_inside(point, area) for area in self._areas):
-            near = [(meters(c, point), t) for t, (c, reach) in self._area_towns.items() if meters(c, point) <= reach]
+            near = [(d, t) for t, c, reach in self._area_towns if (d := meters(c, point)) <= reach]
             return min(near)[1] if near else None
         near = [
             (d, name or "")

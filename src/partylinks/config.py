@@ -430,6 +430,9 @@ class PinCitySettings(BaseModel):
     no_city_areas: list[list[tuple[float, float]]] = Field(default_factory=list)
     # Inside those areas only these towns, within this many metres of their centre (East Jerusalem).
     no_city_area_towns: dict[str, float] = Field(default_factory=dict)
+    # Israeli towns inside those areas that GeoNames doesn't list as Israeli (the settlements): [name, lat, lon,
+    # reach in metres]. A pin there takes that town (2.12.2026: Ariel, Ma'ale Adumim, Modi'in Illit had none).
+    area_towns: list[tuple[str, float, float, float]] = Field(default_factory=list)
 
 
 class EnrichmentSettings(BaseModel):
