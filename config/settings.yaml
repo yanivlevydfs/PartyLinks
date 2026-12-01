@@ -1381,6 +1381,7 @@ enrichment:
     rabincenter: [culture]  # Israeli-culture shows and artist meetings; no categories
     ybz: [lectures]  # Yad Ben-Zvi: lectures, book evenings and study days; the type tag maps the rest (labels)
     kfarsabamuseum: [culture]  # Kfar Saba Museum: concerts, family days and workshops; categories map the rest
+    pioneers: [culture]  # HaEmek Museum, Yifat: sing-alongs, screenings, family days; no categories (labels map titles)
     shimur: [museums]  # heritage sites' days and tours; the text names shows, tours and workshops
     mjc: [culture]  # North African heritage centre: piyut evenings, lectures, book launches; no categories
     motj: [culture]  # Museum of Tolerance: concerts, plays, lectures; no categories (kinds label most)
@@ -2707,6 +2708,7 @@ search:
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
     kfarsabamuseum: ["מוזאון כפר סבא", "מוזיאון כפר סבא", "kfar saba museum", "בית הבאר כפר סבא"]
+    pioneers: ["מוזיאון העמק", "מוזאון העמק", "haemek museum", "pioneers.co.il"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
     motj: ["מוזיאון הסובלנות", "museum of tolerance"]
@@ -8056,6 +8058,42 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 1.0
+
+  pioneers:
+    # HaEmek Museum (pioneers.co.il, מוזיאון העמק), Kibbutz Yifat: family Saturdays and holiday days, sing-along
+    # evenings, acoustic shows, screenings with their makers, workshops and fairs, all in the museum. WordPress +
+    # JetEngine: the `events` post type (wp-json: ids and links only, ~40 posts, most past) and each event page (date,
+    # clock and price lines, text, picture, the Tickchak / registration button): ~45 requests. No year on most dates:
+    # inferred from the post's publication. Ticketed ones are on Tickchak too (dedup merges through the link).
+    # sections: home "החודש במוזיאון" + אירועים ופעילויות (upcoming, read first), /events/ archive = wp-json events
+    # (41) = events-sitemap.xml (41 + the archive): all read, none adds a page the others miss (1.12.2026);
+    # registration-type terms (external_link / ללא הרשמה / לרכישת כרטיסים / הרשמה עם הגבלה) are how one registers, no
+    # category. Not read: /courses/ + קורסים במוזיאון (4 multi-meeting courses: classes), אירועי חברה / אירועים
+    # משפחתיים / סדנאות גיבוש / ביקור קבוצות / ביקור מוסדות חינוך (private bookings), תצוגות / חצרות / כלים חקלאיים /
+    # tractors (the exhibits), מוזיאון מהבית + posts (articles), שעות פתיחה (hours: no place card, it has no daily
+    # event), category pages (posts). Undated posts (recruitment, "לפי הזמנה" group bookings, "ראשון - חמישי") and
+    # course series ("ימי שלישי | 6.10 | 13.10") are skipped quietly. Answers direct; robots.txt allows all.
+    enabled: true
+    cron: "27 9,21 * * *"
+    run_priority: mid
+    venue_name: מוזיאון העמק
+    address: קיבוץ יפעת
+    city: יפעת
+    latitude: 32.6771965     # Nominatim: Yifat (village point); the museum itself is not in OSM
+    longitude: 35.2238731
+    labels:                  # title word -> words our genres read (the site has no categories)
+      "משפוחה": [לכל המשפחה]
+      "הקרנת סרט": [קולנוע]
+      "סרט ושיח": [קולנוע]
+      "מבוכים ודרקונים": [לילדים]
+      "שרים יוצרים": [שירה בציבור]
+      "ערבי זמר": [שירה בציבור]
+      "חבורות זמר": [שירה בציבור]
+    may_be_empty: true       # a small programme: some weeks have no coming event
+    skip_title_words: ["קורס", "חוג", "קייטנ", "השתלמות", "שירות לאומי", "להצטרף למשפחת"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.5
 
   ybz:
     # Yad Izhak Ben-Zvi (ybz.org.il, יד יצחק בן־צבי), Rehavia, Jerusalem: lectures, book evenings, conferences, study

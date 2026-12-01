@@ -138,6 +138,7 @@ from partylinks.scrapers.parties247 import Parties247Scraper
 from partylinks.scrapers.paykal import PaykalScraper
 from partylinks.scrapers.peoplecomputers import PeopleComputersScraper
 from partylinks.scrapers.petahtikvamuni import PetahTikvaMuniScraper
+from partylinks.scrapers.pioneers import PioneersScraper
 from partylinks.scrapers.planet import PlanetScraper, RavHenScraper
 from partylinks.scrapers.plusparty import PlusPartyScraper
 from partylinks.scrapers.poalimatarim import PoalimAtarimScraper
@@ -395,6 +396,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         RabinCenterScraper,
         YbzScraper,
         KfarSabaMuseumScraper,
+        PioneersScraper,
         ShimurScraper,
         MjcScraper,
         MotjScraper,

@@ -63,6 +63,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   hechtmuseum: ["https://mushecht.haifa.ac.il/%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d/", "venue"],
   agnonhouse: ["https://agnonhouse.org.il/events/", "venue"],
   kfarsabamuseum: ["https://kfar-saba-museum.org/yoman-eruim/", "venue"],
+  pioneers: ["https://pioneers.co.il/%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d-%d7%95%d7%a4%d7%a2%d7%99%d7%9c%d7%95%d7%99%d7%95%d7%aa/", "venue"],
   shimur: ["https://shimur.org/events/", "venue"],
   mjc: ["https://mjc-jerusalem.com/events", "venue"],
   motj: ["https://motj.org.il/events/", "venue"],
