@@ -5,7 +5,7 @@ Profiles carry the ticket site's picture URL. Shown as is, Israeli sites (airdro
 Eventer...) refuse browsers abroad and the artists index drew a letter instead (ASTRIX, Asher Swissa, Nov
 2026). After each source's run its profiles' pictures are downloaded with that source's own client (its proxy):
 a stored photo is shown, a failed one is not (the index then shows one of the artist's event pictures,
-``facet_list.pictures_body``), and one not tried yet keeps the site's URL.
+``facet_list.pictures_body``), and so is one not tried yet: never the site's URL (artistdb.shown_image).
 """
 
 from __future__ import annotations

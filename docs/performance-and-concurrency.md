@@ -9,7 +9,7 @@ levels, the queue), [search](search.md), [architecture](architecture.md), [deplo
 
 ## Processes
 
-Production is one Railway service (`web`, `.railway/railway.ts`: 1 replica, 7 CPU / 8 GB limit) running two
+Production is one Railway service (`web`, `.railway/railway.ts`: 1 replica, 8 CPU / 12 GB limit, checked on Railway 1.12.2026) running two
 processes in one container, on one data volume and one PostgreSQL (`worker/__init__.py`):
 
 - **web**: `python -m partylinks serve` (Dockerfile `CMD`). One `uvicorn.run(app)` call, no `workers`

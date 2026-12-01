@@ -55,7 +55,7 @@ Every deploy restarts both processes. Pushes are batched for this reason:
 | `PARTYLINKS_DATABASE__URL` | `${{Postgres.DATABASE_URL}}` (private network; the driver is set in code). Required: without it the app looks for the local embedded server |
 | `PARTYLINKS_SCHEDULER__ENABLED=true` | Turns scraping on (it is off in `settings.yaml`, so localhost never scrapes) |
 | `PARTYLINKS_SCHEDULER__RUN_ON_STARTUP` | **Unset (false).** `true` runs every source at each start: the runs queued ~10 h after every deploy and scheduled runs were skipped (17.11.2026). Restarts are covered without it (resumed and overdue runs) |
-| `PARTYLINKS_SCHEDULER__MAX_PARALLEL_RUNS=8` | Sources running at once (default 6). Each slot adds memory (cost) and OOM risk on the 8 GB limit, so 8, not more |
+| `PARTYLINKS_SCHEDULER__MAX_PARALLEL_RUNS=8` | Sources running at once (default 6). Each slot adds memory (cost) and OOM risk on the 12 GB limit (29.11.2026: OOM at ~11.65 GB), so 8, not more |
 | `PARTYLINKS_ADMIN__TOKEN` | A long random string for the admin console and the mutating API |
 | `PARTYLINKS_HTTP__SOURCE_PROXY` | evomi's proxy pool (USA). A comma-separated list is a failover pool. See below |
 | `PARTYLINKS_HTTP__ISRAEL_PROXY` | Fixed Israeli proxies added to the free list for `israel_proxy: true` sources |

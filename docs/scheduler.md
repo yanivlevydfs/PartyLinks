@@ -56,7 +56,7 @@ never strikes or emails, and a healthy probe unpauses it.
 ## The run queue (`run_priority/queue.py`)
 
 At most `scheduler.max_parallel_runs` sources run at once: 6 by default, **8 in production**
-(`PARTYLINKS_SCHEDULER__MAX_PARALLEL_RUNS=8`; memory on the 8 GB limit is the bound). Every other run waits in
+(`PARTYLINKS_SCHEDULER__MAX_PARALLEL_RUNS=8`; memory on the 12 GB limit is the bound). Every other run waits in
 the queue. When a slot frees (a run ends, a run is submitted, or every `run_priority.check_seconds`, 60), the
 waiting runs are sorted and the first one allowed to start takes it:
 
