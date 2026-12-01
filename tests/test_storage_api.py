@@ -1109,6 +1109,24 @@ def test_stored_events_take_genres_added_to_the_config(tmp_path: Path) -> None:
         service.shutdown()
 
 
+def test_recomputed_genres_keep_a_holiday_genre_off_its_season(tmp_path: Path) -> None:
+    """The re-read had no start date, so the off-season check kept every holiday genre: "טכנו בפורים" in December
+    became a Purim party after any genre config change (1.12.2026)."""
+    from partylinks.service import ScrapeService
+
+    settings = settings_for(tmp_path)
+    db = seed(settings, [event("p", datetime.now(UTC) + timedelta(days=10), title="טכנו בפורים", genres=["techno"])])
+    with db.session(write=False) as session:
+        assert "purim" not in session.scalars(select(EventRow.genres)).one()  # as scraped: off season
+    service = ScrapeService(settings, db)
+    try:
+        service.recompute_genres(force=True)
+        with db.session(write=False) as session:
+            assert "purim" not in session.scalars(select(EventRow.genres)).one()
+    finally:
+        service.shutdown()
+
+
 def test_artist_page_lists_their_shows_abroad_too(tmp_path: Path) -> None:
     settings = settings_for(tmp_path)
     future = datetime.now(UTC) + timedelta(days=2)

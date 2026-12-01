@@ -279,16 +279,19 @@ class ScrapeService:
         fields = {"genres", "declared_genres", "genre_families", "detect_genres_from_text", "text_ignore",
                   "talk_keywords", "talk_genres", "declared_text_genres", "declared_genres_beside", "declared_dropped_beside", "source_default_genres", "title_genres", "fallback_genres",
                   "declared_genres_only", "declared_ignore", "extra_genres",
-                  "online_places", "online_venues", "online_titles", "online_hybrid"}  # fmt: skip
+                  "online_places", "online_venues", "online_titles", "online_hybrid",
+                  "holiday_genres", "holiday_genre_days", "holiday_genre_keys"}  # fmt: skip
         config = json.dumps(self.settings.enrichment.model_dump(include=fields), sort_keys=True, ensure_ascii=False)
         key = "genres:" + hashlib.sha256(config.encode()).hexdigest()[:16]
         with self.db.session(write=False) as session:
             if not force and flag_on(session, key):
                 return 0
+        # A whole-table read (every row's text) beside the running sources: a long read, not the 2-minute cut-off.
+        with self.db.long_read() as session:
             rows = session.execute(
                 select(EventRow.id, EventRow.source, EventRow.source_event_id, EventRow.url, EventRow.title,
                        EventRow.description, EventRow.source_genres, EventRow.event_types, EventRow.genres,
-                       EventRow.venue_name, EventRow.address)
+                       EventRow.venue_name, EventRow.address, EventRow.start_at)
             ).all()  # fmt: skip
         updates = []
         for r in rows:  # the stored event (validated when scraped), every required field set
@@ -296,6 +299,7 @@ class ScrapeService:
                 source=r.source, source_event_id=r.source_event_id, url=HttpUrl(r.url), title=r.title,
                 description=r.description, source_genres=r.source_genres or [], event_types=r.event_types or [],
                 venue_name=r.venue_name, address=r.address,
+                start_at=r.start_at,  # the holiday genres far from their holiday's dates go (Enricher._off_season)
             )  # fmt: skip
             genres = self.enricher.genres_of(probe)
             if genres != (r.genres or []):
