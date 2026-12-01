@@ -205,6 +205,26 @@ def test_digest_carries_its_events_as_json_ld_and_one_ics(tmp_path: Path, fake: 
     assert len(batched) == 1  # switched off: the batch again, no attachment
 
 
+def test_the_digest_stamps_only_the_matches_it_shows(tmp_path: Path, fake: FakeGoogle, outbox: Outbox) -> None:
+    """It shows at most digest_max_events matches but stamped all of them: a match past the 12th never reached any
+    digest (1.12.2026). The rest wait for the next one."""
+    app, db, settings = _app(tmp_path, events=[])
+    settings.mail.digest_max_events = 2
+    matcher.run(settings, db)
+    with TestClient(app) as c:
+        sign_in(c, fake)
+        c.patch("/api/me", json={"digest_opt_in": True}, headers=OURS)
+        c.post("/api/me/alerts", json={"criteria": {"q": "techno"}}, headers=OURS)
+    seed(settings, [event(k, SOON + timedelta(hours=i)) for i, k in enumerate("abcd")])
+    matcher.run(settings, db)
+    jobs.digest(settings, db)
+    assert len(outbox.messages) == 1
+    with db.session() as s:
+        stamped = s.scalars(select(AlertHitRow.event_id).where(AlertHitRow.digest_sent_at.is_not(None))).all()
+        waiting = s.scalars(select(AlertHitRow.event_id).where(AlertHitRow.digest_sent_at.is_(None))).all()
+    assert len(stamped) == 2 and len(waiting) == 2  # the two shown; the other two for the next digest
+
+
 def test_instant_is_capped_hourly(tmp_path: Path, fake: FakeGoogle, outbox: Outbox) -> None:
     app, db, settings = _app(tmp_path, events=[])
     matcher.run(settings, db)

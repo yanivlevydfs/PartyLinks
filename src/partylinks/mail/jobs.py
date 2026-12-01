@@ -189,6 +189,12 @@ def digest_parts(settings: Settings, session: Session, user: UserRow) -> tuple[d
         : settings.mail.digest_max_events
     ]
     shown |= {c["id"] for c in matches}
+    # Stamped: the matches this email shows (in its matches or its saved section). Those past digest_max_events wait
+    # for the next one; all were stamped, so a match past the 12th never reached any digest (1.12.2026).
+    # A card is its group's primary listing, maybe not the matched one: compared by group.
+    group_of = dict(session.execute(select(EventRow.id, EventRow.group_id).where(EventRow.id.in_({*hit_ids, *shown}))).tuples().all())
+    shown_groups = {group_of.get(i) or i for i in shown}
+    shown_hits = [i for i in dict.fromkeys(hit_ids) if (group_of.get(i) or i) in shown_groups]
     sections = [Section(t["digest_saved"], saved), Section(t["digest_matches"], matches)]
     filler = settings.mail.digest_filler
     # A quiet week: this weekend's free events, then the weekend's highlights.
@@ -207,7 +213,7 @@ def digest_parts(settings: Settings, session: Session, user: UserRow) -> tuple[d
         "title": t["digest_title"], "subject": t["digest_subject"].format(n=count), "sections": sections,
         "button": (t["alerts_button"], link(settings, "/alerts", "digest", lang)),
     }  # fmt: skip
-    return parts, hit_ids
+    return parts, shown_hits
 
 
 def digest(settings: Settings, db: Database) -> None:
