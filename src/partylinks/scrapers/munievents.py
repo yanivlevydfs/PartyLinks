@@ -135,6 +135,9 @@ class MuniEventsScraper(BaseScraper[MuniEventsSettings]):
         sites_broken: list[tuple[str, dict[str, int]]] = []
         own = self.settings.run_priority or get_settings().run_priority.default
         for site in by_priority(self.settings.sites, lambda s: s.run_priority or own):
+            # A site done (or given up) is progress: 11 sites no route answers, ~2.5 min each, ran back to back
+            # with no answer between them and the run was stopped as stuck after 15 min (1.12.2026 08:51).
+            self.progress()
             # The site's own requests: through the municipal proxy where it is set (a route per site, so one
             # dead site moving to the VPN leaves the next on the proxy), else on this source's route.
             net = (self.via_municipal_proxy() if site.municipal_proxy else None) or self
