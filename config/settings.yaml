@@ -1500,6 +1500,9 @@ enrichment:
     "שכבה ה'", "שכבה ו'", "שכבה ז'", "שכבה ח'", "שכבה ט'", "שכבה י'", "שכבת ", "לתלמידי בית הספר",
     "אסיפת הורים", "ועד הורים", "השתלמות מורים", "השתלמות גננות", "לצוות בית הספר", "לעובדי העירייה",
     "אירוע סגור", "אירוע פרטי", "סגור לקהל", "canceled event", "cancelled event", "האירוע בוטל",
+    # A password-protected WordPress post ("מוגן: Insomnia #22", tarbut 1.12.2026): no public event, and its stale
+    # copied dates (2027) showed past nights as coming ones.
+    "מוגן:", "protected:",
   ]
   # Online-only events (Zoom) get the genre "online" from every source, told apart from events people go out to
   # (and kept out of the weather rows): telaviv's "מפגש באפליקציית זום - Zoom" (a parents' talk filed as a tour)
