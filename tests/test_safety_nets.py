@@ -207,7 +207,12 @@ def test_rejected_batch_falls_back_to_row_by_row(tmp_path: Path, monkeypatch: An
 
 # ------------------------------------------------------------------ 4. scheduled jobs keep running
 class _BrokenService:
-    async def run_source(self, source: str, trigger: str) -> None:
+    class health:  # stands in for RunHealth
+        @staticmethod
+        def paused(source: str) -> bool:
+            return False
+
+    def start_source(self, source: str, trigger: str) -> None:
         raise RuntimeError("database exploded before the run row existed")
 
     async def purge_expired(self) -> int:
@@ -219,6 +224,29 @@ def test_scheduled_jobs_survive_unexpected_errors(caplog: Any) -> None:
     asyncio.run(scheduler_module._scheduled_run(broken, "goout"))  # must not raise
     asyncio.run(scheduler_module._scheduled_retention(broken))  # must not raise
     assert "scheduled run of goout failed" in caplog.text and "scheduled retention failed" in caplog.text
+
+
+def test_a_scheduler_rebuild_leaves_a_waiting_run_in_the_queue() -> None:
+    """A config apply rebuilds the scheduler while runs wait for a slot (since 1.12.2026); the job's task is
+    cancelled, and that cancel dropped the waiting run from the queue. The run is shielded from it now."""
+    from concurrent.futures import Future
+
+    waiting: Future = Future()  # a run still waiting in the queue
+
+    class Service:
+        health = _BrokenService.health
+
+        def start_source(self, source: str, trigger: str) -> Future:
+            return waiting
+
+    async def scenario() -> None:
+        job = asyncio.ensure_future(scheduler_module._scheduled_run(Service(), "goout"))  # type: ignore[arg-type]
+        await asyncio.sleep(0.05)  # the job waits on the run
+        job.cancel()  # the old scheduler shuts down
+        await asyncio.gather(job, return_exceptions=True)
+
+    asyncio.run(scenario())
+    assert not waiting.cancelled()  # still the queue's, it starts when a slot frees
 
 
 def test_failed_retention_is_reported_for_health(tmp_path: Path, monkeypatch: Any) -> None:
@@ -396,6 +424,8 @@ def test_no_run_limit_by_default_a_live_run_goes_on_until_done(tmp_path: Path, m
 class _ManySource(_SlowSource):
     """Two save batches and more, fast."""
 
+    scrape_done_at: float | None = None
+
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         for i in range(450):
             yield event(f"many{i}")
@@ -426,4 +456,5 @@ def test_a_batch_s_images_download_beside_the_scrape_never_holding_it(tmp_path: 
     result = service.start_source("goout", trigger="test").result(timeout=30)
 
     assert (result.status, result.events_found) == ("success", 450), result.error
-    assert passes and _ManySource.scrape_done_at < passes[0]  # the scrape ran on while the first pass worked
+    done = _ManySource.scrape_done_at
+    assert passes and done is not None and done < passes[0]  # the scrape ran on while the first pass worked

@@ -40,8 +40,10 @@ const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "ne
 // /price/<slug> pages of the price bands (seo.py PRICE_PAGES).
 const PRICE_PAGES: Record<string, string> = { "under-50": "u50", "50-150": "50_150", "150-300": "150_300", "300-plus": "300p" };
 
-/** The landing URL that shows exactly these filters (/genre/techno, /city/tel-aviv/tonight, /region/sharon...), else "/". */
-export function landingPath(f: FilterState, holidays: Holiday[] = []): string {
+/** The landing URL that shows exactly these filters (/genre/techno, /city/tel-aviv/tonight, /region/sharon...), else "/".
+ *  ``town``: the open /city/<slug> page of a town not in CITIES (its name came from the server), so its filter maps back
+ *  to its own page instead of "/". */
+export function landingPath(f: FilterState, holidays: Holiday[] = [], town?: { slug: string; he: string }): string {
   const rest = { ...f, q: "", sort: DEFAULT_FILTERS.sort, when: "all", genres: [], regions: [], areas: [], city: null, price: "" };
   if (JSON.stringify(rest) !== JSON.stringify(DEFAULT_FILTERS)) return "/";
   // A holiday's dates alone (a season holiday's: with its genre): its page (/holiday/hanukkah, /holiday/christmas).
@@ -59,7 +61,8 @@ export function landingPath(f: FilterState, holidays: Holiday[] = []): string {
     return `/region/${f.regions[0].replace("_", "-")}`;
   const where = f.regions.length > 1 || f.areas.length ? undefined
     : f.regions[0] === "tel_aviv" ? "tel-aviv"
-    : f.city ? Object.keys(CITIES).find((k) => CITIES[k].he === f.city) : !f.regions.length ? "" : undefined;
+    : f.city ? Object.keys(CITIES).find((k) => CITIES[k].he === f.city) ?? (town?.he === f.city ? town.slug : undefined)
+    : !f.regions.length ? "" : undefined;
   const when = f.when === "all" ? "" : f.when === "tonight" || f.when === "weekend" ? f.when : undefined;
   if (where === undefined || when === undefined || f.genres.length > 1) return "/";
   if (where) return f.genres.length && when ? "/" : `/city/${where}` + (when ? `/${when}` : f.genres.length ? `/${f.genres[0]}` : "");
@@ -131,7 +134,11 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   useEffect(() => {
     if (f === mounted.current) return;
     if (landing === "holiday" && !holiday) return; // its dates are still on their way: not a filter change
-    const path = landingPath(f, holidays);
+    // A town's name and region are still on their way: its half-made filter is no filter change either (a town not
+    // in CITIES was sent to "/" before its name came, 1.12.2026).
+    if (cityPending) return;
+    const town = landing === "city" && city && cityName ? { slug: city, he: cityName.he } : undefined;
+    const path = landingPath(f, holidays, town);
     if (path === pathname) return;
     useStore.getState().setPreset(false); // the target page keeps these filters instead of resetting them
     navigate(path + search, { replace: true });

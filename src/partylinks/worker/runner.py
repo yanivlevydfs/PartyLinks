@@ -182,7 +182,7 @@ class Worker:
                      f" (restart needed for {restart})" if restart else "")  # fmt: skip
         else:
             self.service = ScrapeService(settings, self.db)
-            self.service.recompute_areas()
+            self._spawn(asyncio.to_thread(self.service.recompute_areas))  # a whole-table pass: off the loop
         self.settings = settings
         if self.scheduler.running:
             self.scheduler.shutdown(wait=False)

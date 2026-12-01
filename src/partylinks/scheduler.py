@@ -59,11 +59,15 @@ async def _scheduled_run(service: ScrapeService, source: str) -> None:
         paused = await asyncio.to_thread(service.health.paused, source)
         if paused:
             log.info("scheduled %s run while paused: probing whether the site is back", source)
-        await service.run_source(source, trigger="probe" if paused else "schedule")
+        future = service.start_source(source, trigger="probe" if paused else "schedule")
+        # Shielded: rebuilding the scheduler (a config apply, which since 1.12.2026 happens while sources run and
+        # wait) cancels this job's task, and that cancel reached the run and dropped every run waiting in the queue.
+        # The run stays the queue's: a real shutdown stops it through ScrapeService.shutdown.
+        await asyncio.shield(asyncio.wrap_future(future))
     except SourceBusyError:
         log.debug("skipping scheduled %s run: previous run still in progress", source)
     except asyncio.CancelledError:
-        log.info("scheduled %s run stopped: server shutting down (recorded as interrupted)", source)
+        log.info("scheduled %s job ended (scheduler rebuilt or stopping); its run is left to the run queue", source)
     except Exception:
         log.exception("scheduled run of %s failed before it could be recorded", source)
 
