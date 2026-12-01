@@ -254,17 +254,17 @@ def test_reserving_every_slot_is_logged_as_an_error(caplog: pytest.LogCaptureFix
 
 
 # --------------------------------------------------------------------------- config and live apply
-def test_settings_yaml_sets_goout_high_and_the_blocked_municipal_sites_low() -> None:
+def test_settings_yaml_sets_goout_high_and_no_munievents_site_low() -> None:
+    """Blocked munievents sites set low were read one after another at the run's end: 15 min with no answer and
+    the run was stopped as stuck with 0 events (01.12.2026)."""
     from partylinks.scrapers import configured_sources
     from partylinks.scrapers.munievents import MuniEventsSettings
 
-    settings = get_settings()
-    sources = configured_sources(settings)
+    sources = configured_sources(get_settings())
     assert sources["goout"].run_priority is H
     muni = sources["munievents"]
     assert isinstance(muni, MuniEventsSettings)
-    low = {s.url for s in muni.sites if s.run_priority is L}
-    assert len(low) == 7 and "https://www.shomron.org.il" in low
+    assert [s.url for s in muni.sites if s.run_priority is L] == []
 
 
 def test_with_levels_takes_only_the_levels_from_the_newest_settings() -> None:
