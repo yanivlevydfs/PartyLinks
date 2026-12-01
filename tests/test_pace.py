@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 from typing import Any
 
@@ -96,3 +97,27 @@ def test_a_scraper_slows_down_on_429_and_still_gets_the_page() -> None:
 
     assert asyncio.run(run()).status_code == 200
     assert (scraper._pace.limit, scraper._pace.delay) == (2, 0.01)
+
+
+def test_a_request_cancelled_in_its_pause_gives_its_slot_back() -> None:
+    """A per-page timeout (gototlv's artwork pages) cancelled requests waiting out the pause after a 429; the slot
+    they took was never given back and the run hung until the stall watchdog stopped it (1.12.2026)."""
+
+    async def scenario() -> bool:
+        pace = Pace(2, 1.0, PaceSettings(), logging.getLogger("test"))
+
+        async def request() -> None:
+            async with pace:
+                pass
+
+        for _ in range(2):  # both slots: cancelled in the pause
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(request(), 0.05)
+        pace.delay = 0
+        try:
+            await asyncio.wait_for(request(), 1)  # a third request gets a slot
+        except TimeoutError:
+            return False
+        return True
+
+    assert asyncio.run(scenario())

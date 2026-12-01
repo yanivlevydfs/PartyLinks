@@ -58,7 +58,13 @@ class Pace:
             await self._free.wait_for(lambda: self._busy < self.limit)
             self._busy += 1
         if self.delay:
-            await asyncio.sleep(self.delay)
+            try:
+                await asyncio.sleep(self.delay)
+            except BaseException:
+                # Cancelled in the pause (a per-page timeout, a cancelled gather): __aexit__ never runs for a failed
+                # __aenter__, so the slot is given back here; it leaked before and the run hung until "stuck".
+                await self.__aexit__()
+                raise
 
     async def __aexit__(self, *exc_info: object) -> None:
         async with self._free:
