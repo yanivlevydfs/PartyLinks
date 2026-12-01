@@ -267,17 +267,15 @@ def test_event_without_artwork_keeps_or_borrows_one() -> None:
     from datetime import UTC, datetime
 
     from partylinks.models import ScrapedEvent
-    from partylinks.service import fill_artwork, title_key
+    from partylinks.service import artwork_keys, fill_artwork, title_key
 
-    def event(eid: str, title: str) -> ScrapedEvent:
-        return ScrapedEvent(source="mevalim", source_event_id=eid, url="https://x.example", title=title,
+    def event(eid: str, title: str, city: str | None = "תל אביב") -> ScrapedEvent:
+        return ScrapedEvent(source="mevalim", source_event_id=eid, url="https://x.example", title=title, city=city,
                             start_at=datetime(2026, 11, 1, 20, tzinfo=UTC))  # fmt: skip
 
     assert title_key("יוסי וג'אגר - תיאטרון הבימה") == title_key("יוסי וג׳אגר") is not None
     assert title_key("A-1") is None  # too short to match safely
-    key = title_key("Yossi & Jagger")
-    assert key is not None
-    by_title = {key: "https://img/borrowed.jpg"}
+    by_title = {k: "https://img/borrowed.jpg" for k in artwork_keys("Yossi & Jagger", "תל אביב")}
 
     kept = event("1", "Yossi & Jagger - Habima")
     fill_artwork(kept, {"1": ["https://img/own.jpg"]}, by_title)
@@ -291,13 +289,22 @@ def test_event_without_artwork_keeps_or_borrows_one() -> None:
     fill_artwork(unknown, {}, by_title)
     assert unknown.images == [] and unknown.image_url is None
 
+    # A short common title lends its poster only in its own city (another city's venue and date are on it).
+    elsewhere = event("4", "Yossi & Jagger - Haifa", city="חיפה")
+    fill_artwork(elsewhere, {}, by_title)
+    assert elsewhere.images == []
+    distinctive = {k: "https://img/tour.jpg" for k in artwork_keys("The Rocky Horror Show", "תל אביב")}
+    touring = event("5", "The Rocky Horror Show", city="חיפה")
+    fill_artwork(touring, {}, distinctive)  # a distinctive title: the same show on tour
+    assert touring.images == ["https://img/tour.jpg"]
+
 
 def test_artwork_by_title_is_read_in_pages_and_the_source_s_own_wins(tmp_path: Path) -> None:
     """Read whole, its ~210k rows were cut by the statement timeout while the worker was busy (2026-11-23)."""
     from sqlalchemy import event as sa_event
 
     from partylinks.db import ImageRow
-    from partylinks.service import title_key
+    from partylinks.service import artwork_keys
 
     service, db = make_service(tmp_path)
     now = datetime.now(UTC)
@@ -305,7 +312,7 @@ def test_artwork_by_title_is_read_in_pages_and_the_source_s_own_wins(tmp_path: P
         titles = {"a:1": "Yossi & Jagger - Habima", "b:1": "Yossi & Jagger", "b:2": "Only at b", "c:1": "No file"}
         for eid, title in titles.items():
             s.add(EventRow(id=eid, source=eid[0], source_event_id=eid[2:], url=f"https://x.example/{eid}", title=title,
-                           start_at=now + timedelta(days=1)))  # fmt: skip
+                           city="תל אביב", start_at=now + timedelta(days=1)))  # fmt: skip
         s.flush()
         for eid in ("a:1", "b:1", "b:2"):
             s.add(ImageRow(event_id=eid, position=0, url=f"https://img/{eid}.jpg", downloaded_at=now))
@@ -313,9 +320,12 @@ def test_artwork_by_title_is_read_in_pages_and_the_source_s_own_wins(tmp_path: P
     options: list[Any] = []
     sa_event.listen(db.engine, "before_cursor_execute",
                     lambda conn, cur, sql, params, ctx, many: "event_images" in sql and options.append(ctx.execution_options))  # fmt: skip
-    shared, only_b = title_key("Yossi & Jagger"), title_key("Only at b")
-    assert service._artwork_by_title("a") == {shared: "https://img/a:1.jpg", only_b: "https://img/b:2.jpg"}
-    assert service._artwork_by_title("b") == {shared: "https://img/b:1.jpg", only_b: "https://img/b:2.jpg"}
+    shared = artwork_keys("Yossi & Jagger", "תל אביב")  # two words: lent in its city only
+    only_b = artwork_keys("Only at b", "תל אביב")  # three: in its city and by title alone
+    assert len(shared) == 1 and len(only_b) == 2
+    b2 = dict.fromkeys(only_b, "https://img/b:2.jpg")
+    assert service._artwork_by_title("a") == {shared[0]: "https://img/a:1.jpg", **b2}
+    assert service._artwork_by_title("b") == {shared[0]: "https://img/b:1.jpg", **b2}
     assert options and all(o.get("yield_per") and o.get("stream_results") for o in options)
 
 

@@ -770,13 +770,13 @@ class ScrapeService:
         # makore, newacropolis, zygo and zoatlv failed before scraping anything (2026-11-21..23).
         with self.db.session(write=False) as session:
             rows = session.execute(
-                select(EventRow.source, EventRow.title, ImageRow.url)
+                select(EventRow.source, EventRow.title, EventRow.city, ImageRow.url)
                 .join(ImageRow, ImageRow.event_id == EventRow.id)
                 .where(ImageRow.position == 0, ImageRow.downloaded_at.is_not(None))
                 .execution_options(yield_per=5000)
             )
-            for row_source, title, url in rows:
-                if key := title_key(title):
+            for row_source, title, city, url in rows:
+                for key in artwork_keys(title, city):
                     (own if row_source == source else found)[key] = url
         found.update(own)  # the source's own listings win
         return found
@@ -836,10 +836,21 @@ def title_key(title: str | None) -> str | None:
     return key if len(key) >= 4 else None
 
 
+def artwork_keys(title: str | None, city: str | None) -> list[str]:
+    """The keys a listing's artwork is lent under: its title in its city, and its title alone when the title is
+    distinctive (3+ words). A short, common title ("Open Mic", "שעת סיפור", "Happy Hour") lent its poster, with
+    another city's venue and date on it, to every listing of that name in the country (1.12.2026)."""
+    if not (key := title_key(title)):
+        return []
+    keys = [f"{key}|{city.casefold()}"] if city else []
+    return [*keys, key] if len(key.split()) >= 3 else keys
+
+
 def fill_artwork(event: ScrapedEvent, known: dict[str, list[str]], by_title: dict[str, str]) -> None:
     """An event its source gives no artwork keeps what it had (e.g. before selling out),
-    else borrows the artwork of another listing of the same show."""
-    images = known.get(event.source_event_id) or ([url] if (url := by_title.get(title_key(event.title) or "")) else [])
+    else borrows the artwork of another listing of the same show (artwork_keys: same city, or a distinctive title)."""
+    borrowed = next((by_title[k] for k in artwork_keys(event.title, event.city) if k in by_title), None)
+    images = known.get(event.source_event_id) or ([borrowed] if borrowed else [])
     images = [u for u in images if not is_site_logo(u)]  # a logo stored by mistake is not kept
     if images:
         event.images, event.image_url = list(images), images[0]
