@@ -20,6 +20,7 @@ Resilience:
 from __future__ import annotations
 
 import asyncio
+import functools
 import hashlib
 import json
 import logging
@@ -326,8 +327,13 @@ class ScrapeService:
                 EventRow.id, EventRow.source, EventRow.venue_name, EventRow.address, EventRow.city,
                 EventRow.latitude, EventRow.longitude, EventRow.area, EventRow.in_target_city, EventRow.country,
             )).all()  # fmt: skip
-        cities = [enricher.canonical_city(r.city, r.address, r.venue_name) for r in rows]
-        inside = [enricher.in_target_city(c, r.address, r.venue_name) for r, c in zip(rows, cities, strict=True)]
+        # Each distinct input once: rows share venues and addresses heavily, and computing every row (~300k) took
+        # ~13 s of CPU a pass on the web's one core, after almost every run (1.12.2026). Same answers, memoized.
+        city_of = functools.lru_cache(maxsize=None)(enricher.canonical_city)
+        inside_of = functools.lru_cache(maxsize=None)(enricher.in_target_city)
+        area_of = functools.lru_cache(maxsize=None)(matcher.match)
+        cities = [city_of(r.city, r.address, r.venue_name) for r in rows]
+        inside = [inside_of(c, r.address, r.venue_name) for r, c in zip(rows, cities, strict=True)]
         # Venues whose events give a city or address: the most common answer per venue name.
         votes = Counter(
             (r.venue_name.casefold(), i) for r, i in zip(rows, inside, strict=True)
@@ -342,7 +348,7 @@ class ScrapeService:
                 here = venue_inside.get(row.venue_name.casefold())
             if here is None and row.latitude is not None and row.longitude is not None and target and target.center:
                 here = meters(target.center, (row.latitude, row.longitude)) <= target.radius_m
-            area = matcher.match(row.venue_name, row.address, row.latitude, row.longitude, here, city, row.country)
+            area = area_of(row.venue_name, row.address, row.latitude, row.longitude, here, city, row.country)
             scraper = SCRAPERS.get(row.source)
             abroad = area == ABROAD_AREA or (scraper is not None and scraper.abroad_only)
             country = row.country or (UNKNOWN_COUNTRY if abroad else None)
