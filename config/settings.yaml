@@ -2944,8 +2944,16 @@ sources:
     cron: "56 6,18 * * *"
     base_url: https://www.eventer.co.il
     # Read on top of every category and slider found on the home page (discover).
+    # sections: home /sliders/list.js: its 4 category tiles (tel_aviv_nights, parties, live_concerts,
+    # standup_shows) and its 9 sliders (clubs, live_concertsss, north_nightlife, party, popular, sylvester_2027,
+    # tel_aviv_nightlife, theater_tickets, weekend_events_guide), the producers in users, the venue catalog
+    # (78 venue pages), the Category (3: tarbut, eilat_parties, tel_aviv_nights) and Production (55) container
+    # pages (containers below: unread until 2.12.2026, empty that day: eventCount 0 on the 5 sampled), the
+    # sitemap's newest 6,000 and the newest 3,000 private (robots.txt) pages - all read (checked 2.12.2026);
+    # the artist catalog (177) read for profiles; not read: search row, favourites / recently viewed (per user).
     categories: ["parties"]
     discover: true
+    containers: ["Category", "Production"]
     # Producers whose full event list is read too: toMix (to-mix.co.il) embeds its Eventer
     # profile for checkout, and most of its ~200 performances are on no Eventer slider.
     # forumclub: Forum club, Beersheba (not every night reaches the parties slider);
