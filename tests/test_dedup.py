@@ -940,3 +940,21 @@ def test_a_clubs_card_joins_one_party_and_never_chains_two(tmp_path: Path) -> No
     ])  # fmt: skip
     assert groups["goout:d"][0] == groups["zygo:d"][0] == groups["happytlv:pl-moon"][0] != groups["bonire:s"][0]
     assert not groups["happytlv:pl-moon"][1]
+
+
+def test_a_venues_own_kindless_listing_joins_by_hall_and_number(tmp_path: Path) -> None:
+    """Gagarin's "INSOMNIA #26" (genre nightclubs only: no kind) and Selector's "INSOMNIA #26 WE FIGHT FIRE WITH FIRE
+    / GAGARIN TLV" at the same minute stayed two cards, Gagarin's without a picture (1.12.2026)."""
+    gagarin = (32.0535, 34.7644)
+    _, groups = grouped(tmp_path, [
+        listing("gagarin", "26", "INSOMNIA #26", venue_name="גגרין", where=gagarin, source_genres=["nightclubs"]),
+        listing("selector", "26", "INSOMNIA #26 WE FIGHT FIRE WITH FIRE / GAGARIN TLV", venue_name="גגרין",
+                where=(32.0534, 34.7669), source_genres=["techno"]),
+        # Another number at that hall and minute: another night.
+        listing("gagarin", "27", "INSOMNIA #27", venue_name="גגרין", where=gagarin, start=START + timedelta(days=7),
+                source_genres=["nightclubs"]),
+        listing("selector", "28", "INSOMNIA #28 SOMETHING ELSE / GAGARIN TLV", venue_name="גגרין", where=gagarin,
+                start=START + timedelta(days=7), source_genres=["techno"]),
+    ])  # fmt: skip
+    assert groups["gagarin:26"][0] == groups["selector:26"][0]
+    assert groups["gagarin:27"][0] != groups["selector:28"][0]

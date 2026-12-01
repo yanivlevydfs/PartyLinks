@@ -276,8 +276,14 @@ class Deduplicator:
             return False
         if not (a.timed and b.timed and a.start is not None and a.start == b.start):
             return False
-        if not a.city or a.city != b.city or "cinema" in a.kinds | b.kinds or not (a.kinds and b.kinds):
+        if not a.city or a.city != b.city or "cinema" in a.kinds | b.kinds:
             return False
+        if not (a.kinds and b.kinds):
+            # A venue's own listing often has no kind ("nightclubs" only): one night still when both name the same
+            # hall and the same number ("INSOMNIA #26" / "INSOMNIA #26 WE FIGHT FIRE WITH FIRE / GAGARIN TLV", Gagarin
+            # and Selector, 1.12.2026: two cards, one without a picture).
+            same_hall = bool(a.venue_slug) and a.venue_slug == b.venue_slug
+            return same_hall and bool(a.numbers & b.numbers)
         distance = _distance_m(a, b)
         return distance is not None and distance <= s.max_distance_meters or bool(a.venue_slug) and a.venue_slug == b.venue_slug
 
