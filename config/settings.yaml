@@ -79,7 +79,7 @@ site:
   # for access / correction / deletion requests. The cookie banner itself is in web/src/consent.tsx.
   privacy:
     email: contact@spotx.fun
-    updated: 2026-11-28    # last review of the policy (gender and outing groups; before: view counts, ticket clicks, forms, sponsored events)
+    updated: 2026-12-01    # last review of the policy (pictures only from our server; before: gender and outing groups, view counts, ticket clicks, forms, sponsored events)
   # New pages pushed to Bing / Yandex (src/partylinks/indexnow.py). The key is public (served at
   # /<key>.txt); runs only when base_url is https, so never from localhost.
   indexnow:

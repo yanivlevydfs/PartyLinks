@@ -93,7 +93,7 @@ const TEXT = {
         title: "צדדים שלישיים והעברת מידע לחו\"ל",
         body: [
           "האתר מתארח אצל ספק תשתית ענן (Railway, ארה\"ב), שמעבד עבורנו את התעבורה ואת יומני השרת. ספקי התשתית, ו-jsDelivr, Google ו-OpenFreeMap המפורטים בטבלה, נמצאים מחוץ לישראל; ההעברה נעשית בהתאם לתקנות הגנת הפרטיות (העברת מידע אל מאגרי מידע שמחוץ לגבולות המדינה), התשס\"א-2001, ולמדיניות הפרטיות של כל ספק.",
-          "הגופנים באתר מאוחסנים בשרת שלנו, כך שלא נשלחת בקשה ל-Google Fonts. כרזות האירועים נשמרות ברובן בשרת שלנו; כשכרזה טרם נשמרה, היא נטענת ישירות מאתר הכרטיסים שפרסם אותה, בלי לשלוח לו את כתובת העמוד שממנו הגעתם.",
+          "הגופנים באתר מאוחסנים בשרת שלנו, כך שלא נשלחת בקשה ל-Google Fonts. כרזות האירועים ותמונות האמנים נשמרות בשרת שלנו ונטענות ממנו בלבד; הדפדפן שלכם לא פונה לאתרי הכרטיסים כדי להציג תמונה. כרזה שעוד לא נשמרה לא מוצגת.",
           "לחיצה על קישור לרכישת כרטיסים מעבירה אתכם לאתר חיצוני (כמו Go-Out, Eventer וכו'). אתרים אלה אינם בשליטתנו, וחלה עליהם מדיניות הפרטיות שלהם.",
           "כניסה עם Google מתבצעת בעמוד של Google (Google LLC, ארה\"ב), וכניסה עם Facebook בעמוד של Meta (Meta Platforms, Inc., ארה\"ב); כל אחד מהם מעביר לנו רק את פרטי החשבון שאישרתם. הסרת האפליקציה SPOTX מהגדרות Facebook מוחקת את החשבון אצלנו מיד. מיילים נשלחים דרך ספק הדיוור Resend (ארה\"ב), שמקבל לשם כך את כתובת הדוא\"ל ואת תוכן המייל בלבד.",
         ],
@@ -217,7 +217,7 @@ const TEXT = {
         title: "Third parties and transfers abroad",
         body: [
           "The site is hosted by a cloud infrastructure provider (Railway, USA), which processes traffic and server logs on our behalf. The hosting provider, and jsDelivr, Google and OpenFreeMap listed above, are outside Israel; transfers follow the Privacy Protection (Transfer of Data to Databases Abroad) Regulations, 2001, and each provider's privacy policy.",
-          "Our fonts are served from our own server, so nothing is sent to Google Fonts. Event posters are mostly stored on our server; a poster not yet stored loads directly from the ticketing site that published it, without telling it which page you came from.",
+          "Our fonts are served from our own server, so nothing is sent to Google Fonts. Event posters and artist photos are stored on our server and load from it only; your browser never contacts a ticketing site to show a picture. A poster not yet stored is not shown.",
           "Ticket links take you to external sites (Go-Out, Eventer, etc.). They are not under our control and their own privacy policies apply.",
           "Signing in with Google happens on Google's own page (Google LLC, USA), and with Facebook on Meta's (Meta Platforms, Inc., USA); each passes us only the account details you approve. Removing the SPOTX app in your Facebook settings deletes your account here at once. Emails are sent through the email provider Resend (USA), which receives only your email address and the email's content for that purpose.",
         ],
