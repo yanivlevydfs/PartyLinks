@@ -1,0 +1,67 @@
+{
+ "events": [
+  {
+   "_id": "6b054748747135d2c2e3fd52",
+   "Title": "סדנת קוקטיילים | טיקי | Mixta רעננה",
+   "EventType": "אחר",
+   "Url": "1795508047527",
+   "StartingDate": "2026-12-03T18:00:00.000",
+   "EndingDate": "2026-12-03T20:00:00.000",
+   "Adress": "Ha-Yetsira St 4, Ra'anana, Israel"
+  },
+  {
+   "_id": "6afbff15747135d2c29ad3e5",
+   "Title": "No Guest List | Norish.fm",
+   "EventType": "מועדוני לילה",
+   "Url": "1794899899161",
+   "StartingDate": "2026-12-03T19:00:00.000",
+   "EndingDate": "2026-12-03T23:00:00.000",
+   "Adress": "Allenby St 36, Tel Aviv-Yafo, Israel"
+  },
+  {
+   "_id": "6b00431ca08ad607d0987457",
+   "Title": "DECISION FESTIVAL | HAOMAN 17 | 03.12",
+   "EventType": "פסטיבל",
+   "Url": "1795179292802",
+   "StartingDate": "2026-12-03T20:30:00.000",
+   "EndingDate": "2026-12-04T06:00:00.000",
+   "Adress": "Abarbanel St 88, Tel Aviv-Yafo, Israel"
+  },
+  {
+   "_id": "6ae30ad3bc947137dee5cad3",
+   "Title": " דניאל רוי | מופע מוזיקלי בסלון🎶🤍",
+   "EventType": "הופעה",
+   "Url": "1793265458842",
+   "StartingDate": "2026-12-03T20:30:00.000",
+   "EndingDate": "2026-12-03T23:00:00.000",
+   "Adress": "Alon St 39, Pardes Hanna-Karkur, Israel"
+  },
+  {
+   "_id": "6aa2f1eb2bc34c098a67769d",
+   "Title": "Σπυριδούλα - Θέατρο Αλκμήνη",
+   "EventType": null,
+   "Url": "1789063659227",
+   "StartingDate": "2026-12-03T21:15:00",
+   "EndingDate": "2026-12-03T22:30:00",
+   "Adress": "Αλκμήνης 8-12, Αθήνα 118 54, Greece"
+  },
+  {
+   "_id": "6b042eaaab4d4a2e8e5d9072",
+   "Title": "ZUZU TLV | THURSDAY MAINSTREAM ",
+   "EventType": "אירועים",
+   "Url": "1795436202968",
+   "StartingDate": "2026-12-03T22:00:00.000",
+   "EndingDate": "2026-12-04T04:00:00.000",
+   "Adress": "Tversky St 14, Tel Aviv-Yafo, Israel"
+  },
+  {
+   "_id": "6a53580c5faa7420c632fa07",
+   "Title": "הפועל חיפה - מכבי חיפה",
+   "EventType": "ספורט",
+   "Url": "1783846924081",
+   "StartingDate": "2026-12-05T19:30:00.000",
+   "EndingDate": "2026-12-05T21:30:00.000",
+   "Adress": "Sami Ofer Stadium, Pinkhas ve-Avraham Rutenberg Street, Haifa, Israel"
+  }
+ ]
+}

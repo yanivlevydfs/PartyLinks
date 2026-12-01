@@ -2917,8 +2917,16 @@ sources:
     image_url_templates:
       - "https://images.go-out.co/events/{event_id}{cover_timestamp}_coverImage.jpg"
       - "https://images.go-out.co/events/{event_id}{cover_timestamp}_whatsappImage.jpg"
-    # go-out.co category chips: nightlife = אירועים + מועדוני לילה, "פסטיבלים והופעות" = פסטיבל.
-    event_types: ["אירועים", "מועדוני לילה", "פסטיבל", "הופעה"]
+    # sections: the home page's 6 rows = by-type feed + 2 extra feeds: "חיי לילה ומסיבות" (מועדוני לילה 493,
+    # אירועים 145), "פסטיבלים והופעות" (פסטיבל 92, הופעה 7), "ספורט" (21: league matches; season tickets
+    # dropped), "האירועים של היום" (/tickets/today) and "סוף״ש הקרוב" / "אירועי השבוע" (/tickets/weekend: also
+    # untyped rows), plus the types no row names (אחר 139: cocktail / whisky workshops, wellness, birthday
+    # nights; הרצאה 2, כנס 2, מופע 1) - all read (checked 2.12.2026; ספורט, אחר, הרצאה, כנס, מופע and untyped
+    # rows were missing). The home filter's eventTypes (ברים ואווירה, מועדונים, הכל מהכל) list 0 by type.
+    # Artists (/endOne/getArtistsList) read; private (link-only) events from other sources' links.
+    event_types: ["אירועים", "מועדוני לילה", "פסטיבל", "הופעה", "ספורט", "אחר", "הרצאה", "כנס", "מופע"]
+    # Season tickets (מינויים) are no event; "Copy of" rows are a producer's unedited duplicates.
+    skip_title_words: ["מינוי", "Copy of"]
     location: IL
     page_size: 8
     max_pages: 500

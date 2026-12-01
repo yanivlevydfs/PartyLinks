@@ -47,7 +47,7 @@ class GoOutSettings(SourceSettings):
     page_size: int = Field(8, ge=1)
     max_pages: int = Field(100, ge=1)
     # Extra listing feeds behind site pages (GET ?limit&skip&recivedDate&location), e.g. /tickets/weekend.
-    # They list events the by-type feed misses; only items of ``event_types`` are kept.
+    # They list events the by-type feed misses; items of ``event_types`` and untyped ones are kept.
     extra_feeds: list[str] = Field(default_factory=list)
     extra_page_size: int = Field(50, ge=1)
     # The site's curated "artists" section (POST {skip}, 10 per page). Empty endpoint = skip.
@@ -93,7 +93,7 @@ class GoOutScraper(BaseScraper[GoOutSettings]):
         items = await self.paginate(page, s.page_size, s.max_pages)
         for feed in s.extra_feeds:
             extra = await self.optional(feed, self._list_feed(feed, received))
-            items += [e for e in extra or [] if e.get("EventType") in s.event_types]
+            items += [e for e in extra or [] if listed_type(e, s.event_types)]
         # The main feed, then today's and the weekend's (Nov 2026): soonest first by the row's date, so a
         # run a deploy cuts already holds the nearest events.
         return list(dict.fromkeys(str(item["Url"]) for item in soonest_first(items) if item.get("Url")))
@@ -146,6 +146,13 @@ class GoOutScraper(BaseScraper[GoOutSettings]):
             self.log.debug("gone %s: removed from GO-OUT", url_id)
             return None
         return parse_event(data, page_url, self.timezone, tickets, s.image_url_templates)
+
+
+def listed_type(item: dict[str, Any], event_types: list[str]) -> bool:
+    """A today / weekend feed row is read when its type is one of ``event_types``, or it has none: the
+    weekend page lists untyped rows too (a theatre night in Athens, Dec 2026)."""
+    kind = item.get("EventType")
+    return not kind or kind in event_types
 
 
 def is_removed(data: dict[str, Any]) -> bool:
