@@ -673,9 +673,10 @@ scheduler:
 run_priority:
   enabled: true
   default: mid
-  # low: the sites every route fails on (munievents' blocked municipalities) wait out their timeouts,
-  # so one of them at a time; a level not listed has no cap of its own.
-  max_running: {low: 1}
+  # low: the slow scans (eventbrite, bonire, eventimlight, eventer, makore, ogo, ogo_us, posh, shotgun: 1.5-7 h
+  # a run) take at most 3 slots, so the ~190 quick ones keep 5. On 1.12.2026 six of them held 6 of 8 slots
+  # and 169 scans waited up to 8.5 h; their cron turns were skipped. A level not listed has no cap of its own.
+  max_running: {low: 3}
   # No slot kept empty for high: with GO-OUT idle, the kept slot sat unused while 68 scans waited (01.12.2026).
   # A waiting high source still takes the next free slot before any mid / low one.
   reserved_slots: {}
@@ -2922,6 +2923,7 @@ sources:
     artist_page_path: /artist/{artist_url}
 
   eventer:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     enabled: true
     cron: "56 6,18 * * *"
     base_url: https://www.eventer.co.il
@@ -3447,6 +3449,7 @@ sources:
     skip_title_words: ["קורס", "סדנה", "סדנת", "חוג ", "חוגים", "חוגי "]  # with the space: "חוגגים" stays
 
   eventimlight:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Eventim Light (eventim-light.com): CTS Eventim's self-service box office, a shop per organizer and
     # market (/<country>/a/<organizerId>/). No public catalogue or sitemap: shops come from the Common Crawl
     # URL index (each crawl read once) and are kept in known_file, growing run by run. One request per shop:
@@ -4074,6 +4077,7 @@ sources:
       request_delay_seconds: 1.0
 
   makore:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Makore ("מה קורה"): an events guide for all of Israel (workshops, tours, kids' activities too),
     # so its category pages are read. Each page's JSON-LD ItemList gives 24 events with venue,
     # coordinates, price and box office link; page N is ?pages=N, every page to the stated total (no cap).
@@ -4415,6 +4419,7 @@ sources:
       concurrency: 4
 
   shotgun:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Shotgun (shotgun.live): electronic music ticketing. Every city page of its cities sitemap
     # (240, mostly France, Brazil, the US; ~14 events each) plus the Israeli pages (none yet: 404 is
     # an empty listing), then the newest event sitemaps (pages changed in the last 14 days, in the
@@ -4437,6 +4442,7 @@ sources:
       request_delay_seconds: 0.25
 
   posh:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Posh (posh.vip): party and nightlife ticketing, almost all in the US. The explore page's JSON
     # endpoint lists ~1,600 upcoming events (100 a page); /sitemap-events-recent.xml adds the rest
     # (entries with a lastmod are upcoming), each event page's RSC payload gives address,
@@ -4453,6 +4459,7 @@ sources:
       concurrency: 8
 
   eventbrite:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Eventbrite (eventbrite.com): all of Israel (its discovery pages, every category, every run) and, abroad,
     # the concerts, club nights, festivals, stage, film, food and holiday events of the cities SPOTX lists
     # abroad (every city page with 40+ events, Nov 2026; suburbs left to their city's search radius). Each
@@ -5250,6 +5257,7 @@ sources:
       request_delay_seconds: 0.5
 
   bonire:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Bonire (bonire.live): Israeli events guide gathering the box offices' events (Eventer, Go-Out, muzi,
     # Kupat, Smarticket, the cinema chains), each date linked to its seller. Read: 1) the site's "load
     # more" JSON /api/afisha/category-grid for every category (music, parties, theater, exhibitions,
@@ -6247,6 +6255,7 @@ sources:
       request_delay_seconds: 0.3
 
   ogo:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # OGO (ogo.co.il, formerly makore.app; not makore.co.il): moderated guide to all of Israel, ~10k
     # upcoming events linking to ~40 sellers we mostly don't read (municipal halls, matnasim...);
     # extra.purchase_url lets dedup merge the rest. robots.txt disallows query strings and /filtered,
@@ -6322,6 +6331,7 @@ sources:
       request_delay_seconds: 1.0
 
   ogo_us:
+    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # OGO USA (us.ogo.events): OGO's guide to events in the USA, same platform as `ogo`: sitemap index,
     # one request per event page dated within days_ahead (JSON-LD, Hebrew locale), seller page fills a
     # missing price / picture. robots.txt Disallow: / and noindex (Nov 2026): read by the owner's choice.
