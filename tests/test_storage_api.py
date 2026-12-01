@@ -648,6 +648,28 @@ def test_bare_venue_names_take_their_city_from_other_events(tmp_path: Path) -> N
     assert rows["haifa"] == (False, "haifa") and rows["unknown"] == (None, None)
 
 
+def test_an_israeli_event_with_a_point_and_no_city_takes_its_towns_city(tmp_path: Path) -> None:
+    """pin_city: ~1,700 upcoming events had a point but no city (2.12.2026), off the city filters and pages."""
+    from partylinks.service import ScrapeService
+
+    settings = settings_for(tmp_path)
+    future = datetime.now(UTC) + timedelta(days=2)
+    db = seed(settings, [
+        event("tlv", future, venue_name="Somewhere", address=None, latitude=32.08, longitude=34.78),
+        event("haifa", future, venue_name="Some hall", address=None, latitude=32.81, longitude=34.99),
+        event("field", future, venue_name="A field", address=None, latitude=30.9, longitude=34.6),  # open country
+        event("berlin", future, venue_name="Club", address=None, country="DE", latitude=52.52, longitude=13.40),
+        event("abroad", future, venue_name="Hotel", address=None, country="JO", latitude=29.556, longitude=34.95),
+    ])  # fmt: skip
+    service = ScrapeService(settings, db)
+    service.recompute_areas()
+    with db.session() as session:
+        rows = {r.source_event_id: (r.city, r.in_target_city) for r in session.query(EventRow)}
+    service.shutdown()
+    assert rows["tlv"] == ("תל אביב", True) and rows["haifa"] == ("חיפה", False)
+    assert rows["field"][0] is None and rows["berlin"][0] is None and rows["abroad"][0] is None  # a country: untouched
+
+
 def test_filter_by_ticket_site_matches_any_listing_of_the_event(tmp_path: Path) -> None:
     settings = settings_for(tmp_path)
     future = datetime.now(UTC) + timedelta(days=2)

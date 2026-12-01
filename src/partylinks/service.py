@@ -68,6 +68,7 @@ from partylinks.geo import Geocoder
 from partylinks.media import MediaStore
 from partylinks.models import ScrapedEvent
 from partylinks.parsing import is_site_logo
+from partylinks.pin_city import PinCities
 from partylinks.places import all_cities
 from partylinks.popularity import models as popularity
 from partylinks.retention import is_current, purge_expired
@@ -314,8 +315,9 @@ class ScrapeService:
 
     def recompute_areas(self) -> int:
         """Re-derive the canonical ``city``, ``in_target_city`` and ``area`` of every stored event from
-        the current config. An event with only a venue name takes the city other events at that venue
-        name, else its coordinates decide. Returns rows changed."""
+        the current config. An event in Israel naming no town takes the town of its point (``pin_city``). An
+        event with only a venue name takes the city other events at that venue name, else its coordinates
+        decide. Returns rows changed."""
         enricher, matcher = self.enricher, self.enricher.areas
         target = next(
             (c for c in self.settings.enrichment.cities if c.en == self.settings.enrichment.target_city.name), None
@@ -333,6 +335,14 @@ class ScrapeService:
         inside_of = functools.lru_cache(maxsize=None)(enricher.in_target_city)
         area_of = functools.lru_cache(maxsize=None)(matcher.match)
         cities = [city_of(r.city, r.address, r.venue_name) for r in rows]
+        # An event in Israel naming no town takes its point's (pin_city; ~1,700 upcoming events, 2.12.2026).
+        # Runs after drop_bad_points in a geocoding pass, so only points it kept name a town. Memoized too.
+        town_at = functools.lru_cache(maxsize=None)(PinCities(self.settings.enrichment).city_at)
+        abroad_only = {name for name, scraper in SCRAPERS.items() if scraper.abroad_only}
+        cities = [
+            c or (None if r.country or r.source in abroad_only else town_at(r.latitude, r.longitude))
+            for r, c in zip(rows, cities, strict=True)
+        ]
         inside = [inside_of(c, r.address, r.venue_name) for r, c in zip(rows, cities, strict=True)]
         # Venues whose events give a city or address: the most common answer per venue name.
         votes = Counter(

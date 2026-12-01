@@ -43,9 +43,18 @@ radius), every other Israeli locality of at least `places_min_population` (2,000
 **Venue names in Arabic script** are made Hebrew first (`hebrew_places.py`, see
 [map and geocoding](map-and-geocoding.md#hebrew-place-names)).
 
-**From the point.** The city is not taken from coordinates (one source, ticket4u, names its town from its
-point, `town_at`). The point decides the target-city flag of an event that names no place and its region when
-no place is named (below).
+**From the point** (`pin_city.py`, `enrichment.pin_city`, 2.12.2026). An event in Israel (no country, not an
+`abroad_only` source) whose text names no town takes the town of its point, in `recompute_areas` (after every
+geocoding pass, so only points `drop_bad_points` kept): the town whose centre is nearest among those the point
+lies within. Towns: the configured cities (their `radius_m`) and the GeoNames towns of `places_min_population`+
+(their size radius, at least `min_radius_m`, 3 km). Never: a smaller village's point (GeoNames 500+, within its
+own radius: Kibbutz Yifat is not the town next door), `skip_towns` (neighbourhoods GeoNames lists as towns: יפא,
+אבו תור, בית כרם; an unofficial name), a GeoNames spelling of a configured city, open country (no town in
+reach). Inside `no_city_areas` (approximate polygons: the West Bank beyond the Green Line, Aqaba, Taba) only
+`no_city_area_towns` count (Jerusalem within 4 km: the Old City yes, Abu Dis and Bethlehem no). Once filled, the
+city stays like a seller's; a re-scrape that changes the event resets it. ticket4u, barak, eventati and shimur
+also name a town from their point at scrape time (`town_at`). The point also decides the target-city flag of an
+event that names no place and its region when no place is named (below).
 
 ## Tel Aviv and its areas
 

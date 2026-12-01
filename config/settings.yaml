@@ -853,6 +853,31 @@ enrichment:
     "בית גוברין": ["בית גברין", "beit guvrin", "bet guvrin"]
     "בית רימון": ["beit rimon"]
     "שדה בוקר": ["sde boker"]
+  # City from the point (partylinks.pin_city, service.recompute_areas): an Israeli event with a point and no city
+  # takes the town whose centre is nearest among those the point lies within (configured cities: radius_m;
+  # GeoNames towns: their size radius, at least min_radius_m). Farther from every town: no city.
+  pin_city:
+    enabled: true
+    min_radius_m: 3000
+    # Neighbourhoods GeoNames lists as towns (Jaffa, Abu Tor, Beit HaKerem, Shtulim's odd name) and an
+    # unofficial name (Peki'in): their pins take the city around them, or none.
+    skip_towns: ["יפא", "אבו תור", "בית כרם", "ביתניה הדרומית", "אל-בוקיעה"]
+    # Approximate polygons ([lat, lon]) where a nearby Israeli town says nothing about the point: the West Bank
+    # beyond the Green Line (Bethlehem is 8 km from Jerusalem's centre, Tulkarm 2.6 km from Bat Hefer), Aqaba
+    # and Taba beside Eilat. Inside them only no_city_area_towns count, within that distance of their centre.
+    no_city_areas:
+      - [[32.47, 35.08], [32.505, 35.25], [32.505, 35.31], [32.47, 35.40], [32.40, 35.57], [31.77, 35.58],
+         [31.49, 35.52], [31.49, 35.38], [31.38, 35.18], [31.35, 35.02], [31.42, 34.89], [31.60, 34.93],
+         [31.70, 35.08], [31.73, 35.145], [31.748, 35.215], [31.775, 35.226], [31.79, 35.225], [31.80, 35.21],
+         [31.82, 35.12], [31.84, 35.00], [31.89, 35.03], [31.915, 35.045], [31.95, 35.01], [32.00, 34.98],
+         [32.05, 34.965], [32.09, 34.985], [32.12, 34.985], [32.145, 34.98], [32.16, 34.985], [32.18, 34.962],
+         [32.21, 34.965], [32.23, 35.015],
+         [32.30, 35.012], [32.325, 35.025], [32.345, 35.035], [32.37, 35.045], [32.40, 35.055], [32.43, 35.06],
+         [32.45, 35.07]]
+      - [[29.40, 34.99], [29.50, 34.982], [29.60, 34.982], [29.75, 35.02], [29.75, 35.30], [29.40, 35.30]]
+      - [[29.30, 34.88], [29.4916, 34.9036], [29.60, 34.865], [29.80, 34.80], [29.80, 34.60], [29.30, 34.60]]
+    # East Jerusalem (the Old City, Sheikh Jarrah, French Hill), not Abu Dis (5 km) or Bethlehem (8 km).
+    no_city_area_towns: {"ירושלים": 4000}
   # Canonical genre -> keywords, matched case-insensitively against the genres and
   # event types each source declares and (if detect_genres_from_text) title + description.
   genres:

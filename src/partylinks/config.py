@@ -416,6 +416,22 @@ class RegionSettings(BaseModel):
     boxes: list[tuple[float, float, float, float]] = Field(default_factory=list)  # lat_min, lat_max, lng_min, lng_max
 
 
+class PinCitySettings(BaseModel):
+    """An Israeli event with a point and no city takes the town of its point (``partylinks.pin_city``)."""
+
+    enabled: bool = True
+    # A GeoNames town reaches at least this far from its centre (its own radius by size when bigger); a
+    # configured city reaches its ``radius_m``. Farther from every town (open country): no city.
+    min_radius_m: float = Field(3000, gt=0)
+    # GeoNames "towns" that are neighbourhoods of a bigger city or carry an unofficial name: never a pin's city.
+    skip_towns: list[str] = Field(default_factory=list)
+    # Polygons ([lat, lon] corners) where a nearby Israeli town says nothing about the point: beyond the Green
+    # Line (a Palestinian town beside a settlement), Aqaba and Taba beside Eilat. Approximate.
+    no_city_areas: list[list[tuple[float, float]]] = Field(default_factory=list)
+    # Inside those areas only these towns, within this many metres of their centre (East Jerusalem).
+    no_city_area_towns: dict[str, float] = Field(default_factory=dict)
+
+
 class EnrichmentSettings(BaseModel):
     # Hosts of profiles and posts, not sellers: an extra.purchase_url there is dropped, any source.
     social_hosts: list[str] = Field(default_factory=list)
@@ -438,6 +454,8 @@ class EnrichmentSettings(BaseModel):
     not_cities: list[str] = Field(default_factory=list)
     # Canonical city -> more spellings GeoNames lacks ("פרדס חנה", "oranit"), found like a town's names.
     city_aliases: dict[str, list[str]] = Field(default_factory=dict)
+    # City from the point, for an Israeli event that names no town (service.recompute_areas).
+    pin_city: PinCitySettings = Field(default_factory=PinCitySettings)
     genres: dict[str, list[str]] = Field(default_factory=dict)
     # More words per genre matched only against what the source declares (its categories), never the
     # title or description: too short or common to trust in free text ("AI", "ענן").
