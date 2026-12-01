@@ -108,6 +108,17 @@ def test_welcome_goes_once_with_unsubscribe(
         assert s.scalar(select(EmailRunRow.sent).where(EmailRunRow.kind == "welcome")) == 1
 
 
+def test_the_welcome_names_the_sign_in_the_user_used() -> None:
+    """A Facebook user was told they signed up "with Google" (1.12.2026)."""
+    from partylinks.config import Settings
+
+    settings = Settings()
+    google = UserRow(name="Dana Levi", locale="he", google_sub="g1")
+    facebook = UserRow(name="Dana Levi", locale="en", facebook_id="f1")
+    assert "Google" in jobs.welcome_parts(settings, google)["why"]
+    assert jobs.welcome_parts(settings, facebook)["why"].endswith("with Facebook.")
+
+
 def test_digest_only_for_opted_in_once_a_week_saved_first(tmp_path: Path, fake: FakeGoogle, outbox: Outbox) -> None:
     app, db, settings = _app(tmp_path)
     with TestClient(app) as c:

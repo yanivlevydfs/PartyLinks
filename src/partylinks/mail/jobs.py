@@ -84,7 +84,9 @@ def welcome_parts(settings: Settings, user: UserRow) -> dict[str, Any]:
     t = TEXT[user.locale if user.locale in TEXT else "he"]
     return {
         "title": t["welcome_title"].format(name=user.name.split(" ")[0]), "subject": t["welcome_subject"],
-        "intro": t["welcome_body"], "steps": t["welcome_steps"], "sections": [], "why": t["welcome_why"],
+        "intro": t["welcome_body"], "steps": t["welcome_steps"], "sections": [],
+        # The account's own sign-in: a Facebook user was told "with Google" (1.12.2026).
+        "why": t["welcome_why"].format(provider="Facebook" if user.facebook_id and not user.google_sub else "Google"),
         "button": (t["welcome_button"], link(settings, "/", "welcome", user.locale)),
     }  # fmt: skip
 
