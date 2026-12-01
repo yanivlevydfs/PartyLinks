@@ -14,6 +14,7 @@ import os
 import re
 import threading
 import time
+import urllib.parse
 from collections import Counter
 from collections.abc import AsyncGenerator, Callable, Generator, Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -944,7 +945,10 @@ class CachedPages:
                     await send({"type": "http.response.start", "status": code, "headers": [
                         (b"content-type", media), (b"content-length", size), (b"x-body-length", size),
                     ]})  # fmt: skip
-                    return await send({"type": "http.response.body", "body": body})
+                    await send({"type": "http.response.body", "body": body})
+                    if media == b"application/json" and (words := _visitor_search(scope, key[1])):
+                        _count_cached_search(state.db, words, body)
+                    return
         if scope["type"] == "http":  # a page this request builds takes a crawler's slot or a visitor's
             agent = dict(scope.get("headers") or []).get(b"user-agent", b"").decode("latin-1")
             client = scope.get("client") or ("", 0)
@@ -955,6 +959,32 @@ class CachedPages:
             CRAWLING.set(not person and (is_crawler(agent) or from_crawler_network(client[0], tuple(networks))))
             SEARCH_ENGINE.set(bool(search and search.search(agent)))
         await self.app(scope, receive, _body_length(send) if scope["type"] == "http" else send)
+
+
+_TRUE = {"1", "true", "on", "yes", "t", "y"}
+
+
+def _visitor_search(scope: dict[str, Any], query: str) -> str | None:
+    """The words of a visitor's search on the results grid (GET /events?q=...&sponsored=true, first page, not the
+    admin), else None: the rule list_events counts by. CachedPages answers a repeated search from the cache before
+    the route runs, so it counts it itself; before 1.12.2026 only the search that built the cache entry was counted
+    and the admin's searches tab undercounted the popular ones."""
+    if not scope["path"].endswith("/events") or b"authorization" in dict(scope.get("headers") or []):
+        return None
+    params = urllib.parse.parse_qs(query)
+    q = (params.get("q") or [""])[0].strip()
+    first = (params.get("page") or ["1"])[0] == "1"
+    sponsored = (params.get("sponsored") or [""])[0].lower() in _TRUE
+    return q if q and first and sponsored else None
+
+
+def _count_cached_search(db: Database, q: str, body: bytes) -> None:
+    """Record a search answered from the cache, off the event loop (the write never delays the answer)."""
+    try:
+        total = int(json.loads(body)["total"])
+    except (ValueError, KeyError, TypeError):
+        return
+    asyncio.get_running_loop().run_in_executor(None, searches.record, db, q, total)
 
 
 # Set per request by CachedPages; the sync routes' threads see it (Starlette copies the context into them).

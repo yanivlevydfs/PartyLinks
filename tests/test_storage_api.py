@@ -836,6 +836,24 @@ def test_searches_are_counted_for_the_admin(tmp_path: Path) -> None:
         assert stats["top_misses"] == [{"q": "zzzz", "searches": 1}]
 
 
+def test_a_search_answered_from_the_cache_is_counted(tmp_path: Path) -> None:
+    """CachedPages answers a repeated search before the route runs; it counts it itself (the admin's searches
+    tab undercounted popular searches, 1.12.2026)."""
+    settings = settings_for(tmp_path)
+    seed(settings, [event("a", datetime.now(UTC) + timedelta(days=1))])
+    with TestClient(create_app(settings), headers={"user-agent": "Mozilla/5.0"}) as client:
+        for _ in range(3):
+            assert client.get("/events?q=techno&sponsored=true").status_code == 200
+        client.get("/events?q=techno&sponsored=true&page=2")  # cached or not: a later page is not a search
+        client.get("/events?q=techno&sponsored=true", headers={"authorization": "Bearer x"})  # the admin's own
+        deadline = clock.monotonic() + 5
+        while (top := client.get("/admin/api/searches?days=7").json()["top"]) != [
+            {"q": "techno", "searches": 3, "results": 1}
+        ] and clock.monotonic() < deadline:
+            clock.sleep(0.1)  # the cached answers are recorded off the loop
+        assert top == [{"q": "techno", "searches": 3, "results": 1}]
+
+
 def test_geocoder_takes_a_venue_point_only_from_the_same_city(tmp_path: Path) -> None:
     from partylinks.geo import Geocoder
 
