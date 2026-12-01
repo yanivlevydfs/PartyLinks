@@ -72,9 +72,9 @@ def _send(settings: Settings, db: Database, kind: str, key: str, messages: list[
     """Sends and records the run; returns the ids of the users whose email went."""
     try:
         sent, failed, error = mailer.send(settings, messages, key) if messages else ([], [], None)
-    except mailer.MailAccountError as exc:
-        _record(db, kind, started, 0, len(messages), skipped, str(exc))
-        return []
+    except mailer.MailAccountError as exc:  # what went before the refusal is recorded (and stamped) as sent
+        _record(db, kind, started, len(exc.sent), len(messages) - len(exc.sent), skipped, str(exc))
+        return [m.user_id for m in exc.sent]
     _record(db, kind, started, len(sent), len(failed), skipped, error)
     return [m.user_id for m in sent]
 

@@ -108,6 +108,33 @@ def test_welcome_goes_once_with_unsubscribe(
         assert s.scalar(select(EmailRunRow.sent).where(EmailRunRow.kind == "welcome")) == 1
 
 
+def test_an_account_error_mid_run_keeps_what_was_already_sent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Resend's daily quota hit on the second request: the users of the first were recorded as not sent and never
+    stamped, so the next run (a new idempotency key) mailed them again (1.12.2026)."""
+    from partylinks.mail import send as mailer
+
+    _, db, settings = _app(tmp_path, events=[])
+    monkeypatch.setattr(mailer, "BATCH", 1)
+    calls: list[int] = []
+
+    def batch(params: list[dict[str, Any]], options: dict[str, Any] | None = None) -> dict[str, Any]:
+        calls.append(1)
+        if len(calls) > 1:
+            raise ResendError(code=429, error_type="daily_quota_exceeded", message="quota", suggested_action="")
+        return {"data": [{"id": "0"}]}
+
+    monkeypatch.setattr(resend.Batch, "send", batch)
+    messages = [mailer.Message(user_id=u, to=f"{u}@example.com", subject="s", html="h", text="t",
+                               unsubscribe_url="https://x.example/u") for u in ("u1", "u2", "u3")]  # fmt: skip
+    done = jobs._send(settings, db, "welcome", "welcome:test", messages, 0, datetime.now(UTC))
+    assert done == ["u1"]  # the one that went is stamped
+    with db.session() as s:
+        run = s.scalars(select(EmailRunRow).where(EmailRunRow.kind == "welcome")).one()
+    assert (run.sent, run.failed) == (1, 2) and "quota" in (run.error or "")
+
+
 def test_the_welcome_names_the_sign_in_the_user_used() -> None:
     """A Facebook user was told they signed up "with Google" (1.12.2026)."""
     from partylinks.config import Settings

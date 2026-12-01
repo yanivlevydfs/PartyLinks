@@ -31,7 +31,12 @@ ACCOUNT_TYPES = {
 
 
 class MailAccountError(Exception):
-    pass
+    """Resend refused the account (quota, rate limit, key). ``sent``: the messages that went before it: their users
+    are stamped like any sent ones, or the next run (a new key) mailed them again (1.12.2026)."""
+
+    def __init__(self, message: str, sent: list[Message] | None = None) -> None:
+        super().__init__(message)
+        self.sent = list(sent or [])
 
 
 @dataclass
@@ -104,7 +109,7 @@ def send(settings: Settings, messages: list[Message], key: str) -> tuple[list[Me
             message = scrub(f"{exc.code} {exc.error_type}: {exc.message}")
             if _account_error(exc):
                 log.warning("mail %s stopped: Resend account problem: %s", key, message)
-                raise MailAccountError(message) from exc
+                raise MailAccountError(message, sent) from exc
             log.error("mail %s: a request of %d failed: %s", key, len(chunk), message)
             failed += chunk
             error = error or message
