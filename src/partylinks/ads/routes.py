@@ -4,10 +4,14 @@ Included by ``partylinks.api`` (before ``/events/{event_ref}``)."""
 
 from __future__ import annotations
 
+import hashlib
+import secrets
+import threading
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
+from cachetools import TTLCache
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, func, or_, select
@@ -17,7 +21,7 @@ from sqlalchemy.orm import defer, selectinload
 from partylinks.admin import AdminDep
 from partylinks.ads import paid
 from partylinks.ads.models import SponsoredRow, SponsoredStatRow
-from partylinks.api import EventSummaryOut, SessionDep, _summary_extras
+from partylinks.api import EventSummaryOut, SessionDep, _summary_extras, is_crawler
 from partylinks.config import get_settings
 from partylinks.db import EventRow, FlagRow, flag_on, upcoming_filter
 
@@ -67,10 +71,17 @@ def sponsored(session: SessionDep) -> SponsoredOut:
 @router.post("/events/sponsored/hit", status_code=status.HTTP_204_NO_CONTENT, include_in_schema=False)
 def sponsored_hit(body: SponsoredHitIn, request: Request, session: SessionDep) -> Response:
     """One view or click of a sponsored placement (sent by the rails and the results' paid cards).
-    Only placements on show count."""
+    Only placements on show count, once a visitor a day for each kind and place: a loop of requests inflated the
+    advertiser's report (1.12.2026). Crawlers and other sites' pages never count. (sendBeacon can't send our header,
+    so the Origin is checked when there is one.)"""
+    day = datetime.now(ZoneInfo(request.app.state.settings.timezone)).date()
+    base = request.app.state.settings.site.base_url.rstrip("/")
+    origin = (request.headers.get("origin") or "").rstrip("/")
+    agent = request.headers.get("user-agent", "")
+    if (origin and origin != base) or is_crawler(agent) or not _first_hit(request, body, day, agent):
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     event = session.get(EventRow, body.event_id)
     if event and session.get(SponsoredRow, body.event_id) and flag_on(session, "sponsored"):
-        day = datetime.now(ZoneInfo(request.app.state.settings.timezone)).date()
         # One atomic upsert: the old read-then-write let two first hits of a day both insert, and the
         # second's primary-key clash was a 500 to the visitor.
         view, click = int(body.kind == "view"), int(body.kind == "click")
@@ -245,3 +256,21 @@ def sponsored_save(items: list[SponsoredIn], session: SessionDep) -> dict[str, i
     session.flush()
     paid.sync(session)  # events.is_sponsored
     return {"saved": len(items)}
+
+
+# (visitor, event, kind, place, day) already counted: a visitor is a hash of the address and the browser with a salt of
+# this process (no cookie, nothing kept about them), as the event pages' views count (partylinks.popularity).
+_SALT = secrets.token_bytes(16)
+_counted: TTLCache[str, bool] = TTLCache(maxsize=200_000, ttl=26 * 3600)
+_counted_lock = threading.Lock()
+
+
+def _first_hit(request: Request, body: SponsoredHitIn, day: Any, agent: str) -> bool:
+    ip = request.client.host if request.client else ""
+    visitor = hashlib.sha256(_SALT + f"{ip}|{agent}".encode()).hexdigest()[:20]
+    key = f"{visitor}|{body.event_id}|{body.kind}|{body.where}|{day}"
+    with _counted_lock:
+        if key in _counted:
+            return False
+        _counted[key] = True
+        return True
