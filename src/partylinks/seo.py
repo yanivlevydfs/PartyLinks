@@ -2044,9 +2044,14 @@ def register(app: FastAPI, site_dir: Path) -> None:
     # Built once, reused for an hour, then rebuilt in the background while the old list is served.
     from partylinks.api import ResponseCache  # local: api imports this module
 
+    # The app's one build gate (BuildGate): the hourly rebuild takes a background-refresh slot and a cold build a
+    # visitor's, like every other cache; with a gate of its own its ~30 s build ran beside the shared slots,
+    # uncounted (1.12.2026). No build_wait: a search engine waits for the list instead of a 503 ("Couldn't fetch").
     sitemap_cache = ResponseCache(
-        ttl=app.state.settings.seo.sitemap_ttl_seconds, max_stale=app.state.settings.seo.sitemap_max_stale_seconds, follow_writes=False
-    )
+        ttl=app.state.settings.seo.sitemap_ttl_seconds, max_stale=app.state.settings.seo.sitemap_max_stale_seconds,
+        follow_writes=False, gate=getattr(app.state, "build_gate", None),
+    )  # fmt: skip
+    app.state.sitemap_cache = sitemap_cache
     sitemap_lock = threading.Lock()  # concurrent first requests wait for one build instead of starting their own
 
     def cached_urls(request: Request) -> list[str]:

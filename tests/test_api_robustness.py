@@ -16,6 +16,7 @@ from typing import Any
 from urllib.parse import quote
 from xml.etree import ElementTree
 
+from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
@@ -151,6 +152,8 @@ def test_seo_pages_render_valid_markup(tmp_path: Path) -> None:
             assert got.status_code == 200, part
             ElementTree.fromstring(got.content)
         assert c.get("/sitemap-999.xml").status_code == 410
+        assert isinstance(c.app, FastAPI)
+        assert c.app.state.sitemap_cache.gate is c.app.state.build_gate  # the app's one build gate (1.12.2026)
         assert c.get("/robots.txt").status_code == 200 and "Sitemap:" in c.get("/robots.txt").text
         assert c.get("/llms.txt").status_code == 200
         assert c.get("/blog/rss.xml").status_code == 200 and ElementTree.fromstring(c.get("/blog/rss.xml").content) is not None
