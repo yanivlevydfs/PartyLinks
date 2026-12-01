@@ -12,7 +12,7 @@ import { toQuery, useCategories, useMapEvents } from "../api";
 import { genreLabel } from "../i18n";
 import { useAllowed, useConsent } from "../consent";
 import { Filters, filterParams, GROUP_ICON } from "../Filters";
-import { useStore } from "../store";
+import { DEFAULT_FILTERS, useStore } from "../store";
 import type { MapEvent } from "../types";
 import { eventPath, Loader, today, useT, useTitle } from "../ui";
 import type { Lang } from "../i18n";
@@ -101,7 +101,8 @@ export default function MapPage() {
 
   // A shared link (map/url.ts): its filters on arrival, its view instead of the first fit, its place open.
   const link = useRef(readLink()).current;
-  useEffect(() => { if (Object.keys(link.filters).length) setFilters(link.filters); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // The link's filters replace the visitor's own (merged, their own search or region stayed on top of the sharer's).
+  useEffect(() => { if (Object.keys(link.filters).length) setFilters({ ...DEFAULT_FILTERS, ...link.filters }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // On top of the filter: my saved events only, and the evening's hour bar.
   const savedIds = useSaved().ids;
