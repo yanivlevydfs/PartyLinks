@@ -204,6 +204,9 @@
 .map-hours-label { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .map-hours-label b { color: var(--text); }
 .map-wrap.has-side .map-hours { left: calc(50% - min(200px, 21%)); width: min(460px, calc(58% - 64px)); }
+/* English: the panel is on the left (inset-inline-start), so the bar moves right of the middle; it slid under
+   the panel and hid its play button (1.12.2026). */
+[dir="ltr"] .map-wrap.has-side .map-hours { left: calc(50% + min(200px, 21%)); }
 
 /* ---- the panel's extras: plan the evening around the place, an alert for its city */
 .mp-evening .evening { margin: 14px 4px 0; }
