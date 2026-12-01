@@ -44,7 +44,9 @@ def _scrape(names: list[str]) -> int:
 
     db = Database(settings.database.url, settings.database.echo, settings.database)
     db.create_schema()
-    service = ScrapeService(settings, db)
+    # Never the runs' owner: in production a CLI scrape (railway ssh) runs beside the live worker, and owning them
+    # marked the worker's running runs "interrupted" (1.12.2026). The worker marks a dead process's runs at its start.
+    service = ScrapeService(settings, db, owns_runs=False)
 
     # All sources in parallel, each on its own thread / event loop / HTTP client.
     results = asyncio.run(service.run_sources(selected, trigger="cli"))
@@ -175,7 +177,7 @@ def _cleanup() -> int:
     settings = get_settings()
     db = Database(settings.database.url, settings.database.echo, settings.database)
     db.create_schema()
-    service = ScrapeService(settings, db)
+    service = ScrapeService(settings, db, owns_runs=False)  # beside the live worker: its runs are not ours to mark
     removed = asyncio.run(service.purge_expired())
     service.shutdown()
     log.info("removed %d expired events", removed)
