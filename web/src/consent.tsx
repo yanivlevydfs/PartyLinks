@@ -152,14 +152,50 @@ export const STORAGE: StorageItem[] = [
   {
     name: "spotx_session", provider: US, category: "necessary",
     kind: { he: "עוגייה (HttpOnly, מאובטחת)", en: "Cookie (HttpOnly, secure)" },
-    purpose: { he: "השארת המחובר לחשבון (רק למי שהתחבר עם Google). אצלנו נשמרת רק טביעת SHA-256 שלה; יציאה מוחקת אותה.", en: "Keeps you signed in (only if you signed in with Google). We keep only its SHA-256 fingerprint; signing out deletes it." },
+    purpose: { he: "השארת המחובר לחשבון (רק למי שהתחבר, עם Google, Facebook או מפתח גישה). אצלנו נשמרת רק טביעת SHA-256 שלה; יציאה מוחקת אותה.", en: "Keeps you signed in (only if you signed in, with Google, Facebook or a passkey). We keep only its SHA-256 fingerprint; signing out deletes it." },
     duration: { he: "30 יום מהשימוש האחרון", en: "30 days from last use" },
   },
   {
     name: "spotx_signin", provider: US, category: "necessary",
     kind: { he: "עוגייה חתומה", en: "Signed cookie" },
-    purpose: { he: "אבטחת תהליך הכניסה עם Google (מניעת זיוף בקשה); נוצרת רק כשלוחצים \"המשך עם Google\".", en: "Secures signing in with Google (stops forged requests); set only when you press \"Continue with Google\"." },
+    purpose: { he: "אבטחת תהליך הכניסה עם Google או Facebook (מניעת זיוף בקשה); נוצרת רק כשלוחצים על כפתור הכניסה.", en: "Secures signing in with Google or Facebook (stops forged requests); set only when you press a sign-in button." },
     duration: { he: "10 דקות", en: "10 minutes" },
+  },
+  {
+    name: "q:rails2, q:sponsored, q:events-kept", provider: US, kind: LOCAL, category: "necessary",
+    purpose: { he: "עותק של שורות דף הבית, האירועים הממומנים ועמודי האירועים בחו\"ל שכבר נטענו (נתוני אירועים ציבוריים בלבד, בלי שום דבר עליכם), כדי שהדף ייפתח מהר בביקור הבא.", en: "A copy of the home page rows, the sponsored events and the abroad event pages already loaded (public event data only, nothing about you), so the page opens fast next time." },
+    duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
+  },
+  {
+    name: "facetView", provider: US, kind: LOCAL, category: "necessary",
+    purpose: { he: "התצוגה שבחרתם בעמודי המקומות והאמנים (רשת או רשימה).", en: "The view you chose on the venues and artists pages (grid or list)." },
+    duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
+  },
+  {
+    name: "partylinks-telegram-fab-closed", provider: US, kind: LOCAL, category: "necessary",
+    purpose: { he: "מתי סגרתם את כפתור הבוט בטלגרם, כדי שלא יוצג שוב לזמן מה.", en: "When you closed the Telegram bot button, so it stays hidden for a while." },
+    duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
+  },
+  {
+    name: "spotx-passkey-here, spotx-passkey-snooze", provider: US, kind: LOCAL, category: "necessary",
+    purpose: { he: "האם למכשיר הזה יש מפתח גישה לחשבון, ומתי דחיתם את ההצעה ליצור אחד (לא נשאל שוב 30 יום).", en: "Whether this device has a passkey for your account, and when you declined the offer to make one (not asked again for 30 days)." },
+    duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
+  },
+  {
+    name: "plan-voter, plan-name", provider: US, kind: LOCAL, category: "necessary",
+    purpose: { he: "בסקר \"מי בא איתי?\": מזהה אקראי של המכשיר הזה והשם שכתבתם, כדי שתוכלו לשנות את התשובה שלכם.", en: "In a \"who's coming?\" poll: a random id for this device and the name you typed, so you can change your answer." },
+    duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
+  },
+  {
+    name: "pl-save-alert, partylinks-tg-app, chunk-reload", provider: US, category: "necessary",
+    kind: { he: "אחסון לסשן (sessionStorage)", en: "Session storage (sessionStorage)" },
+    purpose: { he: "התראה ששמרתם לפני הכניסה לחשבון (נוצרת אחריה), סימון שהאתר נפתח מתוך הבוט בטלגרם, והגנה מטעינה חוזרת בלולאה אחרי עדכון של האתר.", en: "An alert you saved before signing in (created after it), a mark that the site was opened from the Telegram bot, and a guard against a reload loop after a site update." },
+    duration: { he: "עד סגירת הלשונית", en: "Until the tab is closed" },
+  },
+  {
+    name: "w.soundcloud.com, open.spotify.com, www.youtube-nocookie.com", provider: { he: "SoundCloud, Spotify, YouTube", en: "SoundCloud, Spotify, YouTube" }, kind: REQUEST, category: "external",
+    purpose: { he: "נגן של אמן בעמוד האמן, רק אחרי לחיצה על כפתור ההשמעה. השירות מקבל את כתובת ה-IP ופרטי הדפדפן, ו-SoundCloud ו-Spotify עשויים לשמור עוגיות משלהם.", en: "An artist's player on the artist page, only after you press play. The service receives your IP address and browser details; SoundCloud and Spotify may set their own cookies." },
+    duration: { he: "לפי מדיניות השירות", en: "As set by the service" },
   },
   {
     name: "cdn.jsdelivr.net", provider: { he: "jsDelivr (רשת הפצת תוכן)", en: "jsDelivr (content delivery network)" }, kind: REQUEST, category: "necessary",
@@ -189,7 +225,7 @@ const TEXT = {
   he: {
     region: "הסכמה לעוגיות ולתוכן חיצוני",
     title: "הפרטיות שלך חשובה לנו",
-    body: "אנחנו שומרים בדפדפן רק את מה שנחוץ להפעלת האתר: השפה והגדרות הנגישות. הבחירה שלך נשמרת בדפדפן ל-30 יום, כדי שלא נשאל שוב בכל עמוד. אין באתר עוגיות פרסום. בהסכמתך נטענים גם Google Analytics, לסטטיסטיקת גלישה, ומפת OpenFreeMap; שניהם מקבלים את כתובת ה-IP שלך. אפשר לשנות את הבחירה בכל עת דרך \"הגדרות עוגיות\" בתחתית העמוד.",
+    body: "אנחנו שומרים בדפדפן רק את מה שנחוץ להפעלת האתר: למשל השפה, הגדרות הנגישות ועותק של האירועים לטעינה מהירה (הפירוט המלא בהגדרות). הבחירה שלך נשמרת בדפדפן ל-30 יום, כדי שלא נשאל שוב בכל עמוד. אין באתר עוגיות פרסום. בהסכמתך נטענים גם Google Analytics, לסטטיסטיקת גלישה, ומפת OpenFreeMap; שניהם מקבלים את כתובת ה-IP שלך. אפשר לשנות את הבחירה בכל עת דרך \"הגדרות עוגיות\" בתחתית העמוד.",
     policy: "מדיניות הפרטיות והעוגיות",
     acceptAll: "אישור הכל",
     rejectAll: "דחיית הכל",
@@ -210,7 +246,7 @@ const TEXT = {
   en: {
     region: "Cookie and external content consent",
     title: "Your privacy matters to us",
-    body: "We only store what the site needs to work in your browser: your language and accessibility settings. Your choice is kept in your browser for 30 days, so we don't ask again on every page. There are no advertising cookies. With your consent we also load Google Analytics, for usage statistics, and the OpenFreeMap map; both receive your IP address. You can change your choice at any time from \"Cookie settings\" at the bottom of the page.",
+    body: "We only store what the site needs to work in your browser: for example your language, your accessibility settings and a copy of the events for fast loading (full list in the settings). Your choice is kept in your browser for 30 days, so we don't ask again on every page. There are no advertising cookies. With your consent we also load Google Analytics, for usage statistics, and the OpenFreeMap map; both receive your IP address. You can change your choice at any time from \"Cookie settings\" at the bottom of the page.",
     policy: "Privacy and cookie policy",
     acceptAll: "Accept all",
     rejectAll: "Reject all",
