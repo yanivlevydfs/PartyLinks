@@ -19,6 +19,10 @@ const he = {
   bell: "התראות",
   bellEmpty: "אין עדיין התראות. שמרו חיפוש, ונודיע כשיעלו אירועים שמתאימים לו.",
   bellWaiting: (n: number) => `${n === 1 ? "ההתראה שלך שמורה" : `${n} התראות שמורות`}. עוד לא עלה אירוע חדש שמתאים, וכשיעלה הוא יופיע כאן.`,
+  // Matches over the day's cap wait (alerts/held.py); `when` is the hour room opens, null: within minutes.
+  bellHeld: (n: number, perDay: number, when: string | null) =>
+    `${n === 1 ? "עוד אירוע אחד שמתאים להתראות שלכם ממתין" : `עוד ${n} אירועים שמתאימים להתראות שלכם ממתינים`}: `
+    + `הגעתם למגבלה של ${perDay} התראות ביממה. ${when ? `הם יגיעו לכאן החל מ־${when}.` : "הם יגיעו לכאן בדקות הקרובות."}`,
   bellAll: "כל ההתראות שלי",
   clearAll: "נקה הכל",
   title: "ההתראות שלי",
@@ -82,6 +86,9 @@ const en: typeof he = {
   bell: "Alerts",
   bellEmpty: "No alerts yet. Save a search and we'll tell you when matching events come up.",
   bellWaiting: (n) => `${n === 1 ? "Your alert is saved" : `${n} alerts saved`}. No new matching event yet; when one comes up it shows here.`,
+  bellHeld: (n, perDay, when) =>
+    `${n === 1 ? "1 more matching event is waiting" : `${n} more matching events are waiting`}: you reached the limit of `
+    + `${perDay} alerts a day. ${when ? `They'll show here from ${when}.` : "They'll show here within minutes."}`,
   bellAll: "All my alerts",
   clearAll: "Clear all",
   title: "My alerts",

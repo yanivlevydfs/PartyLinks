@@ -50,6 +50,8 @@
 .bell-noimg { display: grid; place-items: center; font-size: 20px; background: var(--grad); }
 .bell-img.noimg { font-size: 18px; padding: 0; text-shadow: none; } /* a picture link that failed: the small note, not the cards' 56px one */
 .bell-all { display: block; padding: 10px 6px 4px; font-weight: 600; }
+/* Matches over the day's alert cap, waiting for room (alerts/held.py). */
+.bell-held { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--panel-2); color: var(--muted); font-size: 13px; line-height: 1.5; }
 
 /* /alerts: the cards and the form. */
 .alerts-page { font-size: 16px; line-height: 1.6; padding-bottom: 48px; }

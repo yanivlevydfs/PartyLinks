@@ -45,6 +45,18 @@ class AlertHitRow(Base):
     cleared_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
+class AlertHeldRow(Base):
+    """A match over the user's daily cap (accounts.max_hits_per_day), waiting for room: each matcher pass moves the
+    soonest into ``alert_hits`` as the 24-hour window frees (partylinks.alerts.held). Dropped before, never sent."""
+
+    __tablename__ = "alert_held"
+
+    alert_id: Mapped[int] = mapped_column(ForeignKey("event_alerts.id", ondelete="CASCADE"), primary_key=True)
+    event_id: Mapped[str] = mapped_column(Text, primary_key=True, index=True)  # no FK: delete_hits removes it
+    user_id: Mapped[str] = mapped_column(String(32), index=True)
+    held_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class AlertStateRow(Base):
     """One row: where the matcher stopped. Events first seen after ``cursor`` are new."""
 
@@ -57,3 +69,4 @@ class AlertStateRow(Base):
 def delete_hits(session: Session, event_ids: list[str]) -> None:
     """Called by ``db.delete_events``: matches go with their event (never past events)."""
     session.execute(delete(AlertHitRow).where(AlertHitRow.event_id.in_(event_ids)))
+    session.execute(delete(AlertHeldRow).where(AlertHeldRow.event_id.in_(event_ids)))

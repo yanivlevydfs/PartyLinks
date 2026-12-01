@@ -36,6 +36,9 @@ class AccountsSettings(BaseModel):
     max_hits_per_pass: int = Field(30, ge=1)
     # ...and from all passes of the last 24 hours: a source back after days of failures lists its backlog at once.
     max_hits_per_day: int = Field(10, ge=1)
+    # Matches over the daily cap wait (alert_held) and come as the 24 hours free up; false: dropped, as before.
+    hold_over_cap: bool = True
+    max_held_per_user: int = Field(100, ge=1)  # matches one user can have waiting (the soonest kept)
     admin_emails: list[str] = Field(default_factory=list)  # promoted to admin on sign-in
     session_roll_hours: int = Field(24, ge=1, le=24 * 30)  # a session's expiry moves forward at most this often
     sign_in_minutes: int = Field(10, ge=1, le=60)  # how long one Google / Facebook sign-in may take (restart to apply)

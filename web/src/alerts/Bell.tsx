@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { Link } from "react-router-dom";
 import { send, useMe } from "../accounts/useMe";
-import { eventPath, Img, sized, useT, when } from "../ui";
+import { eventPath, Img, sized, TZ, useT, when } from "../ui";
 import { useAlertText } from "./i18n";
 import { pendingCriteria, SAVE_PARAM, takePending } from "./SaveAlertButton";
-import { isEmpty, useAlertActions, useAlerts, useBell, useCriteriaName } from "./useAlerts";
+import { isEmpty, useAlertActions, useAlerts, useBell, useCriteriaName, type BellHeld } from "./useAlerts";
 import "./alerts.css";
 
 /** Whether the bell's panel is open: shared, so the avatar menu's row can open it. */
@@ -63,6 +63,17 @@ function usePendingAlert(setSaved: (s: Saved) => void) {
     // Once per sign-in (me.id): the alert saved while signed out is created once, not on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.id]);
+}
+
+/** Matches over the day's alert cap wait for room: how many, and from when they come (Israel time). */
+function BellHeldNote({ held }: { held: BellHeld }) {
+  const t = useAlertText();
+  const { lang } = useT();
+  const when = held.until
+    ? new Date(held.until).toLocaleString(lang === "he" ? "he-IL" : "en-GB",
+      { timeZone: TZ, weekday: "short", hour: "2-digit", minute: "2-digit" })
+    : null;
+  return <p className="bell-held" role="note">⏳ {t.bellHeld(held.count, held.per_day, when)}</p>;
 }
 
 // Empty bell: "no alerts yet" only when there are none; with alerts saved, nothing new has matched yet.
@@ -128,6 +139,7 @@ export function Bell() {
               {!!bell.data?.items.length && <button type="button" className="link-btn" onClick={() => remove()}>{t.clearAll}</button>}
             </span>
           </div>
+          {!!bell.data?.held?.count && <BellHeldNote held={bell.data.held} />}
           {!bell.data?.items.length ? (
             <BellEmpty />
           ) : (

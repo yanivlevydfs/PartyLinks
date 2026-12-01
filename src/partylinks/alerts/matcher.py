@@ -21,6 +21,7 @@ from sqlalchemy import delete, exists, func, select, text, update
 from sqlalchemy.orm import Session, aliased
 
 from partylinks.accounts.models import UserRow
+from partylinks.alerts import held
 from partylinks.alerts.criteria import Criteria
 from partylinks.alerts.models import AlertHitRow, AlertRow, AlertStateRow
 from partylinks.config import Settings
@@ -159,36 +160,49 @@ def run(settings: Settings, db: Database) -> int:
             return 0
         new_ids = new_event_ids(session, state.cursor, upto)
         state.cursor = upto
-        if not new_ids:
+        hold = settings.accounts.hold_over_cap
+        if hold:
+            held.prune(session)
+        per_user: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))  # user -> event -> alerts
+        queries = alerts_n = owners_n = 0
+        if new_ids:
+            # Which sources the new events come from: a source flooding "new" events every pass shows here.
+            by_source = session.execute(
+                select(EventRow.source, func.count()).where(EventRow.id.in_(new_ids))
+                .group_by(EventRow.source).order_by(func.count().desc()).limit(8)
+            ).all()  # fmt: skip
+            log.debug("alerts: new events by source: %s", ", ".join(f"{src} {n}" for src, n in by_source))
+            alerts = session.execute(
+                select(AlertRow.id, AlertRow.user_id, AlertRow.criteria, AlertRow.criteria_hash)
+                .join(UserRow, UserRow.id == AlertRow.user_id)
+                .where(AlertRow.active.is_(True), UserRow.blocked_at.is_(None))
+            ).all()
+            owners: dict[str, list[tuple[int, str]]] = defaultdict(list)
+            criteria: dict[str, Criteria] = {}
+            for alert_id, user_id, raw, digest in alerts:
+                owners[digest].append((alert_id, user_id))
+                criteria.setdefault(digest, Criteria.model_validate(raw))
+            sets = _Sets(settings, session, new_ids)
+            for digest, who in owners.items():
+                for event_id in sets.match(criteria[digest].params(today)):
+                    for a, u in who:
+                        per_user[u][event_id].append(a)
+            queries, alerts_n, owners_n = sets.queries, len(alerts), len(owners)
+        # Matches that waited for room (over the daily cap in an earlier pass) compete with the new ones.
+        waiting = held.waiting(session) if hold else {}
+        for u, events in waiting.items():
+            for e, ids in events.items():
+                per_user[u][e] = sorted(set(per_user[u][e]) | set(ids))
+        if not per_user:
             return 0
-        # Which sources the new events come from: a source flooding "new" events every pass shows here.
-        by_source = session.execute(
-            select(EventRow.source, func.count()).where(EventRow.id.in_(new_ids))
-            .group_by(EventRow.source).order_by(func.count().desc()).limit(8)
-        ).all()  # fmt: skip
-        log.debug("alerts: new events by source: %s", ", ".join(f"{src} {n}" for src, n in by_source))
-        alerts = session.execute(
-            select(AlertRow.id, AlertRow.user_id, AlertRow.criteria, AlertRow.criteria_hash)
-            .join(UserRow, UserRow.id == AlertRow.user_id)
-            .where(AlertRow.active.is_(True), UserRow.blocked_at.is_(None))
-        ).all()
-        owners: dict[str, list[tuple[int, str]]] = defaultdict(list)
-        criteria: dict[str, Criteria] = {}
-        for alert_id, user_id, raw, digest in alerts:
-            owners[digest].append((alert_id, user_id))
-            criteria.setdefault(digest, Criteria.model_validate(raw))
-        sets = _Sets(settings, session, new_ids)
         stamp = now.replace(tzinfo=None)  # UTCDateTime columns hold naive UTC
         info = session.execute(
-            select(EventRow.id, EventRow.start_at, EventRow.title).where(EventRow.id.in_(new_ids))
+            select(EventRow.id, EventRow.start_at, EventRow.title).where(
+                EventRow.id.in_({e for events in per_user.values() for e in events})
+            )
         ).all()
         starts = {i: s for i, s, _ in info}
         titles = {i: t for i, _, t in info}
-        per_user: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))  # user -> event -> alerts
-        for digest, who in owners.items():
-            for event_id in sets.match(criteria[digest].params(today)):
-                for a, u in who:
-                    per_user[u][event_id].append(a)
         # A new show listed at many dates is one notification, its soonest date. Flood guard: one pass gives
         # a user at most max_hits_per_pass new events, the soonest, and no more than max_hits_per_day in 24 hours.
         day = session.execute(
@@ -197,24 +211,35 @@ def run(settings: Settings, db: Database) -> int:
             .group_by(AlertHitRow.user_id)
         ).all()  # fmt: skip
         had = dict(day)
-        rows = []
+        rows: list[tuple[int, str, str, datetime]] = []
+        over: list[tuple[int, str, str]] = []
         for u, events in per_user.items():
             cap = min(settings.accounts.max_hits_per_pass, settings.accounts.max_hits_per_day - had.get(u, 0))
             shows: dict[str, str] = {}
             for e in sorted(events, key=lambda e: (starts.get(e) is None, starts.get(e) or now, e)):
-                shows.setdefault(titles.get(e) or e, e)
-            soonest = list(shows.values())[: max(cap, 0)]
+                if e in starts:  # an event deleted since it was held is gone
+                    shows.setdefault(titles.get(e) or e, e)
+            ordered = list(shows.values())
+            soonest, rest = ordered[: max(cap, 0)], ordered[max(cap, 0) :]
             rows += [(a, e, u, stamp) for e in soonest for a in events[e]]
-            if len(shows) > len(soonest):
+            over += [(a, e, u) for e in rest for a in events[e]]
+            released = sum(1 for e in soonest if e in waiting.get(u, {}))
+            if released:
+                log.info("alerts: user %s got %d waiting matches now that the day's cap has room", u, released)
+            if rest:
                 log.warning(
-                    "alerts: user %s had %d new matches in one pass, kept the soonest %d (cap: %d a pass, %d a day, %d "
-                    "already in the last 24 h)",
-                    u, len(shows), len(soonest), settings.accounts.max_hits_per_pass,
-                    settings.accounts.max_hits_per_day, had.get(u, 0),
+                    "alerts: user %s had %d new matches in one pass, kept the soonest %d, %s %d (cap: %d a pass, %d a "
+                    "day, %d already in the last 24 h)",
+                    u, len(ordered), len(soonest), "held" if hold else "dropped", len(rest),
+                    settings.accounts.max_hits_per_pass, settings.accounts.max_hits_per_day, had.get(u, 0),
                 )  # fmt: skip
         _insert_hits(session, rows)
+        if hold:
+            kept = held.replace(session, list(per_user), over, stamp, settings.accounts.max_held_per_user)
+            if kept:
+                log.info("alerts: %d matches wait for room under the daily cap", kept)
     log.info(
         "alerts: %d new events, %d alerts (%d distinct), %d queries, %d hits",
-        len(new_ids), len(alerts), len(owners), sets.queries, len(rows),
+        len(new_ids), alerts_n, owners_n, queries, len(rows),
     )  # fmt: skip
     return len(rows)

@@ -113,10 +113,17 @@ export interface BellItem {
   seen: boolean;
 }
 
+/** Matches over the day's cap, waiting for room (alerts/held.py); absent when none wait or holding is off. */
+export interface BellHeld {
+  count: number;
+  until: string | null; // when the 24 hours free room; null: room now (the next matcher pass) or nothing waits
+  per_day: number;
+}
+
 export function useBell() {
   const me = useMe().data;
   const poll = useWeb().bell_poll_seconds;
-  return useQuery<{ unseen: number; items: BellItem[] }>({
+  return useQuery<{ unseen: number; items: BellItem[]; held?: BellHeld }>({
     queryKey: ["bell", me?.id],
     queryFn: () => fetch("/api/me/bell", { credentials: "same-origin" }).then((r) => r.json()),
     enabled: !!me,

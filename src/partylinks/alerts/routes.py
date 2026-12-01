@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from partylinks.accounts.guard import SameOrigin, limited
 from partylinks.accounts.sessions import UserDep
+from partylinks.alerts import held
 from partylinks.alerts.criteria import Criteria, unknown
 from partylinks.alerts.models import AlertHitRow, AlertRow
 from partylinks.config import Settings
@@ -214,7 +215,12 @@ def bell(user: UserDep, request: Request, response: Response) -> dict[str, Any]:
             for e, h in first.items()
             if e in by_id
         ][:size]
-        return {"unseen": unseen, "items": items}
+        cfg: Settings = request.app.state.settings
+        out: dict[str, Any] = {"unseen": unseen, "items": items}
+        # Matches over the day's cap wait (partylinks.alerts.held): the bell says how many and when room opens.
+        if cfg.accounts.hold_over_cap and (waiting := held.status(session, cfg, user.id, utcnow()))["count"]:
+            out["held"] = waiting
+        return out
 
 
 @router.post("/bell/seen", status_code=204, dependencies=WRITE)
