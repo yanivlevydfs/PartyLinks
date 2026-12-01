@@ -115,7 +115,9 @@ class PriorityRunQueue:
         return sum(len(names) for names in self._running.values())
 
     def _count(self, level: Priority) -> int:
-        return len(self._running[level])
+        """Running sources whose level is ``level`` now: a run started before an admin change counts at its new
+        level (six slow scans set low on 01.12.2026 still ran as mid, and the low cap of 3 counted none of them)."""
+        return sum(self._level_of(name) == level for names in self._running.values() for name in names)
 
     def _running_text(self, policy: RunPrioritySettings) -> str:
         """What runs now, for the log: the sources of the levels in `name_running_levels`, a count for the rest."""

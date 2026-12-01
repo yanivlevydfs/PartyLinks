@@ -144,6 +144,25 @@ def test_a_level_cap_keeps_the_others_waiting_for_another_level() -> None:
         q.shutdown()
 
 
+def test_a_cap_counts_a_running_source_at_its_level_now() -> None:
+    """The slow scans set low while they ran as mid (01.12.2026): the low cap counts them."""
+    levels = {"slow": M, "low1": L, "mid1": M}
+    q, gate = _queue(3, levels, max_running={L: 1}), _Gate()
+    try:
+        _submit(q, gate, "slow")
+        gate.wait_started(1)
+        levels["slow"] = L
+        _submit(q, gate, "low1")
+        _submit(q, gate, "mid1")
+        assert gate.wait_started(2) == ["slow", "mid1"]  # low1 waits: slow is low now, at the cap
+        gate.finish("slow")
+        assert gate.wait_started(3)[-1] == "low1"
+    finally:
+        for name in levels:
+            gate.finish(name)
+        q.shutdown()
+
+
 def test_a_reserved_slot_waits_free_for_a_high_source() -> None:
     levels = {"mid1": M, "mid2": M, "high1": H}
     q, gate = _queue(2, levels, reserved_slots={H: 1}), _Gate()
