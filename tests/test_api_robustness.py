@@ -246,3 +246,17 @@ def test_busy_serves_an_old_copy_instead_of_a_503() -> None:
     release.set()
     for t in busy:
         t.join()
+
+
+def test_a_missing_page_is_served_but_never_cached(tmp_path: Path) -> None:
+    """Crawlers walking expired /e/ links and made-up /v/ codes filled the page cache with "gone" pages and pushed
+    the busy pages out (1.12.2026)."""
+    app = create_app(settings_for(tmp_path), start_scheduler=False)
+    with TestClient(app) as c:
+        assert isinstance(c.app, FastAPI)
+        for path in ("/e/zzzzzzzz", "/v/zzzzzzzz", "/a/zzzzzzzz"):
+            first, again = c.get(path), c.get(path)
+            assert first.status_code in (404, 410) and again.status_code == first.status_code
+            assert "<h1>" in first.text
+        cache = c.app.state.html_cache
+        assert not any(k[0].startswith(("/e/", "/v/", "/a/")) for k in cache._items)

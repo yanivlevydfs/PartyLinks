@@ -2105,6 +2105,9 @@ def register(app: FastAPI, site_dir: Path) -> None:
     )  # fmt: skip
     app.state.html_cache = rendered  # api.CachedPages serves hits before routing
 
+    class _Missing(Uncached):
+        """No page at this address: served, never cached (the cache forgets an Uncached build)."""
+
     def page(request: Request, build: Any, missing: int = 410, gone: str = "not_found") -> HTMLResponse:  # 410: drop it
         lang = "en" if request.query_params.get("lang") == "en" else "he"
         settings, db = cfg(request), request.app.state.db
@@ -2115,14 +2118,22 @@ def register(app: FastAPI, site_dir: Path) -> None:
                 # The other language too, for the bilingual link preview (once per cached page).
                 alt = build(session, settings, "he" if lang == "en" else "en") if result and len(result.langs) > 1 else None
             if result is None:
-                t = TEXT[lang]
-                # An event's address says the party is over (what its page shows), never "page not found".
-                result = Page(t[gone], t["site_desc"], request.url.path, lang, noindex=True, status=missing,
-                              body=f"<h1>{t[gone]}</h1>")  # fmt: skip
+                # Not cached: crawlers walking thousands of expired /e/ links (and made-up /v/, /a/ codes) filled the
+                # page cache with ~7 KB "gone" pages, and the busy pages went first (1.12.2026).
+                raise _Missing(request.url.path)
             return render(index.read_text(encoding="utf-8"), result, settings, alt).encode(), result.status
+
+        def missing_page() -> tuple[bytes, int]:
+            t = TEXT[lang]
+            # An event's address says the party is over (what its page shows), never "page not found".
+            result = Page(t[gone], t["site_desc"], request.url.path, lang, noindex=True, status=missing,
+                          body=f"<h1>{t[gone]}</h1>")  # fmt: skip
+            return render(index.read_text(encoding="utf-8"), result, settings, None).encode(), result.status
 
         try:
             body, code = rendered.get(html_key(request.url.path, request.url.query), make)
+        except _Missing:  # only this: a moved event's Uncached goes on to its route's 301
+            body, code = missing_page()
         except CacheBusy:  # the plain app shell: a visitor's browser renders the page, a crawler retries later
             return HTMLResponse(index.read_text(encoding="utf-8"), status_code=503, headers={"Retry-After": "30"})
         return HTMLResponse(body, status_code=code)
