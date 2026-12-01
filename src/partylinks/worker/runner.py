@@ -167,19 +167,30 @@ class Worker:
         return {"started": started, "busy": busy}
 
     def _reload(self) -> dict[str, Any]:
-        """Settings re-read from disk and environment; the service and scheduler rebuilt with them."""
+        """Settings re-read from disk and environment; the scheduler rebuilt with them. With no source running
+        the service is rebuilt too; with sources running the new settings go into the live service
+        (ScrapeService.apply_settings) instead of waiting: they ran all day after a deploy and a version waited
+        for the next restart (1.12.2026)."""
         old = self.service
-        if running := [n for n in configured_sources(self.settings) if old.is_running(n)]:
-            return {"applied": False, "reason": f"waiting for running sources: {', '.join(running)}; apply again later"}
-        self.settings = config_overrides.load(self.db)  # file + the admin's overrides from the database
-        self.service = ScrapeService(self.settings, self.db)
-        self.service.recompute_areas()
+        settings = config_overrides.load(self.db)  # file + the admin's overrides from the database
+        running = [n for n in configured_sources(self.settings) if old.is_running(n)]
+        restart: list[str] = []
+        if running:
+            restart = old.apply_settings(settings)
+            self._spawn(asyncio.to_thread(old.recompute_areas))  # a whole-table pass: off the loop
+            log.info("worker: config applied beside %d running sources%s", len(running),
+                     f" (restart needed for {restart})" if restart else "")  # fmt: skip
+        else:
+            self.service = ScrapeService(settings, self.db)
+            self.service.recompute_areas()
+        self.settings = settings
         if self.scheduler.running:
             self.scheduler.shutdown(wait=False)
         self.scheduler = build_scheduler(self.settings, self.service)
         self.scheduler.start()
-        old.shutdown()
-        return {"applied": True}
+        if not running:
+            old.shutdown()
+        return {"applied": True, "restart_required": restart}
 
     def _apply_run_priority(self) -> dict[str, Any]:
         """The admin's newest run priority levels in force now; the rest of that version waits for a reload."""

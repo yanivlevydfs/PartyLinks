@@ -156,6 +156,42 @@ def test_a_hung_worker_is_stopped_and_started_again(monkeypatch) -> None:  # typ
     assert len(processes) == 2 and processes[0].stopped_at_read == 5  # only the stale heartbeat stopped it
 
 
+def test_a_config_version_applies_while_sources_run(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The worker used to refuse a version while any source ran; with 8 slots always busy a Config-tab change
+    waited for the next restart (1.12.2026). Now the live service takes it, the running source keeps its claim."""
+    from partylinks.worker import runner
+
+    settings = settings_for(tmp_path)
+    db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
+    db.create_schema()
+    newer = settings.model_copy(deep=True)
+    newer.retention.assumed_duration_hours = settings.retention.assumed_duration_hours + 1
+    newer.scheduler.max_parallel_runs = settings.scheduler.max_parallel_runs + 1
+    monkeypatch.setattr(runner.config_overrides, "load", lambda _db: newer)
+
+    async def scenario() -> tuple[dict, bool, bool, bool]:
+        worker = Worker(settings, db)
+        service, old_scheduler = worker.service, worker.scheduler
+        lock = service._locks["goout"]
+        lock.acquire()  # goout runs
+        try:
+            answer = worker._execute("reload", {})
+            still_claimed = service.is_running("goout")
+        finally:
+            lock.release()
+        worker.scheduler.shutdown(wait=False)
+        same = worker.service is service and service.settings is newer and worker.settings is newer
+        rebuilt = worker.scheduler is not old_scheduler
+        for task in list(worker._tasks):  # recompute_areas, off the loop
+            await task
+        service.shutdown()
+        return answer, same, rebuilt, still_claimed
+
+    answer, same, rebuilt, still_claimed = asyncio.run(scenario())
+    assert answer["applied"] and answer["restart_required"] == ["scheduler.max_parallel_runs"]
+    assert same and rebuilt and still_claimed
+
+
 def test_the_source_run_endpoint_goes_through_the_worker(tmp_path: Path) -> None:
     """POST /sources/{name}/run ran the scan in the web process, outside the run queue (looping it once
     exhausted the web's DB pool); with a worker it is the worker's scan command."""

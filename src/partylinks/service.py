@@ -189,6 +189,31 @@ class ScrapeService:
     def retention_running(self) -> bool:
         return self._retention_lock.locked()
 
+    def apply_settings(self, settings: Settings) -> list[str]:
+        """A new config in force while sources run, without a new service: the run locks, the run queue and
+        the running runs stay. The parts built from settings are rebuilt and swapped in; a run under way reads
+        them through ``self`` and takes the new ones at its next event. The worker used to refuse a version while
+        any source ran, and with 8 slots always busy a Config-tab change waited for the next restart (1.12.2026).
+        Returns the settings that still need a restart here: the slot count and the media store."""
+        old = self.settings
+        restart = [
+            key
+            for key, changed in (
+                ("scheduler.max_parallel_runs", settings.scheduler.max_parallel_runs != old.scheduler.max_parallel_runs),
+                ("media", settings.media != old.media),
+            )
+            if changed
+        ]
+        enricher = Enricher(settings.enrichment, settings.timezone)
+        geocoder = Geocoder(
+            settings.geocoding, enricher.areas, settings.enrichment.target_city.aliases, self.db,
+            all_cities(settings.enrichment.cities, settings.enrichment.places_min_population),
+        )  # fmt: skip
+        self.enricher, self.geocoder = enricher, geocoder
+        self.deduplicator = Deduplicator(settings.dedup, settings.timezone)
+        self.settings = self.health.settings = settings
+        return restart
+
     def shutdown(self) -> None:
         """Ask running sources to stop at the next event and stop accepting work."""
         self._stopping.set()
