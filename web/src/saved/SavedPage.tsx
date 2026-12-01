@@ -12,7 +12,18 @@ import { useLocalSaved, useServerSaved } from "./useSaved";
 function useDeviceCards(ids: string[]) {
   return useQuery<{ items: EventSummary[] }>({
     queryKey: ["saved-cards", ids],
-    queryFn: () => fetch(`/events/cards?${ids.slice(0, 100).map((i) => `ids=${encodeURIComponent(i)}`).join("&")}`).then((r) => r.json()),
+    // Every saved id, 100 a request (the server's most cards a call): only the first 100 were asked for, so a
+    // device with more saved (up to saved_local_max, 500) never showed the older ones (1.12.2026).
+    queryFn: async () => {
+      const items: EventSummary[] = [];
+      for (let i = 0; i < ids.length; i += 100) {
+        const res = await fetch(`/events/cards?${ids.slice(i, i + 100).map((x) => `ids=${encodeURIComponent(x)}`).join("&")}`);
+        if (!res.ok) throw new Error(`${res.status} /events/cards`);
+        items.push(...((await res.json()) as { items: EventSummary[] }).items);
+      }
+      items.sort((a, b) => (a.start_at ?? "").localeCompare(b.start_at ?? "")); // soonest first, as each answer is
+      return { items };
+    },
     enabled: ids.length > 0,
   });
 }
