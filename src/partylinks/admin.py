@@ -438,20 +438,23 @@ async def apply_config(request: Request) -> dict[str, Any]:
                 log.info("admin: site settings applied now, the rest waits for the worker")
                 answer = {**answer, "reason": f"{answer.get('reason')} (site display settings are applied now)"}
             return answer
-        settings = config_overrides.load(app.state.db)  # file + the admin's overrides from the database
+        # Off the event loop: parsing and validating the whole settings file and building a service take seconds,
+        # and on the loop every visitor's request waited for them (1.12.2026).
+        settings = await asyncio.to_thread(config_overrides.load, app.state.db)  # file + the admin's overrides
         restart = [k for k in RESTART_KEYS if getattr(settings, k) != getattr(app.state.settings, k)]
         restart += [k for k in answer.get("restart_required") or [] if k not in restart]  # the worker's own
-        app.state.settings, app.state.service = settings, ScrapeService(settings, app.state.db, owns_runs=False)
+        service = await asyncio.to_thread(ScrapeService, settings, app.state.db, owns_runs=False)
+        app.state.settings, app.state.service = settings, service
         old.shutdown()
         log.info("admin: config applied in both processes%s", f" (restart needed for {restart})" if restart else "")
         return {"applied": True, "restart_required": restart}
     running = [name for name in configured_sources(app.state.settings) if old.is_running(name)]
     if running:
         return {"applied": False, "reason": f"waiting for running sources: {', '.join(running)}; apply again later"}
-    settings = config_overrides.load(app.state.db)
+    settings = await asyncio.to_thread(config_overrides.load, app.state.db)
     restart = [k for k in RESTART_KEYS if getattr(settings, k) != getattr(app.state.settings, k)]
-    service = ScrapeService(settings, app.state.db)
-    service.recompute_areas()
+    service = await asyncio.to_thread(ScrapeService, settings, app.state.db)
+    await asyncio.to_thread(service.recompute_areas)  # a whole-table pass
     if app.state.scheduler:
         app.state.scheduler.shutdown(wait=False)
     scheduler = build_scheduler(settings, service) if settings.scheduler.enabled else None

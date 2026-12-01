@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import yaml
@@ -62,14 +63,16 @@ def validate_overrides(body: OverridesIn) -> dict[str, Any]:
 
 
 async def _save(request: Request, data: dict[str, Any], note: str | None) -> dict[str, Any]:
-    version_id = store.save(request.app.state.db, data, note)
-    return {"saved": True, "version": version_id, **(await apply_config(request)), **_view(request)}
+    # The database and the whole file's validation off the event loop: on it, every visitor waited (1.12.2026).
+    version_id = await asyncio.to_thread(store.save, request.app.state.db, data, note)
+    applied = await apply_config(request)
+    return {"saved": True, "version": version_id, **applied, **(await asyncio.to_thread(_view, request))}
 
 
 @router.put("")
 async def put_overrides(body: OverridesIn, request: Request) -> dict[str, Any]:
     """Validate, store as a new version in the database, then apply in both processes."""
-    data, errors = _parse(body.yaml)
+    data, errors = await asyncio.to_thread(_parse, body.yaml)
     if errors:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"errors": errors})
     return await _save(request, data, body.note)
@@ -78,7 +81,7 @@ async def put_overrides(body: OverridesIn, request: Request) -> dict[str, Any]:
 @router.delete("/key/{path:path}")
 async def reset_key(path: str, request: Request) -> dict[str, Any]:
     """Back to the file's value for one dotted key (e.g. retention.assumed_duration_hours)."""
-    data = store.latest(request.app.state.db)
+    data = await asyncio.to_thread(store.latest, request.app.state.db)
     if path not in store.flatten(data):
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"{path} is not overridden")
     return await _save(request, store.without(data, path), f"reset {path}")
