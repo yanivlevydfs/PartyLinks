@@ -32,7 +32,7 @@ sign-in creates the account. A fingerprint / face passkey signs in to an existin
    waits `site.passkey_offer_days` (30) days. The browser remembers this in `spotx-passkey-here` and
    `spotx-passkey-snooze` (localStorage).
 
-**Asked and kept:** the provider's id, email, name and picture URL; optionally the email language, the
+**Asked and kept:** the provider's id, email, name and picture URL (stored, never sent to the browser: the avatar is the name's first letter); optionally the email language, the
 digest consent and gender (asked only in outing groups and on `/account`). Details: "What is stored" below.
 
 **Sign-out** (`POST /api/auth/logout`) deletes the session row. **Deleting the account** (`/account`, or the

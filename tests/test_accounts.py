@@ -337,7 +337,7 @@ def test_facebook_sign_in_links_by_email_and_deletes(tmp_path: Path, fake: FakeG
         me = {"id": "f-1", "name": "Dana F", "email": "Dana@example.com",
               "picture": {"data": {"url": "https://fb.test/p.jpg", "is_silhouette": False}}}  # fmt: skip
         assert fb_sign_in(c, fb, me, nxt="/events").headers["location"] == "/events"
-        assert c.get("/api/me").json()["picture"] == "https://fb.test/p.jpg"
+        assert c.get("/api/me").json()["picture"] is None  # stored, never sent: no external picture in the browser
         c.cookies.clear()
         # Another Facebook account with that address: never merged.
         assert fb_sign_in(c, fb, me | {"id": "f-2"}).headers["location"] == "/?signin=taken"

@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from partylinks.accounts import sessions
 from partylinks.accounts.guard import SameOrigin, limited
@@ -32,6 +32,14 @@ class MeOut(BaseModel):
     digest_opt_in: bool
     gender: Gender | None
     created_at: datetime
+
+    @field_validator("picture")
+    @classmethod
+    def _never_external(cls, value: str | None) -> str | None:
+        """Never sent: it is Google's / Facebook's URL, and the browser never loads an external picture (the rule of
+        28.11.2026); the header showed it on every page (1.12.2026). The avatar is the name's first letter."""
+        del value
+        return None  # the field stays in the answer, always empty
 
 
 class MePatch(BaseModel):
