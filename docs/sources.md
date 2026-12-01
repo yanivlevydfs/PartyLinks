@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 203 configured sources, 202 on (`sharepointmuni` is off). Each one has its own module in
+SPOTX collects from 204 configured sources, 203 on (`sharepointmuni` is off). Each one has its own module in
 `src/partylinks/scrapers/`, an entry in `SCRAPERS` (`scrapers/__init__.py`) and its own block under `sources:` in
 `config/settings.yaml`.
 
@@ -220,6 +220,7 @@ many of them free.
 | `itraveljerusalem` | iTravelJerusalem (itraveljerusalem.com): the Jerusalem tourism board's events calendar; the Hebrew list (every page, its type and holiday filters as categories) + each event's page (every coming date), English-only events added | 10:30, 22:30 | yes | |
 | `oldakko` | Old Akko (akko.org.il): the development company's events in the Knights' Halls and the citadel; the events page's cards (dates, hours, price, quick-buy link) + recent event posts from wp-json | 09:30, 21:30 | yes | |
 | `bgalil` | Western Galilee tourism (bgalil.co.il, "תיירות גליל מערבי"): the events board and the Hanukkah-Christmas section's eight sub-pages; dates from each title or page text, map pin, booking link | 08:30, 20:30 | yes | |
+| `beitberl` | Beit Berl Academic College (beitberl.ac.il), by Kfar Saba: the college's public events (study days, conferences, lectures, book launches, HaMidrasha's exhibitions and screenings). How: the event sitemap's recently modified pages (`sitemap_days`), each page's days, hours, place, organizer and text (the events page's admin-ajax list is refused through our routes: `ajax_listing` off). Open days, ceremonies and the student union's parties are left out; no prices or ticket links. Often empty between semesters (`may_be_empty`) | 06:43, 18:43 | yes | mid, municipal proxy, VPN |
 | `festivalim` | Festivalim (festivalim.co.il): festivals, carnivals and street celebrations. How: WordPress (Herald theme + the site's own "carni" plugin); robots.txt allows all but /wp-admin/. The REST API has the posts but neither the festival dates nor its place (theme-rendered meta), so the site's advanced search is read instead: `/?s=&search_country=116` (Israel) with `search_fromdate` = today lists festivals that have not ended yet, ten per page (`/page/N/?...`), soonest first: title, link, categories, city, the date line ("יום רביעי, ... | 04:26, 16:26 | yes | |
 | `poalimatarim` | Poalim Atarim (poalimatarim.com): Bank Hapoalim's free entry to ~50 museums, parks, heritage sites (seasonal). How: A seasonal campaign (holiday weekends) run as a Tickchak LIVE hub: the homepage's `__NEXT_DATA__` holds every site under `initialState.hub.events` (venue, image, region category, the `tickchak.co.il/<eid>` registration link); `hub.design.eventsRemovedFromPage` lists sites the hub hides. | 09:54, 21:54 | yes | |
 | `meety` | Meety (meety.co.il): social meetups: salsa and bachata nights, folk dancing, running groups, board games. How: Laravel, server-rendered. `/events` lists the coming week (about 150 cards: link, title, artwork, `data-eventdate` "2026-10-26 21:00:00"); weekly events show their next date, so the rolling window keeps them current. | 06:47, 18:47 | yes | |

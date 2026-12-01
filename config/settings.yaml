@@ -1502,6 +1502,7 @@ enrichment:
     tickster: [culture]  # no category on the site (its app's API is off limits): a quartet or a tarot evening names none
     parties247: [nightclubs]  # a party guide: a party on no genre list is a club night
     newacropolis: [lectures]  # a philosophy school: no categories; talks and open evenings
+    beitberl: [lectures]  # a college's events: study days, panels, launches; the title names the rest (shows, exhibitions)
     eshkolot: [tours]  # a festival of guided tours: every event is a tour
     fournature: [lectures]  # a nature community: its categories are upcoming / past; meetings are lectures
     hamesila: [culture]  # community house: lectures, shows, family events
@@ -3070,6 +3071,7 @@ search:
     meety: ["מיטי"]
     funzing: ["פאנזינג"]
     ticketeams: ["טיקטימס"]
+    beitberl: ["בית ברל", "beit berl", "beitberl"]
 
 sources:
   goout:
@@ -8744,3 +8746,68 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+
+  beitberl:
+    # Beit Berl Academic College (beitberl.ac.il), by Kfar Saba: its public events (study days, conferences,
+    # lectures, book launches, HaMidrasha's exhibitions and screenings). WordPress: the event sitemap is the
+    # listing (pages modified in the last sitemap_days); each page gives the day(s), hours, place, organizer
+    # and text. ~1 sitemap + 5-20 page GETs a run, one at a time.
+    # sections: /events/ (the upcoming list, loaded by admin-ajax get_posts_ajax; its "today / tomorrow / this
+    #   week / date" chips and the hidden faculty filter only narrow it) - not read: its POSTs are cut through
+    #   the paid proxy (2.12.2026); the reader is there (ajax_listing). Its 152 events are all in the sitemap.
+    #   /event-sitemap.xml (161 pages, every event since 2023) - read, pages modified in the last sitemap_days.
+    #   /past-events/ - not read (past). News ("מה קורה במכללה", /odot/articles/), podcast, newsletter,
+    #   degrees, courses, centres, libraries, registration - not read (no events). Arabic / English sites
+    #   (?lang=ar / en): no events page of their own. HaMidrasha's events are on this list (organizer
+    #   "הפקולטה לאמנויות - המדרשה"). No other platform: no ticket links (free / registration forms);
+    #   git grep of beitberl.ac.il and the college's halls: no other source reads them.
+    # Not public (not imported): open days and enrolment evenings, ceremonies, the student union's parties
+    # (private_words, private_organizers), Zoom-only events.
+    # 2.12.2026: 0 upcoming events (the list's next ones come with the semester's study days): may_be_empty.
+    enabled: true
+    may_be_empty: true  # a college's calendar: weeks with nothing upcoming between semesters and holidays
+    cron: "43 6,18 * * *"
+    run_priority: mid  # a few requests a run
+    sitemap_days: 90  # a post is published weeks before its day
+    ajax_listing: false
+    # Route (2.12.2026): direct and the source pool time out / fail; our VPN's exit answered a few requests,
+    # then 502 (the site's firewall banned it, as in Nov 2026); the paid static Israeli proxy answers.
+    municipal_proxy: true
+    vpn: true  # behind the paid proxy
+    city: כפר סבא
+    campus:
+      venue_name: המכללה האקדמית בית ברל
+      address: "המכללה האקדמית בית ברל, בית ברל"
+      latitude: 32.2025336
+      longitude: 34.9267033
+    campus_words: ["בית ברל", "בניין", "חדר", "אולם", "רחבת", "חרוב", "סים", "ספרייה", "ספריה", "קמפוס", "כיתה", "אודיטוריום"]
+    places:  # Nominatim, 2.12.2026
+      "גלריית המדרשה":
+        venue_name: גלריית המדרשה
+        address: "הירקון 19, תל אביב-יפו"
+        city: תל אביב-יפו
+        latitude: 32.0703814
+        longitude: 34.7643152
+    private_words: ["יום פתוח", "ימים פתוחים", "ערב פתוח", "מפגש מידע", "ערב מידע", "מפגש היכרות", "ייעוץ והרשמה",
+                    "טקס", "חלוקת תעודות", "הענקת תארים", "פתיחת שנת הלימודים", "אירוע סיום", "לסטודנטים", "לסגל",
+                    "קורס", "השתלמות", "מחנה", "קייטנה"]
+    private_organizers: ["אגודת הסטודנט"]
+    labels:  # a title / organizer / text word -> categories our genres read
+      "יום עיון": [עיון]
+      "כנס": [כנס]
+      "הרצאה": [הרצאה]
+      "פאנל": [עיון]
+      "שיח": [עיון]
+      "תערוכ": [תערוכה]
+      "גלריה": [תערוכה]
+      "הקרנ": [סרט]
+      "השקת": [ספר]
+      "מופע": [מופע]
+      "קונצרט": [מופע]
+      "סדנ": [סדנה]
+      "המדרשה": [אמנות]
+    skip_title_words: ["קורס", "השתלמות", "סמסטר", "הרשמה"]
+    http:
+      impersonate: chrome  # the site's firewall bans clients that do not look like a browser
+      concurrency: 1
+      request_delay_seconds: 4.0
