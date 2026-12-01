@@ -3201,6 +3201,9 @@ sources:
     skip_title_words: ["כניסה למוזאון", "כניסה למוזיאון"]   # a museum's daily admission slot, not an event
 
   selector:
+    # sections: the site's one events menu (/events: every event, its type / date checkboxes filter the same list) =
+    # GET /event/list to totalCount (142 on 2.12.2026), every event type (allowed_event_types empty), + private
+    # ids probed past the newest; not read: login, contact, terms / privacy / accessibility (no events) - all read (checked 2.12.2026)
     enabled: true
     cron: "6 8,20 * * *"
     site_url: https://selector.org.il
@@ -3318,6 +3321,10 @@ sources:
 
   # One static feed with every show deal in Israel; empty areas = keep every area.
   hulyo:
+    # sections: /shows and its 6 area pages (central, south, sharon, jerusalem, shfela, north) = shows.json, every
+    # deal nationwide (163 products + 12 promoted on 2.12.2026: תאטרון 68, ילדים 47, סטנד-אפ 33, מוזיקה 6, הרצאות 3,
+    # מחול 3, קולנוע 3), every area (areas empty) - all read (checked 2.12.2026); not read: /flights, /packages,
+    # /domestic (flights and holiday packages, no events), about / FAQ / terms
     enabled: true
     cron: "42 6,18 * * *"
     site_url: https://www.hulyo.co.il
@@ -3419,6 +3426,10 @@ sources:
       timeout_seconds: 120  # the Wayback index of hundreds of links answers in 20-60 s
 
   popit:
+    # sections: /explore/all (110 events on 2.12.2026) holds every event of the other menu pages: /explore/<tag>
+    # (trance 11, techno 32, mainstream 58, mizrahi 4, silvester 23, teen 4, tel-aviv 68, weekend 17, hip-hop 4;
+    # today / tomorrow / purim / passover / yom-haatzmaut 0), /artists, /venues - 0 missing; all read (checked
+    # 2.12.2026); not read: /blog, /faq, /contact, /legal (no events)
     # Aggregator: today every listing links out to Zygo (merged by dedup via extra.purchase_url);
     # adds lineups, genres and coordinates. No ticket tiers (Popit only links to the seller).
     enabled: true
@@ -3447,6 +3458,11 @@ sources:
     longitude: 34.7750
 
   leaan:
+    # sections: the home page's search index (306 events on 2.12.2026, categories 1-5) + every sitemap.xml event
+    # page it lacks (342 pages, 60 more): the 7 menu categories (מוזיקה, ספורט, בידור וסטנדאפ, הצגות והרצאות,
+    # ילדים, תרבות ודעת במדיטק (id 30), חנוכה לייב חולון (id 31): client-side lists) and the /site-map page (330
+    # events: 0 outside index + sitemap) - all read (checked 2.12.2026); not read: /content/* (terms, about),
+    # personal area, season tickets (subscription) and refund items (skipped in the scraper)
     # Ticketing site (shows, stand-up, kids, sport). The homepage __NEXT_DATA__ search index lists
     # ~all events in one request; sitemap ids missing from it are read from their event page.
     enabled: true
@@ -3538,6 +3554,12 @@ sources:
       - {key: ipo, name: "התזמורת הפילהרמונית הישראלית", url: "https://ipo.presglobal.store", city: "תל אביב"}
 
   kupatbravo:
+    # sections: the sitemap's 690 show pages (/announce/) hold every show of the menu: /list, /new, /nextweek,
+    # /popular, /superprice, /discounts, /tours (shows abroad), the 4 concert, 4 theatre, 6 entertainment and 4 kids
+    # sub-categories, the holiday pages (hanukkah, new_year, purim, passover), /podchik, /Mezzoensemble and the
+    # sitemap's /list/section:N / city:N pages (37 pages, 369 shows, 0 missing on 2.12.2026; each page shows at most
+    # 50) - all read (checked 2.12.2026); not read: /abonement (subscriptions, 0 shows), /halls (hall index),
+    # /search/archive (past), gift card, help / account
     # Kupat Bravo box office (nationwide; own platform, no API). Sitemap lists every show page
     # (~740); each page's microdata has every performance (hall, address, price, tickets left).
     # Resells theatre/opera seats also scraped via PRES, so cross-source duplicates are expected.
@@ -4323,6 +4345,9 @@ sources:
       concurrency: 4
 
   iwant:
+    # sections: the home page feed (/events_public.php: 56 events, all active and show_on_homepage, 2.12.2026)
+    # holds the 3 genre pages (/g/80s 7, /g/90s 6, /g/newwave 4: 0 outside the feed) - all read (checked
+    # 2.12.2026); not read: my tickets / find ticket / producer login / register (accounts), terms / privacy
     # IWANT (iwant.co.il): small Tel Aviv party box office (80s / new wave / dark eighties, grunge,
     # trance). One request to the home page's feed (/events_public.php, read with the owner's OK though
     # robots.txt disallows it) gives every event with its music genres; then one /event.php?id=N per
@@ -4354,6 +4379,11 @@ sources:
       request_delay_seconds: 1.0
 
   jerusalemtheatre:
+    # sections: the board feed (85 shows on 2.12.2026) holds the 8 menu groups (קולנוע 17, פסטיבלים 17, תיאטרון
+    # 15, מוזיקה 11, ילדים ומשפחה 10, מחול 6, בידור 6, מפגשי תרבות 3) and /לוח_אירועים; past its ~3 months the
+    # PRES listing (jtheater /api/presentations/: every performance on sale) - all read (checked 2.12.2026); not
+    # read: /תערוכות (lobby exhibitions: no dated events, no event links), /מינויים (subscriptions), magazines (PDF),
+    # /אולמות, groups / education / gifts / about / news pages (no events)
     # Jerusalem Theatre: its own box office. One request to the site's board feed lists every
     # upcoming performance (~145) with genre, image and page link. Prices: the PRES box office's ticket
     # groups, one request per show (ticket_groups_url).
@@ -5746,6 +5776,9 @@ sources:
       concurrency: 1
 
   swaptix:
+    # sections: /events and its 4 category filters (Music 88, Shows 33, Comedy 26, Festivals 11) = the
+    # /api/events/external catalogue (158 on 2.12.2026; the home page's 31 events all in it), each one's listings -
+    # all read (checked 2.12.2026); not read: /sell, /protection, /en (the same events), about / terms / refunds
     # SwapTix: Israeli ticket resale marketplace. The catalogue API + each event's listings; only events
     # with tickets on sale, one per date, the listings as tickets. ~160 requests a run.
     enabled: true
@@ -6958,6 +6991,11 @@ sources:
       request_delay_seconds: 1.0
 
   habama:
+    # sections: the day page (EventAllforDay, one per day over `days`) lists every category's performances
+    # nationwide: every Subj section of the menu (Subj 1-9 all appear among one day's rows, 6.12.2026)
+    # and the 6 areas (the Subj / Area parameters do not filter it), + each show's page for its picture - all read
+    # (checked 2.12.2026); not read: articles / reviews (Description.aspx, ListReview), ArtPeople (people index),
+    # hall pages (HallGeneral: the same performances), search
     # Habama (habama.co.il): performing-arts portal (theatre, dance, classical, kids, comedy). Its
     # "all events of the day" page lists every performance nationwide (hall, note, show, time, category),
     # one GET per day over `days`. Old ASP.NET: pages take 2-90 s and 502 at times, so a long timeout,
@@ -7122,6 +7160,10 @@ sources:
       request_delay_seconds: 1.0
 
   parties247:
+    # sections: the events sitemap + every list the home page links (/all-parties, /day/today|tomorrow|weekend|
+    # thursday|friday, /cities/tel-aviv|haifa|eilat, /club/*, /carousels/* (4), /audience/teenage|24plus, /genre/*
+    # (5), /parties/*, /sylvester, /hanukkah, /purim, /yom-haatzmaut: all in listing_prefixes) - all read (checked
+    # 2.12.2026); not read: /party-discovery (search), /articles, about / terms / promoter-disclaimer (no events)
     # Parties24/7 (parties247.co.il): a national party guide (Next.js), mostly Go-Out's parties. Its events sitemap is
     # empty, so the lists the home page links (days, cities, clubs, genres...) give the parties, and each party's
     # page its schema.org Event (start, image, price, the seller's link): ~70 events, ~100 requests a run.
@@ -7748,6 +7790,9 @@ sources:
       request_delay_seconds: 0.5
 
   tarbut:
+    # sections: the site is one events page (its home; the pages sitemap holds only /): the admin-ajax list
+    # with no filter (id 0) = every date of every event, type and region, nearest first, to its last page; its
+    # category / type / region / date filters narrow the same list - all read (checked 2.12.2026)
     # tarbut.events: a culture guide for Tel Aviv and the towns around it, copied from the venues' and box offices'
     # sites. Its events list (admin-ajax vm_get_events_by_filters, 10 date cards a page, nearest first, ~430 pages)
     # + each event's page once (~2,700: every date with its ticket link, genres, type, ages, min price, the venue's
