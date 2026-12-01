@@ -131,6 +131,15 @@ def _next_weekday(today: date, weekday: int) -> tuple[date, date]:
 
 def _holiday(year: int, key: str, seasons: Mapping[str, HolidaySeason] | None = None) -> tuple[date, date]:
     """A holiday in Israel in a Gregorian year, eve to last day (a season's own days: holiday_pages.seasons)."""
+    # convertdate 2.5.1 (the latest) calls its own deprecated month_days() inside hebrew / holidays: one
+    # DeprecationWarning per date, hundreds per test run, nothing of ours to change. Silenced here, where every
+    # caller (search, enrichment's holiday genres, the holiday pages) comes through.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "month_days is deprecated", DeprecationWarning)
+        return _holiday_dates(year, key, seasons)
+
+
+def _holiday_dates(year: int, key: str, seasons: Mapping[str, HolidaySeason] | None) -> tuple[date, date]:
     season = (seasons or {}).get(key)
     if season and season.start and season.end:
         (m1, d1), (m2, d2) = (tuple(int(p) for p in s.split("-")) for s in (season.start, season.end))
