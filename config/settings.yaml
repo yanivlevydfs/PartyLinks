@@ -8148,8 +8148,10 @@ sources:
     venue_name: מוזיאון העמק
     address: קיבוץ יפעת
     city: יפעת
-    latitude: 32.6771965     # Nominatim: Yifat (village point); the museum itself is not in OSM
-    longitude: 35.2238731
+    # The museum (not in OSM): Wikidata Q16128660 = he.wikipedia "המוזיאון לראשית ההתיישבות בעמק"; a geotagged
+    # Commons photo of the plane in its yard (2024) is 75 m off. Yifat's village point (until 2.12.2026): 380 m north.
+    latitude: 32.673833
+    longitude: 35.225028
     labels:                  # title word -> words our genres read (the site has no categories)
       "משפוחה": [לכל המשפחה]
       "הקרנת סרט": [קולנוע]
