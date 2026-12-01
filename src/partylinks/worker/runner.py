@@ -122,8 +122,11 @@ class Worker:
                     self._spawn(asyncio.to_thread(page_codes.fill_all, self.db, self.settings.site.artists_verified_only))
                 if beats % 720 == 0:  # about hourly: old answered commands go (worker_commands_keep_hours)
                     await self._off_loop(self._prune)
-                    log.info("worker: memory %s MB, web %s MB, %d sources running", _rss_mb(os.getpid()),
-                             _rss_mb(os.getppid()), sum(self.service.is_running(n) for n in configured_sources(self.settings)))
+                    # Running and waiting apart: is_running() counts a source waiting for a slot too, so the line read
+                    # "45 sources running" with 8 slots (1.12.2026).
+                    queue = self.service.run_queue()
+                    log.info("worker: memory %s MB, web %s MB, %d sources running, %d waiting", _rss_mb(os.getpid()),
+                             _rss_mb(os.getppid()), sum(queue["running"].values()), len(queue["waiting"]))  # fmt: skip
             except Exception:
                 log.exception("worker: heartbeat failed")
             await asyncio.sleep(every)
