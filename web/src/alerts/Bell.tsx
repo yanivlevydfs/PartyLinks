@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { Link } from "react-router-dom";
-import { send, useMe } from "../accounts/useMe";
+import { meJSON, send, useMe } from "../accounts/useMe";
 import { eventPath, Img, sized, TZ, useT, when } from "../ui";
 import { useAlertText } from "./i18n";
 import { pendingCriteria, SAVE_PARAM, takePending } from "./SaveAlertButton";
@@ -55,7 +55,7 @@ function usePendingAlert(setSaved: (s: Saved) => void) {
     if (criteria && !isEmpty(criteria)) {
       const n = name(criteria);
       // The same search saved twice comes back as the old alert: no Undo then (it would delete that one).
-      fetch("/api/me/alerts", { credentials: "same-origin" }).then((r) => r.json()).then(async (list: { items: { id: number }[] }) => {
+      meJSON<{ items: { id: number }[] }>("/api/me/alerts").then(async (list) => {
         const a = (await create(criteria, n))!;
         setSaved({ ok: true, id: list.items.some((x) => x.id === a.id) ? null : a.id, name: n });
       }).catch(() => setSaved({ ok: false }));

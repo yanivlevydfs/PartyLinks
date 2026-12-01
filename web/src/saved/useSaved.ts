@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { send, useMe } from "../accounts/useMe";
+import { meJSON, send, useMe } from "../accounts/useMe";
 import { useWeb } from "../site_params/useWeb";
 import type { EventSummary } from "../types";
 
@@ -36,7 +36,7 @@ export function useServerSaved() {
   const me = useMe().data;
   return useQuery<SavedList>({
     queryKey: ["saved", me?.id],
-    queryFn: () => fetch("/api/me/saved", { credentials: "same-origin" }).then((r) => r.json()),
+    queryFn: () => meJSON<SavedList>("/api/me/saved"),
     enabled: !!me,
     staleTime: 60_000,
   });

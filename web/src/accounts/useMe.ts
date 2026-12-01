@@ -46,7 +46,10 @@ export function useMe() {
     queryKey: ["me"],
     queryFn: async () => {
       const res = await fetch("/api/me", { credentials: "same-origin" });
-      return res.ok ? res.json() : null;
+      if (res.status === 401) return null; // signed out
+      // Anything else (a deploy's 503, a timeout) keeps the last answer: it signed the visitor out for 5 minutes.
+      if (!res.ok) throw new Error(`${res.status} /api/me`);
+      return res.json();
     },
     enabled: on,
     staleTime: 5 * 60_000,
@@ -65,4 +68,13 @@ export function useSignOut() {
     qc.setQueryData(["me"], null);
     await qc.invalidateQueries();
   };
+}
+
+/** A signed-in read of /api/me/...: an error status throws (react-query keeps the last data) instead of being
+ *  stored as the data. A 401 after signing out in another tab was kept as the bell's data and opening the bell
+ *  crashed the page on `items.length` (1.12.2026). */
+export async function meJSON<T>(url: string): Promise<T> {
+  const res = await fetch(url, { credentials: "same-origin" });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res.json();
 }

@@ -1,6 +1,6 @@
 // Alerts: the site's filters saved as a search (GET/POST/PATCH/DELETE /api/me/alerts), the bell and "For you".
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { send, useMe } from "../accounts/useMe";
+import { meJSON, send, useMe } from "../accounts/useMe";
 import { genreLabel, type Lang } from "../i18n";
 import type { Filters } from "../store";
 import type { EventSummary } from "../types";
@@ -71,7 +71,7 @@ export function useAlerts() {
   const me = useMe().data;
   return useQuery<{ items: Alert[]; max: number; instant_email?: boolean }>({
     queryKey: ["alerts", me?.id],
-    queryFn: () => fetch("/api/me/alerts", { credentials: "same-origin" }).then((r) => r.json()),
+    queryFn: () => meJSON("/api/me/alerts"),
     enabled: !!me,
   });
 }
@@ -125,7 +125,7 @@ export function useBell() {
   const poll = useWeb().bell_poll_seconds;
   return useQuery<{ unseen: number; items: BellItem[]; held?: BellHeld }>({
     queryKey: ["bell", me?.id],
-    queryFn: () => fetch("/api/me/bell", { credentials: "same-origin" }).then((r) => r.json()),
+    queryFn: () => meJSON("/api/me/bell"),
     enabled: !!me,
     refetchInterval: poll * 1000, // once a minute (site.web.bell_poll_seconds), and only while the tab is visible (rate limit)
     refetchIntervalInBackground: false,
@@ -136,7 +136,7 @@ export function useForYou(on: boolean) {
   const me = useMe().data;
   return useQuery<{ items: EventSummary[] }>({
     queryKey: ["for-you", me?.id],
-    queryFn: () => fetch("/api/me/for-you", { credentials: "same-origin" }).then((r) => r.json()),
+    queryFn: () => meJSON("/api/me/for-you"),
     enabled: !!me && on,
     staleTime: 5 * 60_000,
   });
