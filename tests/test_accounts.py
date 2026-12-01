@@ -10,7 +10,7 @@ from typing import Any
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from partylinks.accounts import google
 from partylinks.accounts.config import AccountsSettings
@@ -378,3 +378,25 @@ def test_facebook_routes_only_when_configured(tmp_path: Path) -> None:
     with TestClient(app) as c:
         assert c.get("/site").json()["providers"] == ["google"]
         assert c.get("/auth/facebook/login", follow_redirects=False).status_code >= 400  # no such route
+
+
+def test_facebook_never_makes_or_joins_an_admin_by_email(tmp_path: Path, fake: FakeGoogle, monkeypatch: Any) -> None:
+    """Facebook's address is not explicitly verified (Google's email_verified is): an address in admin_emails made a
+    first Facebook sign-in admin, and a Facebook account with an admin's address joined that admin (1.12.2026)."""
+    from partylinks.accounts import facebook
+
+    fb = FakeFacebook()
+    monkeypatch.setattr(facebook, "client", lambda request: fb)
+    app, db = _app(tmp_path, **FB)
+    with TestClient(app) as c:
+        fb_sign_in(c, fb, {"id": "f-9", "name": "Not Boss", "email": ADMIN})
+        assert c.get("/api/me").json()["role"] != "admin"  # an admin address on Facebook: no admin
+        c.cookies.clear()
+    with db.session() as s:
+        s.execute(delete(UserRow))
+    with TestClient(app) as c:
+        sign_in(c, fake, email=ADMIN, sub="g-boss")  # the real admin, by Google
+        assert c.get("/api/me").json()["role"] == "admin"
+        c.cookies.clear()
+        refused = fb_sign_in(c, fb, {"id": "f-10", "name": "Boss?", "email": ADMIN})
+        assert c.get("/api/me").status_code == 401 and "signin=" in refused.headers["location"]  # not joined

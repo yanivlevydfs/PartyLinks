@@ -42,6 +42,10 @@ def sign_in(
         user = session.scalar(select(UserRow).where(UserRow.email == email))
         if user is not None and getattr(user, column.key) is not None:
             raise EmailTaken  # a different account of the same provider has this address
+        if user is not None and provider != "google" and user.role == "admin":
+            # Facebook's email is not an explicitly verified one (Google's email_verified is): an admin account is
+            # never joined by its address alone (1.12.2026). The admin signs in with Google and links from there.
+            raise EmailTaken
         if user is None:
             is_new = True
             user = UserRow(
@@ -56,8 +60,8 @@ def sign_in(
         raise EmailTaken  # their address changed to one another account already has
     user.email, user.last_login_at = email, utcnow()
     user.picture = picture or user.picture
-    if email in {e.strip().lower() for e in admin_emails}:
-        user.role = "admin"
+    if provider == "google" and email in {e.strip().lower() for e in admin_emails}:
+        user.role = "admin"  # Google only: its address is verified (email_verified); Facebook's is not explicitly
     session.flush()
     return user, is_new
 
