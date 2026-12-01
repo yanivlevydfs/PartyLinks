@@ -94,6 +94,7 @@ class PriorityRunQueue:
         """Running counts per level and the waiting runs in the order they would start (admin, logs)."""
         with self._cond:
             policy, now = self._policy(), self._clock()
+            self._relevel()
             order = sorted(self._waiting, key=lambda w: self._order_key(w, policy, now))
             waiting = [
                 {
@@ -155,6 +156,7 @@ class PriorityRunQueue:
         if not self._waiting:
             return None
         policy, now = self._policy(), self._clock()
+        self._relevel()
         order = sorted(self._waiting, key=lambda w: self._order_key(w, policy, now))
         for item in order:  # every waiting run, also those behind the one that starts or while no slot is free
             self._note_wait(item, policy, now)
@@ -169,6 +171,15 @@ class PriorityRunQueue:
                 item.passed.add(reason)
                 log.debug("%s (level %s) waits: %s", item.source, item.level, reason)
         return None
+
+    def _relevel(self) -> None:
+        """A waiting run takes its source's level as it is now: an admin change applies to runs already waiting
+        (tarbuta set high while it waited as mid behind 68 runs of an admin "run all", 01.12.2026)."""
+        for item in self._waiting:
+            level = self._level_of(item.source)
+            if level != item.level:
+                log.info("%s waiting: level %s -> %s", item.source, item.level, level)
+                item.level, item.aged_to = level, None
 
     def _note_wait(self, item: _Waiting, policy: RunPrioritySettings, now: float) -> None:
         waited = now - item.queued_at

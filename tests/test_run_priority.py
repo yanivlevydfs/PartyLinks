@@ -106,6 +106,26 @@ def test_a_free_slot_goes_to_the_highest_level_then_arrival_order() -> None:
         q.shutdown()
 
 
+def test_a_level_changed_while_waiting_applies_to_the_waiting_run() -> None:
+    """tarbuta set high in the admin while it waited as mid behind an admin "run all" (01.12.2026)."""
+    levels = {"busy": M, "a": M, "b": M, "late": M}
+    q, gate = _queue(1, levels), _Gate()
+    try:
+        futures = [_submit(q, gate, "busy")]
+        gate.wait_started(1)
+        futures += [_submit(q, gate, n) for n in ("a", "b", "late")]
+        levels["late"] = H
+        first = q.snapshot()["waiting"][0]
+        assert (first["source"], first["level"]) == ("late", "high")
+        gate.finish("busy")
+        assert gate.wait_started(2)[1] == "late"
+        for name in ("late", "a", "b"):
+            gate.finish(name)
+        assert [f.result(WAIT) for f in futures] == ["busy", "a", "b", "late"]
+    finally:
+        q.shutdown()
+
+
 def test_a_level_cap_keeps_the_others_waiting_for_another_level() -> None:
     levels = {"low1": L, "low2": L, "mid1": M}
     q, gate = _queue(3, levels, max_running={L: 1}), _Gate()
