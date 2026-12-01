@@ -258,7 +258,9 @@ class MediaStore:
         result: dict[str, Any] = {"dry_run": dry_run, "files": 0, "bytes": 0, "skipped": None}
         if not self.root.is_dir():
             return result
-        with self.db.session(write=False) as session:
+        # Every stored image (~330k rows): the 2-minute statement cut-off cancelled the sweep beside the running
+        # sources (1.12.2026 15:07), so it reads in a long read session (read-only, no row locks).
+        with self.db.long_read() as session:
             claimed_paths = {p for p in session.scalars(select(ImageRow.local_path).where(ImageRow.local_path.is_not(None))) if p is not None}
             uploads = set(session.scalars(select(CommunityUploadRow.local_path)))  # users' pictures, posted or not
         if not claimed_paths:
@@ -453,7 +455,7 @@ class MediaStore:
         return made, failed
 
     def _stored_paths(self) -> list[str]:
-        with self.db.session(write=False) as session:
+        with self.db.long_read() as session:  # every stored image: a whole-table read, as in sweep_orphans
             return [
                 r for r in session.scalars(select(ImageRow.local_path).where(ImageRow.local_path.is_not(None)).distinct())
                 if r is not None
