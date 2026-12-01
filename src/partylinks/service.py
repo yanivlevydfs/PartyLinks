@@ -33,6 +33,7 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from pydantic import HttpUrl
 from sqlalchemy import delete, func, or_, select, text, update
@@ -506,13 +507,16 @@ class ScrapeService:
                             found += 1
                             alive()  # progress: not stuck
                             scraper.artist_profiles += event.artist_profiles
-                            if _finished_before(event, self.settings):  # already over; never stored
-                                continue
+                            over = _finished_before(event, self.settings)
+                            if over and not _maybe_afternoon_typo(event, self.settings):
+                                continue  # already over; never stored
                             try:
                                 enriched = self.enricher.enrich(event)
                             except Exception as exc:  # noqa: BLE001 - one odd event never costs the batch
                                 scraper.record_failure(f"{event.event_id} enrichment", exc)
                                 continue
+                            if over and enriched is not None and _finished_before(enriched, self.settings):
+                                continue  # over at its corrected hour too
                             if enriched is not None:
                                 if not enriched.images:
                                     fill_artwork(enriched, scraper.known_images, artwork)
@@ -823,6 +827,15 @@ def fill_artwork(event: ScrapedEvent, known: dict[str, list[str]], by_title: dic
     images = [u for u in images if not is_site_logo(u)]  # a logo stored by mistake is not kept
     if images:
         event.images, event.image_url = list(images), images[0]
+
+
+def _maybe_afternoon_typo(event: ScrapedEvent, settings: Settings) -> bool:
+    """A start the enricher may move 12 h on (a kids' / seniors' 01:30 that is 13:30: Enricher._afternoon_typo):
+    judged "over" before that, it vanished on its own day (1.12.2026). Enriched first, then judged again."""
+    if not event.time_known or event.start_at is None:
+        return False
+    first, until = settings.enrichment.daytime_typo_hours
+    return first <= event.start_at.astimezone(ZoneInfo(settings.timezone)).hour < until
 
 
 def _finished_before(event: ScrapedEvent, settings: Settings) -> bool:
