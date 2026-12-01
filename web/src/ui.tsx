@@ -170,7 +170,7 @@ export function Layout() {
             <NavLink to="/stores">{t.nav.stores}</NavLink>
             <NavLink to="/blog">{t.nav.blog}</NavLink>
           </nav>
-          <button className={"lang" + (me ? " lang-signed-in" : "")} onClick={() => setLang(lang === "he" ? "en" : "he")} aria-label="Language">
+          <button className={"lang" + (me ? " lang-signed-in" : "")} onClick={() => setLang(lang === "he" ? "en" : "he")} aria-label={lang === "he" ? "English" : "עברית"} lang={lang === "he" ? "en" : "he"}>
             {lang === "he" ? "EN" : "עב"}
           </button>
           <Bell />

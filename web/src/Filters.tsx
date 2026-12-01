@@ -497,7 +497,7 @@ export function GenrePicker({ cats, value, onChange, quiz }: { cats?: Categories
                   <button key={g.value} className="g-row" onClick={() => setOpen(g.value)}>
                     <span aria-hidden>{GROUP_ICON[g.value]}</span>
                     <b>{name(g.value)}</b>
-                    {picked(g) && <i className="g-dot" aria-label="✓" />}
+                    {picked(g) && <i className="g-dot" role="img" aria-label={lang === "he" ? "נבחר" : "Selected"} />}
                     <small>{g.events}</small>
                     <span className="g-go" aria-hidden>{lang === "he" ? "‹" : "›"}</span>
                   </button>
@@ -560,9 +560,9 @@ export function Calendar({ value, counts, onPick }: { value: string; counts: Map
   return (
     <div className="cal">
       <div className="cal-head">
-        <button className="cal-nav" onClick={() => shift(-1)} disabled={month <= now.slice(0, 7)} aria-label="‹">{rtl ? "›" : "‹"}</button>
+        <button className="cal-nav" onClick={() => shift(-1)} disabled={month <= now.slice(0, 7)} aria-label={rtl ? "החודש הקודם" : "Previous month"}>{rtl ? "›" : "‹"}</button>
         <b>{fmt(first, { month: "long", year: "numeric" })}</b>
-        <button className="cal-nav" onClick={() => shift(1)} disabled={month >= lastMonth} aria-label="›">{rtl ? "‹" : "›"}</button>
+        <button className="cal-nav" onClick={() => shift(1)} disabled={month >= lastMonth} aria-label={rtl ? "החודש הבא" : "Next month"}>{rtl ? "‹" : "›"}</button>
       </div>
       <div className="cal-grid">
         {/* 7 Jan 2024 was a Sunday. */}

@@ -323,6 +323,7 @@ function useRowEnds(row: React.RefObject<HTMLDivElement | null>, count: number):
 /** A sideways row of cards: a random 12 of the row's pool (undefined: still loading). */
 export function Rail({ title, sub, pool, rail, art }: { title: string; sub: string; pool: EventSummary[] | undefined; rail?: string; art?: string }) {
   const row = useRef<HTMLDivElement>(null);
+  const he = useT().lang === "he"; // the arrows' spoken names: a screen reader read "‹" / "›" (1.12.2026)
   const shown = useWeb().home_row_events;
   // Shuffled once per visit: a fresh copy replacing the stored one doesn't reshuffle the row under the visitor.
   // A stored copy may be days old, so events already over are dropped.
@@ -359,8 +360,8 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
         </div>
         <div className="trending-nav">
           <RailPinButton rail={rail} />
-          <button onClick={() => scroll(false)} aria-label="‹" disabled={!ends.back}>‹</button>
-          <button onClick={() => scroll(true)} aria-label="›" disabled={!ends.forward}>›</button>
+          <button onClick={() => scroll(false)} aria-label={he ? "הקודמים" : "Previous"} disabled={!ends.back}>‹</button>
+          <button onClick={() => scroll(true)} aria-label={he ? "הבאים" : "Next"} disabled={!ends.forward}>›</button>
         </div>
       </div>
       <div className="trending-row" ref={row}>
