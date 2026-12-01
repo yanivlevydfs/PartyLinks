@@ -6,6 +6,22 @@ description: Add a new SPOTX source / scraper / scanner (סורק, סקאנר) f
 # New source (scanner)
 
 Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill only says how to run it.
+Read first: `docs/scanners.md` (what a run does: fetching, routes, listing -> detail, partial / failed / skipped,
+saving, enrichment, geocoding, dedup, pictures, run health), `docs/categories.md` (site label -> our genres) and
+`docs/dedup.md` (how listings across sources merge).
+
+## Robustness checklist (detail and the incident behind each rule: `RESILIENCE.md` beside this file)
+
+- [ ] JSON parsed, never a regex that assumes a JSON type (ids as str or int, 7335c84)
+- [ ] Removed / undated / not-public / not-on-sale / members-only / vendor-busy answers skipped quietly, not failures
+- [ ] Headers the site's own pages send (Meetup's Apollo client name, ea8b5dc); redirects without `Location` followed
+- [ ] Every item isolated (`stream_isolated`, `optional()`, per-item try + `record_failure` with a reason)
+- [ ] Pagination bounded for endless series; events yielded as read; big catalogues in saved chunks
+- [ ] Timeouts per fetch; progress reported in long waits (else "stuck" after 15 min)
+- [ ] Resume: `fresh_ids` used where there is one request per event
+- [ ] `run_priority` (low for hours-long scans), cheapest route, polite pace, `robots.txt`
+- [ ] Whole-table reads in `db.long_read()`; artwork URLs only (stored here as WebP)
+- [ ] Fixtures per quirk, a test for the empty and the changed-schema case; post-deploy audit and run health
 
 ## Mandatory for every source (none may be skipped)
 
@@ -40,18 +56,34 @@ Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill o
   with its date (eventbuzz `rainn26`, `dmrt66`). The stored `url` is the page the owner knows (iwant's
   `/<slug>`, not `event.php?id=N`) when the site has one.
 - **Categories:** every site category / chip mapped to our genres (`enrichment.genres` keywords, or
-  `declared_genres_only` when the site's own categories are precise). `check_source.py` shows no `NO GENRE`.
+  `declared_genres_only` when the site's own categories are precise; the whole pipeline: `docs/categories.md`).
+  `check_source.py` shows no `NO GENRE`.
+- **Public events only:** no school-internal, closed, private or cancelled listings; titles that are none go in the
+  global `enrichment.skip_titles`, a source's classes / courses in its `skip_title_words`.
+- **Pictures stored here, never hotlinked:** pass artwork URLs only; the browser never gets another site's image
+  URL (`pictures.py`). A picture that fails to download shows the group's or the drawn card (`docs/artwork.md`).
+- **Skip quietly what is not a failure:** 404 / 410 pages are skipped by `record_failure` already; a site's
+  answer that means "nothing to read" (a members-only page's 401 / 403, a "not on sale" or virtual-queue 400, a
+  redirect of an ended event) is skipped in the scraper, not recorded, or every run is `partial`.
 - **WebP:** artwork URLs passed through; in production `https://spotx.fun/images/<id>/640.webp` answers
   `200 image/webp`, and `event_images.content_type` is set in the DB.
 - **Scheduler:** its own `cron:` twice a day on a free minute (`check_source.py` shows no `CRON CLASH`).
 - **Scan priority (the owner's rule, 1.12.2026):** every new block sets `run_priority: high | mid | low`
   (`partylinks/run_priority`: which waiting scan takes a free slot first). Ask the owner which level when
   the request does not say; `mid` is the default for an ordinary source, `high` only for a main source
-  people wait on (goout), `low` for a site whose routes keep failing. Name the level in the report.
+  people wait on (goout), `low` for a slow scan (hours a run: at most 3 low scans run at once,
+  `run_priority.max_running`). A munievents site may set its own level (high sites read first). Never put
+  several blocked sites low together: read back to back at the run's end, each waiting out its timeouts,
+  they stopped the run as stuck with 0 events (1.12.2026). Name the level in the report.
+- **Municipal sites:** a site whose every event links to a box office another source reads gets
+  `sold_by: [<host>]` on its `munievents` site (the stores page counts that box office's events; the empty-site
+  checks skip it). A site no route reaches (VPN 502, no answer) may get `municipal_proxy: true`: the paid
+  static Israeli proxy (`http.municipal_proxy`, Railway only) first, the VPN behind it.
 - **JSON + shops:** a display name in `web/src/sourceNames.json`, an entry in `STORES` in
-  `web/src/pages/Stores.tsx` (shop URL + kind: tickets / guide / venue / abroad), so it appears on
-  `/ticket-sites` and in the source filter; `search.source_aliases`; the `SCRAPERS` registry; the
-  `docs/sources.md` row and count.
+  `web/src/pages/Stores.tsx` (shop URL + kind: tickets / venue / culture / cinema / abroad / guide / city), so it
+  appears on `/stores` (`GET /ticket-sites`) and in the source filter; `search.source_aliases`; the `SCRAPERS`
+  registry; the `docs/sources.md` row (with its queue / route column) and count. If the DB schema changed,
+  update `docs/database.md`.
 - **Existing coverage checked first:** `git grep -n -i -E "<domain>|<venue name>" -- config src`
   (eventer `users:`, arenas venue slugs, Smarticket / PRES / Tickchak tenants). Name any overlap in the
   config comment; dedup merges it.
@@ -63,7 +95,8 @@ Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill o
      `railway ssh --service web -- "PYTHONIOENCODING=utf-8 python - --db --json" < scripts/audit_sources.py > prod.txt`,
      then `python scripts/audit_sources.py <name> --prod prod.txt`. No `FAIL` for the source: genres,
      city, map, artwork stored, `content_type`, failed downloads, the 640 / 960 WebP copies, the run,
-     unpinned venues, unmapped categories, tenants. A `WARN` gets a fix or a line in the report. A low
+     unpinned venues, unmapped categories, tenants, sites with no upcoming event (`sites`: `FAIL` above 25%,
+     `sold_by` sites skipped). A `WARN` gets a fix or a line in the report. A low
      city / map coverage the site itself causes (secret spots, region-only listings) goes into the
      script's `REASONS` with the evidence; a pinned venue without a city is our gap, never a reason.
 - **Rules the source audit of 23.11.2026 found missing (each one broke a live source):**
@@ -122,7 +155,8 @@ Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill o
 
 1. Read `docs/adding-a-source.md` in full before touching code.
 2. Recon (section 1): robots.txt, the data the page itself loads, platform already covered?, access
-   (plain / `impersonate: chrome` / `israel_proxy` / `vpn: true` when even the free Israeli proxies fail). If the auto-mode classifier denies probing,
+   (plain / `impersonate: chrome` / `israel_proxy` / `vpn: true` when even the free Israeli proxies fail /
+   `municipal_proxy: true` when even the VPN fails). If the auto-mode classifier denies probing,
    stop, explain, and ask the user for a narrow `autoMode.allow` rule in `.claude/settings.local.json`.
    **Access test, in this order, cheapest first:** 1) direct (plain request) 2) via proxy
    (`israel_proxy: true`) only if direct fails 3) VPN (`vpn: true`) only if both fail. Configure the
@@ -141,10 +175,14 @@ Follow `docs/adding-a-source.md` step by step. It is the procedure; this skill o
    geocodable venue + address (never a city centre as the venue's pin). Read the coverage lines:
    city below 100% or map below ~90% needs a fix or a stated reason.
    Run `python scripts/check_source.py <name> --show 10` until it says `OK`; fix every `NO GENRE`,
-   `PAST` and `CRON CLASH` line. Then ruff, the full pytest, and `npx tsc` in `web/` if web changed.
-5. Commit only your hunks (other sessions share master), push, wait for the Railway deploy
-   `SUCCESS`, then verify in production (section 8): run, `--runs`, read-only DB counts, `640.webp`
-   is `image/webp`, event page 200.
+   `PAST` and `CRON CLASH` line. Then ruff on every file as written, the new test file and the tests of the
+   files touched, and `npx tsc` in `web/` if web changed. The full pytest (~45 min) only in the background,
+   output to a file, never beside live scans.
+5. Commit only your hunks (other sessions share master; check `git diff --cached` first), one local commit per
+   source. **Never push without the owner's explicit yes:** each deploy restarts every source and gives
+   10-15 minutes of 503s, so pushes are batched. After the deploy `SUCCESS` (checked once, not polled in the
+   foreground), verify in production (section 8): run, `--runs`, read-only DB counts, `640.webp` is
+   `image/webp`, event page 200.
 6. Audit it (the mandatory step above): `scripts/audit_sources.py <name>` static before the commit,
    the production `--db` run after its first run. Fix every `FAIL` before calling it finished.
 7. Report to the user in Hebrew: counts from production (events, map, genres), what the site lacks,

@@ -1,87 +1,144 @@
 # Deployment (Railway)
 
-Production runs on Railway, in the `PartyLinks` project and `web` service. **Every push to `master`
-deploys automatically.**
+Production runs on Railway, in the `PartyLinks` project, environment `production`: the `web` service (the
+site, the API and the scraping worker), the `Postgres` service and the `vpn` service ([Israeli VPN](vpn.md)).
+**Every push to `master` deploys `web` automatically.**
 
-The repo ships two files Railway uses:
+The repo ships the files Railway uses:
 
-- **`Dockerfile`:** builds the website, then runs the API, the scheduler and the site in one
-  container, as a non-root user.
-- **`railway.json`:** Dockerfile build, `/health` check (120 s), one replica, restart on failure (5
-  tries), overlap 0 s, draining 30 s. Railway reads it on every deploy. **Keep it:** Railway calls this
-  "Config as Code" deprecated (it works until 2026-12-01, unverified), but a deploy without it (2026-10-28) was built
-  with Railpack instead of the Dockerfile and failed. Moving off it is on hold; try it on a separate
-  Railway environment first, never on production.
-- **`.railway/railway.ts`:** the same settings as Railway's Infrastructure as Code, pulled from the live
-  service and applied once (`railway config plan` reports it up to date), plus the `/app/data` volume, the
-  domains and the variables (`preserve()`: values stay in Railway, never in git). Field names follow the
-  SDK's types (`node_modules/railway/dist/index-*.d.ts`, `BuildConfig` / `DeployConfig`).
-
-  Change it, then `railway config plan` (read-only, shows the diff) and `railway config apply`.
-  A push alone does not apply it. The SDK is the root `package.json` dev dependency (`npm install`).
-  On Windows the SDK checks the CLI through `$env:_`: in PowerShell first
-  `$env:_ = "$env:APPDATA\npm\node_modules\@railway\cli\bin\railway.exe"`.
+- **`Dockerfile`:** builds the website (Node 22), then a Python 3.12 image that runs `python -m partylinks serve`
+  as a non-root user. `serve` starts the web process, which starts the worker process (see
+  [architecture](architecture.md), "Processes"). JSON logs, `TRUSTED_PROXIES ["*"]`, `MALLOC_ARENA_MAX=2`.
+- **`railway.json`:** Dockerfile build, `/health` check (120 s), one replica, restart on failure (5 tries),
+  overlap 0 s, draining 30 s. Railway reads it on every deploy. **Keep it:** Railway calls this "Config as
+  Code" deprecated, but a deploy without it (28.10.2026) was built with Railpack instead of the Dockerfile and
+  failed. Moving off it: try on a separate Railway environment first, never on production.
+- **`.railway/railway.ts`:** the same settings as Railway's Infrastructure as Code, plus the volume and the
+  domains. See [.railway/README.md](../.railway/README.md). A push does not apply it.
 
 ## Setup
 
 1. Create a project from this repo (Railway picks up `railway.json`).
-2. **Add a PostgreSQL service** and set `PARTYLINKS_DATABASE__URL` (below).
-3. **Add a volume mounted at `/app/data`.** It holds the images and the caches (weather, `geonames-<version>.json`: the GeoNames cities, built once per
-   library version). Without it every deploy starts empty.
+2. **Add a PostgreSQL service** and set `PARTYLINKS_DATABASE__URL` (below). Schema: [database](database.md).
+3. **Add a volume mounted at `/app/data`.** It holds the images, the page-cache snapshot and the caches
+   (weather, `geonames-<version>.json`). Without it every deploy starts empty.
 4. Set the variables below.
 5. Generate a domain (Settings → Networking). The app listens on Railway's `$PORT`.
-6. **Google sign-in (optional accounts):** in Google Cloud, an OAuth client of type "Web application" with
-   the redirect URIs `https://spotx.fun/auth/google/callback` and `http://localhost:8000/auth/google/callback`
-   (scopes `openid email profile`). Its id and secret go into the `PARTYLINKS_ACCOUNTS__*` variables. Without
-   them sign-in is off and the site shows no account UI (see [accounts](accounts.md)).
-7. **Email (Resend):** verify the sending domain `spotx.fun` at Resend (its SPF and DKIM DNS records) and set
+6. **Google sign-in (optional):** in Google Cloud, an OAuth client of type "Web application" with the redirect
+   URIs `https://spotx.fun/auth/google/callback` and `http://localhost:8000/auth/google/callback` (scopes
+   `openid email profile`). Without its variables sign-in is off (see [accounts](accounts.md)).
+7. **Email (Resend):** verify the sending domain `spotx.fun` at Resend (SPF and DKIM records) and set
    `PARTYLINKS_MAIL__RESEND_API_KEY` (a send-only key is enough). Emails go from `SPOTX <events@spotx.fun>`,
-   a sender with no inbox; replies go to `contact@spotx.fun`. Without the key every email is off.
+   a sender with no inbox; replies go to `contact@spotx.fun`. Without the key no email is sent.
 
-Keep **one replica**: one container runs the web process and the scraping worker it starts (see
-[architecture](architecture.md), "Processes"); the response cache and the bans live in the web process.
-The data is in PostgreSQL (the `Postgres` service, database `railway`; daily backups on that service).
-Each process has its own pool (`database.pool_size` + `max_overflow`, 40 each, 80 of Postgres' 100).
+Keep **one replica**: one container runs the web process and the worker (the response cache lives in the web
+process). The data is in PostgreSQL (database `railway`, daily backups on that service). Each process has its
+own pool (`database.pool_size` + `max_overflow`, 40 each, 80 of Postgres' 100).
 
-**After a deploy** the caches start empty: the web process builds the busiest pages and answers in the
-background at startup (`api.WARM_PATHS`: the home page, `/events/rails?compact=true`, the map's query,
-`/categories`, `/ticket-sites`, the sitemap and more), and the worker restarts the sources (interrupted runs
-resume, overdue ones start `scheduler.startup_stagger_seconds` (20) apart). Until then pages are slow or answer `503` with
-`Retry-After` (`seo.page`, `CacheBusy`), so batch pushes.
+## After a deploy
+
+Every deploy restarts both processes. Pushes are batched for this reason:
+
+- **The site.** The caches start from the snapshot of the hottest pages (`api.cache_snapshot_dir`, written at
+  shutdown) and `api.WARM_PATHS` are built in the background (the home page, `/events/rails?compact=true`,
+  `/categories`, `/stores`, the sitemap and more). Until a page is built, it is slow or answers `503` with
+  `Retry-After` (`CacheBusy`); this can last 10-15 minutes or more. Caches, pools and concurrency:
+  [performance and concurrency](performance-and-concurrency.md).
+- **The sources.** Running scans are cut. The worker resumes them and starts the overdue ones by run priority,
+  the first 5 minutes after start (`scheduler.startup_delay_seconds`). See [scheduler](scheduler.md).
+- **The `vpn` service** is not redeployed by a push (only by `railway up`, see [vpn](vpn.md)).
 
 ## Variables
 
 | Variable | Purpose |
 | --- | --- |
-| `PARTYLINKS_DATABASE__URL` | `${{Postgres.DATABASE_URL}}` (private network; the driver is set in code). Required: without it the app looks for the local dev server and stops |
-| `PARTYLINKS_DATABASE__SERIALIZE_WRITES` | `true` queues writers one at a time (default `false`: concurrent writers) |
+| `PARTYLINKS_DATABASE__URL` | `${{Postgres.DATABASE_URL}}` (private network; the driver is set in code). Required: without it the app looks for the local embedded server |
 | `PARTYLINKS_SCHEDULER__ENABLED=true` | Turns scraping on (it is off in `settings.yaml`, so localhost never scrapes) |
-| `PARTYLINKS_SCHEDULER__RUN_ON_STARTUP` | **Unset (false).** `true` runs every source once at each start: with 6 run slots the ~130 runs queued ~10 h after every deploy and scheduled runs were skipped ("maximum number of running instances", 84 sources claimed, 2026-11-17). Restarts are covered without it: interrupted runs resume and overdue ones start (`scheduler.resume_overdue`) |
-| `PARTYLINKS_SCHEDULER__MAX_PARALLEL_RUNS=8` | Sources running at once (default 6). Memory: 3.6 GB avg, 4.2 GB max of the 8 GB limit at 6 (Nov 2026); each slot adds RAM (cost) and OOM risk, so 8, not more. 6 slots ran ~12 runs an hour, under the ~133 sources x 2 a day the crons ask for: the queue never emptied (45 still waiting 2.5 h after a deploy, 2026-11-17) |
+| `PARTYLINKS_SCHEDULER__RUN_ON_STARTUP` | **Unset (false).** `true` runs every source at each start: the runs queued ~10 h after every deploy and scheduled runs were skipped (17.11.2026). Restarts are covered without it (resumed and overdue runs) |
+| `PARTYLINKS_SCHEDULER__MAX_PARALLEL_RUNS=8` | Sources running at once (default 6). Each slot adds memory (cost) and OOM risk on the 8 GB limit, so 8, not more |
 | `PARTYLINKS_ADMIN__TOKEN` | A long random string for the admin console and the mutating API |
-| `PARTYLINKS_HTTP__SOURCE_PROXY` | Proxy every source goes through, so sites never see the server's IP. A comma-separated list is a failover pool: a source moves to the next URL only when the proxy itself fails. A source can opt out with `proxied: false` |
-| `PARTYLINKS_HTTP__ISRAEL_PROXY` | Israeli proxies, a comma-separated list, tried first by sources with `israel_proxy: true` (`source_proxy` is the last resort) |
-| `PARTYLINKS_HTTP__ISRAEL_VPN` | Our Israeli VPN, `http://vpn.railway.internal:8888` (the `vpn` service, `vpn/`). Sources with `vpn: true` go out through it and nothing else. Production only: unset on localhost, where `vpn: true` sources take their usual path. See [Israeli VPN](vpn.md) |
-| `PARTYLINKS_ACCOUNTS__GOOGLE_CLIENT_ID` | The Google OAuth client id |
-| `PARTYLINKS_ACCOUNTS__GOOGLE_CLIENT_SECRET` | Its secret |
-| `PARTYLINKS_ACCOUNTS__FACEBOOK_APP_ID` | The Meta app id (Facebook Login; see [accounts](accounts.md#facebook-login)) |
-| `PARTYLINKS_ACCOUNTS__FACEBOOK_APP_SECRET` | Its secret |
-| `PARTYLINKS_ACCOUNTS__SESSION_SECRET` | A long random string: signs the sign-in state cookie and the unsubscribe links (changing it breaks every unsubscribe link already sent) |
-| `PARTYLINKS_ACCOUNTS__ADMIN_EMAILS` | JSON list of emails made admins on sign-in; they also get the run manager's "source paused" emails |
+| `PARTYLINKS_HTTP__SOURCE_PROXY` | evomi's proxy pool (USA). A comma-separated list is a failover pool. See below |
+| `PARTYLINKS_HTTP__ISRAEL_PROXY` | Fixed Israeli proxies added to the free list for `israel_proxy: true` sources |
+| `PARTYLINKS_HTTP__ISRAEL_VPN` | `http://vpn.railway.internal:8888`, our Israeli VPN (the `vpn` service). Production only |
+| `PARTYLINKS_HTTP__MUNICIPAL_PROXY` | The paid static Israeli proxy, `http://user:pass@host:port`. A secret: only in Railway, never in git. Production only |
+| `PARTYLINKS_ACCOUNTS__GOOGLE_CLIENT_ID`, `..._GOOGLE_CLIENT_SECRET` | The Google OAuth client |
+| `PARTYLINKS_ACCOUNTS__FACEBOOK_APP_ID`, `..._FACEBOOK_APP_SECRET` | The Meta app (Facebook Login; see [accounts](accounts.md)) |
+| `PARTYLINKS_ACCOUNTS__SESSION_SECRET` | Signs the sign-in state cookie and the unsubscribe links (changing it breaks every unsubscribe link already sent) |
+| `PARTYLINKS_ACCOUNTS__ADMIN_EMAILS` | JSON list of emails made admins on sign-in |
 | `PARTYLINKS_MAIL__RESEND_API_KEY` | Resend API key; without it no email is sent |
+| `PARTYLINKS_BOT__TELEGRAM_TOKEN`, `PARTYLINKS_BOT__TELEGRAM_WEBHOOK_SECRET` | The Telegram bot (see [bot](bot.md)) |
 | `PARTYLINKS_SITE__BASE_URL` | Only for a custom domain; otherwise `https://$RAILWAY_PUBLIC_DOMAIN` is used |
 | `PARTYLINKS_SECURITY__ALLOWED_HOSTS` | Host names the site answers to, e.g. `["spotx.fun","www.spotx.fun"]` |
 | `PARTYLINKS_SOURCES__<NAME>__HTTP__HEADERS` | Secret headers for one source (e.g. an access key a site gave us) |
 
-Keep secrets in Railway variables or `.env`, never in `settings.yaml`.
+Keep secrets in Railway variables or `.env`, never in `settings.yaml`. The allowed hosts in `settings.yaml`
+include `healthcheck.railway.app`; without it Railway's deploy health probe is refused and no deploy goes live.
 
-The allowed hosts in `settings.yaml` include `healthcheck.railway.app`. Without it, Railway's
-deploy health probe is refused and no deploy goes live.
+## Proxies and the Israeli exits
+
+Sites must never see the server's own IP, and many Israeli sites refuse every IP abroad. There are four exits,
+chosen per source in `config/settings.yaml` (code: `BaseScraper.__init__` in `src/partylinks/scrapers/base.py`):
+
+| Exit | What it is | Setting | Who uses it |
+| --- | --- | --- | --- |
+| evomi pool | Paid rotating proxies, USA | `http.source_proxy` | Every source with `proxied: true` (the default) |
+| Free Israeli proxies | A public list, refreshed every 30 minutes (`http.israel_proxy_feed`), mostly dead | `http.israel_proxy` (+ feed) | Sources with `israel_proxy: true` |
+| Our VPN | CyberGhost Israel through our `vpn` service, a datacenter IP in Israel | `http.israel_vpn` | Sources with `vpn: true` (29), and the last exit of every other proxied source |
+| Municipal proxy | One paid **static Israeli** proxy (bought 30.11.2026), paid by the byte | `http.municipal_proxy` | Only what sets `municipal_proxy: true` (below) |
+
+### The order of routes
+
+- **`vpn: true`:** the VPN only. No free proxies, no evomi.
+- **`israel_proxy: true`:** the free Israeli proxies (the one that worked last first), then the evomi pool, then
+  the VPN.
+- **`proxied: true` (default):** the evomi pool, then the VPN. The VPN is used when the proxies fail with a
+  500 (evomi's exit cannot reach the site).
+- **`proxied: false`:** a direct connection, the evomi pool kept in reserve for when the site rations our IP.
+- **`municipal_proxy: true`:** the municipal proxy first, then the source's own route as above (a direct
+  source: its direct connection).
+
+### The municipal proxy (`http.municipal_proxy`)
+
+Set only on Railway, as `PARTYLINKS_HTTP__MUNICIPAL_PROXY` (unset locally: every route stays as it was). It
+goes first for:
+
+- **holon** (`municipal_proxy: true` in its block). No other route answered it (the run was paused, blocked);
+  through the proxy it read 89 listed, 58 events in 6 s on 30.11.2026. Behind it: holon's own route, the free
+  Israeli proxies, evomi, the VPN.
+- **11 munievents sites** (`municipal_proxy: true` on the site's line under `munievents.sites`): rosh-haayin,
+  ariel, nahariya, lod, oryehuda, arraba, gvanim-ariel, shomron, rng, mvhr, efrat. These are the sites the VPN
+  gets 502 on. Each of them gets its own client (`BaseScraper.via_municipal_proxy`), so the other munievents
+  sites never touch the paid IP. Behind it: munievents' own route, the VPN.
+
+**What it reaches.** holon, yes. The 11 munievents sites: on 30.11.2026 none answered through it either
+(CONNECT timeout, 502, RemoteProtocolError, ReadTimeout); they stay switched on in case they come back.
+
+**Failing over.** On the municipal proxy a request gets 10 s to connect and `municipal_proxy_timeout_seconds`
+(20) to read, with no retries; a site that does not answer moves to the source's own route at once. A 500 / 502
+from the proxy is that one site's answer, not a dead proxy. The proxy itself down (407, or its address refusing
+the connection) is logged once as a WARNING and left by every source for `municipal_proxy_dead_seconds` (1800),
+on their own routes meanwhile (kept in memory: a restart tries it again).
+
+**Secrets in logs.** Proxy credentials are removed from log lines, run failures and errors (`base.redact`);
+logs show the proxy's host only.
+
+**Startup status.** The startup block in the log (`status.py`) has a `proxy` line (the evomi hosts) and a
+`municipal` line: the municipal proxy's host and how many enabled sources use it (a source counts once, holon
+and munievents make 2), or `none`.
+
+### How the three Israeli exits differ
+
+| | Free Israeli proxies | Our VPN | Municipal proxy |
+| --- | --- | --- | --- |
+| Cost | Free | CyberGhost subscription + the `vpn` service | Paid by the byte |
+| IP | Changing home and server IPs | One CyberGhost datacenter IP in Israel | One static Israeli IP |
+| Reliability | Mostly dead | Up, reconnects itself | Up; some municipal sites still don't answer it |
+| Used by | `israel_proxy: true` | `vpn: true`, and every proxied source's last exit | `municipal_proxy: true` only |
 
 ## Dependencies
 
-`requirements.lock` pins every package for the Linux image. After changing dependencies in
-`pyproject.toml` (and `requirements.txt` for local installs), regenerate it:
+`requirements.lock` pins every package for the Linux image. After changing dependencies in `pyproject.toml`
+(and `requirements.txt` for local installs), regenerate it:
 
 ```bash
 uv pip compile pyproject.toml --python-version 3.12 --python-platform linux -o requirements.lock
@@ -89,5 +146,5 @@ uv pip compile pyproject.toml --python-version 3.12 --python-platform linux -o r
 
 ## Logs
 
-Logs are JSON lines on stdout (`level`, `logger`, `message`), with warnings and errors on stderr,
-so Railway's log filters work. Each source run logs whether it went through the proxy (`via <host>`).
+Logs are JSON lines on stdout (`level`, `logger`, `message`), with warnings and errors on stderr, so Railway's
+log filters work. A source run's debug line names its exit (`via <host>` or `via direct connection (no proxy)`).

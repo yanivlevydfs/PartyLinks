@@ -4,6 +4,10 @@ The full procedure for adding a source, from the first look at the site to a che
 production. A source is not finished until every box in [the final checklist](#9-done-checklist)
 is ticked.
 
+What a run does inside, from the first request to the stored, grouped event: [scanners](scanners.md). How a
+site's categories become our genres: [categories](categories.md). How listings across sources merge:
+[dedup](dedup.md).
+
 Each source has one module in `src/partylinks/scrapers/`, one block under `sources:` in
 `config/settings.yaml` and one test file. Everything else gets one hook line only. Existing
 sources are never changed to make room for a new one.
@@ -40,8 +44,11 @@ sources are never changed to make room for a new one.
    | HTML | `selectolax` (`LexborHTMLParser`) | `meety` |
 
 3. **Check whether a platform we already read covers it.** If the site runs on PRES, Smarticket,
-   Tickchak, The Events Calendar (`tribe.py`) or Eventer, add a host or an organizer to that
-   source's settings instead of writing a new scraper.
+   Tickchak, The Events Calendar (`tribe.py`), Eventer, the A.S. Bina CMS (`munievents`), Matnasnet or
+   Paykal, add a host, a tenant or a site to that source's settings instead of writing a new scraper.
+   A municipal site whose events all link to a box office another source reads gets
+   `sold_by: [<box office host>]` on its `munievents` site: the stores page then counts that box office's
+   events, and the empty-site checks skip it.
 4. **Check access, cheapest first:** 1) direct (plain request), 2) via proxy (`israel_proxy: true`)
    only if direct fails, 3) the VPN (`vpn: true`) only if both fail. Test from production for
    Israeli sites (step 8). Configure the first mode that works. Note how the site answers:
@@ -52,6 +59,7 @@ sources are never changed to make room for a new one.
    | 403 / Vercel checkpoint / Cloudflare TLS block, 200 for Chrome | `http.impersonate: chrome` (curl_cffi) |
    | Answers Israeli IPs only | `israel_proxy: true` (free Israeli proxies) |
    | Refuses the free Israeli proxies too | `vpn: true`: our Israeli VPN only (Railway production, `vpn/`) |
+   | Refuses the VPN too (502, no answer) | `municipal_proxy: true`: the paid static Israeli proxy (`http.municipal_proxy`, Railway only) first, the route above behind it. One paid IP: only for sites nothing else reaches (Holon, 11 munievents sites) |
    | Cloudflare JS challenge for every client | Stop and tell the user; the tool's permission classifier may block bypass work |
 
 5. **Collect every slug, not only the listed ones.** Events no category lists still have a page: take
@@ -157,6 +165,8 @@ class MySiteScraper(BaseScraper[MySiteSettings]):
 
 ## 3. Categories and genres
 
+The whole pipeline and every genre: [categories](categories.md).
+
 1. List the site's categories and how many events each one has (`check_source.py` prints them
    as `declared`).
 2. **Match `enrichment.genres` in `config/settings.yaml`:** each canonical genre has keywords
@@ -194,11 +204,13 @@ Only these lines change outside the new files:
     # What the site is and how it is read, in 2-5 lines: endpoints, filters, requests per run.
     enabled: true
     cron: "29 8,20 * * *"     # twice a day, on a minute + hours no other source uses
-    run_priority: mid         # high | mid | low: which waiting scan starts first (partylinks/run_priority)
+    run_priority: mid         # high | mid | low: which waiting scan starts first (partylinks/run_priority);
+                              # low = a slow scan (hours a run), at most 3 low ones run at once
     site_url: https://mysite.example
     # venue_name / address / city / latitude / longitude   - single-venue sources
     # israel_proxy: true                                   - Israeli IPs only (free Israeli proxies)
     # vpn: true                                            - only through our Israeli VPN (Railway production)
+    # municipal_proxy: true                                - the paid Israeli proxy first (nothing else reaches it)
     # unlist_missing: false                                - the listing is not the full catalogue
     skip_title_words: ["קורס", "חוג"]                     # every source: titles that are classes, not events
     # may_be_empty: true                                   - empty between editions / parties (else 0-event runs pause it)
@@ -221,8 +233,9 @@ A source writes through the existing import path (`service.py`); it creates no t
 | `event_images` | One row per artwork URL; `media.py` stores the WebP copies |
 | `scrape_runs` | The run: status (`success` / `partial` / `failed` / `blocked`), events found, errors |
 
-A source that needs a **new table, column or query** follows the database rule. Update
-[postgres-migration.md](postgres-migration.md) and its updates log in the same commit.
+A source that needs a **new table or column** changes the schema: update [database.md](database.md) in the same
+commit. A read of a whole large table (every event, every image) goes in a long read session: the normal session's
+2-minute statement cut-off cancels it while sources run (see [postgres-performance.md](postgres-performance.md)).
 
 The JSON files that change: `web/src/sourceNames.json` (always). `data/<name>_*.json` files are
 not allowed for past events (see the rules).
@@ -250,8 +263,9 @@ not allowed for past events (see the rules).
 5. **The static audit:** `python scripts/audit_sources.py <name>` shows `PASS` in every column: `reg`,
    `name`, `store`, `alias`, `docs` (the row and its times), `cron`, `test`, `skip`, `subs`, `keys` (no
    third-party key or token in `tests/fixtures/`: blank it as `key=REDACTED_THIRD_PARTY_KEY`).
-6. **The whole suite:** `python -m pytest -q` (about 10 minutes, on an embedded PostgreSQL it
-   starts itself).
+6. **Tests:** run the new test file and the tests of the files you touched. The whole suite
+   (`python -m pytest -q`, ~2,100 tests on an embedded PostgreSQL it starts itself) takes about 45 minutes: run it
+   in the background with its output to a file, never beside live scans.
 7. **The website, when `web/` changed:** `cd web && npx tsc --noEmit -p .`
 
 The scheduler stays off on localhost, so never start `serve` with it on to test a source.
@@ -260,17 +274,21 @@ The scheduler stays off on localhost, so never start `serve` with it on to test 
 
 Other sessions commit to `master` at the same time:
 
-1. **Check before staging:** `git status` and `git diff <file>` on every shared file must show
-   only your hunks.
-2. **Stage and commit in one command:** stage your files by name, with the new module together
-   with the files that import it. Never leave anything staged between commands.
-3. **Push:** `git pull --rebase`, re-run the new test, then `git push origin master`.
-4. **Wait for the deploy:** `railway deployment list --service web --json` shows `SUCCESS` for
-   your commit.
+1. **Check before staging:** `git status`, `git diff --cached` (nothing of anyone else's staged) and
+   `git diff <file>` on every shared file must show only your hunks.
+2. **Commit locally, one commit per source:** stage your files by name, with the new module together
+   with the files that import it, and commit in the same command. Never leave anything staged between
+   commands.
+3. **Push only when the owner says so.** Each deploy restarts every running source and empties the
+   caches (10-15 minutes of 503s), so pushes are batched. Then: `git pull --rebase`, re-run the new test and
+   the config check, `git push origin master`.
+4. **The deploy:** `railway deployment list --service web --json` shows `SUCCESS` for your commit.
+   Check it once or wait in the background; never poll in the foreground.
 
 ## 8. Verify in production
 
-1. **Start it:** `railway run --service web -- python scripts/run_sources.py <name>`
+1. **Start it:** `railway run --service web -- python scripts/run_sources.py <name>` (one source, through the
+   admin API; never loop it over many sources: the runs start in the web process)
 2. **Read the run:** `railway run --service web -- python scripts/run_sources.py --runs <name>`.
    It must say `success` with events found. Fix `partial` / `failed` / `blocked` before going on.
 3. **Check the stored events (read-only):** use a script inside the container (`railway ssh --service web`,
@@ -295,10 +313,12 @@ Other sessions commit to `master` at the same time:
    ```
 
    No `FAIL` in `events`, `genre`, `city`, `map`, `art`, `ctype`, `dlerr`, `webp` (the 640 and 960 copies),
-   `run`, `pins`, `cats`, `tenant`. A low city / map the site itself causes goes into the script's
+   `run`, `pins`, `cats`, `tenant`, `sites` (a multi-site source's sites with no upcoming event: `WARN`,
+   `FAIL` above 25%; `sold_by` sites skipped). A low city / map the site itself causes goes into the script's
    `REASONS` with the evidence.
-9. **Later runs:** `run_sources.py --report 24` the next day. A source that keeps failing gets paused,
-   and the admins are emailed.
+9. **Later runs:** `run_sources.py --report 24` the next day. A bad run is retried after 15 min, 1 h and
+   3 h, then the source is paused and the admins are emailed. After each run of a multi-site source the
+   run health check also logs its sites with no upcoming events (a warning, not a bad run).
 
 ## 9. Done checklist
 
@@ -314,9 +334,9 @@ Other sessions commit to `master` at the same time:
 - [ ] Place cards only with hours or for always-open places; no club daily cards, no Shabbat card for kosher, no party poster on a place
 - [ ] Purchase links kept, social profiles dropped; artwork URLs passed
 - [ ] `SCRAPERS`, config block on a free cron slot with its `run_priority` level, `sourceNames.json`, `Stores.tsx`, `search.source_aliases`
-- [ ] `docs/sources.md` row and count; `postgres-migration.md` if the DB changed
-- [ ] `tests/test_<name>.py`; `check_source.py` says `OK`; ruff; full pytest; `tsc` if web changed
-- [ ] Committed with only my hunks, pushed, deploy `SUCCESS`
+- [ ] `docs/sources.md` row (with its queue / route column) and count; `docs/database.md` if the DB schema changed
+- [ ] `tests/test_<name>.py`; `check_source.py` says `OK`; ruff; pyrefly; config loads; `tsc` if web changed
+- [ ] Committed locally with only my hunks; pushed only on the owner's yes, deploy `SUCCESS`
 - [ ] Prod run `success`; events, coords, genres in the DB; `640.webp` is `image/webp`; event page 200
 - [ ] Its venues open under `/venue/<name>` and in `/venues` (one venue per building); an `/artist/` page when the site names artists
 - [ ] `python scripts/audit_sources.py <name>` all `PASS`, and after its first production run the read-only `--db --json` run (`railway ssh`, script on stdin) merged with `--prod prod.txt` shows no `FAIL` for it

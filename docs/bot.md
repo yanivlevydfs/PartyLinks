@@ -1,9 +1,12 @@
 # The Telegram bot
 
-People write to the SPOTX bot what they look for and get event cards with ticket links. The design
-record (decisions D1 to D11, phases): [telegram-bot-design.md](telegram-bot-design.md).
+People write to the SPOTX bot ([@spotxilbot](https://t.me/spotxilbot)) what they look for and get event
+cards with ticket links. Telegram only, no account: the bot's alerts, reminders and follows belong to the
+chat (`bot_*` tables), not to a site account ([accounts](accounts.md)).
 
-## What it does (phase 1a)
+Not built: a WhatsApp bot and a WhatsApp channel (WhatsApp channels have no posting API).
+
+## What it does
 
 - **Search in plain words**, Hebrew or English: a style, a place, a time, a price, an artist or a venue
   ("טכנו בתל אביב בסופ״ש", "הופעה בחיפה מחר", "something free tonight", "Infected Mushroom"). Chat words
@@ -26,8 +29,10 @@ record (decisions D1 to D11, phases): [telegram-bot-design.md](telegram-bot-desi
 - **Alerts:** 🔔 under a search, then a confirm; or ⭐ (below). Never created any other way. The worker matches new events
   every `bot.alert_interval_minutes` and sends at most `alert_max_events` cards a message and
   `alert_max_per_day` a day per chat. No event is sent twice, past events never. At most once: an alert is
-  marked sent before it goes out, so one cut short is never resent from its start. A match not sent within a
-  day (over a cap) is dropped, and a chat that blocks the bot loses what was waiting: no late news.
+  marked sent before it goes out, so one cut short is never resent from its start. Sending a message marks
+  the rest of that alert's backlog sent too; a match not sent within `bot.alert_stale_hours` (24) is dropped,
+  and a chat that blocks the bot loses what was waiting: no late news. (The site's alerts hold what is over
+  their daily cap instead; both kinds side by side: [alerts](alerts.md).)
 - **⭐ Follow an artist or a venue** (`core/follow.py`): ⭐ under a card offers its venue and first
   `bot.follow_artists` artists, or a typed "עקוב אחרי עומר אדם" / "תעדכן אותי על הבארבי" / "follow Barby"
   (`bot.follow_words`, `bot.follow_fillers`) offers the artists and venues of upcoming events that fit (the
@@ -52,7 +57,7 @@ record (decisions D1 to D11, phases): [telegram-bot-design.md](telegram-bot-desi
   per group, then silence. Counted as `group_join`, `group_find`, `group_poll`. Groups' command menu shows
   `/find` only (`BotCommandScopeAllGroupChats`).
 
-## Under every card (phases 1b and 1c)
+## Under every card
 
 A second row of buttons: ⏰ 👁 🔁 ➕. They carry the event's short number (`bot_refs`: callback data is at
 most 64 bytes, an event id may be longer); an event that is over answers "no longer available".
@@ -85,12 +90,12 @@ most 64 bytes, an event id may be longer); an event that is over answers "no lon
   (or the button) stops it; `/stop` and "Decline" delete it with the chat's row. Counted as `daily_on`,
   `daily_off`, `daily_sent`; subscribers in the bot tab.
 
-## The broadcast channel (phase 2)
+## The broadcast channel (built, not in use)
 
-Set `bot.channel_id` (`@name` or `-100...`) and make the bot an admin of that Telegram channel. Every day at
+`bot.channel_id` is empty in `config/settings.yaml` (1.12.2026), so nothing is posted. Set `bot.channel_id` (`@name` or `-100...`) and make the bot an admin of that Telegram channel. Every day at
 `bot.channel_hour` it posts up to `bot.channel_results` of tonight's picks (on `bot.digest_weekday`: the
 weekend's), never an event it posted there before (`bot_channel_posts`). The channel's cards have the
-ticket and details links only. A WhatsApp channel has no posting API: not built.
+ticket and details links only.
 
 ## Usage statistics (the admin's bot tab)
 
@@ -215,6 +220,46 @@ and `enabled` too); the token and secret are read at startup.
 `cloudflared tunnel --url http://localhost:8000`), then set `PARTYLINKS_BOT__WEBHOOK_URL` to the tunnel's
 address + `/bot/telegram`. Alerts run in the worker's scheduler, which is off locally (scraping is off
 there); the search, cards, buttons and inline mode all work.
+
+**Re-registering the webhook:** the web process sets it on every start (`setWebhook` with the secret, up to
+`bot.start_attempts` (4) tries). After changing the token, the secret or `bot.webhook_url`, restart (or
+redeploy) the web service.
+
+## Settings (`bot:` in config/settings.yaml, 1.12.2026)
+
+| Key | Value | |
+| --- | --- | --- |
+| `results` / `inline_results` | 5 / 10 | cards per answer / per inline query |
+| `max_text_length` | 200 | longer messages are cut |
+| `messages_per_minute` / `inline_per_minute` | 20 / 60 | per chat (or group) / per user; past it the bot asks to wait, inline gets no answer |
+| `memory_minutes` | 60 | how long a follow-up ("ומחר?") continues the last search |
+| `near_km` | 10 | "near me" radius |
+| `max_alerts` | 10 | alerts per chat (word, artist, venue together) |
+| `alert_interval_minutes` / `alert_max_events` / `alert_max_per_day` | 30 / 5 / 10 | alert job, cards per message, cards per chat a day |
+| `alert_stale_hours` | 24 (code default) | an unsent match is dropped after this |
+| `follow_artists` | 3 (code default) | ⭐ artist buttons per card (plus the venue) |
+| `reminder_hours` / `max_reminders` | [24, 2] / 30 | ⏰ |
+| `max_watches` / `watch_min_drop_percent` | 20 / 5 | 👁 |
+| `similar_results` | 5 | 🔁 |
+| `digest_weekday` / `digest_hour` / `digest_results` | 3 (Thursday) / 12 / 5 | 📬 /digest |
+| `daily_hour` / `daily_results` | 10 / 3 | ☀️ /daily |
+| `channel_id` / `channel_hour` / `channel_results` | empty / 16 / 5 | the channel (not in use) |
+| `group_results` | 3 | 👥 `/find` cards before the poll |
+| `evening_tries` | 10 | 🌙 events tried for an evening |
+| `usage_days` / `inactive_days` | 180 / 365 | usage rows kept / a silent chat deleted |
+
+Hours are Israel time. The admin's config tab changes any of them (applied when the worker applies the
+version); the token and secret only from the environment.
+
+## Troubleshooting
+
+| Symptom | Where to look |
+| --- | --- |
+| The bot does not answer at all | The web log at startup: `bot: Telegram webhook at https://spotx.fun/bot/telegram` means it is on. `PARTYLINKS_BOT__TELEGRAM_WEBHOOK_SECRET is missing or shorter than 16 characters: the Telegram bot stays off`, `Telegram did not start after N attempts` or `Telegram webhook not set` say why not. `GET /admin/api/bot` shows token, secret and webhook. |
+| Telegram's `getWebhookInfo` shows 403 errors | The secret Telegram sends differs from the variable: restart the web service so it registers again. |
+| Alerts, reminders or the daily tip not sent | They run in the worker (`bot:alerts`, `bot:daily`...), not the web process: the worker's log, `bot: N alert, N reminder, N watch messages sent`, `bot <job> failed`. A chat that blocked the bot is logged `chat <hash> blocked the bot` and gets nothing. |
+| Fewer alert cards than matches | The caps: 5 a message, 10 a chat a day, the rest dropped after 24 h (by design). |
+| The channel posts nothing | `bot.channel_id` is empty; with one set, the bot must be the channel's admin (`bot channel ... not posted` in the log). |
 
 ## Tests
 

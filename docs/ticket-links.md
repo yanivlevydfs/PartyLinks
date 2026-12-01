@@ -1,7 +1,8 @@
 # Ticket links: UTM tags and click counting
 
-Every ticket link on the site points to `/go/<event id>`, never straight to the seller. This
-redirect is the only place a seller's URL leaves the server. On each click it:
+Every ticket link on the site points to `/go/<code>` (the event's 8-character short-link code; `/go/<listing id>`
+still answers for older links), never straight to the seller. This redirect is the only place a seller's URL leaves
+the server. On each click it:
 
 1. **Looks up the event.** An unknown event (one that is over is deleted) or a non-http(s) URL returns `410 Gone`, so search engines drop the link.
 2. **Counts the click** in the `clicks` table (`clicks.py`), unless the visitor is a crawler (Googlebot checks
@@ -10,8 +11,9 @@ redirect is the only place a seller's URL leaves the server. On each click it:
    links, `?link=N` picks one of them (`extra.ticket_links`); else its first.
 4. **Redirects (302)** with `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`.
 
-`/go/` is rate-limited per IP (`security.go_rate_limit_per_minute`, 20 per minute) and disallowed in
-`robots.txt`.
+`/go/` is rate-limited per IP (`security.go_rate_limit_per_minute`, 20 per minute). `robots.txt` allows it:
+Google crawls the JSON-LD `offers.url`, which is this redirect (`seo._ticket_url`); crawlers' visits are not
+counted.
 
 ## UTM tags
 
@@ -73,7 +75,7 @@ WhatsApp, Telegram), are not tagged. A new external link to a content provider g
 | `tg` | The Telegram bot's event cards |
 | `tg-app` | The site opened inside Telegram |
 
-Any other value is ignored and counted as `unknown` (the list: `utm.PLACEMENTS`).
+Any other value is left out of the tags and stored as no placement, shown as `unknown` (the list: `utm.PLACEMENTS`).
 
 ## Click counting
 
@@ -86,4 +88,4 @@ Each click stores the event id, seller, event title, city, placement and time.
 
 The numbers are in the admin console's **clicks** tab and at `GET /admin/api/clicks?days=N`.
 
-Counting started with the deploy of 2026-10-22; there is no history before it.
+Counting started with the deploy of 22.10.2026; there is no history before it.

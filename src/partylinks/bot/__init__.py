@@ -1,4 +1,4 @@
-"""The SPOTX chat bot (Telegram first; see docs/telegram-bot-design.md and docs/bot.md).
+"""The SPOTX chat bot (Telegram first; see docs/bot.md).
 
 People write what they look for ("טכנו בתל אביב בסופ״ש", "jazz tonight", an artist, a venue) and get
 event cards with ticket links. Search is the site's own (``search.smart_filters`` through

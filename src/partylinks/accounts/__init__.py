@@ -1,4 +1,4 @@
-"""Optional Google / Facebook accounts (see docs/accounts-alerts-design.md). Nothing on the site needs one: an
+"""Optional Google / Facebook accounts (see docs/accounts.md). Nothing on the site needs one: an
 account only adds saved events across devices, alerts, the bell and email.
 
 - ``config``: the ``accounts:`` settings block.

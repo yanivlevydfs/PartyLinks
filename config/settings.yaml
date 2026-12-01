@@ -99,7 +99,7 @@ utm:
   source: spotx
   medium: affiliate
 
-# Optional Google accounts (src/partylinks/accounts, docs/accounts-alerts-design.md): saved events across
+# Optional Google accounts (src/partylinks/accounts, docs/accounts.md): saved events across
 # devices, alerts, the bell and email. Nothing on the site needs an account. Secrets in the environment only:
 # PARTYLINKS_ACCOUNTS__GOOGLE_CLIENT_ID, __GOOGLE_CLIENT_SECRET, __SESSION_SECRET, __ADMIN_EMAILS.
 accounts:

@@ -35,9 +35,9 @@ geonamescache's 96 MB of city files, a few seconds); every later start reads onl
 ## Database
 
 PostgreSQL, with nothing to install: with no `PARTYLINKS_DATABASE__URL`, the app starts an embedded
-PostgreSQL server (`pgserver`, in `requirements.txt`) in `data/pgdata`, with a database `partylinks`
-(`localpg.py`), and stops it when the last process using it exits. A fresh local database is empty:
-run `scrape` for some events. To use another server, set `PARTYLINKS_DATABASE__URL=postgresql://...`.
+PostgreSQL server (`pgserver`) in `data/pgdata`, database `partylinks` (`localpg.py`), and stops it when the
+last process using it exits. A fresh local database is empty: run `scrape` for some events. Tables, schema
+changes and the test database: [database](database.md).
 
 The scheduler is **off locally** (`scheduler.enabled: false`), so `serve` never scrapes on its own.
 Only Railway scrapes on a schedule. Use `scrape` to run a source by hand.
@@ -67,12 +67,17 @@ local database: `python scripts/time_matcher.py [--events 28000] [--alerts 50000
 ## Tests and lint
 
 ```bash
-python -m pytest
+python -m pytest tests/test_<area>.py         # the tests of what you changed
 ruff check src tests
 uvx pyrefly check src tests --python-interpreter-path "$(python -c 'import sys; print(sys.executable)')"   # type check: 0 errors expected
 ```
 
 Parser tests run against real pages saved under `tests/fixtures/<source>/`.
+
+The full suite (~2,200 tests) takes about 45 minutes. Run it in the background with its output to a file, not
+under a short timeout, and not beside live scans on the same machine. Each test starts from an empty database.
+
+Local checks of the website (Vite, Playwright) use mocked data: no request goes to spotx.fun.
 
 This clone's `.git/hooks/pre-commit` (local, not versioned) checks that a staged `config/settings.yaml`
 loads, and runs ruff and pyrefly on the staged Python files.
@@ -97,6 +102,17 @@ npm run build      # into web/dist
 `python -m partylinks serve` serves `web/dist`, so **rebuild after every change under `web/`**,
 or localhost keeps showing the old site.
 
+## Scripts (repo root)
+
+| Script | Does |
+| --- | --- |
+| `scripts/check_source.py <name>` | Dry-runs one source and checks it against the new-source checklist; writes nothing |
+| `scripts/audit_sources.py` | Audits every enabled source against the checklist ([adding a source](adding-a-source.md)) |
+| `scripts/audit_free_prices.py` | Read-only: listings shown free while a paid listing of the same event says otherwise |
+| `scripts/run_sources.py` | Starts sources on the live server through `/admin/api/scan`, lists runs and bans (needs the admin token) |
+| `scripts/time_matcher.py` | Times an alert-matcher pass at production size on a throwaway local database |
+| `scripts/fetch_holiday_dates.py`, `scripts/holiday_art.py`, `scripts/bot_banner.py` | Holiday dates, holiday pictures, the bot's banners |
+
 ## Windows shortcuts (repo root)
 
 | File | Does |
@@ -114,7 +130,8 @@ The default level is **INFO**: server status, source runs, geocoding and warning
 on top.
 
 - **Server status:** a block at startup (version, URLs, database and its size, events, scheduler and
-  next job, sources, proxy host, admin token set or not, logging), then one status line every
+  next job, sources, the evomi proxy host, the municipal proxy host and how many sources use it, admin token
+  set or not, logging), then one status line every
   `logging.status_every_minutes` (uptime, events, runs in the last 24 hours, scheduler, clicks), and
   a line at shutdown (`status.py`). Secrets never appear.
 
@@ -123,5 +140,5 @@ on top.
 - **File:** a rotating file at `data/logs/partylinks.log` (10 MB × 5).
 - **JSON:** `format: json` writes one JSON object per line.
 
-Each source run logs whether it goes through the proxy (`via <host>` or
+In debug mode each source run logs its exit (`via <host>` or
 `via direct connection (no proxy)`).

@@ -5,7 +5,7 @@ SPOTX runs as two Python processes on one PostgreSQL database (production; see "
 1. **Collects:** a scheduler runs each source on its own cron.
 2. **Stores:** events go into PostgreSQL.
 3. **Serves:** the REST API, the React website and server-rendered pages for crawlers.
-4. **Tells:** optional Google accounts save events and alerts; the worker matches new events against the
+4. **Tells:** optional accounts (Google, Facebook, passkeys) save events and alerts; the worker matches new events against the
    alerts and sends email (see "Accounts, saved events, alerts and email" below).
 
 ## Processes (`worker/`)
@@ -17,16 +17,37 @@ crawler's burst filled the server's queue). Production therefore runs:
 - **the web process** (`partylinks serve`): pages, the API and the admin. It starts the worker, restarts
   it with backoff if it ever exits, and stops it on shutdown (`worker/supervisor.py`).
 - **the worker** (`partylinks worker`, `worker/runner.py`): the scheduler, every source, retention, the
-  account jobs (`alerts:match` every 15 minutes with the instant emails after it, `mail:welcome` every 5
-  minutes, `mail:digest` on Thursday 10:00), the drawn cards (`artwork:draw`, every 15 minutes), place info
-  (`place-info`), artist links (`artist-links`, every 30 minutes), the bot's jobs, IndexNow, and the
-  startup passes (artwork to files, genres, WebP copies, geocoding).
+  account jobs (`alerts:match` every 15 minutes, `mail:welcome` every 5 minutes, `mail:digest` on Thursday
+  10:00), the drawn cards (`artwork:draw`), place info (`place-info`), artist links (`artist-links`, every 30
+  minutes), films (`films`, every 30 minutes), the bot's jobs, IndexNow, the short venue / artist codes (at start
+  and every ~15 minutes), artist photos (after each source's run) and the startup passes (artwork to files,
+  genres, WebP copies, geocoding).
 
-Each has its own CPU and connection pool. They talk through two tables: `worker_state` (heartbeat,
+Each has its own connection pool; both share the container's CPU. They talk through two tables: `worker_state` (heartbeat,
 jobs, retention, write counter; read by `/health`, the admin and the page cache, which goes stale when
 the worker commits data) and `worker_commands` (pause / resume, run now, apply config, from the admin).
 `/health` is `degraded` when the worker's heartbeat is older than `scheduler.worker_stale_seconds`.
 `scheduler.separate_process: false`, tests and localhost (scheduler off) keep everything in one process.
+
+## Page builds: one gate, visitors first (`api.BuildGate`)
+
+The web process builds every page and JSON answer on one core. Every cache (pages, lists, the home rows) is
+served from memory, stale copies at once while they are rebuilt behind; a build takes a slot of the one
+`BuildGate` of the process:
+
+- `api.build_slots` (4) for visitors. A person's request through an assistant (`api.visitor_agents`:
+  ChatGPT-User, Claude-User, Perplexity-User) counts as a visitor.
+- `api.search_build_slots` (1) for the crawlers that bring visitors (`api.search_agents`: Googlebot, Bingbot,
+  Applebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot...). They wait for their slot.
+- `api.crawler_build_slots` (1) for every other bot, and for cloud networks that crawl with a browser's user
+  agent (`api.crawler_networks`). A crawler's build never starts while a visitor waits; a busy bot gets a quick
+  `503` with `Retry-After`.
+- Background refreshes yield to visitors.
+
+A request that waits over `api.cache_build_wait_seconds` (8) gets `503` with `Retry-After` (`CacheBusy`). The
+hottest pages are written to `api.cache_snapshot_dir` on shutdown and read back at startup as stale copies, and
+`api.WARM_PATHS` are built at startup, so a deploy starts with less cold cache. Pages are also limited per IP
+(`page_guard/`, `security.page_rate_limit_per_minute` 30 / `_per_day` 500; verified search engines exempt).
 
 ## One source run
 
@@ -36,27 +57,49 @@ the worker commits data) and `worker_commands` (pause / resume, run now, apply c
 scrape -> enrich -> save -> artwork -> regroup duplicates -> record the run
 ```
 
-- **Isolation.** Each source run has its own worker thread, asyncio loop, HTTP client and lock. A
-  slow, failing or blocked site never delays or breaks another source.
-- **Stopped only when stuck.** A run has no length limit. It goes on while it makes progress: a new
-  event, any answer from the site, an image chunk stored, a post-processing step running (a step in
-  a thread counts as alive while its thread works; a hung query is cut by the database's own
-  `statement_timeout` / `lock_timeout`). No progress for `scheduler.stall_timeout_seconds` (900 s)
-  means stuck: the run stops, keeps what it saved, and is recorded as failed. The 3 h cap stopped
-  makore and shotgun mid-run while they still found events (2026-11-10), so
-  `scheduler.run_timeout_seconds` is 0 (off); above 0 it is an optional emergency cap for every source.
-- **Parallel inside a source.** Listing pages, event details and artwork downloads run
-  concurrently, up to `http.concurrency`.
-- **Bad data stays small.** One event that fails to parse or enrich is recorded and skipped; the
-  rest of the batch is saved. Collected events are flushed even on timeout or block.
-- **Every run is recorded** in `scrape_runs`: counts, status (`success`, `partial`, `failed`,
-  `blocked`) and per-event failures.
-- **At most `scheduler.max_parallel_runs` (6) sources at once.** The rest wait in a queue.
+- **Isolation.** Each source run has its own thread, asyncio loop, HTTP client and lock. A slow, failing or
+  blocked site never delays or breaks another source.
+- **Stopped only when stuck.** A run has no length limit (`scheduler.run_timeout_seconds: 0`; above 0 it is an
+  optional emergency cap). It goes on while it makes progress: a new event, any answer from the site, an image
+  chunk stored, a post-processing step running. No progress for `scheduler.stall_timeout_seconds` (900 s) means
+  stuck: the run stops, keeps what it saved, and is recorded as failed.
+- **Parallel inside a source.** Listing pages, event details and artwork downloads run concurrently, up to
+  `http.concurrency`, slowed down automatically when the site answers 429 / 503 (`pace.py`).
+- **Bad data stays small.** One event that fails to parse or enrich is recorded and skipped; the rest of the
+  batch is saved. Collected events are flushed even on timeout or block.
+- **Every run is recorded** in `scrape_runs`: trigger, counts, status (`success`, `partial`, `failed`,
+  `blocked`, `interrupted`) and per-event failures.
 - **Bad runs are retried** (`runs/health.py`): a run that failed, was blocked, found no events or far fewer
   than usual is run again after 15 minutes, 1 hour and 3 hours; still bad, the source is paused (kept in the
-  `flags` table as `paused:<source>`) and the admins are emailed. Its cron still tries it (a "probe" run, no
-  strike, no email); a healthy run unpauses it (see
-  [admin](admin.md), "Run manager").
+  `flags` table as `paused:<source>`). Admins are emailed only with `scheduler.email_on_pause` (off). Its cron
+  still tries it (a "probe" run, no strike); a healthy run unpauses it (see [admin](admin.md), "Run manager").
+- **Empty sites.** After each run of a multi-site source (munievents, Smarticket and PRES tenants...), the sites
+  with no upcoming event are logged as a warning (`warn_empty_sites`, one query, no HTTP; sites whose events a
+  box office we read sells, `sold_by`, are left out). It is not a bad run.
+
+## Scheduling, the run queue and restarts
+
+Full write-up: [scheduler](scheduler.md). In short: each source has its own cron; a turn that comes while its
+last run still goes or waits is skipped. At most `scheduler.max_parallel_runs` sources run at once (8 in
+production); the rest wait in the run queue (`run_priority/`), where runs a person started go first, then
+`high` / `mid` / `low` (goout high; the 9 slow scans low, at most 3 at once), with aging. After a deploy, cut
+runs resume (up to 20 in a row, skipping pages read in the last 48 h) and overdue sources start, 5 minutes
+after the worker's scheduler starts.
+
+## Transport: proxies and the VPN (`scrapers/base.py`)
+
+Each source's requests go out on one route, chosen by its block (details: [deployment](deployment.md#proxies-and-the-israeli-exits)):
+
+| Route | Setting (Railway variable) | Source field |
+| --- | --- | --- |
+| evomi's proxy pool (USA), so sites never see the server's IP | `http.source_proxy` | `proxied` (on by default) |
+| Free Israeli proxies, then the evomi pool | `http.israel_proxy`, `israel_proxy_feed` | `israel_proxy: true` |
+| Our Israeli VPN only (the `vpn` service) | `http.israel_vpn` | `vpn: true` (see [vpn](vpn.md)) |
+| The paid static Israeli proxy first, the source's own route behind it | `http.municipal_proxy` | `municipal_proxy: true` (holon, and 11 munievents sites) |
+
+With `israel_vpn` set, every proxied source that is not `vpn: true` also ends its pool on the VPN, used when
+the proxies fail with a 500. `http.impersonate` (e.g. `chrome`, through curl_cffi) speaks as a browser at the
+TLS level for sites that refuse Python's handshake.
 
 ## Enrichment (`enrichment.py`)
 
@@ -84,27 +127,37 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
 `enrichment.title_genres` are read from the title only, never the description (a YMCA concert whose ticket
 "also lets you into the Christmas market" is not a market).
 
-## Places (`geo.py`, `venues.py`)
+## Places, cities and the map
 
-- **Coordinates for the map.** These come from, in order: a manual pin in `geocoding.venues`,
-  another event at the same venue or address, then OpenStreetMap Nominatim (cached in
-  `geo_cache`). Only street-level answers inside the right city are trusted.
-- **Events abroad** are not on the map, but get their city's centre for the weather: the GeoNames city
-  of that name in that country when it has 50,000+ people (`places.city_point`, no network), else
-  Nominatim. A centre found wrong later (Nominatim's village of the same name) is corrected on the
-  next geocoding pass; a venue's own point from the seller is never touched.
-- **Venue names.** Spellings of the same place are merged by location (same spot or same street
-  and number), not by alias lists.
+- **Points** come from the seller, a manual pin (`geocoding.venues`, `city_venues`), a duplicate listing, another
+  event at the same venue or street and number, then OpenStreetMap Nominatim (cached in `geo_cache`, street
+  precision inside the right city only). Each pass also clears bad points. Full write-up:
+  [map and geocoding](map-and-geocoding.md).
+- **Cities, regions, countries:** one spelling per city (`enrichment.cities`, GeoNames towns, aliases), Tel
+  Aviv's areas, the regions, and the country and local time zone of events abroad: [cities](cities.md).
+- **Venue names.** Spellings of the same place are merged by location (same spot or same street and number),
+  not by alias lists (`venues.py`).
 
 ## Home page rows, holidays and mourning days
 
-- **Rows** (`home_rails/`, `smartrails/`, `api.py` `/events/rails`): every row of `home_rails.rows` (106 now)
+- **Rows** (`home_rails/`, `smartrails/`, `api.py` `/events/rails`): every row of `home_rails.rows` (107 now)
   plus the smart rows (`smart_rails`, after the `tonight` row) and the coming holiday's row, in one cached
-  response. Each row is cached on its own (`home_rails.RowCache`, `row_ttl_seconds`; the `rows_per_build`
-  stalest rows rebuilt per pass). The site asks for `?compact=true` (each event once, rows as ids), and the
-  home page's server-rendered `<head>` preloads that URL (`seo.HOME_RAILS_URL`), so the rows download with the
-  page. Admin pins (`home_pins/`) lead their rows. A row's `art` names its banner
-  (`web/public/holidays/<art>.webp`); the response's `art` map carries them.
+  response. Each row is cached on its own (`home_rails.RowCache`, `row_ttl_seconds`; per pass the
+  `rows_per_build` stalest rows are rebuilt, a row whose cards are mostly over first). The site asks for
+  `?compact=true` (each event once, rows as ids), and the home page's server-rendered `<head>` preloads that
+  URL (`seo.HOME_RAILS_URL`). Admin pins (`home_pins/`) lead their rows. A row's `art` names its banner
+  (`web/public/holidays/<art>.webp`). A row shows a show once: one card per title, its nearest date
+  (`railcards/`); lists, search and the map keep every date.
+- **No movies in the rows** (`home_rails.exclude_genres: [cinema]`), except the new-films rows: a row with
+  `new_films: N` lists films released in Israel in the last N days, one card per film across chains and dubs,
+  newest first (`new_films`, and `new_kids_films` with `kids_films: true`). The films come from `films/`
+  (below).
+- **Row filter** (`web/src/row_filter`): ~100 rows are a lot to scroll, so the hero has a row search beside the
+  site search (one box at a time on a phone), theme chips (`home_rails.themes`, 15, multi-select, each with its
+  row count) and a jump-to-row list. A row's themes come from its genres, its settings and the theme's `rows`,
+  or its own `theme:` list (`home_rails/themes.py`); the response carries `themes` and `row_themes`.
+- **Hero title by the hour**: `site.hero_titles` (Israel time, by hour and weekday; the admin can edit it),
+  served by `GET /site` (`hero_titles`). The first match wins; none: "לאן יוצאים?".
 - **Holidays** (`holiday_pages/`, dates in `search._holiday`): Jewish and Israeli holidays from the Hebrew
   calendar; Halloween, Silvester and Valentine's on fixed dates (`search.YEARLY_DATES`); the Christian and
   Muslim days and the Mimouna from `src/partylinks/holiday_dates.json`, written by
@@ -120,6 +173,20 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
   `ahead_hours` before), the home rows, the week's top, the bot's highlights and the paid picks promote no
   party (`mourning.genres`) starting in those hours. Listings and search stay complete; these are no holiday
   page, row or search word.
+
+## Films (`films/`)
+
+The new-films rows need one film across every cinema chain, its release date in Israel and whether it is for
+kids. The worker's `films` job (every `films.refresh_minutes`, 30) fills `film_titles`:
+
+- `titles.py`: a listing's title -> its film, whatever the chain, version or dub ("-מדובב לרוסית", "(ה"ק)");
+  a live show in a cinema hall is no film, a preview screening is the film itself;
+- `releases.py`: the release date, from the chains' own dates first (Cinema City, Planet / Rav-Hen), then Seret;
+- `seret.py`: seret.co.il's "new in cinemas" list and film pages, a dating source only (at most every
+  `films.seret_hours`, 6);
+- `kids.py`: kids' / family films by the chains' own fields and Seret's genres.
+
+The settings (`films:`) use their code defaults (`films/config.py`); there is no block in settings.yaml.
 
 ## Duplicates (`dedup.py`)
 
@@ -238,8 +305,8 @@ Up to 60 answers per plan. A plan is deleted with its own event (`db.delete_even
 
 ## Accounts, saved events, alerts and email (`accounts/`, `saved/`, `alerts/`, `mail/`)
 
-Browsing never needs an account. Signing in with Google (Authlib, a server redirect, no Google script on
-our pages) adds saved events, alerts ("save search"), the header bell, a "For you" row and email. Each part
+Browsing never needs an account. Signing in with Google or Facebook (a server redirect, no Google or Meta
+script on our pages), or with a passkey once the account has one (`passkeys/`), adds saved events, alerts ("save search"), the header bell, a "For you" row and email. Each part
 is its own package, with `web/src/accounts/`, `web/src/saved/` and `web/src/alerts/` on the site; the rest
 of the app has hook lines only: `api.py` installs the routers and serves `accounts` in `/site`,
 `admin.require_admin` accepts an admin's Google session, `scheduler.py` adds the account jobs, `db.delete_events`
@@ -252,9 +319,12 @@ address or sign-in / unsubscribe token in any log line, tracebacks too), and `se
   is saved on the way back from Google.
 - **The matcher** (`alerts/matcher.py`) takes the new duplicate groups (first seen since the last pass, at
   least 30 minutes old) and matches them through `api.build_event_filters`, the function `/events` uses, so
-  an alert finds what the same filters show on the site.
-- **Email** goes through Resend from the worker: welcome, instant (at most hourly per user) and the weekly
-  digest (only for users who ticked it). The web process sends only the admin's test. Emails with events
+  an alert finds what the same filters show on the site. A user gets at most `accounts.max_hits_per_pass` (30)
+  new bell notifications a pass and `max_hits_per_day` (15) in any 24 hours, the soonest events first; the
+  rest wait in `alert_held` and take the room the 24 hours free on later passes (`alerts/held.py`). The bell
+  says how many wait and from when they come.
+- **Email** goes through Resend from the worker: welcome and the weekly digest (only for users who ticked
+  it). Instant alert emails exist but are off (`mail.instant_enabled: false`): alerts show in the bell. The web process sends only the admin's test. Emails with events
   carry them as schema.org Event JSON-LD and one `.ics` attachment (`mail/events.py`).
 - **Popularity** (`popularity/`, `web/src/popularity/`): every event shows how many liked it (saved hearts),
   viewed it (one per visitor per day, recorded inside `GET /events/{id}`, crawlers left out, a salted hash of
@@ -262,7 +332,7 @@ address or sign-in / unsubscribe token in any log line, tracebacks too), and `se
   `popularity.watching_minutes`). No extra request per page; table `event_views`, pruned after
   `popularity.keep_days`.
 
-Details, tables and endpoints: [accounts](accounts.md); the design record: [accounts-alerts-design.md](accounts-alerts-design.md).
+Details, tables and endpoints: [accounts](accounts.md).
 
 ## The Telegram bot (`bot/`)
 
@@ -283,113 +353,84 @@ installs the route, `config.py` adds `bot:`, `db.py` imports the tables, `schedu
 config/settings.yaml          all settings (no hard-coded URLs or limits in code)
 content/blog/                 blog posts (HTML with a YAML header)
 src/partylinks/
-  config.py                   settings models, YAML + PARTYLINKS_* env overrides
+  config.py                   settings models, YAML + database overrides + PARTYLINKS_* env overrides
   models.py                   ScrapedEvent / TicketTier: what every scraper produces
-  scrapers/base.py            per-source transport: retries, proxy, parallel pagination
+  scrapers/base.py            per-source transport: retries, proxies / VPN / municipal proxy, pace, parallel pages
   scrapers/<source>.py        one module per site
-  scrapers/abroad.py          time zones for sources abroad (country codes: countries.py)
-  countries.py                every country (pycountry), one index built once per process: codes,
-                              English and Hebrew names; the only module importing pycountry
-  geonames.py                 GeoNames cities (geonamescache) read once and cached small in data/
-                              (geonames-<version>.json); the only module importing geonamescache
+  scrapers/abroad.py          time zones for sources abroad
+  pace.py                     a source's request pace: slower on 429 / 503, faster when the site allows
+  countries.py                every country (pycountry), one index per process
+  geonames.py                 GeoNames cities (geonamescache), read once, cached small in data/
   places.py                   Israeli localities and cities abroad, from geonames.py
   parsing.py                  generic parsing helpers
-  enrichment.py               genres, lineup, time categories, free/paid, city
-  hebrew_places.py            Arabic-script venue names and addresses shown in Hebrew (enrichment.hebrew_places)
-  search.py                   text search, date words, holiday dates (_holiday)
+  enrichment.py               genres, lineup, time categories, free/paid, city, area, region
+  hebrew_places.py            Arabic-script venue names and addresses shown in Hebrew
+  search.py, search_index.py  smart search (words -> filters) and its full-text index (events.search_v1)
+  searches.py                 our count of searches (no IP, cookie or user agent)
   holiday_dates.json          Christian / Muslim / Mimouna dates, written by scripts/fetch_holiday_dates.py
-  artistdb.py                 artist dictionary (tables artists, artist_profiles)
-  localpg.py                  the embedded PostgreSQL of localhost and tests (pgserver)
-  artists.py                  ArtistProfile, what a ticket site tells about an artist
+  artistdb.py, artists.py     artist dictionary (artists, artist_profiles); what a ticket site says of an artist
+  artist_photos.py            artist photos downloaded after each run, stored as WebP (/artist-photos/)
+  artist_bio.py               an artist page's short "about", written from our own listings
   geo.py, venues.py           coordinates and venue names
-  dedup.py                    duplicate grouping
-  media.py                    artwork download and storage
+  dedup.py, group_fill.py     duplicate grouping; filling one listing's gaps from its group's other listings
+  box_offices.py              the stores inside multi-store sources (tenants, municipal sites), sold_by
+  media.py, pictures.py       artwork download and storage; which picture an event shows (never a site's URL)
   retention.py                purge finished events
-  db.py                       schema, lightweight auto-migration, bulk writes
-  service.py                  threaded runner (at most scheduler.max_parallel_runs at once)
-  runs/health.py              run manager: bad runs retried, a broken source paused, admins emailed
-  scheduler.py                one cron job per source + retention + the account jobs
-  api.py                      FastAPI app, public API, /go/ redirect
+  db.py, localpg.py           schema, auto-migration, bulk writes, long reads; the embedded local PostgreSQL
+  service.py                  one source run end to end, the stall watchdog, regroup / geocode / areas passes
+  scheduler.py                one cron job per source + the other jobs; resume / overdue at startup
+  run_priority/               run levels high / mid / low and the run queue (see scheduler.md)
+  runs/health.py              run manager: bad runs retried, a broken source paused, empty sites logged
+  worker/                     the worker process: runner, supervisor, worker_state / worker_commands
+  api.py                      FastAPI app, public API, /go/ redirect, caches and the build gate
   admin.py                    admin API (/admin/api)
-  security.py                 headers, host check, bot blocking, rate limits, bans
-  seo.py                      server-rendered pages, sitemap, robots.txt, llms.txt
-  blog.py                     blog / magazine
+  config_store/               the admin's settings overrides (config_overrides), applied in both processes
+  security.py, page_guard/    headers, host check, bot blocking, rate limits, bans; pages per IP and the trap link
+  seo.py                      server-rendered pages, sitemap, robots.txt, llms.txt, landing pages
+  event_hubs/                 an event page's landing pages, breadcrumb and schema.org type
+  shortlinks.py, page_codes.py   /e/<code> events; /v/<code> venues and /a/<code> artists
+  llms_feed.py                /llms-full.txt and the day / city / genre Markdown feeds
+  blog.py                     blog / magazine (also each post as .md)
+  indexnow.py                 tells Bing and others about new pages
+  partners_page.py            /partners for crawlers (texts shared with web/src/partners)
   utm.py, clicks.py           ticket-link UTM tags and click counting
-  plans/                      "who's coming with me?" plans: models.py (plans, plan_votes,
-                              plan_events), routes.py (API, link preview, clean-up with the event)
-  ads/                        advertising, apart from the rest: models.py (sponsored,
-                              sponsored_stats tables), routes.py (rails, hits, admin picks),
-                              service.py (sponsored first in matching results)
-  accounts/                   optional Google accounts: config.py, models.py (users, user_sessions),
-                              google.py (Authlib sign-in), sessions.py (spotx_session cookie), routes.py
-                              (/api/me), guard.py (rate limits, same-origin writes), admin_routes.py
-                              (users tab), redact.py (log scrubbing)
-  saved/                      saved events: models.py (saved_events), routes.py (/api/me/saved, /events/cards)
-  popularity/                 likes / views / watching now: config.py, models.py (event_views, counts, prune)
-  alerts/                     alerts: criteria.py, models.py (event_alerts, alert_hits, alert_state),
-                              matcher.py, routes.py (/api/me/alerts, bell, for-you), jobs.py (worker jobs)
-  mail/                       email through Resend: config.py, models.py (email_runs, mail_switches),
-                              send.py, render.py + templates/ (Jinja2), jobs.py (welcome, instant, digest),
-                              events.py (event JSON-LD + .ics attachment),
-                              tokens.py + routes.py (unsubscribe), admin_routes.py (email tab)
-  home_rails/, smartrails/    the home page's rows (settings home_rails, smart_rails); home_pins/: admin pins
-  holiday_pages/              /holiday/<key>, /holidays, /holidays/list (core.py, pages.py, routes.py)
-  mourning/                   days of mourning: dates (core.py), the clause that keeps parties out of promotion
+  weather.py                  forecasts (MET Norway), GET /weather
+  status.py, logs.py          status lines in the log; one logging setup for every process
+  plans/                      "who's coming with me?" plans (plans, plan_votes, plan_events)
+  ads/                        paid placements (sponsored, sponsored_stats), apart from the rest
+  accounts/, passkeys/        Google / Facebook accounts and sessions; passkeys (WebAuthn)
+  saved/, alerts/, mail/      saved events; alerts, the bell, held matches; email through Resend
+  popularity/                 likes / views / watching now (event_views)
+  home_rails/, smartrails/    the home rows (themes, new-films rows); smart rows; railcards/: one card per show
+  home_pins/                  admin pins on home rows
+  films/                      films across chains, release dates, Seret, kids' flag (film_titles, seret_films)
+  holiday_pages/, mourning/   holiday pages and rows; days of mourning
   artwork/                    drawn cards for events with no picture (see artwork.md)
-  community/, contact/, promote/   posted events (/submit), the /contact form, promotion requests
-  config_store/               the admin's settings overrides (config_overrides)
+  community/, contact/, promote/   posted events (/submit), the /contact form, promotion requests (/promote)
   admin_insights/             the admin's features and quality tabs
   bot/                        the Telegram bot (see bot.md)
-  evening/, lines/, similar/, weekly_top/, placecards/, placeinfo/, artist_links/
+  evening/, lines/, similar/, weekly_top/, placecards/, placeinfo/, artist_links/, artist_filter/,
+  facet_list/, event_text/, venue_profiles/
                               page features (settings: configuration.md)
-  logs.py                     one logging setup for every process
   cli.py                      command line
-web/                          React + TypeScript website (Vite)
-web/src/plans/                the plan page, the 👥 button, which-party, rides, free-entry reminder
-web/src/ads/                  the paid side rails, the results' Sponsored label, their CSS and the admin's sponsored tab
-web/src/accounts/             header account corner and menu, sign-in popup (SignInSheet), welcome sheet,
-                              /account, the admin's users and email tabs
-web/src/saved/                the save heart (SaveButton), the header's "Saved" button with the count, /saved
-web/src/alerts/               "Save as alert", the header's alert-news bell, /alerts, the "For you" row
-web/src/holidays/             the /holidays page (HolidaysPage.tsx); /holiday/<key> is a landing page (main.tsx)
-web/public/holidays/          drawn holiday pictures (<key>.webp, <key>-og.webp), made by scripts/holiday_art.py
-scripts/time_matcher.py       times a matcher pass at production size on a throwaway local database
-scripts/fetch_holiday_dates.py   writes src/partylinks/holiday_dates.json (run once a year)
-scripts/run_sources.py        start sources, list runs and bans, through the live admin API
+web/src/                      React + TypeScript website (Vite); one folder per feature, mirroring the packages:
+                              accounts, ads, alerts, plans, saved, popularity, home_pins, row_filter (the home
+                              row search and theme chips), run_priority and config_store (admin tabs), map,
+                              city, holidays, top, places, partners, passkeys, promote, contact, community...
+web/public/holidays/          drawn holiday pictures, made by scripts/holiday_art.py
+scripts/                      check / audit sources, run sources on the live server, holiday data and art
 tests/                        pytest, with real-page fixtures under tests/fixtures/
 ```
+
+`src/partylinks/home_layout/` and `rail_stats/` hold only `__pycache__` (left from the reverted home sections of
+28.11.2026): nothing imports them.
 
 Heavy libraries load once per process, each behind one module: pycountry (`countries.py`),
 geonamescache (`geonames.py`, plus a small disk cache, so later starts skip the 96 MB of city files),
 airportsdata (`scrapers/abroad.py`, `airports()`).
 
-## Database
+## Database, caches and search
 
-PostgreSQL: production on Railway (`PARTYLINKS_DATABASE__URL`), localhost and tests on an embedded
-server that starts itself (`localpg.py`). Writes are batched: one multi-row upsert per batch of events,
-and bulk insert or delete for tickets and images.
-
-- **Connections:** psycopg 3 and a pool (`database.pool_size` + `max_overflow`, `pool_timeout`, pre-ping,
-  recycle), TCP keepalives, and server-side `statement_timeout`, `lock_timeout` and
-  `idle_in_transaction_session_timeout`, so nothing stuck holds locks for long.
-- **Concurrency:** readers never wait for writers, and writers run concurrently on row locks; rows are
-  always written in key order, so they never deadlock. `database.serialize_writes: true` queues this
-  process's writers one at a time instead.
-- **Transient errors are retried** (`db.with_db_retry`, `database.retries`): deadlock, serialization
-  failure, lock timeout, a server restarting, a dropped connection, a full pool.
-- **Startup:** `create_schema` first waits for the database to answer (`database.startup_wait_s`, with
-  backoff), so a deploy that starts while PostgreSQL restarts waits instead of crashing. `/health`
-  queries the database; Railway only switches to a deploy whose `/health` answers.
-- **Data:** JSON columns are JSONB; scraped text is stripped of NUL characters (`models.without_nul`);
-  missing dates and prices sort as the smallest value; the short-word search rule is `db.whole_word`
-  (a regex); duplicate grouping sorts in Python, never by the database's collation.
-- **Keys:** every table has a primary key; foreign keys with `ON DELETE CASCADE` from tickets, images
-  and deal changes to events, from plan answers and options to plans, and from sessions, saved events,
-  alerts and their matches to users (deleting a user removes everything that is theirs). Clicks, sponsored picks,
-  plans, saved events and alert matches point at events without a foreign key on purpose: they outlive
-  retention or go with it in code.
-
-`Database.create_schema()` creates missing tables, adds new columns (with their default, `NOT NULL`
-where the model says so) and builds missing indexes, at every start, under an advisory lock (one
-process at a time); an index that cannot be built is logged and the site still starts. A rename or
-type change needs a real migration.
+PostgreSQL, with every table a model on one `Base`; the schema grows at startup (`create_schema`), and a
+whole-table read uses a long read session. See [database](database.md). Caches, pools and concurrency:
+[performance and concurrency](performance-and-concurrency.md). The site search: [search](search.md).

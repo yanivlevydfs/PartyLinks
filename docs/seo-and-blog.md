@@ -10,8 +10,39 @@ plain-HTML copy of the content inside `#root`. React replaces that copy on load.
 `/abroad/<country>`, `/abroad/<country>/<city>` (and `/<sub>`), `/plan/<id>` (a "who's coming?" link's WhatsApp preview, `noindex`),
 `/now`, `/tonight`, `/weekend`, `/genre/<genre>`, `/genre/<genre>/<when>`, `/city/<city>`, `/city/<city>/<sub>`,
 `/region/<region>`, `/price/<band>`, `/places`, `/cities`, `/top` (this week's top), `/holidays`, `/holiday/<key>`,
-`/accessibility` (`/accessibility-statement` answers 301 to it), `/privacy`, `/terms`, and the blog pages
-(routes in `seo.register`; the landing paths in one loop there).
+`/accessibility` (`/accessibility-statement` answers 301 to it), `/privacy`, `/terms`, the info pages
+(`seo.INFO_PAGES`: `/about`, `/faq`, `/contact`, `/stores`, `/partners`, `/submit`, `/promote`) and the blog
+pages (routes in `seo.register`; the landing paths in one loop there).
+
+## Landing pages
+
+Built by `seo._landing_paths` (the sitemap's list) and `seo.resolve_landing`; a page exists only while it has
+enough upcoming events, so no link points to an empty page. Thresholds: `seo.genre_page_min` (3) and, for a
+town without its own entry in `enrichment.cities`, `seo.town_page_min` (10).
+
+| URL | What | Exists when |
+| --- | --- | --- |
+| `/now`, `/tonight`, `/weekend`, `/places`, `/cities` | Open now, tonight, this weekend (Thursday to Saturday night), places, the city index | always |
+| `/genre/<genre>`, `/genre/<genre>/tonight`, `/genre/<genre>/weekend` | A genre in Israel | 3+ events (in that window) |
+| `/city/<key>`, `/city/<key>/tonight`, `/city/<key>/weekend` | A city | 3+ events for a configured city, 10+ for another town |
+| `/city/<key>/<genre>` | A genre in a city | the city has a page and 3+ events of the genre there |
+| `/region/<region>` | A region (`-` for `_`: `gush-dan`) | 3+ events |
+| `/price/<band>` | `under-50`, `50-150`, `150-300`, `300-plus` | 3+ events |
+| `/abroad`, `/abroad/<country>`, `/abroad/<country>/<city>`, `.../<city>/<tonight / weekend / genre>` | Events abroad | 3+ events |
+| `/holidays`, `/holiday/<key>` | Holidays (below) | 3+ events (`holiday_pages.min_events`) |
+| `/top` | The week's most wanted (`weekly_top`) | always |
+
+Each landing page has an `<h1>` that is also the title, a meta description, an intro paragraph and a FAQ
+built from the live data, in Hebrew and English (`seo._landing_text`; for example `/city/tel-aviv`: "מה
+עושים בתל אביב? אירועים ומסיבות בתל אביב"; `/genre/techno`: "טכנו: אירועים ומסיבות קרובים בישראל"). A city
+also gets the intro from `content/city_intros.yaml`. The list shows up to `seo.landing_rows` (500) events;
+the FAQ's counts are real counts, not that cap. Filters on the site move the address to the matching
+landing page, so filtered views are indexable.
+
+**Adding a landing page:** a new genre, city or region needs no code: once it has enough events it gets its
+page, its sitemap entry and its llms feed (a city needs an `enrichment.cities` entry with a key, a genre an
+`enrichment.genres` label). A new kind of page is code in `seo.py` (`_landing_paths`, `resolve_landing`,
+`_landing_text`) and must reach the filter, the quiz, the map, the blog embeds, i18n and llms.txt too.
 
 **Holiday pages** (`holiday_pages/pages.py`): `/holiday/<key>` lists the events from the holiday's eve to its
 last day (a season holiday: its genre's events only), with a FAQ (`FAQPage` JSON-LD), an `ItemList` and
@@ -37,15 +68,25 @@ Venue and artist pages live at short links too, `/v/<code>` and `/a/<code>` (`pa
 A person's own pages, `/account`, `/saved`, `/alerts` and `/groups`, answer `200` with a bare `noindex` shell (a title
 only) that the React app draws; they are in no sitemap.
 
+**Event pages in the site's hierarchy** (`partylinks.event_hubs`, 28.11.2026): an event page links by name to
+every landing page that lists it and exists now (genre in its city, its city, genre in Israel, region,
+country and city abroad, holiday), carries a `BreadcrumbList` by place and category (city > genre in the
+city; abroad: country > city > genre), the most specific schema.org `Event` subtype by category
+(`event_hubs.EVENT_TYPES`: `Festival`, `ComedyEvent`, `ChildrensEvent`, `TheaterEvent`, `ScreeningEvent`,
+... music last, else `Event`), the town in the title, and one answer sentence (what, where, when, how much)
+at the top of the page and in the description. A place listing ("open today": a bar, a lake, an escape
+room) gets the place's own markup instead and is left out of the sitemap.
+
 Each page has:
 
-- **Head tags:** `<title>`, description, canonical URL, and hreflang for Hebrew and English
-  (`?lang=en`).
+- **Head tags:** `<title>`, description, canonical URL, and hreflang for Hebrew, English (`?lang=en`) and
+  `x-default`. An event page's title carries its town; descriptions are cut at `seo.description_chars`
+  (300), an event's at `seo.event_description_chars` (160).
 - **Body text:** an event's page holds its whole description in paragraphs, headings and lists
   (`partylinks.event_text`, the same blocks the app shows); JSON-LD and meta descriptions stay short.
 - **Social previews:** Open Graph and Twitter card tags (the event artwork, or `og-default.png`)
   and local geo tags.
-- **Structured data:** schema.org JSON-LD: `MusicEvent` / `Event` with offers, place, performers
+- **Structured data:** schema.org JSON-LD: the event's subtype (above) with offers, place, performers
   and dates, plus `BreadcrumbList`, `ItemList`, `WebSite`, `Organization`, `MusicVenue` and `Person`.
   Every field Google recommends is filled from what we know, nothing made up:
   - dates in the venue's own zone (Israel, or the venue abroad); a date-only event gets a date-only
@@ -56,6 +97,23 @@ Each page has:
   - `performer`: the lineup, else the organizer
   - `location.address.addressCountry`: the event's own country (abroad), not always Israel
 
+**JSON-LD by page:**
+
+| Page | Types |
+| --- | --- |
+| `/` | one `@graph`: `Organization`, `WebSite`, `WebPage`, its event list, `FAQPage` |
+| `/e/<code>` | the event's subtype (`MusicEvent`, `TheaterEvent`...) with `Offer`s, `Place`, `Person` performers, `Organization`; `BreadcrumbList`; `FAQPage` from its own fields. A place listing: the place's markup instead |
+| Landing pages | `ItemList` of the events, `BreadcrumbList`, `FAQPage`; a city also `City` (abroad: in its `Country`) |
+| `/holiday/<key>`, `/holidays` | `ItemList` of full events (date, place, offers, image), `FAQPage`, `BreadcrumbList` |
+| `/v/<code>` | `MusicVenue` / place with `sameAs` from the venue's profile, its events |
+| `/a/<code>` | `Person` with `sameAs` (Spotify, YouTube, Instagram... from `artist_links`), its events |
+| `/blog/<slug>` | `BlogPosting` (below), `FAQPage` when the post has a `faq` |
+
+Google shows no FAQ rich result since May 2026 and no event rich results in Israel or in Hebrew; the markup
+is kept for Bing and the AI engines.
+
+Pages are kept `seo.html_ttl_seconds` (300 s) in the server's cache.
+
 Unknown pages, and pages of events that are over (deleted), return `410 Gone` everywhere (api.py `_gone`), so search engines drop them instead of retrying a `404`. Filters on the site move the URL to their landing page
 (`/genre/...`, `/city/...`), so filtered views are indexable.
 
@@ -64,18 +122,30 @@ Unknown pages, and pages of events that are over (deleted), return `410 Gone` ev
 | File | Contents |
 | --- | --- |
 | `/sitemap.xml` | A sitemap index, with parts of up to 10,000 URLs at `/sitemap-<part>.xml`: upcoming events, venues, artists, landing pages and posts, with hreflang alternates |
-| `/robots.txt` | Search engines and AI crawlers allowed. Private paths disallowed (`seo.ROBOTS_PRIVATE`: `/admin`, `/admin/api/`, `/health`, `/runs`, `/sources`, `/maintenance`, `/changes`, API docs, and the account paths `/account`, `/alerts`, `/saved`, `/groups`, `/auth/`, `/api/me`), plus the trap link (`security.trap_path`, `partylinks.page_guard`). `/go/` stays allowed: Google must crawl `offers.url`, and crawlers' visits are not counted as clicks. Data harvesters disallowed and also refused by the server |
-| `/llms.txt` | A site summary, how to cite an event (its `/e/<code>` page), the holiday pages with their dates and genres' pages, the API, and the next 400 events (`seo.llms_limit`) |
+| `/robots.txt` | Search engines and AI crawlers allowed (`seo.AI_CRAWLERS` named: OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, PerplexityBot, Perplexity-User, Google-Extended, Applebot-Extended, Bingbot), and a comment pointing AI assistants to `/llms.txt` and `/llms-full.txt`. Private paths disallowed (`seo.ROBOTS_PRIVATE`: `/admin`, `/admin/api/`, `/health`, `/runs`, `/sources`, `/maintenance`, `/changes`, API docs, and the account paths `/account`, `/alerts`, `/saved`, `/groups`, `/auth/`, `/api/me`), plus the trap link (`security.trap_path`, `partylinks.page_guard`). `/go/` stays allowed: Google must crawl `offers.url`, and crawlers' visits are not counted as clicks. Data harvesters disallowed and also refused by the server |
+| `/llms.txt` | A site summary, how to cite an event (its `/e/<code>` page), the holiday pages with their dates and genres' pages, the magazine (every post's `.md`), where the city and genre feeds are, the API, and the next 400 events (`seo.llms_limit`) |
 | `/llms-full.txt` | Every upcoming event, in Israel and abroad (`llms_feed.py`): an index of days, cities and genres with their counts, each day at `/llms/events/<YYYY-MM-DD>.md`, each city with a `/city/<key>` page at `/llms/city/<key>.md` and each genre with a `/genre/<genre>` page at `/llms/genre/<genre>.md` (in Israel, linking that landing page; 1,000 events a page, `?page=2`), a line per event with its page, time, venue, city, country, price, lineup, genres and ticket link. Its own cache (an hour, 32 MB); days beyond 3 years and past pages answer 404 uncached |
 
-The sitemap's URL list takes ~30 s at production size, so it is built once and reused for an hour
-(`seo.sitemap_ttl_seconds`), rebuilt in the background while the old list is served; parts hold
-`seo.sitemap_part_urls` (10,000) URLs.
+The sitemap lists every upcoming event in Israel and abroad (group primaries, no place listings), every
+venue and artist with a page, the landing pages, the info pages and the posts, each in Hebrew and English.
+`lastmod`: an event's `last_seen_at` day (Israel time), a landing page's today. The list takes ~30 s at
+production size, so it is built once and reused for an hour (`seo.sitemap_ttl_seconds`), rebuilt in the
+background while the old list is served (at most `seo.sitemap_max_stale_seconds`, a day); parts hold
+`seo.sitemap_part_urls` (10,000) URLs. The whole-table reads run in a long read session, outside the
+2-minute statement cut-off (30.11.2026, `9e9e224`).
 
 **IndexNow** (`indexnow.py`, `site.indexnow`): new pages (events, venues, artists, landing pages) are sent to
-Bing, Yandex, Seznam and Naver as soon as they exist, by a worker job; the URLs already sent are remembered in
+Bing, Yandex, Seznam and Naver as soon as they exist, by a worker job at `site.indexnow.cron` (`40 * * * *`: every hour at :40, Israel time), up to 10,000 URLs a
+request, read from the sitemap's list; the URLs already sent are remembered in
 `site.indexnow.state_file`. The key is public by design, served at `/<key>.txt`. Only for a public https
 `base_url`, never from localhost.
+
+**AI crawlers when the site is busy** (`api.search_agents`, `api.visitor_agents` in settings, 30.11.2026):
+a page not yet cached is built on a limited number of slots, visitors first. Googlebot, Bingbot, Applebot and
+the AI assistants' search indexes (OAI-SearchBot, Claude-SearchBot, PerplexityBot) build on the search
+engines' own slot; a person's request through an assistant (ChatGPT-User, Claude-User, Perplexity-User) is
+built like a visitor's; every other bot, training crawlers (GPTBot, ClaudeBot) included, gets a quick 503
+when the slots are busy. Gemini reads Google's index (Googlebot).
 
 Set `site.base_url` to the public domain: canonical links, the sitemap, JSON-LD and share
 previews use it. Favicons and the web manifest are in `web/public/`. Their URLs carry a version
@@ -92,7 +162,8 @@ Each post is a file `content/blog/<slug>.html`: a YAML header between `---` line
 
 - **Live event lists.** A comment such as
   `<!--events genre=techno when=weekend city=tel-aviv limit=6-->` in the body is replaced by
-  matching upcoming events. `venue=`, `artist=` and `free=true` also work.
+  matching upcoming events. `venue=`, `artist=` and `free=true` also work, and abroad
+  `country=DE place=Berlin` (the ISO code and the city as the abroad pages name it).
   `from=2026-12-01 to=2026-12-31` (local days, both included) keeps a month's roundup to its month.
 - **Dated passages.** `<!--until 2027-01-01-->...<!--/until-->` around a sentence about a festival or a holiday
   takes it out of the post on that day, so a guide doesn't keep advertising what is over.
@@ -109,11 +180,24 @@ Each post is a file `content/blog/<slug>.html`: a YAML header between `---` line
   Hebrew file) and the same `<!--events-->` comments. `?lang=en` serves it, with hreflang and
   sitemap alternates. A post without one is shown in Hebrew to English readers too.
 
-Posts include `party-alerts-weekly-email` (Hebrew and English): saved events, party alerts and the weekly
-email.
+On 1.12.2026 there are 90 posts, each in Hebrew and English (`content/blog/*.html`, `content/blog/en/`),
+plus the weekly post; 37 of them (Time Out-style, light and holiday guides on real listings) were added on
+29.11.2026.
 
-Posts are served three ways:
+**For AI search** (29.11.2026): a post page opens with an answer-first lede (its description) and shows an
+"Updated" date when its header has `updated`; its `BlogPosting` has `speakable` (the title and the
+lede), `isPartOf` and `keywords`.
+
+Posts are served four ways:
 
 - **For crawlers:** server-rendered pages (`/blog`, `/blog/category/<key>`, `/blog/<slug>`).
 - **For the React site:** JSON (`/posts`, `/posts/<slug>`).
 - **For feed readers:** RSS (`/blog/rss.xml`).
+- **For AI assistants:** Markdown at `/blog/<slug>.md` (`?lang=en` for English), the live lists written out
+  as events; linked from `/llms.txt`, the page head (`<link rel="alternate" type="text/markdown">`) and the
+  JSON-LD.
+
+**Adding a post:** write `content/blog/<slug>.html` (header: `title`, `description`, `date`, `category` one of
+`blog.CATEGORIES`, optional `updated`, `expires`, `image`, `author`, `keywords`, `faq`, `draft`) and `content/blog/en/<slug>.html`, with
+`<!--events ...-->` lists (`limit=` up to `blog.embed_max`, 24; default `blog.embed_default`, 6). It is
+listed, in the sitemap, the RSS and llms.txt on its date, no deploy step beyond shipping the files.

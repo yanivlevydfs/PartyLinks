@@ -2,9 +2,57 @@
 
 Signing in is optional. Every page, the search, the map and the ticket links work without an account.
 An account adds personal features on top: saved events on every device, alerts for events that match
-what you like, a notification bell, a "For you" row and email updates. The full design is in
-[accounts-alerts-design.md](accounts-alerts-design.md) and the build plan in
-[plans/2026-10-29-accounts-alerts.md](plans/2026-10-29-accounts-alerts.md).
+what you like, a notification bell, a "For you" row, email updates, outing groups ("my groups", `/groups`,
+code in `src/partylinks/plans/`) and posting an event ([community events](community-events.md)).
+
+## Sign-up and member features
+
+**Who signs up:** anyone 16 or over, with Google or Facebook. There is no separate sign-up form: the first
+sign-in creates the account. A fingerprint / face passkey signs in to an existing account only.
+
+**The flow** (details in the sections below):
+
+1. A "Sign in" button in the header (`AccountSlot.tsx`), or any member feature pressed while signed out
+   (the save heart, "🔔 Save as alert", `/submit`, `/promote`, `/groups`), opens the sign-in sheet
+   (`SignInSheet.tsx`): "Continue with Google", "Continue with Facebook", "Sign in with fingerprint / face"
+   when this device has a passkey, and for a new account the box "I agree to the Terms and the Privacy
+   Policy".
+2. `/auth/google/login` (or `/auth/facebook/login`) sets the short-lived signed `spotx_signin` cookie (state,
+   nonce, where to return; 10 minutes) and redirects to the provider; the provider sends the visitor back to
+   `/auth/<provider>/callback`.
+3. A verified email that is new creates the account (`users`, with `terms_accepted_at`); a known one, or the
+   same email from the other provider, signs in to the existing account. A new account lands back on its page
+   with `?welcome=1`.
+4. The `spotx_session` cookie (HttpOnly, SameSite=Lax) keeps the browser signed in for `accounts.session_days`
+   (30) days, moved forward at most once a day while in use.
+5. About 2 minutes later the worker sends the welcome email ([email](email.md)). The weekly digest is off
+   until the member ticks it on `/account` (Communications Law §30A); nothing else is mailed (instant
+   alert emails are off).
+6. On a later visit a member without a passkey on this device is offered one (`PasskeyOffer.tsx`); "Not now"
+   waits `site.passkey_offer_days` (30) days. The browser remembers this in `spotx-passkey-here` and
+   `spotx-passkey-snooze` (localStorage).
+
+**Asked and kept:** the provider's id, email, name and picture URL; optionally the email language, the
+digest consent and gender (asked only in outing groups and on `/account`). Details: "What is stored" below.
+
+**Sign-out** (`POST /api/auth/logout`) deletes the session row. **Deleting the account** (`/account`, or the
+admin) deletes at once the user, sessions, passkeys, saved events, alerts with their matches and waiting
+matches, the member's group answers and ownerships, and takes the events they posted off the site.
+
+| | Visitor | Signed-in member |
+| --- | --- | --- |
+| Browse, search, map, filters, ticket links, the quiz, the magazine | ✓ | ✓ |
+| Save an event ♡ | asked to sign in, then saved on return (`?save_event=`); on localhost only, kept on the device | saved on every device, `/saved`, up to 500 |
+| Alerts ("🔔 Save as alert") | asked to sign in, then saved on return (`?save_alert=`) | up to 20, the bell, "For you", the digest ([alerts](alerts.md)) |
+| The bell 🔔 | – | the newest 30 matches; matches over the daily cap of 15 wait and the bell says from when |
+| "For you" row | – | up to 12 events matching any active alert (`GET /api/me/for-you`, cached 10 minutes per user) |
+| Weekly digest email | – | opt-in on `/account` |
+| ⭐ Follow an artist / a venue | in the Telegram bot only, no account needed | the same (the site has an alert per artist on the event page, a word alert) |
+| Telegram bot | ✓ (no link to a site account) | ✓ |
+| "Who's coming with me?" outing groups | create and vote by name, no account | also listed in "my groups" (`/groups`) on every device; the creator renames or deletes |
+| Post an event (`/submit`) | – | yes, after admin approval ([community events](community-events.md)) |
+| Promote an event (`/promote`) | – | send a promotion request |
+| Fingerprint / face sign-in | – | add a passkey per device |
 
 ## Signing in
 
@@ -74,68 +122,17 @@ anything kept there is merged into the account at the next sign-in. Code: `src/p
 
 ## Alerts ("save search"), the bell and "For you"
 
-An alert is a saved search: the site's own filters (genres, regions, neighbourhoods or city, time slots,
-free only, discount only, when as "any time / weekend / 7 days / 30 days" or a date range, and a word such
-as an artist or venue). "🔔 Save as alert" appears in the filter bar (home, landing pages, map) whenever a
-filter or search is set, on the quiz's last step, and on an event page for its first artist. Signed out, it
-opens the same sign-in popup as the save heart and saves the alert on the way back: the criteria travel in the
-address as `?save_alert=<criteria as JSON>` (the page's filters don't survive the trip to Google), and the
-header bell saves them on arrival. A one-letter word is no filter (the site searches 2+ letters); an alert with
-nothing else set is refused. `/alerts` lists them
-(new matches, "email me at once", pause, see events, delete) and makes new ones. At most
-`accounts.max_alerts` (20) per user; the same search saved twice is one alert.
-
-The worker matches new events every `mail.matcher_interval_minutes` (15) (`alerts/matcher.py`, job
-`alerts:match`) (first pass a minute after the worker starts, so deploys don't delay it), against every active alert of a user who is not blocked, through
-`api.build_event_filters`, the same function `/events` uses, so an alert finds exactly what the same
-filters show on the site.
-
-- **What is new:** a duplicate *group* whose first listing was first seen since the last pass, shown by its
-  primary listing. A second listing of a party already announced is not news. An event is matched only
-  once it is 30 minutes old (`SETTLE`): by then its run has committed, duplicates are regrouped and places
-  geocoded (the area and region filters need them).
-- **How:** one query per single filter value (each genre, region, area, time slot, word, date window) over
-  the new events, combined per alert in Python (AND between filters, any-of inside a list). Matches go in
-  with `COPY` into a temporary table and one `INSERT ... ON CONFLICT DO NOTHING`. Measured with
-  `scripts/time_matcher.py` at production size (28k events, 50k alerts): 27.3 s for 500 new events.
-- A match is a row in `alert_hits`; its key (alert, event) keeps an event from being sent twice. The first
-  pass after a deploy only sets the cursor, so existing events never flood anyone.
-
-Matches of events that are over are neither shown nor counted, and each matcher pass deletes them from `alert_hits` (before retention deletes the event). The header bell (signed in) shows the newest 30 matches, polls once a minute while the tab is visible, and
-marks them seen when opened. "For you" on the home page shows up to 12 upcoming events matching any active
-alert (cached 10 minutes per user). Matches go with their event when it ends. Code: `src/partylinks/alerts/`,
+Saved searches that notify a signed-in user of new matching events: in the header bell, the home page's
+"For you" row and the weekly digest. At most `accounts.max_alerts` (20) per user and 15 new notifications
+a day; what is over the day's cap waits (`alert_held`). Everything about them (fields, how they are made,
+the matcher, caps, delivery, the bot's alerts, history): [alerts](alerts.md). Code: `src/partylinks/alerts/`,
 `web/src/alerts/`.
 
-## Email (Resend)
+## Email
 
-Sent by the worker through Resend's batch API (100 a request, at most two requests a second, an
-idempotency key per request, made from the run's name and the chunk's users) from `mail.from_address`
-(`SPOTX <events@spotx.fun>`, a sender only with no inbox; the domain is verified at Resend). Replies go to
-the site's contact address, `contact@spotx.fun` (`site.contact_email`). Nothing is sent without `PARTYLINKS_MAIL__RESEND_API_KEY`
-(a send-only key is enough), and each kind has an admin switch (email tab).
-
-| Email | When | To whom |
-| --- | --- | --- |
-| Welcome | Every 5 minutes, for accounts made 2+ minutes ago | Every new account, once |
-| Instant | After each matcher pass | Alerts set to "email me at once"; at most one email per user per `mail.instant_min_interval_minutes` (60), up to 10 events |
-| Weekly digest | `mail.digest_cron` (Thursday 10:00, Israel time) | Only users who ticked it (off by default: it carries ticket links, so it is advertising under the Communications Law §30A; the tick's time is kept). Saved events this week first, then new matches (next 10 days), then this weekend's free events and highlights in a quiet week. Once a week. |
-
-Every email with events (digest, instant) also carries them as schema.org `Event` JSON-LD in its head (Gmail's event markup) and as one calendar attachment (`spotx-week.ics` / `spotx-events.ics`, one VEVENT per event, built by `bot/core/calendar.ics_many`). Resend's batch endpoint takes no attachments, so these emails go one request each (`resend.Emails.send`, idempotency key `<run>:<user>`, ≤2 a second: ~10 minutes for 1,000 users); `mail.calendar_attachment: false` goes back to 100-per-batch without the file.
-
-Every email (Hebrew right to left or English, by the account's email language) has its events as cards
-with picture, day and time, place, weather (from the site's forecast cache) and price, links tagged
-`utm_source=email`, a footer with why it came (manage alerts, settings, unsubscribe, contact), and an unsubscribe
-link plus the RFC 8058 one-click headers. Layout: one 600px column of tables with inline styles, dark by design and
-declared `color-scheme: dark` (nothing for a dark mode to invert). Pictures are real `<img>` tags pointing at JPEG crops
-cut to their frame (`/images/{id}/mail-1104x552.jpg` for a section's lead card, `mail-224x168.jpg` for rows; the same
-under `/artwork/{id}/` for drawn cards), because Gmail and Outlook drop CSS backgrounds, don't crop, and don't reliably
-draw WebP. Only pictures we store are used, never the source's own URL (a brand-new event's may not be downloaded
-yet): no stored picture and no drawn card means a card without a picture.
-The link is a signed `{user, kind}` token that never expires: `GET /api/email/unsubscribe?t=` shows a confirm
-page (link scanners open links), `POST` unsubscribes (`digest`: digest off; `instant`: every alert's instant
-off; `all`, in the welcome: both). Each run is recorded in `email_runs` (counts and the first error only). The admin's test send goes only to
-the signed-in admin's own address.
-A Resend account problem (key, quota, billing) stops the run and shows in the admin. Code: `src/partylinks/mail/`.
+Welcome, weekly digest (opt-in) and instant alert emails (off), sent through Resend from
+`SPOTX <events@spotx.fun>`, with one-click unsubscribe: everything in [email](email.md). Code:
+`src/partylinks/mail/`.
 
 ## API
 
@@ -150,13 +147,15 @@ A Resend account problem (key, quota, billing) stops the run and shows in the ad
 | POST | `/api/me/saved/merge` | `{ids: [...]}` from the browser after sign-in |
 | GET | `/events/cards?ids=` | Public: cards for a signed-out browser's saved events |
 | GET / POST | `/api/me/alerts` | List (with unseen counts) / create (422 for no filter or an unknown genre / region / slot, 409 over the limit) |
+| DELETE | `/api/me/alerts` | Delete all of the user's alerts |
 | PATCH / DELETE | `/api/me/alerts/{id}` | Edit criteria, name, instant, active / delete |
 | GET | `/api/me/alerts/{id}/preview` | What the alert finds now: `{total, items}` |
 | POST | `/api/me/alerts/preview` | The same for criteria not saved yet (the form's "N events match now") |
-| GET | `/api/me/bell` | `{unseen, items: [{event, alert, matched_at, seen}]}` |
+| GET | `/api/me/bell` | `{unseen, items: [{event, alert, matched_at, seen}], held?}` (`held`: matches waiting over the daily cap) |
 | POST | `/api/me/bell/seen` | Mark all as seen |
 | DELETE | `/api/me/bell?event_id=` | Remove one notification, or all of them without `event_id` (never re-sent: the matcher only looks at new events) |
 | GET | `/api/me/for-you` | Up to 12 upcoming events matching any active alert |
+| GET / DELETE | `/api/me/groups`, `/api/me/groups/{plan_id}` | The user's outing groups / leave one (the owner deletes it) |
 | GET | `/api/passkeys` | The user's passkeys: `[{id, name, created_at, last_used_at}]` |
 | POST | `/api/passkeys/register/options` · `/register/verify` | Add this device's passkey (`{credential, name}`; 400 not verified, 409 already added) |
 | DELETE | `/api/passkeys/{id}` | Remove one of the user's passkeys |
