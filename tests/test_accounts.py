@@ -337,7 +337,8 @@ def test_facebook_sign_in_links_by_email_and_deletes(tmp_path: Path, fake: FakeG
         me = {"id": "f-1", "name": "Dana F", "email": "Dana@example.com",
               "picture": {"data": {"url": "https://fb.test/p.jpg", "is_silhouette": False}}}  # fmt: skip
         assert fb_sign_in(c, fb, me, nxt="/events").headers["location"] == "/events"
-        assert c.get("/api/me").json()["picture"] is None  # stored, never sent: no external picture in the browser
+        picture = c.get("/api/me").json()["picture"]
+        assert picture.startswith("/api/me/avatar?v=")  # our copy, never the provider's URL in the browser
         c.cookies.clear()
         # Another Facebook account with that address: never merged.
         assert fb_sign_in(c, fb, me | {"id": "f-2"}).headers["location"] == "/?signin=taken"
@@ -400,3 +401,36 @@ def test_facebook_never_makes_or_joins_an_admin_by_email(tmp_path: Path, fake: F
         c.cookies.clear()
         refused = fb_sign_in(c, fb, {"id": "f-10", "name": "Boss?", "email": ADMIN})
         assert c.get("/api/me").status_code == 401 and "signin=" in refused.headers["location"]  # not joined
+
+
+def test_the_account_picture_is_served_from_our_address(tmp_path: Path, fake: FakeGoogle, monkeypatch: Any) -> None:
+    """The header showed only an initial after 967917b (the provider's URL was no longer sent); the picture comes back
+    as our own copy, the browser never asking Google for it (1.12.2026)."""
+    import io
+
+    import httpx
+    from PIL import Image
+
+    from partylinks.accounts import routes
+
+    png = io.BytesIO()
+    Image.new("RGB", (300, 300), (200, 30, 90)).save(png, "PNG")
+    asked: list[str] = []
+
+    def fake_get(url: str, **kwargs: Any) -> httpx.Response:
+        asked.append(url)
+        return httpx.Response(200, content=png.getvalue(), request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(routes.httpx, "get", fake_get)
+    monkeypatch.setattr(routes, "AVATAR_DIR", str(tmp_path / "avatars"))
+    app, _ = _app(tmp_path)
+    with TestClient(app) as c:
+        sign_in(c, fake)
+        path = c.get("/api/me").json()["picture"]
+        first = c.get(path)
+        assert first.status_code == 200 and first.headers["content-type"] == "image/webp"
+        assert c.get(path).status_code == 200 and len(asked) == 1  # kept: one download
+        with Image.open(io.BytesIO(first.content)) as im:
+            assert max(im.size) <= routes.AVATAR_PX
+        c.cookies.clear()
+        assert c.get(path).status_code == 401  # only the signed-in user's own
