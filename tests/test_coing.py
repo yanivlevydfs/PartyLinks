@@ -175,6 +175,9 @@ def test_a_short_link_and_an_ended_event_follow_coings_x_redirect() -> None:
     moved = {
         "https://www.coing.co/u/232d907883": target,
         "https://www.coing.co/TLV_BetReka/288141": "https://www.coing.co/TLV_BetReka",
+        # A short link to an ended event: two hops, the second to the community (1.12.2026).
+        "https://www.coing.co/u/4e2b9dd736": "https://www.coing.co/TLV_TarbutToranit/294346",
+        "https://www.coing.co/TLV_TarbutToranit/294346": "https://www.coing.co/TLV_TarbutToranit",
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -190,11 +193,14 @@ def test_a_short_link_and_an_ended_event_follow_coings_x_redirect() -> None:
     async def go() -> list:
         async with scraper:
             scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-            return [await scraper._linked(u, by_key, set()) for u in moved]
+            links = ["https://www.coing.co/u/232d907883", "https://www.coing.co/TLV_BetReka/288141",
+                     "https://www.coing.co/u/4e2b9dd736"]  # fmt: skip
+            return [await scraper._linked(u, by_key, set()) for u in links]
 
-    short, ended = asyncio.run(go())
+    short, ended, short_ended = asyncio.run(go())
     assert short is not None and short.source_event_id == "287530"
     assert ended is None  # the event is gone: its community's page
+    assert short_ended is None  # both hops followed, no failure
 
 
 def test_enrich_gives_site_genres() -> None:
