@@ -62,6 +62,9 @@ sources are never changed to make room for a new one.
    | Refuses the VPN too (502, no answer) | `municipal_proxy: true`: the paid static Israeli proxy (`http.municipal_proxy`, Railway only) first, the route above behind it. One paid IP: only for sites nothing else reaches (Holon, 11 munievents sites) |
    | Cloudflare JS challenge for every client | Stop and tell the user; the tool's permission classifier may block bypass work |
 
+   After setting or changing a route, run `python scripts/routes_doc.py`: it rewrites [network-routes.md](network-routes.md)
+   (which source and which site takes which route).
+
 5. **Collect every slug, not only the listed ones.** Events no category lists still have a page: take
    slugs from every XML sitemap entry, the HTML site map page, landing pages, the home page, sibling
    subdomains and their sitemaps, the box office's own lists (an Eventer profile, a tenant) and

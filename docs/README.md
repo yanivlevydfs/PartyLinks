@@ -37,6 +37,7 @@ Every ticket link points back to the seller.
 | [Running locally](running-locally.md) | Install, run, test, build the website, scripts |
 | [Deployment](deployment.md) | Railway setup, variables, after a deploy, the proxies and Israeli exits (evomi, free Israeli proxies, VPN, the paid municipal proxy) |
 | [Israeli VPN](vpn.md) | The `vpn` service: `vpn: true` sources, Railway setup, logs, reconnecting |
+| [Network routes](network-routes.md) | Who goes out through what: direct, USA proxy, VPN, the free and the paid Israeli proxy, per source and per site (generated) |
 | [Postgres performance](postgres-performance.md) | The production database's measurement log: baseline, steps, measurements, rollback. In Hebrew |
 | [Admin console](admin.md) | The `/admin` page, what each tab does, the run manager |
 

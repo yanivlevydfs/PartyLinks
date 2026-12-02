@@ -37,6 +37,16 @@ Use `vpn: true` when a site refuses even the free Israeli proxies. This rule is 
 | `PARTYLINKS_HTTP__ISRAEL_VPN` | our VPN: `http://vpn.railway.internal:8888` | `vpn: true` |
 | `PARTYLINKS_HTTP__MUNICIPAL_PROXY` | paid static Israeli proxy, tried first | `municipal_proxy: true` (a source or a munievents site) |
 
+**Which source takes which route:** [network-routes.md](network-routes.md), generated from the config by
+`python scripts/routes_doc.py` (2.12.2026: 159 sources on the USA proxy, 29 VPN-only, 14 direct, 1 on the free Israeli
+proxies, 3 on the paid Israeli proxy: `holon`, `sharepointmuni` (Rishon LeZion, on again 2.12.2026), `beitberl`, plus 11
+munievents sites). Run it again after any route change.
+
+**The paid Israeli proxy** (`municipal_proxy`): one static Israeli ISP IP (proxy-cheap, ~$3.6 a month, bought 30.11.2026)
+for the sites that answer home Israeli IPs only and refuse the VPN too. It is tried first and the source's own route
+stays behind it; a proxy found down is skipped for `http.municipal_proxy_dead_seconds`. Use it only where nothing else
+works (one IP, its bandwidth). The credentials live only in the Railway variable.
+
 The code is in `src/partylinks/scrapers/base.py` (`BaseScraper.__init__`). The field is `SourceSettings.vpn`, and the URL setting is `HttpSettings.israel_vpn`. The admin config view masks `israel_vpn` like the other proxy settings.
 
 ## Sources on the VPN now
