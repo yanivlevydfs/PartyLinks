@@ -8205,6 +8205,14 @@ sources:
       request_delay_seconds: 1.0
 
   eventpro:
+    # sections (2.12.2026): each site's "all events" listing (listing_id) to its last page, compared with every
+    # event / show / lecture / trip / kids / Hanukkah / library listing its menu links: mk-hefer (169; 7 menu lists:
+    # בתים מדליקים בחנוכה, אירועים ופעילויות, נוער, הספרייה, אירועי חנוכה, ילדים, מבוגרים), matnas-kz (28; מנוי תאטרון,
+    # מגוון אירועים, אירועים בספריה), levhamakom (23; חנוכה 2026, הרצאות), mky (29; אירועי הספריה), matnasmrl (10;
+    # טיולים בקהילה), matnasoa (26; ארועי מבוגרים, ארועים בספריה) - 0 events outside the all-events listing; matnasdn,
+    # evenyehuda, matnasmodiin, eshkolbagiva, yovalim, efrat, hod-hasharon: no other list; sifrianet: adults' 10953
+    # + children's 10955 + its Hanukkah 2026 page (15126: 1 of 10 on neither, now read via `listings`) - all read;
+    # not read: courses / clubs (חוגים) / camps (קייטנות) / forms / tenders / jobs / about pages (no public events)
     # EventPro (Interdeal) community-centre box offices: shows, children's plays, stand-up, lectures,
     # films and trips. Listing cards (16 a page) + one page per event (place, description, tickets left).
     # Courses, clubs, season tickets and job ads share the listing: skipped by title words.
@@ -8232,7 +8240,7 @@ sources:
       - {url: https://hasifriya.hod-hasharon.muni.il, did: 1123, listing_id: 14314, name: הספרייה העירונית הוד השרון, city: הוד השרון}
       # Netanya's library network (sifrianet.org.il): adults' lectures and shows, and children's story
       # hours and workshops, are two listings with no event in common, so the site comes twice.
-      - {url: https://www.sifrianet.org.il, did: 1124, listing_id: 10953, name: רשת הספריות העירוניות נתניה, city: נתניה, hall_is_venue: true}
+      - {url: https://www.sifrianet.org.il, did: 1124, listing_id: 10953, name: רשת הספריות העירוניות נתניה, city: נתניה, hall_is_venue: true, listings: [15126]}
       - {url: https://www.sifrianet.org.il, did: 1124, listing_id: 10955, name: רשת הספריות העירוניות נתניה, city: נתניה, hall_is_venue: true, categories: {10955: ילדים}}
     skip_title_words: ["קורס", "קתדרה", "מכון ", "מנוי", "מועדון קריאה", "תכנית ל", "COACH CLUB", "מפגשי אימהות", "בוקר אמאבא", "הגנה עצמית", "מסע ביג", "מספרי עדות", "הסתבכתם", "כנס ", "סדנת כלבנות", "סדנת איור", "דרוש", "חוגים", "אירועי תרבות 20", "צהרונים", "ערב גיבוש", "מועדון יולדות", "משחק הורה וילד", "בייבי דייט", "עיסוי תינוקות", "פיצי כיצי", "פילאטיס", "יום פתוח", "ימים פתוחים", "ישיבת", "סמינר", "קהילה מטיילת", "מתחם עסקים", "שביל ישראל", "סדרת סדנאות", "סדרת הרצאות", "חוג ", "שיעורי כושר", "קבוצת אומנות", "קול קורא", "חמישי שלנו", "ליווי התפתחותי", "בחופשת לידה", "מסע לפולין", "writing series", "כלים לדייט"]
     http:

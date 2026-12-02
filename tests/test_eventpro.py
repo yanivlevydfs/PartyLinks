@@ -5,6 +5,9 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
+from partylinks.scrapers import eventpro
 from partylinks.scrapers.eventpro import EventProSite, add_details, listing_url, parse_listing, soonest_first
 
 FIX = Path(__file__).parent / "fixtures" / "eventpro"
@@ -129,3 +132,40 @@ def test_a_site_that_is_down_costs_only_its_own_events() -> None:
     assert asyncio.run(go()) == 0  # no exception: the run went on
     assert "www.mk-hefer.org.il" in asked  # to the next site
     assert any("evenyehuda" in f for f in scraper.failures)  # and is partial, not failed
+
+
+def test_extra_listing_adds_the_events_the_all_events_listing_lacks(monkeypatch: pytest.MonkeyPatch) -> None:
+    # sifrianet's Hanukkah 2026 page (15126) held 1 event of 10 on neither of its two listings (2.12.2026).
+    import asyncio
+
+    import httpx
+
+    from partylinks.config import Settings
+    from partylinks.scrapers import build_scraper
+
+    monkeypatch.setattr(eventpro, "is_current", lambda *a, **k: True)  # the fixtures' dates are past by now
+    scraper = build_scraper("eventpro", Settings())
+    assert isinstance(scraper, eventpro.EventProScraper)
+    reader: eventpro.EventProScraper = scraper
+    scraper.http.request_delay_seconds = 0
+    scraper.http.backoff_seconds = 0
+    skip = scraper.settings.skip_title_words
+    site = HEFER.model_copy(update={"listings": [15126]})
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        first = request.url.params.get("_startPRO4") == "1"
+        if request.url.params.get("_id") == "15126":
+            return httpx.Response(200, text=_read("sifrianet_listing.html") if first else "<html></html>")
+        return httpx.Response(200, text=_read("hefer_listing.html") if first else "<html></html>")
+
+    async def go() -> list[str]:
+        async with scraper:
+            scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            return [e.source_event_id for e in await reader._listed(site)]
+
+    main = {e.source_event_id for e in parse_listing(_read("hefer_listing.html"), HEFER, TZ, skip)}
+    extra = {e.source_event_id for e in parse_listing(_read("sifrianet_listing.html"), HEFER, TZ, skip)}
+    assert extra - main  # the fixture pages hold different events
+    got = asyncio.run(go())
+    assert len(got) == len(set(got))
+    assert main | extra == set(got)  # both listings' events, each once

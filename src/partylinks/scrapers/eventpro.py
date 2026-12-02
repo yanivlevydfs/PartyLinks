@@ -47,6 +47,8 @@ class EventProSite(BaseModel):
     localities: list[str] = Field(default_factory=list)
     # Category pages whose events get the category's name as a genre: {13391: ילדים}.
     categories: dict[int, str] = Field(default_factory=dict)
+    # More listing pages whose events the "all events" one lacks (sifrianet's Hanukkah 2026 page, 15126: 1 of 10).
+    listings: list[int] = Field(default_factory=list)
     # The hall is the venue and the place its street (libraries). Elsewhere the hall is a room
     # ("אודיטוריום") and the place names the building.
     hall_is_venue: bool = False
@@ -91,6 +93,19 @@ class EventProScraper(BaseScraper[EventProSettings]):
             cards.update(fresh)
             if not fresh:
                 break
+        for listing_id in site.listings:
+            seen_ids: set[str] = set()
+            async for page_html in self._pages(site, listing_id):
+                found = [
+                    e
+                    for e in parse_listing(page_html, site, self.timezone, s.skip_title_words)
+                    if e.source_event_id not in seen_ids
+                ]
+                if not found:
+                    break
+                seen_ids |= {e.source_event_id for e in found}
+                for event in found:
+                    cards.setdefault(event.source_event_id, event)
         for category_id, genre in site.categories.items():
             seen: set[str] = set()
             async for page_html in self._pages(site, category_id):
