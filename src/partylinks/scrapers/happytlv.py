@@ -217,6 +217,8 @@ def parse_event_page(page_html: str, url: str, timezone: str, category: str) -> 
         and (not n.get("url") or _same_page(n.get("url"), url))
     ]
     if not nodes:
+        if "האירוע כבר לא בלוח" in page_html:  # taken off the calendar (cancelled or changed): no event, no error
+            return []
         raise ParseError(f"{url}: no Event JSON-LD of its own")
     slug = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
     events = []

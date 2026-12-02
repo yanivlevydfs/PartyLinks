@@ -236,3 +236,8 @@ def test_a_kids_event_page_and_a_hub_gives_none_of_its_own() -> None:
     assert kids.tickets[0].price == 120 and "ילדים" in kids.source_genres
     with pytest.raises(ParseError):  # the hub's 20 ComedyEvents are the show pages' own
         happytlv.parse_event_page(page("shows_hub.html"), f"{SITE}/shows/standup", "Asia/Jerusalem", "הופעות")
+
+
+def test_a_kids_event_taken_off_the_calendar_gives_no_event_and_no_error() -> None:
+    gone = "<html><title>האירוע כבר…</title><p>האירוע כבר לא בלוח (שלישי 8.12). ייתכן שבוטל</p></html>"
+    assert happytlv.parse_event_page(gone, f"{SITE}/tel-aviv-kids/x-2026-12-08", "Asia/Jerusalem", "ילדים") == []
