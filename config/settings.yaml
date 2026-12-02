@@ -3125,7 +3125,7 @@ sources:
     artist_page_path: /artist/{artist_url}
 
   eventer:
-    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
+    run_priority: mid  # the owner's call, 2.12.2026 (production override version 11)
     enabled: true
     cron: "56 6,18 * * *"
     base_url: https://www.eventer.co.il
@@ -4333,7 +4333,7 @@ sources:
       request_delay_seconds: 1.0
 
   makore:
-    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
+    run_priority: mid  # the owner's call, 2.12.2026 (production override version 11)
     # Makore ("מה קורה"): an events guide for all of Israel (workshops, tours, kids' activities too),
     # so its category pages are read. Each page's JSON-LD ItemList gives 24 events with venue,
     # coordinates, price and box office link; page N is ?pages=N, every page to the stated total (no cap).
@@ -4723,7 +4723,7 @@ sources:
       concurrency: 8
 
   eventbrite:
-    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
+    run_priority: mid  # the owner's call, 2.12.2026 (production override version 11)
     # Eventbrite (eventbrite.com): all of Israel (its discovery pages, every category, every run) and, abroad,
     # the concerts, club nights, festivals, stage, film, food and holiday events of the cities SPOTX lists
     # abroad (every city page with 40+ events, Nov 2026; suburbs left to their city's search radius). Each
