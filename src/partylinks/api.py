@@ -856,11 +856,12 @@ class ResponseCache:
         # Its own .part per writer: the shutdown save and a periodic one still running in its thread (a cancelled
         # task does not stop it) wrote one shared .part, and the second rename failed (deploy of 2.12.2026).
         part = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.part")
-        with gzip.open(part, "wb", compresslevel=1) as out:
-            for (route, query), built, body, code in kept:
-                head = {"path": route, "query": query, "built": built, "status": code, "size": len(body)}
-                out.write(json.dumps(head).encode() + b"\n" + body)
-        os.replace(part, path)  # a crash mid-write leaves the previous snapshot whole
+        with _SAVE_LOCK:  # one writer at a time (Windows refuses two renames onto one file at once)
+            with gzip.open(part, "wb", compresslevel=1) as out:
+                for (route, query), built, body, code in kept:
+                    head = {"path": route, "query": query, "built": built, "status": code, "size": len(body)}
+                    out.write(json.dumps(head).encode() + b"\n" + body)
+            os.replace(part, path)  # a crash mid-write leaves the previous snapshot whole
         return len(kept)
 
     def load(self, path: Path) -> int:
@@ -909,6 +910,7 @@ class ResponseCache:
         self._pool.submit(run)
 
 
+_SAVE_LOCK = threading.Lock()  # ResponseCache.save: one snapshot file written at a time
 _SNAPSHOT_LOCK = threading.Lock()  # one save / load at a time: the shutdown save waits for a periodic one
 
 
