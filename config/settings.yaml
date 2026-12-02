@@ -5343,7 +5343,7 @@ sources:
 
   lev:
     # Lev cinemas (lev.co.il): the art-house chain's own box office, 7 branches. The theme's
-    # ajax_data.php sidebar lists one branch-day of screenings per request (7 x days_ahead = 21),
+    # ajax_data.php sidebar lists one branch-day of screenings per request (7 x days_ahead),
     # then one page per distinct movie (~20, ~0.5 MB each) for poster, synopsis, runtime and rating.
     # Prices: the flat table on /prices/, one request. `name` is sent as the site's `loc` and must match its
     # spelling exactly. robots.txt allows everything but /wp-admin.
@@ -5351,7 +5351,10 @@ sources:
     cron: "59 6,18 * * *"
     site_url: https://www.lev.co.il
     showtimes_path: /wp-content/themes/lev/ajax_data.php
-    days_ahead: 7  # the feed lists more days than 3/7 (audit, Nov 2026)
+    # sections: ajax_data.php per branch and day: לב תל אביב had 30 screenings on day +6 and +7, 1 on +10, 0 on
+    # +8 and +14 (2.12.2026); 7 days (0..6) cut day +7 and the odd pre-sale, so 21 (7 x 21 requests) + each
+    # movie's page and /prices/ - all read (checked 2.12.2026)
+    days_ahead: 21
     http:
       concurrency: 4
     branches:
