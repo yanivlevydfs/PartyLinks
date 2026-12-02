@@ -3136,6 +3136,7 @@ search:
     ticketeams: ["טיקטימס"]
     beitberl: ["בית ברל", "beit berl", "beitberl"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
+    batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
 
 sources:
   goout:
@@ -5172,6 +5173,56 @@ sources:
     # pinhole camera, open studio, Hanukkah), whose titles do not say so.
     shop_labels:
       "schoolofthecity.org": "סדנה"
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  batsheva:
+    # Batsheva Dance Company (batsheva.co.il, להקת מחול בת־שבע), Tel Aviv: the company's performances in Israel and
+    # abroad. WordPress; robots.txt allows everything. Direct route (answers from abroad too). One request for the
+    # whole schedule + one per show's repertory page (picture, text, length): ~10 requests a run.
+    # sections: /schedule/ - read: every coming performance (48 on 2.12.2026, 2.12.2026 - 13.5.2027; the site's
+    #   own filter: 9 shows, months Dec 2026 - May 2027), its categories "מופעים בארץ" (42) and "מופעים לכל
+    #   המשפחה" (6); "מופעים בחו"ל" (tours abroad: 10 in Sept 2026 per the Wayback copy, none now) and "בת־שבע
+    #   מארחת" (guest companies, March 2025) are read the same way when listed. /en/schedule/ = the same 48 run ids
+    #   (English twin: not read). /repertory/<show>/ - read once per listed show. wp-json/wp/v2/run = 48 runs, the
+    #   same as the schedule (titles only, no date / place: not read). show-sitemap.xml (99 repertory pages, most
+    #   of them past seasons; each page's "המופע הקרוב" is a schedule row). Not read: the season page (עונת
+    #   המופעים, the same shows), the school, seasonal courses, Gaga classes and "יום לתלמידי מחול" (classes,
+    #   booked by schools), the members club, shop, gift card, about / dancers pages, American Friends' gala (a
+    #   private fundraiser in New York, April 2026, past), the old Anafaza Night page (2023).
+    # Overlap: the company's own box office is the Smarticket tenant "batsheva" (smarticket source): its rows link
+    #   batsheva.co.il/tickets/?event_id=<id> -> purchase_url batsheva.smarticket.co.il/event/<id>, so they merge.
+    #   Other rows link hoh-herzliya / maalot / rehovot / eyz / megido / habama / htc (smarticket tenants), htk,
+    #   ethos, htyavne, shows.org.il, Eventer and toMix (Anafaza), which read the same shows; bimot lists the
+    #   Batsheva Ensemble too. No prices here (the box offices price them).
+    enabled: true
+    cron: "10 11,23 * * *"
+    run_priority: mid
+    skip_title_words: ["קורס", "קורסים", "אודישן", "סדנת רפרטואר"]
+    # The site's categories -> labels ("" = none; "מחול" is every row's label): "מופעים" alone reads as live music.
+    type_labels:
+      "מופעים בארץ": ""
+      "מופעים בחו\"ל": ""
+      "מופעים לכל המשפחה": "לכל המשפחה"
+      "בת־שבע מארחת": ""
+    locations:
+      "מרכז סוזן דלל, תל אביב": {venue_name: מרכז סוזן דלל, address: יחיאלי 6, city: תל אביב, latitude: 32.0602817, longitude: 34.7643775}
+      "אולם לא מסומן": {venue_name: מרכז סוזן דלל, address: יחיאלי 6, city: תל אביב, latitude: 32.0602817, longitude: 34.7643775}
+      "אולם אריסון, סעדיה גאון 7, תל אביב": {venue_name: אולם אריסון, address: סעדיה גאון 7, city: תל אביב, latitude: 32.0657741, longitude: 34.7816521}
+      "ביתן 1 (אקספו) תל אביב": {venue_name: "ביתן 1, אקספו תל אביב", address: שדרות רוקח 101, city: תל אביב, latitude: 32.1054141, longitude: 34.8084224}
+      "היכל אמנויות הבמה הרצליה": {venue_name: היכל אמנויות הבמה הרצליה, city: הרצליה}  # no OSM point: the hoh-herzliya tenant's events place it
+      "אודיטוריום חיפה": {venue_name: אודיטוריום חיפה, city: חיפה, latitude: 32.8034907, longitude: 34.9850623}
+      "היכל התרבות מעלות תרשיחא": {venue_name: היכל התרבות מעלות תרשיחא, city: מעלות-תרשיחא, latitude: 33.0234433, longitude: 35.2713103}
+      "היכל התרבות כרמיאל": {venue_name: היכל התרבות כרמיאל, address: שדרות נשיאי ישראל 33, city: כרמיאל, latitude: 32.9151303, longitude: 35.3032382}
+      "בית העם רחובות היכל התרבות העירוני": {venue_name: בית העם רחובות, city: רחובות}  # the rehovot tenant's venue name: its events place it
+      "היכל התרבות חוף הכרמל": {venue_name: היכל התרבות חוף הכרמל, city: חוף הכרמל, latitude: 32.6461390, longitude: 34.9649149}
+      "היכל התרבות מודיעין מכבים רעות": {venue_name: היכל התרבות מודיעין, address: עמק דותן 49, city: מודיעין, latitude: 31.8992363, longitude: 35.0148021}
+      "אולם המופעים יפעת": {venue_name: אולם המופעים יפעת, city: יפעת, latitude: 32.6771965, longitude: 35.2238731}
+      "תיאטרון ירושלים": {venue_name: תיאטרון ירושלים, address: מרקוס 20, city: ירושלים, latitude: 31.7689181, longitude: 35.2155172}
+      "היכל התרבות יבנה": {venue_name: היכל התרבות יבנה, city: יבנה, latitude: 31.8743987, longitude: 34.7348735}
+      "מגדה - מרכז תרבות מגידו": {venue_name: מגדה - מרכז תרבות מגידו, city: מגידו}  # the megido tenant's venue name: its events place it
+      "היכל התרבות מרכז הבמה גני תקווה": {venue_name: מרכז הבמה גני תקווה, city: גני תקווה, latitude: 32.0589649, longitude: 34.8800730}
     http:
       concurrency: 2
       request_delay_seconds: 1.0

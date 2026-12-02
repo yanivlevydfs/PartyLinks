@@ -17,6 +17,7 @@ from partylinks.scrapers.barby import BarbyScraper
 from partylinks.scrapers.bargiyora import BarGiyoraScraper
 from partylinks.scrapers.basalon import BasalonScraper
 from partylinks.scrapers.base import BaseScraper, SourceSettings
+from partylinks.scrapers.batsheva import BatshevaScraper
 from partylinks.scrapers.beatradar import BeatRadarScraper
 from partylinks.scrapers.beershevatheatre import BeerShevaTheatreScraper
 from partylinks.scrapers.beitberl import BeitBerlScraper
@@ -364,6 +365,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BgalilScraper,
         BeitBerlScraper,
         LieblingScraper,
+        BatshevaScraper,
         OldAkkoScraper,
         CuckooScraper,
         ITravelJerusalemScraper,
