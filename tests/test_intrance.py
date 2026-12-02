@@ -19,6 +19,7 @@ from partylinks.scrapers.intrance import (
     parse_feed,
     parse_price,
     row_from_jsonld,
+    sitemap_artist_urls,
     sitemap_event_slugs,
     slug_is_past,
 )
@@ -223,3 +224,29 @@ def test_artist_profile() -> None:
     assert alex.spotify_url == "https://open.spotify.com/artist/478tAnskSff0wa0XxnpwmW"
     assert alex.links == ["https://www.discogs.com/artist/243180"]
     assert parse_artist("<html></html>", url, S) is None
+
+
+def test_sitemap_artist_urls() -> None:
+    xml = (
+        "<urlset><url><loc>https://intrance.co.il/artists/</loc></url>"
+        "<url><loc>https://intrance.co.il/artists/krismi/</loc></url>"
+        "<url><loc>https://intrance.co.il/en/artists/krismi/</loc></url>"
+        "<url><loc>https://intrance.co.il/artists/alex-morph/</loc></url>"
+        "<url><loc>https://intrance.co.il/artists/krismi/</loc></url></urlset>"
+    )
+    assert sitemap_artist_urls(xml, "https://intrance.co.il") == [
+        "https://intrance.co.il/artists/krismi/",
+        "https://intrance.co.il/artists/alex-morph/",
+    ]
+
+
+def test_poster_is_no_artist_photo() -> None:
+    page = _page(
+        {
+            "@type": "MusicGroup",
+            "name": "Ferry Corsten",
+            "image": "https://intrance.co.il/img/events/ferry-corsten-2023.webp",
+        }
+    )
+    profile = parse_artist(page, "https://intrance.co.il/artists/ferry-corsten/", S)
+    assert profile is not None and profile.image_url is None

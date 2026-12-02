@@ -4512,8 +4512,10 @@ sources:
     # artist page (profile: genre, photo, Spotify / Discogs) and the IWANT short link's canonical URL (~8 a run).
     # sections (2.12.2026): read: אירועים /events/ (the feed: 14 = its 14 cards) and its event pages; the sitemap's
     # /events/<slug>/ entries (14, all in the feed: adds 0; a slug the feed lacks is read from its page); the home
-    # page's upcoming card (the same event). Artists /artists/ (1,363 pages): only the archive (past MusicEvents
-    # of the site's own nights) - read for the performers of current events only. Not read (no events): MUSIC
+    # page's upcoming card (the same event). Artists /artists/ (1,362 pages in the sitemap): no upcoming events (only
+    # the archive's past nights); every page read once into the artist book (profile: genre, photo, Spotify /
+    # Discogs / Wikidata; the owner, 2.12.2026), up to max_new_artists new pages a run (all in 2 runs), then only
+    # new ones. Not read (no events): MUSIC
     # (/playlists/, /watch/ videos, /sessions/), genres, labels, scenes (world map), festivals (8 world festivals,
     # descriptions, no dates), timeline / israeli-archive / knowledge / academy / stories / press / gallery (history),
     # tools (games), community (WhatsApp), promote / submit / for-artists (forms), /en/ (the same events in English),
@@ -4523,6 +4525,7 @@ sources:
     cron: "41 11,23 * * *"
     run_priority: mid
     site_url: https://intrance.co.il
+    max_new_artists: 700  # ~12 min of artist pages a run at 1 s each; the site answers each request (progress)
     may_be_empty: true  # one night every few months; between them the feed holds only past events
     skip_title_words: ["קורס", "סדנה", "workshop"]
     http:

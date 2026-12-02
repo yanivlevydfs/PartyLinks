@@ -48,6 +48,11 @@ class InTranceSettings(SourceSettings):
     feed_path: str = "/data/events_live.json"
     events_path: str = "/events/"
     sitemap_path: str = "/sitemap.xml"
+    artists_path: str = "/artists/"
+    # The artist catalog (the sitemap's /artists/<slug>/ pages, 1,363 on 2.12.2026): pages not saved yet
+    # are read, up to this many a run (0 = none), so the whole catalog lands in two runs and later runs read
+    # only the new ones.
+    max_new_artists: int = 700
     # The site's genre slugs, as its own events engine labels them; unknown slugs pass with "-" as " ".
     genre_labels: dict[str, str] = Field(
         default_factory=lambda: {
@@ -65,6 +70,8 @@ class InTranceSettings(SourceSettings):
     )
     # Box office short links whose page names the canonical event URL (rel=canonical).
     canonical_hosts: list[str] = Field(default_factory=lambda: ["iwant.co.il"])
+    # Image paths on the site that are posters / gallery shots, not an artist's photo.
+    non_photo_paths: list[str] = Field(default_factory=lambda: ["/img/events/", "/img/gallery/"])
     # Artist-page links that are profiles worth keeping (the rest of sameAs is dropped).
     profile_hosts: list[str] = Field(
         default_factory=lambda: ["open.spotify.com", "www.discogs.com", "www.wikidata.org", "soundcloud.com"]
@@ -80,9 +87,9 @@ class InTranceScraper(BaseScraper[InTranceSettings]):
         feed = await self.get_json(s.site_url + s.feed_path)
         rows = parse_feed(feed)
         known = {str(r.get("slug")) for r in rows}
-        extra = await self.optional("sitemap", self._sitemap_slugs())
+        sitemap = await self.optional("sitemap", self.get_text(s.site_url + s.sitemap_path)) or ""
         today = datetime.now(zone(self.timezone)).date()
-        for slug in sorted(set(extra or []) - known):
+        for slug in sorted(set(sitemap_event_slugs(sitemap, s.events_path)) - known):
             if slug_is_past(slug, today):
                 continue
             row = await self.optional(f"page {slug}", self._page_row(slug))
@@ -112,10 +119,18 @@ class InTranceScraper(BaseScraper[InTranceSettings]):
                 if canonical:
                     event = event.model_copy(update={"extra": {**event.extra, "purchase_url": canonical}})
             yield event
+        if s.max_new_artists > 0:
+            await self._read_artists(sitemap_artist_urls(sitemap, s.site_url, s.artists_path))
 
-    async def _sitemap_slugs(self) -> list[str]:
-        s = self.settings
-        return sitemap_event_slugs(await self.get_text(s.site_url + s.sitemap_path), s.events_path)
+    async def _read_artists(self, urls: list[str]) -> None:
+        """The catalog's artist pages not saved yet (nor read for a lineup this run), into ``artist_profiles``."""
+        done = {p.profile_url for p in (*self.known_artists.values(), *self.artist_profiles)}
+        new = [u for u in urls if u not in done][: self.settings.max_new_artists]
+        self.log.debug("artist catalog: %d pages, %d new to read", len(urls), len(new))
+        for url in new:
+            page = await self.optional(f"artist {url}", self.get_text(url))
+            if page and (profile := parse_artist(page, url, self.settings)):
+                self.artist_profiles.append(profile)
 
     async def _page_row(self, slug: str) -> dict[str, Any] | None:
         s = self.settings
@@ -167,6 +182,12 @@ def sitemap_event_slugs(xml: str, events_path: str = "/events/") -> list[str]:
     """``/events/<slug>/`` slugs in the sitemap (the Hebrew pages; ``/en/`` repeats them)."""
     found = re.findall(r"<loc>\s*https?://[^/<]+" + re.escape(events_path) + r"([^/<]+)/?\s*</loc>", xml)
     return list(dict.fromkeys(found))
+
+
+def sitemap_artist_urls(xml: str, site_url: str, artists_path: str = "/artists/") -> list[str]:
+    """The artist pages in the sitemap (the Hebrew ones; ``/en/`` repeats them), as the site writes them."""
+    slugs = re.findall(r"<loc>\s*https?://[^/<]+" + re.escape(artists_path) + r"([^/<]+)/?\s*</loc>", xml)
+    return [f"{site_url}{artists_path}{slug}/" for slug in dict.fromkeys(slugs)]
 
 
 def slug_is_past(slug: str, today: date) -> bool:
@@ -301,7 +322,10 @@ def parse_artist(page: str, url: str, settings: InTranceSettings) -> ArtistProfi
             name=name,
             source=InTranceScraper.name,
             genre=genre_text or None,
-            image_url=urljoin(url, image) if isinstance(image, str) and image.strip() else None,
+            # An event poster or gallery shot is no artist photo (Ferry Corsten's is his 2023 night's poster).
+            image_url=urljoin(url, image)
+            if isinstance(image, str) and image.strip() and not any(p in image for p in settings.non_photo_paths)
+            else None,
             spotify_url=spotify,
             profile_url=url,
             links=[u for u in links if u != spotify],
