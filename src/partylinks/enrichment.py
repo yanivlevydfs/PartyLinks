@@ -25,7 +25,8 @@ from partylinks.parsing import drop_lost_emails, slugify
 from partylinks.places import PlaceIndex, all_cities, city_name, city_point, israeli_places, latin_town
 from partylinks.spam import is_spam
 
-_EDGE_DECOR = re.compile(r"^[^\w'\"(]+|[^\w'\")]+$")
+# Hebrew geresh / gershayim are part of a name ("שבק ס׳", secrettelaviv 2.12.2026 showed "שבק ס"), as ASCII quotes are.
+_EDGE_DECOR = re.compile(r"^[^\w'\"(׳״]+|[^\w'\")׳״]+$")
 _LEADING_WITH = re.compile(r"^(?:w/|with|feat\.?|ft\.?)\s+", re.IGNORECASE)
 _DATE_OR_TIME = re.compile(r"\d{1,2}\s*[./:]\s*\d{1,2}")
 _LIST_SPLIT = re.compile(r"\s*(?:,|\||•|/|·)\s*")

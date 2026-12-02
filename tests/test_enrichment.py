@@ -412,6 +412,13 @@ def test_bring_the_house_down_is_not_house_music() -> None:
     assert "house" in ENRICHER._detect_genres(make(title="Friday", description="deep house all night"))
 
 
+def test_a_names_hebrew_geresh_is_kept() -> None:
+    # "שבק ס׳" was saved as "שבק ס" (secrettelaviv, 2.12.2026): the geresh is part of the name.
+    assert ENRICHER._as_name("שבק ס׳") == "שבק ס׳"
+    assert ENRICHER._as_name("שב״ק ס׳") == "שב״ק ס׳"
+    assert ENRICHER._as_name("★ Shabak ★") == "Shabak"
+
+
 def test_ballroom_dancing_from_its_own_words_only() -> None:
     def ballroom(title: str, description: str = "") -> bool:
         return "ballroom" in ENRICHER._detect_genres(make(title=title, description=description))
