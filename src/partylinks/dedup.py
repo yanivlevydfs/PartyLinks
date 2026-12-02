@@ -274,15 +274,21 @@ class Deduplicator:
         word = next(iter(small), "")
         if len(small) != 1 or len(word) < s.one_name_min_chars or word in self._one_name_stop:
             return False
-        if not (a.timed and b.timed and a.start is not None and a.start == b.start):
+        if not (a.timed and b.timed and a.start is not None and b.start is not None):
             return False
+        same_hall = bool(a.venue_slug) and a.venue_slug == b.venue_slug
+        if a.start != b.start:
+            # One party at one hall by name on two sites, one giving the doors and the other the set ("Darco" at
+            # 21:00 / "DARCO • OFF GRID • WED 02.12" at 22:00, Kuli Alma, bonire and Eventer, 2.12.2026).
+            gap = abs((a.start - b.start).total_seconds())
+            if not (same_hall and a.source != b.source and "music" in a.kinds & b.kinds and gap <= s.party_max_start_gap_minutes * 60):
+                return False
         if not a.city or a.city != b.city or "cinema" in a.kinds | b.kinds:
             return False
         if not (a.kinds and b.kinds):
             # A venue's own listing often has no kind ("nightclubs" only): one night still when both name the same
             # hall and the same number ("INSOMNIA #26" / "INSOMNIA #26 WE FIGHT FIRE WITH FIRE / GAGARIN TLV", Gagarin
             # and Selector, 1.12.2026: two cards, one without a picture).
-            same_hall = bool(a.venue_slug) and a.venue_slug == b.venue_slug
             return same_hall and bool(a.numbers & b.numbers)
         distance = _distance_m(a, b)
         return distance is not None and distance <= s.max_distance_meters or bool(a.venue_slug) and a.venue_slug == b.venue_slug

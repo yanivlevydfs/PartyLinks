@@ -942,6 +942,22 @@ def test_a_clubs_card_joins_one_party_and_never_chains_two(tmp_path: Path) -> No
     assert not groups["happytlv:pl-moon"][1]
 
 
+def test_a_one_word_name_at_one_hall_joins_across_entry_times(tmp_path: Path) -> None:
+    """bonire's "Darco" at 21:00 and Eventer's "DARCO • OFF GRID • WED 02.12" at 22:00, both at Kuli Alma, stayed two
+    cards (2.12.2026): one site gives the doors, the other the set. Another hall, or hours apart, stays apart."""
+    kuli = {"venue_name": "Kuli Alma", "source_genres": ["electronic"]}
+    _, groups = grouped(tmp_path, [
+        listing("bonire", "d", "Darco", **kuli),
+        listing("eventer", "d", "DARCO • OFF GRID • WED 02.12", start=START + timedelta(hours=1), **kuli),
+        listing("goout", "late", "Darco", start=START + timedelta(hours=4), **kuli),
+        listing("zygo", "other", "DARCO • OFF GRID", where=(32.08, 34.78), start=START + timedelta(minutes=30),
+                venue_name="Gagarin", source_genres=["electronic"]),
+    ])  # fmt: skip
+    assert groups["bonire:d"][0] == groups["eventer:d"][0]
+    assert groups["goout:late"][0] != groups["bonire:d"][0]
+    assert groups["zygo:other"][0] != groups["bonire:d"][0]
+
+
 def test_a_venues_own_kindless_listing_joins_by_hall_and_number(tmp_path: Path) -> None:
     """Gagarin's "INSOMNIA #26" (genre nightclubs only: no kind) and Selector's "INSOMNIA #26 WE FIGHT FIRE WITH FIRE
     / GAGARIN TLV" at the same minute stayed two cards, Gagarin's without a picture (1.12.2026)."""
