@@ -18,6 +18,8 @@ Code: `src/partylinks/coupons/` (backend), `web/src/coupons/` (UI), `tests/test_
 - [Settings](#settings)
 - [Lifecycle and clean-up](#lifecycle-and-clean-up)
 - [Wiring outside the package](#wiring-outside-the-package)
+- [Tests](#tests)
+- [Production checks](#production-checks)
 - [Ideas for later](#ideas-for-later)
 
 ## The model
@@ -232,6 +234,51 @@ votes, new code resets them, duplicate, invalid), the admin's list / search / fi
 over the group, a crowd-hidden coupon not counting, an event with no group, the feature switched off; guests:
 adding with no sign-in, duplicate, the daily cap, no edit / remove / vote for a guest, the address never kept,
 the admin listing ("Guest"), editing and removing a guest's coupon, `allow_guests: false`.
+
+## Production checks
+
+Run inside the production `web` container (`railway ssh --service web`, the script on stdin), against the
+app on `127.0.0.1` and the production database. Times are Israel time.
+
+### 2.12.2026, 21:10: first deploy (`cd3937ba`): read-only
+
+The tables exist as designed (both empty):
+
+| Table | Key | Foreign keys | Indexes |
+| --- | --- | --- | --- |
+| `event_coupons` | `store, event_id, code_key` | `user_id` → `users` (CASCADE) | `ix_event_coupons_event`, `ix_event_coupons_user_id` |
+| `coupon_votes` | `store, event_id, code_key, user_id` | → `event_coupons` (CASCADE), `user_id` → `users` (CASCADE) | `ix_coupon_votes_user_id` |
+
+| Check | Result |
+| --- | --- |
+| `coupons.enabled`, `code_max_length` | `true`, 16 |
+| `GET /api/coupons/<event on 3 stores>` | 200, `private, no-store`, 3 stores, 0 coupons |
+| `GET /events?coupon=true` | 200, total 0 (none yet) |
+| `GET /events`: every card has `coupons` | yes (0) |
+| `POST /api/coupons` signed out (then sign-in only) | 401 "sign in": nothing written |
+| `GET /api/me/coupons` signed out | 401 |
+| The site's JS | has the coupon UI and the filter |
+
+### 2.12.2026, after the guest deploy (`86b110f7`): a guest coupon end to end
+
+One test coupon, added and removed through the real API; the script deletes it in `finally` whatever happens.
+Event `ogo:oLwrDD4m8JbrfungqPNG4D` (store `ogo`, sold on more than one store).
+
+| # | Step | Result |
+| --- | --- | --- |
+| 0 | Schema after the start: `user_id` nullable, `guest_key` added, `allow_guests` on | ✓ (no migration step) |
+| 1 | A guest (no sign-in) adds `GUESTTEST6785` | 201, `mine: false` |
+| 2 | It shows on the event page | ✓ found |
+| 3 | The guest removes it | 401: refused |
+| 4 | The guest votes on it | 401: refused (votes need an account) |
+| 5 | Its row | `user_id` NULL, `guest_key` set (not the address) |
+| 6 | The admin's list | found, author none ("Guest") |
+| 7 | The admin removes it | 204 |
+| 8 | The event page after | gone |
+| 9 | Clean-up | 0 test rows left |
+
+Not run in production: a signed-in user's add / edit / remove and votes (the test can't tell the owner's account
+from the other admin's, and votes need two accounts). They are covered by `tests/test_coupons.py`.
 
 ## Ideas for later
 
