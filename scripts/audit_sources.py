@@ -133,6 +133,10 @@ REASONS: dict[str, dict[str, Any]] = {
     "posh": {"city": "secret locations ('revealed on the event date / after approval') and venues abroad named "
                      "by state or country only"},
     "megaevents": {"city": "packages abroad listed by country only (no venue, no town)"},
+    "partiq": {"city": _SECRET + " (Collective, URSUL, PreMoontribe 'ירח מכושף'), a resort named by its region "
+                         "('קמא כפר נופש, עמק המעיינות', 'בית הראשונים 7, עמק חפר'; 3.12.2026)",
+               "map": "secret spots, and kibbutz pubs named by the kibbutz only ('יוליאן מק - קיבוץ רמת השופט', "
+                      "'פאב התקמ - קיבוץ נען'): never the kibbutz centre as a pin (3.12.2026)"},
     "inperson": {"map": "docs/sources.md: dating tables hide the venue; the city is geocoded"},
     "luma": {"map": "Luma shows the address after registering only: many events give the city alone"},
     "geektime": {"city": "company offices named without a street or town", "map": "company offices named "

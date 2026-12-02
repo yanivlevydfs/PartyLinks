@@ -194,3 +194,5 @@ def test_places() -> None:
     assert abroad_city("France", "Val Thorens", "FR", "Europe/Paris") == "Val Thorens"
     assert israel_city("יוליאן מק - קיבוץ רמת השופט", "רמת השופט") == "רמת השופט"
     assert israel_city("גן לאומי גן השלושה (סחנה), ניר דוד", "גן השלושה") == "ניר דוד"
+    assert israel_city("קמא כפר נופש, עמק המעיינות", "קמא - כפר נופש") is None  # no village "נופש"
+    assert israel_city("חוף חוקוק, הכנרת", "HUKOK BEACH") == "חוקוק"

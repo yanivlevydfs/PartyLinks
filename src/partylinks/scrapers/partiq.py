@@ -223,11 +223,13 @@ def israel_city(address: str | None, venue: str | None) -> str | None:
     ("יוליאן מק - קיבוץ רמת השופט" -> רמת השופט), else an address's last part that is a known place."""
     if city := find_city(address, venue):
         return city
-    for text in (address, venue):
-        if m := _KIBBUTZ.search(text or ""):
-            return m[1].strip(" -")
     small = _small_places()
-    return next((p for p in reversed(_parts(address, venue)) if p in small), None)  # "..., ניר דוד"
+    for text in (address, venue):  # a known place only: "קמא כפר נופש" names no village "נופש"
+        if (m := _KIBBUTZ.search(text or "")) and (name := m[1].strip(" -")) in small:
+            return name
+    # "..., ניר דוד"; a beach by its place: "חוף חוקוק" -> חוקוק
+    names = (p.removeprefix("חוף ").strip() for p in reversed(_parts(address, venue)))
+    return next((p for p in names if p in small), None)
 
 
 @cache
