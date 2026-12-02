@@ -36,7 +36,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   shotgun: ["https://shotgun.live", "tickets"], luma: ["https://luma.com", "tickets"], meetup: ["https://www.meetup.com", "tickets"],
   arenas: ["https://live.tickchak.co.il", "tickets"], barak: ["https://www.barak-tickets.co.il", "tickets"],
   ticket4u: ["https://www.ticket4u.co.il", "tickets"], havanaclub: ["https://www.havanaclub.co.il", "venue"],
-  parties247: ["https://www.parties247.co.il", "guide"], newacropolis: ["https://www.newacropolis.org.il", "culture"], beitberl: ["https://www.beitberl.ac.il/events/", "culture"],
+  parties247: ["https://www.parties247.co.il", "guide"], newacropolis: ["https://www.newacropolis.org.il", "culture"], beitberl: ["https://www.beitberl.ac.il/events/", "culture"], liebling: ["https://www.lieblinghaus.org/events", "culture"],
   beithagefen: ["https://www.beit-hagefen.com", "culture"], hamesila: ["https://hamesila.org.il", "venue"],
   tarbutnz: ["https://tarbut-nz.co.il", "venue"],
   ascolot: ["https://extra-academic.openu.ac.il/sites/ascolot/", "culture"],

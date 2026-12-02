@@ -1502,6 +1502,7 @@ enrichment:
     tickster: [culture]  # no category on the site (its app's API is off limits): a quartet or a tarot evening names none
     parties247: [nightclubs]  # a party guide: a party on no genre list is a club night
     newacropolis: [lectures]  # a philosophy school: no categories; talks and open evenings
+    liebling: [lectures]  # an architecture centre: talks, tours, workshops; the title_labels name the kind
     beitberl: [lectures]  # a college's events: study days, panels, launches; the title names the rest (shows, exhibitions)
     eshkolot: [tours]  # a festival of guided tours: every event is a tour
     fournature: [lectures]  # a nature community: its categories are upcoming / past; meetings are lectures
@@ -1688,7 +1689,7 @@ enrichment:
   # Small print that names a genre word in passing, removed from the text before genres are read.
   # Nov 2026 genre audit: phrases whose words are no genre ("open house", "pop art", the evening prayer,
   # "the eastern gate", a Mediterranean menu).
-  text_ignore: ["underground-szene", "underground szene", "underground comedy", "comedy underground", "goes underground", "pop art", "pop culture", "פופ ארט", "open house", "full house", "opera house", "guest house", "coffee house", "in-house", "house of blues", "house of", "agnon house", "רוטב סלסה", "salsa verde", "hi-tech psy", "hitech psy", "מגדל האופרה", "opera tower", "soap opera", "תפילת ערבית", "מנחה וערבית", "מנחה ומעריב", "תפילת מנחה", "שירת הבארוק", "שירה בארוקית", "הבארוק העברית", "הכניסה המזרחית", "בכניסה המזרחית", "ירושלים המזרחית", "השער המזרחי", "החוף המזרחי", "מטבח ים תיכוני", "המטבח הים תיכוני", "ארוחה ים תיכונית", "מסעדה ים תיכונית", "אוכל ים תיכוני",
+  text_ignore: ["underground-szene", "underground szene", "underground comedy", "comedy underground", "goes underground", "pop art", "pop culture", "פופ ארט", "open house", "full house", "opera house", "guest house", "coffee house", "in-house", "house of blues", "house of", "agnon house", "רוטב סלסה", "salsa verde", "hi-tech psy", "hitech psy", "מגדל האופרה", "opera tower", "soap opera", "תפילת ערבית", "מנחה וערבית", "מנחה ומעריב", "תפילת מנחה", "שירת הבארוק", "שירה בארוקית", "הבארוק העברית", "הכניסה המזרחית", "בכניסה המזרחית", "ירושלים המזרחית", "השער המזרחי", "החוף המזרחי", "מטבח ים תיכוני", "עיר גנים ים-תיכונית", "עיר גנים ים תיכונית", "המטבח הים תיכוני", "ארוחה ים תיכונית", "מסעדה ים תיכונית", "אוכל ים תיכוני",
                 "הורים וילדים יוצרים", "כרטיס אלקטרוני", "כרטיסים אלקטרוניים", "הכרטיס האלקטרוני", "הכרטיסים האלקטרוניים",
                 "בכרטיס האלקטרוני", "דואר אלקטרוני", "בדואר אלקטרוני", "הדואר האלקטרוני", "בדואר האלקטרוני",
                 "כתובת דואר אלקטרוני", "תשלום אלקטרוני", "חתימה אלקטרונית", "ארנק אלקטרוני",
@@ -3072,6 +3073,7 @@ search:
     funzing: ["פאנזינג"]
     ticketeams: ["טיקטימס"]
     beitberl: ["בית ברל", "beit berl", "beitberl"]
+    liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
 
 sources:
   goout:
@@ -5000,6 +5002,45 @@ sources:
     tenant_url: https://b7t.smarticket.co.il
     http:
       concurrency: 2
+
+  liebling:
+    # Liebling Haus - White City Center (lieblinghaus.org, בית ליבלינג), Idelson 29, Tel Aviv: tours of the
+    # house, talks, film evenings, workshops. Wix; its box office is Wix Events (tickets, free RSVP, or a link
+    # to the School of the City shop). robots.txt allows everything but ?lightbox=. Direct route.
+    # sections: /events (5 widgets, 52 events = 46 upcoming on 2.12.2026; two widgets say hasMore, so the
+    #   page is not the whole list) + /event-pages-sitemap.xml (747 pages, most past): each page the listing
+    #   lacks, modified in the last sitemap_days, whose slug date is not past (~50 pages, read once:
+    #   fresh_ids): 36 Hebrew events on 2.12.2026, 3 of them sitemap-only (tours 16.1 / 23.1 / 30.1); its
+    #   master class copy (28.12) merges by title + start, a cancelled copy (pinhole 18.12, status 3) is skipped.
+    #   The menu's tours / schoolofthecity / ohholidays / onlinelectures / olympuscources pages embed no
+    #   event list of their own (their events are the same sitemap's pages). Not read: /exhibition (open
+    #   displays, no dates), the shop (/category/all-products), blog, library, lab and residency pages.
+    #   Each event has a Hebrew and an English page: the English twin is skipped. Undated course pages
+    #   ("6 מפגשים", scheduleTbd) are skipped. No categories on the site: title_labels below.
+    # Overlap: git grep of lieblinghaus / ליבלינג / Idelson: only shimur's city map names the house.
+    enabled: true
+    cron: "7 10,22 * * *"
+    run_priority: mid
+    sitemap_days: 120
+    skip_title_words: ["מפגשים /", "קורס", "חוג "]
+    title_labels:
+      "סיור": "סיור מודרך"
+      "tour": "guided tour"
+      "סינמה": "הקרנת סרט"
+      "cinema": "film screening"
+      "סטודיו פתוח": "סדנה"
+      "מאסטר קלאס": "הרצאה"
+      "master class": "הרצאה"
+      "סלון": "הרצאה"
+      "שיח": "הרצאה"
+      "השקת ספר": "השקת ספר"
+    # Wix "external" registration: the School of the City shop sells the house's workshops (textile design,
+    # pinhole camera, open studio, Hanukkah), whose titles do not say so.
+    shop_labels:
+      "schoolofthecity.org": "סדנה"
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
 
   matnaslehavim:
     # Lehavim community centre (מתנ"ס להבים): a custom server-rendered site (not Bina, /events/ is 404). One
