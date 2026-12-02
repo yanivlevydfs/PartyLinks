@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from partylinks.config import Settings
 from partylinks.db import EventRow, upcoming_filter
+from partylinks.mourning.core import outside as not_mourning
 from partylinks.placecards import IS_PLACE
 from partylinks.search import _genre as search_genre
 from partylinks.search import _next_holiday
@@ -65,8 +66,9 @@ def upcoming(cfg: Settings, today: date) -> list[Holiday]:
 
 
 def where(h: Holiday, cfg: Settings) -> list[ColumnElement[bool]]:
-    """Events on the holiday's dates (not places open every day); a season holiday's own events only."""
-    out = [EventRow.local_date >= h.start, EventRow.local_date <= h.end, ~IS_PLACE]
+    """Events on the holiday's dates (not places open every day); a season holiday's own events only. None in the
+    hours of a day of mourning on those dates (Independence Day's eve is Memorial Day until 20:00)."""
+    out = [EventRow.local_date >= h.start, EventRow.local_date <= h.end, ~IS_PLACE, *not_mourning(cfg, h.start, h.end)]
     if h.genre:  # JSONB containment: served by the genres GIN index
         out.append(search_genre(cfg, h.genre))
     return out
@@ -92,7 +94,8 @@ def counts(session: Session, holidays: Sequence[Holiday], cfg: Settings) -> dict
     query = (
         select(EventRow.local_date, func.count())
         .where(upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), ~IS_PLACE,
-               EventRow.local_date >= first, EventRow.local_date <= last)
+               EventRow.local_date >= first, EventRow.local_date <= last,
+               *not_mourning(cfg, first, last))  # no holiday counts a day of mourning's events
         .group_by(EventRow.local_date)
     )  # fmt: skip
     per_day: dict[Any, int] = {day: n for day, n in session.execute(query).all()}

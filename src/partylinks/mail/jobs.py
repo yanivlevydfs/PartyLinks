@@ -21,6 +21,7 @@ from partylinks.mail import tokens
 from partylinks.mail.events import attachment as calendar_attachment
 from partylinks.mail.models import EmailRunRow, MailSwitchesRow
 from partylinks.mail.render import TEXT, Section, link, render
+from partylinks.mourning.core import clauses as mourning
 from partylinks.saved.models import SavedEventRow
 from partylinks.saved.routes import cards
 
@@ -201,9 +202,11 @@ def digest_parts(settings: Settings, session: Session, user: UserRow) -> tuple[d
     if len(shown) < settings.mail.digest_quiet_below:
         weekend: dict[str, Any] = {"weekend": True, "date_to": datetime.combine(today + timedelta(days=7), datetime.max.time())}
         fillers: tuple[tuple[str, dict[str, Any]], ...] = ((t["digest_free"], {"free_entry": True}), (t["digest_weekend"], {}))
+        # Our picks, not the user's own: no party of a day of mourning's hours (partylinks.mourning).
+        mourn = mourning(settings, datetime.now(tz), weekend["date_to"].replace(tzinfo=tz))
         for title, extra in fillers:
             ids = session.scalars(
-                select(EventRow.id).where(*build_event_filters(settings, **weekend, **extra)).order_by(EventRow.group_size.desc(), EventRow.start_at).limit(filler * 2)
+                select(EventRow.id).where(*build_event_filters(settings, **weekend, **extra), *mourn).order_by(EventRow.group_size.desc(), EventRow.start_at).limit(filler * 2)
             )  # fmt: skip
             more = [c for c in cards(session, list(ids)) if c["id"] not in shown][:filler]
             shown |= {c["id"] for c in more}

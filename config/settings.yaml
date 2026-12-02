@@ -503,10 +503,11 @@ holiday_pages:
   # Drawn pictures (web/public/holidays, scripts/holiday_art.py): the holiday's row banner and page picture.
   art: {christmas: christmas, hanukkah: hanukkah, new_year: new_year, purim: purim, ramadan: ramadan, eid_al_fitr: ramadan}
 
-# Israel's days of mourning (src/partylinks/mourning): from the eve at eve_hour (Israel time) to the day's end_hour,
+# Israel's days of mourning and memorial (src/partylinks/mourning): from the eve at eve_hour (Israel time) to the day's end_hour,
 # the home rows, the week's top, the bot's highlights and the paid picks promote no party (genres, with their
 # sub-genres) starting in those hours. Listings and search stay complete. Dates: mourning.core (the Hebrew calendar,
-# each day's own rule); none of these is a holiday page, row or search word.
+# each day's own rule); none of these is a holiday page, row, genre or search word, and no event of their hours is on a
+# holiday's page, row, bot button or search dates (mourning.core.outside: Independence Day's eve is Memorial Day).
 mourning:
   enabled: true
   eve_hour: 18            # the hours begin on the eve at this hour (sunset, roughly)
@@ -517,6 +518,9 @@ mourning:
     memorial_day: {he: "יום הזיכרון לחללי מערכות ישראל", end_hour: 20}   # ends as Independence Day begins
     tisha_bav: {he: "תשעה באב", end_hour: 24}   # 9 Av (Shabbat: Sunday 10 Av)
     yom_kippur: {he: "יום הכיפורים", end_hour: 24}   # 10 Tishrei
+    # Memorial days with no closure law: no party promoted in their hours either (the owner's rule, 2.12.2026).
+    oct7_memorial: {he: "יום הזיכרון לחללי מלחמת חרבות ברזל", end_hour: 24}   # 24 Tishrei (Shabbat: Sunday 25)
+    rabin_memorial: {he: "יום הזיכרון ליצחק רבין", end_hour: 24}   # 12 Cheshvan (Friday: Thursday 11)
 
 # Weekly lines (src/partylinks/lines): the same title at the same place on the same weekday, on at least
 # min_dates upcoming dates; its card says "🔁 every Thursday".

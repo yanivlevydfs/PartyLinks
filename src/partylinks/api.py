@@ -2250,13 +2250,19 @@ def _register_routes(app: FastAPI) -> None:
             # The coming holiday's row, from rail_days before it (partylinks.holiday_pages).
             soon = now.date() + timedelta(days=cfg.holiday_pages.rail_days)
             # A season holiday (Christmas, Ramadan) is not it: its own rows (home_rails rows with its genre) show it.
-            coming = next(
-                (
-                    (h, n)
-                    for h, n in holiday_pages.with_pages(session, cfg, now.date())
-                    if h.start <= soon and not h.genre
-                ),
-                None,
+            # None in a day of mourning's hours (from ahead_hours before): no festive row on Memorial Day.
+            quiet = mourning.quiet(cfg, now)
+            coming = (
+                None
+                if quiet
+                else next(
+                    (
+                        (h, n)
+                        for h, n in holiday_pages.with_pages(session, cfg, now.date())
+                        if h.start <= soon and not h.genre
+                    ),
+                    None,
+                )
             )
             if coming:
                 holiday, n = coming
@@ -2274,6 +2280,7 @@ def _register_routes(app: FastAPI) -> None:
                 r
                 for r in cfg.home_rails.rows
                 if not (r.holiday and not r.genre and out.holiday and out.holiday.key == r.holiday)
+                and not (r.holiday and quiet)  # a holiday's rows wait out a day of mourning (partylinks.mourning)
             ]
             for spec in specs:
                 try:

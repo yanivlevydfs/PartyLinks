@@ -20,6 +20,7 @@ from partylinks.db import EventRow
 from partylinks.holiday_pages.core import Holiday, upcoming, where
 from partylinks.holiday_pages.pages import _dates
 from partylinks.mourning.core import clauses as mourning
+from partylinks.mourning.core import quiet
 from partylinks.weekly_top.core import top
 
 if TYPE_CHECKING:
@@ -51,6 +52,9 @@ def _icon(cfg: Settings, h: Holiday) -> str:
 
 
 def _coming(cfg: Settings) -> list[Holiday]:
+    """The holidays within rail_days; none in a day of mourning's hours (partylinks.mourning.quiet)."""
+    if quiet(cfg, datetime.now(ZoneInfo(cfg.timezone))):
+        return []
     today = understand.today_in(cfg)
     return [h for h in upcoming(cfg, today) if h.start <= today + timedelta(days=cfg.holiday_pages.rail_days)]
 

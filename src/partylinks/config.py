@@ -1081,7 +1081,8 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _holidays_known(self) -> Settings:
         """Every holiday a setting names is one of holiday_pages.names and the calendar can date each of those; a
-        season's genre is a known one; a row's banner is one of the drawn pictures (holiday_pages.art)."""
+        season's genre is a known one; a row's banner is one of the drawn pictures (holiday_pages.art); no day of
+        mourning (mourning.core.RULES, mourning.days' names) is a holiday, holiday genre or holiday row."""
         from datetime import datetime as _datetime
 
         from partylinks.search import _next_holiday  # here: search imports this module
@@ -1096,6 +1097,14 @@ class Settings(BaseSettings):
             raise ValueError(f"holiday_pages.seasons: unknown genres {', '.join(unknown)}")
         if unknown := sorted({r.art for r in self.home_rails.rows if r.art} - set(h.art.values())):
             raise ValueError(f"home_rails.rows[].art: no such picture in holiday_pages.art: {', '.join(unknown)}")
+        # A day of mourning or memorial is never a holiday: no page, row, genre or search word (the owner's rule, 2.12.2026).
+        from partylinks.mourning.core import RULES as MOURNING_RULES
+
+        mourning_names = {d.he.casefold() for d in self.mourning.days.values()}
+        holiday_names = {n.casefold() for names in h.names.values() for n in names}
+        festive = {*h.names, *e.holiday_genres, *(r.holiday for r in self.home_rails.rows if r.holiday)}
+        if clash := sorted((festive & set(MOURNING_RULES)) | (holiday_names & mourning_names)):
+            raise ValueError(f"a day of mourning is no holiday: {', '.join(clash)}")
         today = _datetime.now(ZoneInfo(self.timezone)).date()
         for key in h.names:
             try:

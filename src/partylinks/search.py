@@ -634,8 +634,13 @@ def smart_filters(q: str, cfg: Settings, artists: Iterable[str] = ()) -> list[Co
     for phrase in take(exact):
         filters.append(EventRow.local_date == exact[phrase])
     ranges = date_ranges(today, holiday_words(cfg), frozenset(cfg.holiday_pages.seasons))
+    holiday_names = {p.casefold() for _, names in holiday_words(cfg) for n in names for p in (n, "ב" + n)}
     for phrase in take(ranges):
         filters.append(EventRow.local_date.between(*ranges[phrase]))
+        if phrase in holiday_names:  # "יום העצמאות": not Memorial Day's hours on its eve (partylinks.mourning)
+            from partylinks.mourning.core import outside  # local: mourning imports this module
+
+            filters += outside(cfg, *ranges[phrase])
     vocab = _vocabulary(cfg)
     for name in take(vocab):
         filters.append(

@@ -1,4 +1,6 @@
-"""The days of mourning's dates (Israel's law and custom) and the clause that keeps their parties out of promotion.
+"""The days of mourning and memorial's dates (Israel's law and custom) and the clauses that keep them from being
+promoted as party days: ``clauses`` (no party of their hours in a promoted list) and ``outside`` (no event of
+their hours on a holiday's page, row, bot button or search: Independence Day's eve is Memorial Day).
 
 A day's hours: from its eve at ``eve_hour`` to the day at its ``end_hour`` (Israel time). ``clauses`` gives the
 WHERE that a promoted list (home rows, the week's top, the bot's highlights, paid picks) adds while those hours
@@ -59,11 +61,26 @@ def yom_kippur(year: int) -> date:
     return _hebrew(year, hebrew.TISHRI, 10)
 
 
+def oct7_memorial(year: int) -> date:
+    """The memorial day for the fallen of the Swords of Iron war (7 October): 24 Tishrei; on a Shabbat the Sunday
+    after (25). Hebcal's "Swords of Iron War Memorial Day"."""
+    d = _hebrew(year, hebrew.TISHRI, 24)
+    return d + (_DAY if d.weekday() == 5 else 0 * _DAY)
+
+
+def rabin_memorial(year: int) -> date:
+    """Yitzhak Rabin's memorial day: 12 Cheshvan; on a Friday the Thursday before (11)."""
+    d = _hebrew(year, hebrew.HESHVAN, 12)
+    return d - (_DAY if d.weekday() == 4 else 0 * _DAY)
+
+
 RULES: dict[str, Callable[[int], date]] = {
     "yom_hashoah": yom_hashoah,
     "memorial_day": memorial_day,
     "tisha_bav": tisha_bav,
     "yom_kippur": yom_kippur,
+    "oct7_memorial": oct7_memorial,
+    "rabin_memorial": rabin_memorial,
 }
 
 
@@ -91,19 +108,55 @@ def windows(cfg: Settings, year: int) -> list[Window]:
     return sorted(out, key=lambda w: w.start)
 
 
-def current(cfg: Settings, now: datetime) -> list[Window]:
-    """The days whose hours are on at ``now`` (aware), or begin within ``ahead_hours``."""
+def current(cfg: Settings, now: datetime, until: datetime | None = None) -> list[Window]:
+    """The days whose hours are on at ``now`` (aware), or begin within ``ahead_hours`` (or by ``until``: a list of
+    the coming days, the weekend's digest)."""
     s = cfg.mourning
     if not s.enabled or not s.days or not s.genres:
         return []
-    soon = now + timedelta(hours=s.ahead_hours)
+    soon = max(now + timedelta(hours=s.ahead_hours), until or now)
     local = now.astimezone(ZoneInfo(cfg.timezone))
-    return [w for y in (local.year, local.year + 1) for w in windows(cfg, y) if w.start <= soon and w.end > now]
+    years = range(local.year, soon.astimezone(ZoneInfo(cfg.timezone)).year + 2)
+    return [w for y in years for w in windows(cfg, y) if w.start <= soon and w.end > now]
 
 
-def clauses(cfg: Settings, now: datetime) -> list[ColumnElement[bool]]:
-    """[] or one clause: not a party (``genres`` and their sub-genres) starting in a current day's hours."""
-    on = current(cfg, now)
+def quiet(cfg: Settings, now: datetime) -> bool:
+    """A day of mourning's hours are on at ``now`` (aware), or begin within ``ahead_hours``: no holiday row, banner
+    or bot button then (no festive "Independence Day" on Memorial Day), whatever ``enabled`` and ``genres`` say."""
+    if not cfg.mourning.days:
+        return False
+    soon = now + timedelta(hours=cfg.mourning.ahead_hours)
+    year = now.astimezone(ZoneInfo(cfg.timezone)).year
+    return any(w.start <= soon and w.end > now for y in (year, year + 1) for w in windows(cfg, y))
+
+
+def between(cfg: Settings, first: date, last: date) -> list[Window]:
+    """The days whose hours fall on the local dates ``first`` to ``last`` (a holiday's), whatever ``enabled`` and
+    ``genres`` say: a day of mourning is never part of a holiday."""
+    if not cfg.mourning.days:
+        return []
+    tz = ZoneInfo(cfg.timezone)
+    lo, hi = datetime.combine(first, time(), tzinfo=tz), datetime.combine(last + _DAY, time(), tzinfo=tz)
+    return [w for y in range(first.year - 1, last.year + 2) for w in windows(cfg, y) if w.start < hi and w.end > lo]
+
+
+def outside(cfg: Settings, first: date, last: date) -> list[ColumnElement[bool]]:
+    """[] or one clause: no event (of any kind: a memorial ceremony is no holiday event either) starting in the
+    hours of a day of mourning on the local dates ``first`` to ``last``. A holiday's page, home row, bot button
+    and search words add it: Independence Day's eve is Memorial Day until 20:00."""
+    on = between(cfg, first, last)
+    if not on:
+        return []
+    starts = or_(
+        *(and_(EventRow.start_at >= w.start.astimezone(UTC), EventRow.start_at < w.end.astimezone(UTC)) for w in on)
+    )
+    return [or_(EventRow.start_at.is_(None), not_(starts))]
+
+
+def clauses(cfg: Settings, now: datetime, until: datetime | None = None) -> list[ColumnElement[bool]]:
+    """[] or one clause: not a party (``genres`` and their sub-genres) starting in a current day's hours (with
+    ``until``: in any day's hours up to then)."""
+    on = current(cfg, now, until)
     if not on:
         return []
     genres = cfg.enrichment.expand_genres(cfg.mourning.genres)
