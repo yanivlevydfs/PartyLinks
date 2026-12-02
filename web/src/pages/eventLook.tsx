@@ -2,7 +2,8 @@
 import type { Lang, Strings } from "../i18n";
 import { genreLabel } from "../i18n";
 import type { EventDetail } from "../types";
-import { priceLabel, sourceName, when } from "../ui";
+import { startHour } from "../map/time";
+import { abroadTime, priceLabel, sourceName, TZ, when } from "../ui";
 
 // A title segment that is only a date or a weekday: "20.11", "20/11/26", "יום שישי", "Friday".
 const DATE_PART = /^(\d{1,2}[./]\d{1,2}([./]\d{2,4})?|יום\s+\S+|(mon|tues|wednes|thurs|fri|satur|sun)day)$/i;
@@ -29,15 +30,19 @@ export function shortAddress(e: Pick<EventDetail, "address" | "city" | "venue_na
   return out;
 }
 
-const israelDay = (d: Date, zone: string) => d.toLocaleDateString("en-CA", { timeZone: zone }); // YYYY-MM-DD
+const israelDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: TZ }); // YYYY-MM-DD
 
-/** "Tonight" / "Today" / "Tomorrow" for an event in the next two days, else null. */
-export function relativeDay(e: Pick<EventDetail, "local_date" | "time_zone" | "time_slot">, t: Strings): string | null {
-  if (!e.local_date) return null;
-  const zone = e.time_zone ?? "Asia/Jerusalem";
-  const now = new Date();
-  if (e.local_date === israelDay(now, zone)) return e.time_slot === "evening" || e.time_slot === "night" ? t.tonight : t.dayToday;
-  if (e.local_date === israelDay(new Date(now.getTime() + 864e5), zone)) return t.tomorrow;
+/** "Tonight" / "Today" / "Tomorrow" for an event in the next two days, else null. In Israel time, abroad
+ *  too (its day and hour here: an evening in New York is tomorrow morning in Israel). */
+export function relativeDay(
+  e: Pick<EventDetail, "local_date" | "time_zone" | "time_slot" | "start_at" | "time_known">, t: Strings, now = new Date(),
+): string | null {
+  const abroad = abroadTime(e) && !!e.start_at;
+  const day = abroad ? israelDay(new Date(e.start_at!)) : e.local_date;
+  if (!day) return null;
+  const evening = abroad ? (startHour(e) ?? 0) >= 17 : e.time_slot === "evening" || e.time_slot === "night";
+  if (day === israelDay(now)) return evening ? t.tonight : t.dayToday;
+  if (day === israelDay(new Date(now.getTime() + 864e5))) return t.tomorrow;
   return null;
 }
 

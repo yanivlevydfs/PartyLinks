@@ -57,8 +57,9 @@ export function fmtDate(iso: string | null, t: Strings, opts: Intl.DateTimeForma
   return iso ? new Date(iso).toLocaleString(t.locale, { timeZone: TZ, ...opts }) : "";
 }
 
-/** An event's start (or ``iso``) in the venue's own zone: abroad, its local time, not Israel's. A date
- *  alone (the seller gave no time) shows the day only, never a made-up 00:00. */
+/** An event's start (or ``iso``) in Israel time, abroad too (the owner's call, 2.12.2026): an event abroad
+ *  carries <IsraelTime> beside its hour. A date alone (the seller gave no time) shows the day only, never a
+ *  made-up 00:00. */
 export function when(e: Pick<EventSummary, "start_at" | "time_known" | "time_zone" | "local_date">, t: Strings,
   opts: Intl.DateTimeFormatOptions, iso = e.start_at) {
   if (!iso) return "";
@@ -67,7 +68,18 @@ export function when(e: Pick<EventSummary, "start_at" | "time_known" | "time_zon
     if (iso !== e.start_at || !e.local_date || !Object.keys(day).length) return "";
     return new Date(e.local_date + "T12:00:00Z").toLocaleString(t.locale, { ...day, timeZone: "UTC" });
   }
-  return new Date(iso).toLocaleString(t.locale, { timeZone: e.time_zone ?? TZ, ...opts });
+  return new Date(iso).toLocaleString(t.locale, { timeZone: TZ, ...opts });
+}
+
+/** An event abroad with a known hour: its hour is Israel's, not the venue's. */
+export const abroadTime = (e: Pick<EventSummary, "time_zone" | "time_known">) =>
+  !!e.time_zone && e.time_zone !== TZ && e.time_known !== false;
+
+/** The small "Israel time" balloon beside an abroad event's hour (the full sentence on hover / tap / reader). */
+export function IsraelTime({ e }: { e: Pick<EventSummary, "time_zone" | "time_known"> }) {
+  const { t } = useT();
+  if (!abroadTime(e)) return null;
+  return <abbr className="il-time" title={t.israelTimeHint} aria-label={t.israelTimeHint} tabIndex={0}>{t.israelTime}</abbr>;
 }
 
 /** "Free until 23:30 · 40 min left": free entry (any listing) that has not ended; the time left within a day. */
@@ -373,7 +385,8 @@ export function Card({ e }: { e: EventSummary }) {
         <h3 dir="auto">{e.title}</h3>
         <p className="meta">{when(e, t, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
           {/* A place's opening: until when ("18:00–20:00"). */}
-          {e.place && e.end_at && e.time_known !== false && `–${when(e, t, { hour: "2-digit", minute: "2-digit" }, e.end_at)}`}</p>
+          {e.place && e.end_at && e.time_known !== false && `–${when(e, t, { hour: "2-digit", minute: "2-digit" }, e.end_at)}`}
+          <IsraelTime e={e} /></p>
         {/* A Zoom talk is not "on" anywhere to go: it is streaming. */}
         {isOn(e) && <p className="meta now">{e.place ? t.now : e.genres?.includes("online") ? t.onlineNow : t.happeningNow}</p>}
         {e.released && <p className="meta released">{t.inCinemasSince(new Date(e.released + "T12:00:00Z").toLocaleDateString(t.locale, { timeZone: TZ, day: "numeric", month: "numeric" }))}</p>}

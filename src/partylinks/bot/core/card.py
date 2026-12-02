@@ -29,12 +29,14 @@ CURRENCY = {"ILS": "₪", "USD": "$", "EUR": "€", "GBP": "£"}
 
 
 def when(row: EventRow, cfg: Settings, lang: str, now: datetime | None = None, start: datetime | None = None) -> str:
-    """"🗓 הערב · 23:00", "🗓 שישי 7.11 · 22:00", "🗓 Fri 7 Nov": in the venue's own clock. ``start``: another
-    time than the listing's (a place's opening hours, evening.plan)."""
+    """"🗓 הערב · 23:00", "🗓 שישי 7.11 · 22:00", "🗓 Fri 7 Nov": in Israel time, abroad too (the owner's call,
+    2.12.2026), marked "(שעון ישראל)". ``start``: another time than the listing's (a place's opening hours,
+    evening.plan)."""
     if row.start_at is None:
         return ""
-    zone = ZoneInfo(row.time_zone or cfg.timezone)
-    day = start.astimezone(zone).date() if start else row.local_date
+    zone = ZoneInfo(cfg.timezone)
+    abroad = row.time_known and bool(row.time_zone) and row.time_zone != cfg.timezone
+    day = start.astimezone(zone).date() if start else None if abroad else row.local_date
     start = (start or row.start_at).astimezone(zone)
     day = day or start.date()
     today = (now or datetime.now(UTC)).astimezone(zone).date()
@@ -45,7 +47,8 @@ def when(row: EventRow, cfg: Settings, lang: str, now: datetime | None = None, s
     else:
         weekday = WEEKDAYS[lang][day.weekday()]
         name = f"{weekday} {day.day}.{day.month}" if lang == "he" else f"{weekday} {day.day} {EN_MONTHS[day.month - 1]}"
-    return f"🗓 {name}" + (f" · {start:%H:%M}" if row.time_known else "")
+    mark = (" (שעון ישראל)" if lang == "he" else " (Israel time)") if abroad else ""
+    return f"🗓 {name}" + (f" · {start:%H:%M}{mark}" if row.time_known else "")
 
 
 def where(row: EventRow) -> str:

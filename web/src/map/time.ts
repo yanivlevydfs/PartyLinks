@@ -6,15 +6,12 @@ export function isLive(e: Pick<MapEvent, "start_at" | "end_at" | "time_known">, 
   return e.time_known !== false && !!e.start_at && !!e.end_at && Date.parse(e.start_at) <= now && now < Date.parse(e.end_at);
 }
 
-const fmt = new Map<string, Intl.DateTimeFormat>();
+const HOUR = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "numeric", hourCycle: "h23" });
 
-/** Start hour 0-23 on the venue's clock (Israel's when no zone); null for a date-only event. */
-export function startHour(e: Pick<MapEvent, "start_at" | "time_known" | "time_zone">): number | null {
+/** Start hour 0-23 in Israel time, as the cards show it (abroad too); null for a date-only event. */
+export function startHour(e: Pick<MapEvent, "start_at" | "time_known">): number | null {
   if (e.time_known === false || !e.start_at) return null;
-  const zone = e.time_zone ?? "Asia/Jerusalem";
-  let f = fmt.get(zone);
-  if (!f) fmt.set(zone, (f = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "numeric", hourCycle: "h23" })));
-  return Number(f.format(Date.parse(e.start_at)));
+  return Number(HOUR.format(Date.parse(e.start_at)));
 }
 
 /** The hour bar's stops: two-hour windows from 18:00 to 04:00. */

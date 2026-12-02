@@ -96,8 +96,13 @@ regions' boxes. A text naming a region whose boxes miss the point makes the poin
   filter and the search match both ("פריז" finds "Paris"). A bare town name that is not Israeli is placed abroad
   only for a city of at least `town_abroad_min_population` (100,000).
 - **Time:** the venue's IANA zone (`time_zone`): the GeoNames city, then an airport's city, then the country's
-  main zone (`scrapers/abroad.py`). Cards and pages show an event abroad in its own local time
-  (`web/src/ui.tsx` `when`); events in Israel in Israel time. A date-only event shows the day only.
+  main zone (`scrapers/abroad.py`). Every time shown is Israel time, abroad too (the owner's call,
+  2.12.2026): cards, the event page and its date tile, "today / tomorrow", the map's hour bar, free entry
+  (`web/src/ui.tsx` `when`), the bot (`bot/core/card.py`), the emails (`mail/render.py`) and the SEO text
+  (`seo.py` `_when`). An event abroad with an hour carries a small "🇮🇱 שעון ישראל" balloon beside it
+  (`IsraelTime`, the full sentence on hover / tap) or "(שעון ישראל)" in text; its venue-clock slot label
+  (evening / night) is hidden. The venue's zone stays for what is about the place: the weather forecast's
+  hour and the JSON-LD dates (the same moment, with the venue's offset). A date-only event shows the day only.
 - **Sources.** `abroad_only` sources (every event abroad): dice, issta, kishreyteufa, livetickets, livevents,
   megaevents, ogo_abroad (`ogo_us`, `ogo_de`), skiddle, takeabreak, ticketeams, tickethouse, ticketingo,
   ticketplace, tiktik, xceed, xplorer. Mixed sources give a country per event: eventbrite (its

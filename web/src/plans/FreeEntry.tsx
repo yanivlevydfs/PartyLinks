@@ -15,12 +15,12 @@ export function freeUntil(e: PlanEvent): number | null {
   return free && Number.isFinite(at) && at > Date.now() ? at : null;
 }
 
-/** The close time in the venue's own zone: "22:30", and its day when not today ("22:30, Fri"). */
+/** The close time in Israel time: "22:30", and its day when not today ("22:30, Fri"). */
 export function freeTime(e: PlanEvent, at: number, t: ReturnType<typeof useT>["t"]) {
   const iso = new Date(at).toISOString();
   const timed = { ...e, time_known: true };
   const clock = when(timed, t, { hour: "2-digit", minute: "2-digit" }, iso);
-  const day = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone: e.time_zone ?? TZ });
+  const day = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ });
   const sameDay = day(at) === day(Date.now());
   return sameDay ? clock : `${clock}, ${when(timed, t, { weekday: "short" }, iso)}`;
 }

@@ -16,7 +16,7 @@ import { SaveButton } from "../saved/SaveButton";
 import { EventPinButton } from "../home_pins/PinButtons";
 import { EventStats } from "../popularity/EventStats";
 import { LineupPlayer } from "../artist_links/ArtistPlayer";
-import { AddToCalendar, countryName, eventPath, freshness, Img, label, Loader, money, priceLabel, Share, sized, sourceName, useT, useTitle, venuePath, when } from "../ui";
+import { abroadTime, AddToCalendar, countryName, eventPath, freshness, Img, IsraelTime, label, Loader, money, priceLabel, Share, sized, sourceName, useT, useTitle, venuePath, when } from "../ui";
 import { cleanTitle, EventFaq, eventFaq, relativeDay, shortAddress } from "./eventLook";
 import { Trending } from "./Home";
 
@@ -98,10 +98,11 @@ export default function EventPage() {
   const street = shortAddress(e, lang);
   // "Get tickets · from ₪119" when there is a price to pay; a free or unpriced event keeps "to the event's page".
   const paid = !!price && (e.group_entry_type ?? e.entry_type) !== "free";
+  // Its day in Israel time, as the hour beside it (an evening in New York is the next morning here).
   const dateTile = e.local_date && (
     <span className="date-tile" aria-hidden>
-      <small>{new Date(e.local_date + "T12:00:00Z").toLocaleString(t.locale, { month: "short", timeZone: "UTC" })}</small>
-      <b>{Number(e.local_date.slice(8, 10))}</b>
+      <small>{when(e, t, { month: "short" })}</small>
+      <b>{when(e, t, { day: "numeric" })}</b>
     </span>
   );
   const buyLabel = paid ? <>{t.buyTickets} <b className="buy-price">{price}</b></> : t.buy;
@@ -148,8 +149,10 @@ export default function EventPage() {
                 <span dir={lang === "he" ? "rtl" : "ltr"}>
                   <bdi>{when(e, t, time)}</bdi>
                   {e.end_at && <> – <bdi>{when(e, t, time, e.end_at)}</bdi></>}
-                  {e.time_slot && ` · ${label(t.slots, e.time_slot)}`}
+                  {/* The slot is the venue's evening / night: abroad it would contradict the Israel hour. */}
+                  {e.time_slot && !abroadTime(e) && ` · ${label(t.slots, e.time_slot)}`}
                 </span>
+                <IsraelTime e={e} />
               </li>}
               <Weather lat={e.latitude} lng={e.longitude} city={e.city} start={forecastAt(e)} zone={e.time_zone} full />
               {(e.venue_name || e.address) && (

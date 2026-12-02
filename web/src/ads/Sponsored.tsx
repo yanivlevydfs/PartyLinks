@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSponsored } from "../api";
 import type { EventSummary } from "../types";
-import { eventPath, Img, label, priceLabel, sized, useT, when } from "../ui";
+import { eventPath, Img, IsraelTime, label, priceLabel, sized, useT, when } from "../ui";
 import { forecastAt, Weather } from "../Weather";
 import { RailSponsorButton } from "./SponsorSheet";
 import "./sponsored.css";
@@ -159,7 +159,7 @@ function Spot({ e, on }: { e: EventSummary; on: boolean }) {
       )}
       <div className="sp-info">
         <h3 dir="auto">{e.title}</h3>
-        <p>{when(e, t, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
+        <p>{when(e, t, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })} <IsraelTime e={e} /></p>
         {where && <p>📍 {where}</p>}
         <span className="sp-cta">{t.sponsoredCta} <i aria-hidden>→</i></span>
       </div>

@@ -86,7 +86,7 @@ def _opening(lines: tuple[str, ...], row: EventRow, opens: Span | None, cfg: Set
     """An "after" stop shows the place's opening hours (as the site), not its listing's slot: "🗓 הערב · 18:00–02:00"."""
     if not opens or not lines:
         return lines
-    end = opens[1].astimezone(ZoneInfo(row.time_zone or cfg.timezone))
+    end = opens[1].astimezone(ZoneInfo(cfg.timezone))  # Israel time, as when()
     return (f"{when(row, cfg, lang, start=opens[0])}–{end:%H:%M}", *lines[1:])
 
 

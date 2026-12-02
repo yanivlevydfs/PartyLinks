@@ -251,8 +251,9 @@ def _when(row: EventRow, cfg: Settings, lang: str) -> str:
         return ""
     if not row.time_known and row.local_date:  # a date alone: no made-up midnight
         return f"{DAYS[lang][row.local_date.weekday()]} {row.local_date:%d/%m/%Y}"
-    local = row.start_at.astimezone(ZoneInfo(row.time_zone or cfg.timezone))  # abroad: the venue's own time
-    return f"{DAYS[lang][local.weekday()]} {local:%d/%m/%Y %H:%M}"
+    local = row.start_at.astimezone(ZoneInfo(cfg.timezone))  # Israel time, abroad too (2.12.2026), marked
+    mark = (" (שעון ישראל)" if lang == "he" else " (Israel time)") if row.time_zone and row.time_zone != cfg.timezone else ""
+    return f"{DAYS[lang][local.weekday()]} {local:%d/%m/%Y %H:%M}{mark}"
 
 
 def _price(row: EventRow, lang: str) -> str:

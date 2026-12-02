@@ -10,7 +10,7 @@ import { SaveButton } from "../saved/SaveButton";
 import { genreLabel } from "../i18n";
 import { GENRE_ICON } from "../genreIcons";
 import type { EventSummary, MapEvent } from "../types";
-import { eventPath, Img, isOn, priceLabel, ShareButton, sized, Sources, useT, venuePath, when } from "../ui";
+import { eventPath, Img, IsraelTime, isOn, priceLabel, ShareButton, sized, Sources, useT, venuePath, when } from "../ui";
 import { isLive } from "./time";
 import { dayTest, googleUrl, km, wazeUrl, type Day, type LatLng } from "./geo";
 import { useMapText } from "./i18n";
@@ -195,6 +195,7 @@ function Row({ e, card, dist, onHover, onFocus }: {
           <small className="mp-when">
             {live && <span className="mp-live">● {m.now}</span>}
             {when(e, t, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
+            <IsraelTime e={e} />
             {/* Every event with a place in the coming days shows its forecast (one request per ~10 km cell). */}
             <Weather lat={e.latitude} lng={e.longitude} city={card?.city} start={forecastAt(card ?? e)} zone={e.time_zone} />
           </small>

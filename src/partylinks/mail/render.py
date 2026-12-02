@@ -149,9 +149,13 @@ def _forecasts(settings: Settings, cards: list[dict[str, Any]]) -> dict[str, str
 def _when(card: dict[str, Any], lang: str, tz: str) -> str:
     if not card.get("start_at"):
         return ""
-    start = datetime.fromisoformat(card["start_at"]).astimezone(ZoneInfo(card.get("time_zone") or tz))
+    # Israel time, abroad too (the owner's call, 2.12.2026), marked as such.
+    start = datetime.fromisoformat(card["start_at"]).astimezone(ZoneInfo(tz))
     day = f"{DAYS[lang][start.weekday()]} {start.day}.{start.month}"
-    return day if card.get("time_known") is False else f"{day} · {start:%H:%M}"
+    if card.get("time_known") is False:
+        return day
+    abroad = card.get("time_zone") and card["time_zone"] != tz
+    return f"{day} · {start:%H:%M}" + ((" (שעון ישראל)" if lang == "he" else " (Israel time)") if abroad else "")
 
 
 def _price(card: dict[str, Any], t: dict[str, Any]) -> str:

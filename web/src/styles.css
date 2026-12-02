@@ -844,6 +844,14 @@ em.soon {
   background: var(--pink); color: #fff; box-shadow: 0 0 14px rgb(255 46 147 / .5);
 }
 .buy .buy-price { font-weight: 900; }
+/* An event abroad: its hour is Israel's. A small balloon beside it; the full sentence on hover / focus. */
+.il-time {
+  display: inline-block; vertical-align: 1px; margin-inline-start: 6px; padding: 0 7px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; line-height: 17px; white-space: nowrap; text-decoration: none; cursor: help;
+  color: var(--cyan); background: rgb(25 227 255 / .1); border: 1px solid rgb(25 227 255 / .35);
+}
+.il-time::before { content: "🇮🇱 "; }
+.il-time:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 /* Below the header: the page, and on wide screens a sticky ticket card beside it. */
 /* Same 40px gutter as the header row; the card's top lines up with the first section's box (under its h4). */
 .e-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
