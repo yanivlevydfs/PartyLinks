@@ -77,7 +77,7 @@ body{font-family:Heebo,'Noto Color Emoji',sans-serif;color:#f7f2ff;direction:rtl
  <div class="c d cy" data-at="1" data-fx="slam" style="top:420px;font-size:140px">ההופעות,</div>
  <div class="c d pk" data-at="2" data-fx="slam" style="top:580px;font-size:140px">הליינים,</div>
  <div class="c d g" data-at="3" data-fx="slam" style="top:750px;font-size:170px">בישראל.</div>
- <div class="c sub" data-at="4.5" data-fx="up" style="top:1000px;font-size:58px">88 אתרים במקום אחד.<br>בלי לרדוף אחרי סטוריז.</div>
+ <div class="c sub" data-at="4.5" data-fx="up" style="top:1000px;font-size:58px"><span class="ltr">1,000+</span> אתרים במקום אחד.<br>בלי לרדוף אחרי סטוריז.</div>
 </div>
 <!-- 4 categories (3 bars) -->
 <div class="layer" id="L4">
@@ -115,9 +115,9 @@ body{font-family:Heebo,'Noto Color Emoji',sans-serif;color:#f7f2ff;direction:rtl
 <!-- 7 numbers -->
 <div class="layer" id="L7">
  <div id="cards"></div>
- <div class="c d cy" data-at="0" data-fx="slam" style="top:180px;font-size:380px"><span class="ltr" id="n1">88</span></div>
+ <div class="c d cy" data-at="0" data-fx="slam" style="top:230px;font-size:250px"><span class="ltr" id="n1">1,000+</span></div>
  <div class="c d" data-at="1" data-fx="up" style="top:560px;font-size:110px">אתרים.</div>
- <div class="c d pk" data-at="2.5" data-fx="slam" style="top:740px;font-size:190px"><span class="ltr" id="n2">60,000+</span></div>
+ <div class="c d pk" data-at="2.5" data-fx="slam" style="top:740px;font-size:190px"><span class="ltr" id="n2">90,000+</span></div>
  <div class="c d" data-at="3.5" data-fx="up" style="top:950px;font-size:100px">אירועים.</div>
  <div class="c d g" data-at="5" data-fx="slam" style="top:1110px;font-size:120px">חיפוש אחד. זהו.</div>
 </div>
@@ -294,7 +294,7 @@ function render(t){
     const gb=$('gbg');gb.style.background=bg;gb.style.opacity=.93;gb.style.transform=`rotate(${idx%2?3:-3}deg) scaleY(${.9+pulse*.08})`;
     $('tick').style.transform=`translateX(${-1500+lt*420}px)`;$('tick').style.color=idx%2?'#19e3ff':'#fff'}
   if(t>=S[IX.abroad]&&t<S[IX.abroad+1]){const lt=t-S[IX.abroad];const pl=$('plane');pl.style.left=(-250+lt*330)+'px';pl.style.transform=`translateY(${-lt*40}px) rotate(-8deg)`;}
-  if(t>=S[IX.num]&&t<S[IX.num+1]){const t0=S[IX.num];$('n1').textContent=Math.round(88*eo(prog(t,t0,1.5*B)));const p2=prog(t,t0+2.5*B,1.6*B);$('n2').textContent=(Math.round(60000*eo(p2)/100)*100).toLocaleString('en-US')+(p2>=1?'+':'');
+  if(t>=S[IX.num]&&t<S[IX.num+1]){const t0=S[IX.num];const p1=prog(t,t0,1.5*B);$('n1').textContent=Math.round(1000*eo(p1)).toLocaleString('en-US')+(p1>=1?'+':'');const p2=prog(t,t0+2.5*B,1.6*B);$('n2').textContent=(Math.round(90000*eo(p2)/100)*100).toLocaleString('en-US')+(p2>=1?'+':'');
     CEL.forEach((c,i)=>{const at=t0+(i*.7+1)*B,p=eo(prog(t,at,.4)),side=i%2?1:-1;c.style.left=[-260,560,-220,600,-150,520][i]+'px';c.style.top=[1330,1290,1500,1460,1640,1620][i]+'px';c.style.opacity=t<at?0:.85*clamp(p*1.5);c.style.transform=`translate(${side*900*(1-p)}px,${300*(1-p)}px) rotate(${[-12,10,-7,13,-15,8][i]*p+side*20*(1-p)}deg) scale(.8)`;c.style.filter=`brightness(${.55+pulse*.2})`})}
   if(t>=S[IX.poll]&&t<S[IX.poll+1]){const t0=S[IX.poll];[[1,5,7],[2,2,7],[3,0,7]].forEach(([k,n,tot])=>{const p=eo(prog(t,t0+2.6*B,2.4*B));const v=Math.round(n*p);$('v'+k).style.width=(100*v/tot)+'%';$('c'+k).textContent=v+(k===3&&p>=1?' 💀':'')})}
   if(t>=S[IX.bot]&&t<S[IX.bot+1]){const t0=S[IX.bot];const ph5=$('phone');const pin=eback(prog(t,t0+.3*B,.5));ph5.style.transform=`translateY(${(1-pin)*1300}px) scale(${1+pulse*.01})`;
