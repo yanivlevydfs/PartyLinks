@@ -6022,6 +6022,11 @@ sources:
       concurrency: 1
 
   hatarbut:
+    # sections: /calendar's eventorganiser-fullcal feed: the whole calendar = the הופעות-ומוזיקה category (78
+    # performances over a year both ways on 2.12.2026, 0 outside it; the series categories ensemble-21, jazz,
+    # tel-aviv-soloists, the baroque season... are sub-tags of the same rows), the menu's /events/ and "לוח הופעות"
+    # - all read (checked 2.12.2026); not read: /conferences, hall rental and business-event pages (private),
+    # /ארכיון (past), the "חי בגימל" video series, blog, about / parking / contact
     # Heichal HaTarbut Tel Aviv (hatarbut.co.il): WordPress + Event Organiser. The /calendar page's
     # admin-ajax JSON (eventorganiser-fullcal) lists every performance; `category` keeps the
     # shows & music category (nearly the whole calendar). Each show page gives the seller link
@@ -6036,6 +6041,9 @@ sources:
     city: תל אביב-יפו
 
   holon:
+    # sections: /Havingfun/Pages/AllEvents.aspx ("אירועים בעיר", every event on one page; /Havingfun's other
+    # pages link back to it) - all read (checked 2.12.2026); not read: the newsletter sign-up, the venues'
+    # CustomDispForm place cards (no events), the ICS / Google-calendar links (the same rows)
     # Holon municipality's events board (SharePoint; its /_api refuses anonymous calls, so the page is read).
     # One page lists every event (~90) with place, categories, audience, description and artwork: library
     # lectures and story hours, youth centres, La Park, Holon Theatre (also on Smarticket `hth`; dedup merges).
@@ -6052,6 +6060,10 @@ sources:
       timeout_seconds: 120
 
   kikarhamusica:
+    # sections: the Tribe events API = /shows/he/evenements/ ("לוח אירועים וקונצרטים", list / month views) and
+    # the home page's daily shows - all read (checked 2.12.2026); /shows/he/concerts/ (the Nava Bibi auditorium)
+    # listed no concert on 2.12.2026; not read: restaurants, museum shop, apartments, "organise your event"
+    # (private), the artists page (no dates), /shows/en and /fr (the same events)
     # Kikar HaMusica, Jerusalem's music square: WordPress + The Events Calendar, whose JSON API lists every
     # upcoming live set (~90 over two months) with genre and artwork. The square's sets are free ("הופעות
     # חינם"): a price-0 tier; the weekly "שבת" placeholder ("אין הופעות") is dropped. No seller link and no
@@ -6147,6 +6159,11 @@ sources:
       request_delay_seconds: 0.5
 
   telaviv:
+    # sections: /Visitors/Events/Pages/Events.aspx ("מה קורה בעיר") and its menu pages (אירועי חוצות, תיאטרון
+    # ובידור, מוזיקה, הרצאות והעשרה, סיורים, דיגיטף, בריאות ואורח חיים, אירועי מוסדות תרבות, תערוכות בעיר, פארק
+    # עתידים, the seniors' EventsAndActivities): each is the same GetEvBenList widget with one IntsID / AudID /
+    # IccID filter; read once with no filter (every event) - all read (checked 2.12.2026); not read: benefits
+    # (resident discounts, srch_exceptions), ArtCulture info pages (institutions, libraries: no lists of their own)
     # Tel Aviv-Yafo municipality (tel-aviv.gov.il/Visitors/Events): the city's own events (culture,
     # community centres, tours, kids, sport; many free). One POST to the page's SharePoint service
     # (GetEvBenList) returns every upcoming event (~1000, ~9 MB) with place, address, picture, free /
@@ -6428,6 +6445,10 @@ sources:
       request_delay_seconds: 0.3
 
   ramatganmuni:
+    # sections: the event lobby (/EventLobby/he/event-lobby): closeEvents (72 on 2.12.2026) + sliderEvents (2)
+    # + its 13 category rails (חנוכה 10, הקהילה הגאה 20, מייקרס 10, הגיל הרך 7, עלייה 7, סדנאות והרצאות 6...);
+    # the theme sub-lobbies are subsets of the same cards - all read (checked 2.12.2026); not read: the
+    # Smarticket mirrors (rg-events/web-site-event-*, read by smarticket)
     # Ramat Gan municipality (Angular app over a public JSON API): one event-lobby request lists every
     # current event card (~60), one request per event adds time, description, prices and register link.
     # Cards that copy Ramat Gan's Smarticket events (ramat-gan / mbe-rg hosts) are skipped; the rest
@@ -6441,6 +6462,9 @@ sources:
     city: רמת גן
 
   petahtikvamuni:
+    # sections: /events/all-events ("תרבות פנאי ובילוי") and its category / area filters = one Umbraco Delivery
+    # API query (contentType:eventPage from today, take 5000: every coming event) - all read (checked
+    # 2.12.2026); not read: weekly classes / baby groups / Zoom lectures (skip_title_words), the market's shop
     # Petah Tikva municipality (Next.js over headless Umbraco): one Delivery API request through
     # api.petah-tikva.muni.il lists every coming event (~580). Rows mirroring the makefet /
     # petah-tikva Smarticket box offices are kept with the Smarticket event as purchase_url (dedup
@@ -6466,6 +6490,11 @@ sources:
       impersonate: chrome
 
   haderamuni:
+    # sections: the muni_events sitemap (every event page, read when modified in lastmod_days) holds the home
+    # page's events and /אירועים-תרבות-וספורט-חדרה/ ("לכל האירועים") with its category / location / audience /
+    # interest filters (events_category, events_enerbox_category, event_location, target_audience,
+    # event_interests: term pages of the same posts) - all read (checked 2.12.2026); not read: library and
+    # education_events terms (library posts: opening hours and services), protocols, reports, forms, schools
     # Hadera municipality (WordPress, post type muni_events): the core sitemap lists every event page
     # (~790 all-time) with lastmod; pages modified in the last 120 days are read (~110), past dates
     # dropped. Categories are post classes, named from the taxonomy sitemaps / term pages. Pages sold
@@ -6501,6 +6530,10 @@ sources:
       request_delay_seconds: 1.0
 
   ironit:
+    # sections: /calendar-of-events (the get_events feed: 100 event pages over 12 months, 2.12.2026) holds the
+    # /type/ pages (מופעים הרצאות וסדנאות, תרבות ופנאי) and the /carousel/ pages (Hanukkah 2026 in the centres),
+    # which fill client-side from the same "Event" posts - all read (checked 2.12.2026); not read: "Group" posts
+    # (courses, chugim), the institutions' / communities' pages (no list of their own), contacts
     # Ashdod's culture and leisure company (ironit.org.il, WordPress): the calendar page's admin-ajax
     # get_events feed lists every upcoming "Event" post per day (1 request); the REST API names their
     # types (4 requests); each page gives place, date, hour, artwork and the buy link (~120 pages).
@@ -6513,6 +6546,11 @@ sources:
       request_delay_seconds: 1.0
 
   standupist:
+    # sections: /wp-json/eventon/events (every EventON show) holds the shop /stand-up-show-tickets/ and its menu:
+    # featured, free tickets for members, today / tomorrow / this week / next week, the areas (center, north,
+    # south, jerusalem) and their 9 cities, /entertainment-shows/, /standup-open-stage/ (all /events/ pages)
+    # - all read (checked 2.12.2026); not read: /standup-for-events/* (booking comedians for private events),
+    # video / podcast / news / review / FAQ categories and articles (no dates)
     # Standupist (standupist.co.il): stand-up portal and box office on WordPress + EventON. One call to
     # /wp-json/eventon/events gives every show (~48, Nov 2026, more than the listing shows): dates, weekly
     # repeats, venue pin, prices. Two more name the artists (post tags), one listing page marks sold out.
@@ -6531,6 +6569,11 @@ sources:
       request_delay_seconds: 0.5
 
   jerusalemmuni:
+    # sections: /he/experience/lobbyevents/ = GetEventsNew under parent node 1465 for a year (1,418 dates of 508
+    # event pages, 2.12.2026); the menu's sub-lobbies (חנוכה, זאפה, מוזיאון הסובלנות, הספרייה הלאומית, בית
+    # הקונפדרציה, קורסים וסדנאות, אמנות ותערוכות) are filtered lobbies of the same parent node; the public
+    # library's minisite list (GetEventsMS, root 6068: 3 events) is all in it - all read (checked 2.12.2026);
+    # not read: ?bonus=1 (the same events with a resident benefit), festival landing pages (their events are listed)
     # Jerusalem municipality calendar (jerusalem.muni.il/he/experience/lobbyevents, Umbraco behind
     # Akamai): one GetEventsNew POST for a year lists every date (~1,200 dates of ~420 events, Nov 2026),
     # then one listing per category below labels the dates it returns; one page per event adds its
@@ -6555,6 +6598,8 @@ sources:
       request_delay_seconds: 0.5
 
   sharepointmuni:
+    # sections: not checked: the one site (rishonlezion.muni.il) is unreachable from production (off since Nov
+    # 2026); its GetJsonItems list is the page's whole programme
     # Municipal event lists on SharePoint: per site one GetJsonItems call (the page's own) lists the
     # coming programme, then one display-form request per event (address, description, payment link).
     # Rows paid through a box office another source reads (skip_hosts) are skipped.
