@@ -124,3 +124,37 @@ def test_event_pages_are_read_soonest_first() -> None:
     ordered = secrettelaviv.soonest_first([undated, *reversed(feed)])
     starts = [e.start_at for e in ordered[:-1] if e.start_at]
     assert len(starts) == len(feed) and starts == sorted(starts) and ordered[-1] is undated
+
+
+def test_calendar_page_names_its_event_slugs() -> None:
+    # /tickets?pno=2 (2.12.2026): it lists Solar in the city @ Hangar 11, which the iCal feed lacked.
+    slugs = secrettelaviv.calendar_slugs(_page("calendar_page2.html"), CFG)
+    assert "solar-in-the-city-darco-and-mita-gami-hangar-11" in slugs
+    assert "feed" not in slugs and not any("/" in s for s in slugs)
+    assert len(slugs) == len(set(slugs)) > 20
+
+
+def test_events_only_the_calendar_lists_are_read_from_their_page() -> None:
+    calendar = _page("calendar_page2.html")
+    pages: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.query == b"ical=1":
+            return httpx.Response(200, text=_page("feed.ics"))
+        if request.url.path == "/tickets":
+            return httpx.Response(200, text=calendar)  # every page the same: page 2 adds nothing, the walk stops
+        if request.url.host != "www.secrettelaviv.com":
+            return httpx.Response(404)
+        pages.append(request.url.path)
+        return httpx.Response(200, text=_page("event_gagarin.html"))
+
+    scraper = secrettelaviv.SecretTelAvivScraper(CFG, HttpSettings(request_delay_seconds=0, backoff_seconds=0), TZ)
+    scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+
+    async def run() -> list[str]:
+        return [event.source_event_id async for event in scraper.scrape()]
+
+    got = asyncio.run(run())
+    assert "solar-in-the-city-darco-and-mita-gami-hangar-11" in got
+    assert "/tickets/solar-in-the-city-darco-and-mita-gami-hangar-11/" in pages
+    assert len(got) == len(set(got))  # a feed event is not read again from the calendar

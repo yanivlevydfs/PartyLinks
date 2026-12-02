@@ -11,6 +11,8 @@ event / seller (kept as ``extra["purchase_url"]``), ``og:image`` and the event's
 (``event-categories-<slug>`` classes, as ``source_genres``). The site has no price field: prices the
 description writes out ("כרטיס: 40 ₪", "הכניסה חופשית", about a quarter of the events) become tiers (text_prices);
 without one, the original event's page may state it (JSON-LD offers: Hameretz2, Go-Out, Chillz; seller_page).
+Calendar: the /tickets pages (``?pno=N``, ~45 events a page) list a few events the feed lacks (2 of 398 on
+2.12.2026: Colbo Meat @ Hameretz 2, Solar in the city @ Hangar 11); every slug not in the feed is read from its page.
 Cloudflare answers some clients with a challenge (``cf-mitigated: challenge``): the run stops as
 blocked, but events new to us are first saved as the feed gives them (stored ones keep their details).
 """
@@ -20,7 +22,7 @@ from __future__ import annotations
 import re
 from collections.abc import AsyncIterator, Sequence
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -78,6 +80,9 @@ class SecretTelAvivSettings(SourceSettings):
     site_url: str
     feed_path: str = "/?ical=1"
     event_path_prefix: str = "/tickets/"
+    # The calendar's pages ({page} = 1, 2, ...), read to the first page with no new event; "" = the feed only.
+    calendar_path: str = "/tickets?pno={page}"
+    calendar_max_pages: int = Field(60, ge=1)
     # End time the site fills in when the organiser gave none ("until late"): dropped.
     placeholder_end_time: str = "11:55 pm"
     selectors: SecretTelAvivSelectors = Field(default_factory=SecretTelAvivSelectors)
@@ -117,11 +122,33 @@ class SecretTelAvivScraper(BaseScraper[SecretTelAvivSettings]):
             async for event in self.stream_isolated(feed, detail, label=lambda e: str(e.url)):
                 done.add(event.source_event_id)
                 yield event
+            if s.calendar_path:
+                listed = {e.source_event_id for e in feed}
+                pages = await self.optional("calendar", self._calendar_slugs()) or []
+                missing = [s.site_url + s.event_path_prefix + slug + "/" for slug in pages if slug not in listed]
+                self.log.debug("%d calendar events missing from the feed", len(missing))
+                async for event in self.stream_isolated(missing, self._calendar_event, label=lambda u: u):
+                    yield event
         except SourceBlockedError:
             for event in feed:
                 if event.source_event_id not in done and (kept := self._feed_only(event)):
                     yield kept
             raise
+
+    async def _calendar_slugs(self) -> list[str]:
+        s = self.settings
+        found: dict[str, None] = {}
+        for page in range(1, s.calendar_max_pages + 1):
+            slugs = calendar_slugs(await self.get_text(s.site_url + s.calendar_path.format(page=page)), s)
+            if not set(slugs) - found.keys():
+                break
+            found.update(dict.fromkeys(slugs))
+        return list(found)
+
+    async def _calendar_event(self, url: str) -> ScrapedEvent | None:
+        """An event only the calendar lists: its page alone; undated, it is no event."""
+        event = await self._fetch_event(url)
+        return event if event.start_at and event.title else None
 
     def _feed_only(self, event: ScrapedEvent) -> ScrapedEvent | None:
         """A feed event without its page lacks the original-event link: only new events use it,
@@ -135,6 +162,26 @@ class SecretTelAvivScraper(BaseScraper[SecretTelAvivSettings]):
             page = await fetch_seller_page(self, seller)
             event.tickets = seller_tiers(page, seller) if page else []
         return event
+
+
+_NOT_EVENT_SLUGS = {"feed", "categories", "tags", "locations"}
+
+
+def calendar_slugs(page_html: str, s: SecretTelAvivSettings) -> list[str]:
+    """The event slugs a calendar page links, in order (category, feed and other hosts' links left out)."""
+    host = urlsplit(s.site_url).netloc
+    slugs: dict[str, None] = {}
+    for href in re.findall(r'href="([^"#]+)"', page_html):
+        url = urljoin(s.site_url + "/", href)
+        if urlsplit(url).netloc != host:
+            continue
+        try:
+            slug = event_slug(url, s)
+        except ParseError:
+            continue
+        if slug not in _NOT_EVENT_SLUGS:
+            slugs[slug] = None
+    return list(slugs)
 
 
 def soonest_first(events: list[ScrapedEvent]) -> list[ScrapedEvent]:

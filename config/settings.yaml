@@ -4206,6 +4206,12 @@ sources:
       - {host: hasifriya, rooms: true, venue_name: בית צבי - בית הספר לאמנויות הבמה, city: רמת גן, category: תיאטרון, skip_titles: ["תראו אותי"]}
 
   secrettelaviv:
+    # sections: the iCal feed (/?ical=1: 397 events on 2.12.2026, every category) + the calendar /tickets?pno=N
+    # to its last page (398: 2 not in the feed, Colbo Meat @ Hameretz 2 and Solar in the city @ Hangar 11, read
+    # from their pages since 2.12.2026); the menu's 14 categories (parties, live music, culture, meetups, shopping,
+    # exhibitions, food, music festivals, environmental, religious, pride, hi-tech, holidays) list subsets of the
+    # calendar - all read (checked 2.12.2026); not read: lifestyle / things to do / food & drink / hotels / tours /
+    # jobs (articles and directories, no dated events), submit an event, newsletter
     # Curated city listings (WordPress Events Manager). The iCal feed (/?ical=1) lists every upcoming
     # event in one request; each event page adds the full description and the original-event link.
     # Cloudflare may challenge automated clients: the source speaks as Chrome (curl_cffi, as Chillz does),
