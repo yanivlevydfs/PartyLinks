@@ -8910,7 +8910,10 @@ sources:
     # over Israel, from the JSON API its own pages read (api-il.funzing.com/api/v2).
     # sections: the whole dated search (funz/search.json, no all=true, to total_pages: 32 pages, 316 experiences on 23.11.2026; all=true was cut at its first dateless page and missed e.g. the Florentin graffiti tour, 21 dated experiences absent in prod) = every category box (lectures, food-and-drink, tours, independent-tours, workshops, family-and-kids, wellness, outdoors, night-out, new-experiences, funzing-boutique: the API ignores a category filter, all are in this one listing), every date of each (funz/<id>/events, no day cap: was 120 days, ~2,700 dates up to May 2027 dropped); not read: online experiences (10, skipped), the ~410 dateless pages of all=true, the sitemap (the same funz pages), gift cards / blog (no events).
     enabled: true
-    skip_title_words: ["קורס"]  # multi-session courses, not events: 624 listings (3.9%) in the audit, 29.11.2026
+    # Multi-session courses, not events (the owner's call, 2.12.2026: no courses): "קורס" (624 listings, 3.9%,
+    # 29.11.2026), and series sold as one: "כרטיסייה" / "שיעורים" ("כרטיסייה: 4 שיעורים פרטיים...", 146 dates on
+    # 2.12.2026; one lesson, "שיעור", stays). Checked 2.12.2026: no other listed title is a series.
+    skip_title_words: ["קורס", "כרטיסייה", "שיעורים"]
     cron: "19 7,19 * * *"
     http:
       concurrency: 4
