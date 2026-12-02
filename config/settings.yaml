@@ -7714,6 +7714,9 @@ sources:
       timeout_seconds: 120
 
   kolsadna:
+    # sections: /wp-json/wp/v2/course (every workshop, all 100+ /course-kind/ categories and areas) changed in
+    # recent_days, each page's open sessions - all read (checked 2.12.2026); not read: group-only workshops
+    # (booked on a date the group picks), professional courses (driving, welding, trainers: no sessions)
     # Kol Sadna (kolsadna.co.il, כל סדנה): a directory of ~1,400 workshops, mostly booked by groups on a date they
     # pick; only the dated sessions anyone can join are events here (a_partici_type can_join / both). wp-json
     # lists the workshops changed in the last recent_days (~400, 5 requests) + the kind (genres) and area names; each
@@ -7751,6 +7754,10 @@ sources:
       request_delay_seconds: 0.5
 
   salsavida:
+    # sections: /guides/israel/ (42 cards, then its load-more windows to 90 days) holds the 5 city guides (tel-aviv
+    # 28, rehovot 22 sampled: 0 outside it; be-er-sheva, haifa, jerusalem) and /guides/israel/festivals/,
+    # /guides/israel/eilat/ (0 cards on 2.12.2026) - all read (checked 2.12.2026); not read: classes-only cards,
+    # the map (the same series), the other languages (/es, /de... the same events), submit-event
     # Salsa Vida (salsavida.com): a worldwide salsa / bachata calendar (WordPress); its Israel guide lists ~10 weekly
     # "Class & Social" nights (a lesson, then the party) in Petah Tikva, Haifa, Rehovot, Kfar Saba, Jerusalem, Tel Aviv.
     # The guide's microdata cards (14 days) + its "load more" admin-ajax windows to 90 days, and each series' page once
@@ -8157,6 +8164,9 @@ sources:
       concurrency: 2
       request_delay_seconds: 0.5
   radical:
+    # sections: /calendar/ and its grids = the menu's אירועים, /calendar/auditorium/, /calendar/hamartef/,
+    # /calendar/movies/ (each grid to its last coming page) - all read (checked 2.12.2026); not read: /shop/
+    # (books and merchandise, no dates), the archive grid (past)
     # Radical (radical.org.il): culture house in Jaffa (lectures, films, concerts, workshops), a WooCommerce
     # shop behind Cloudflare (Chrome TLS). The calendar's Elementor grids give id, date (no year), time and
     # artwork, their "load more" pages only while dates are still coming; the Store API adds categories,
@@ -8181,6 +8191,7 @@ sources:
       request_delay_seconds: 1.0
 
   haezor:
+    # sections: the site has one list, /לוח-הופעות/ (every show) - read (checked 2.12.2026); no other menu
     # HaEzor / The Zone: live-music club on HaRechev, Tel Aviv. The gig calendar page lists every show
     # (date without a year, door time, prices); each show's page adds artwork, genre, text and the
     # Cardcom ticket link.
@@ -8392,6 +8403,9 @@ sources:
       request_delay_seconds: 1.0
 
   rabincenter:
+    # sections: /אירועים-ותערוכות/ = the wp-json `event` posts (10 listed on 2.12.2026) - all read (checked
+    # 2.12.2026); not read: exhibition-only posts, /tickets/ (museum visit booking on AttractiNet, no event
+    # list), education, about, /en/events/ (the same posts)
     # Yitzhak Rabin Center, Tel Aviv (rabincenter.org.il): the shows, artist meetings and family days of its Israeli
     # Museum. One wp-json call: the `event` post type (~60 posts, nearly all past). The ACF date fields are empty:
     # the date and time come from the post text (a post without a full date is skipped), with the price and the
@@ -8601,6 +8615,10 @@ sources:
       concurrency: 1
 
   jaffatheatre:
+    # sections: the home page's TicketTool links (16 performances on 2.12.2026) = /events/ ("הצגות וכרטיסים":
+    # the same 16) and its 50 show pages (0 performances off the home page), /hawiye/, /womens-week/,
+    # /children-festival/, /literature/ (0 performances of their own), /en/ and /ar/ (the same) - all read
+    # (checked 2.12.2026); not read: /exhibitions/ (no dates), /members/ (subscriptions), rental, archive, about
     # Jaffa Theatre: the Arab-Hebrew stage at Mifratz Shlomo. The home page links every upcoming
     # performance to TicketTool (~40); each TicketTool page's title holds the show and date. One venue.
     enabled: true
@@ -8697,6 +8715,8 @@ sources:
       request_delay_seconds: 1.0
 
   levontin7:
+    # sections: the home page's FAT Event sliders and tabs (every upcoming show) - all read
+    # (checked 2.12.2026); the site has no other menu or category pages
     # Levontin 7: live-music club, Tel Aviv. WordPress + FAT Event: the home page carries every upcoming
     # show (start / end, artwork); each show's page adds full title, text, prices and the Eventer link.
     enabled: true
@@ -8712,6 +8732,8 @@ sources:
       concurrency: 2
 
   reading3:
+    # sections: /he/shows/a/main/ ("לוח הופעות", every show on sale) - read (checked 2.12.2026); not read:
+    # reading3-events.co.il (hall hire: business / private events), private / business pages, gallery, blog
     # Reading 3: concert hall at the Tel Aviv port. Old ASP.NET site: the shows page lists every show on
     # sale (~10); each show's page has one table row per performance (date, doors, start, price, seller's
     # link: Eventer, Kartisim, Vibez, Kupat). No robots.txt.
@@ -8775,6 +8797,8 @@ sources:
       concurrency: 2
 
   halutz:
+    # sections: the home page's shows = /wp-json/wp/v2/posts (every upcoming show, both stages) - all read
+    # (checked 2.12.2026); the site has no other menu
     # HaHalutz 33: culture bar, Be'er Sheva Old City (+ a Sderot stage). WordPress REST lists every
     # upcoming show (posts); each post's page has the date and show time.
     enabled: true
