@@ -167,6 +167,17 @@ def test_sitemap_keeps_recent_pages_the_listing_does_not_show():
     assert urls == [f"{SITE}/event/newer/", f"{SITE}/event/new/"]
 
 
+def test_sitemap_lastmod_after_the_hreflang_links():
+    """2.12.2026: the site puts <xhtml:link hreflang> lines between <loc> and <lastmod>; every page read as
+    undated and the run found 0 events."""
+    xml = "".join(
+        f'<url>\n\t\t<loc>{SITE}/event/{slug}/</loc>\n\t\t<xhtml:link rel="alternate" hreflang="he" href="{SITE}/event/{slug}/" />'
+        f'\n\t\t<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/event/{slug}/" />\n\t\t<lastmod>{day}</lastmod>\n\t</url>'
+        for slug, day in (("hope", "2024-06-25T05:26:17+00:00"), ("sigd-3", "2026-11-01T06:59:08+00:00"))
+    )
+    assert sitemap_urls(xml, set(), date(2026, 9, 1)) == [f"{SITE}/event/sigd-3/"]
+
+
 def test_a_page_without_hours_takes_the_cards():
     sigd = page("sigd-3")
     sigd.days, sigd.start, sigd.end, sigd.image = [], None, None, None

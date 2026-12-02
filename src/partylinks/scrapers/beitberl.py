@@ -47,7 +47,10 @@ _DAY = re.compile(r"(?<!\d)(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?!\d)")
 _CLOCK = re.compile(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])")
 _POST_ID = re.compile(r"\bpostid-(\d+)\b")  # the body's class: the post's id
 _BG_URL = re.compile(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)")
-_LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>(?:\s*<lastmod>\s*([^<\s]+)\s*</lastmod>)?")
+# Per <url> block: the site puts its hreflang <xhtml:link> lines between <loc> and <lastmod> (2.12.2026), so a
+# lastmod right after the loc read every page as undated and the run found 0 events.
+_LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
+_LASTMOD = re.compile(r"<lastmod>\s*([^<\s]+)\s*</lastmod>")
 # NitroPack's CDN copy of an upload: the site's own path is the stable address (the CDN's revision changes).
 _NITRO = re.compile(r"^https?://cdn-[^/]+\.nitrocdn\.com/.+?/(www\.beitberl\.ac\.il/wp-content/.+)$")
 
@@ -250,7 +253,11 @@ def parse_listing(body: dict[str, Any], base: str) -> tuple[list[Card], int | No
 def sitemap_urls(xml: str, listed: set[str], since: date) -> list[str]:
     """The event pages the listing does not show, modified since ``since`` (the newest first)."""
     rows: list[tuple[str, str]] = []
-    for loc, lastmod in _LOC.findall(xml):
+    for block in xml.split("</url>"):
+        found, modified = _LOC.search(block), _LASTMOD.search(block)
+        if not found:
+            continue
+        loc, lastmod = found.group(1), modified.group(1) if modified else ""
         if loc in listed or "/event/" not in loc or not lastmod or lastmod[:10] < since.isoformat():
             continue
         rows.append((lastmod, loc))
