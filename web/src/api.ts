@@ -229,18 +229,36 @@ export const holidayWhen = (h: Pick<Holiday, "start" | "end">) => `${h.start}~${
  *  `holiday`: the coming holiday its "holiday" row is about; `art`: a row's banner (web/public/holidays/<art>.webp). */
 export interface Rails { rails: Record<string, EventSummary[]>; holiday?: Holiday | null; art?: Record<string, string>;
   /** The row filter's theme chips (home_rails.themes) and each row's themes (web/src/row_filter) */
-  themes?: RailTheme[]; row_themes?: Record<string, string[]> }
+  themes?: RailTheme[]; row_themes?: Record<string, string[]>;
+  /** How many first rows keep the server's place (trending, tonight, the smart and holiday rows) */
+  lead?: number }
 export interface RailTheme { key: string; he: string; en: string; icon: string; words: string[] }
 /** /events/rails?compact=true: each event once and a row as its ids (1,865 cards were 1,176 events, 3.9MB parsed and
  *  kept in localStorage on every visit). The kept copy is this small form; the rows are rebuilt from it. */
 interface CompactRails { events: Record<string, EventSummary>; rails: Record<string, string[]>; pinned?: Record<string, string[]>; holiday?: Holiday | null; art?: Record<string, string>;
-  themes?: RailTheme[]; row_themes?: Record<string, string[]> }
+  themes?: RailTheme[]; row_themes?: Record<string, string[]>; lead?: number }
+
+// The rows after the fixed head (``lead``) in a new order on every load of the site, the same one while the visitor
+// moves around in it and when a fresh copy of the rows arrives (the owner's call, 2.12.2026). A copy without ``lead``
+// (kept from before it) keeps the server's order.
+const VISIT = Math.random().toString(36).slice(2);
+function visitRank(key: string): number {
+  let h = 2166136261; // FNV-1a of this visit's seed and the row's key
+  for (const ch of VISIT + key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+export function visitOrder<T>(entries: [string, T][], lead: number | undefined): [string, T][] {
+  if (lead == null) return entries;
+  return [...entries.slice(0, lead), ...entries.slice(lead).sort(([a], [b]) => visitRank(a) - visitRank(b))];
+}
+
 const expandRails = (c: CompactRails): Rails => ({
   holiday: c.holiday,
   art: c.art,
   themes: c.themes,
   row_themes: c.row_themes,
-  rails: Object.fromEntries(Object.entries(c.rails ?? {}).map(([key, ids]) => {
+  lead: c.lead,
+  rails: Object.fromEntries(visitOrder(Object.entries(c.rails ?? {}), c.lead).map(([key, ids]) => {
     const pins = new Set(c.pinned?.[key] ?? []);
     return [key, ids.flatMap((id) => (c.events[id] ? [pins.has(id) ? { ...c.events[id], pinned: true } : c.events[id]] : []))];
   })),

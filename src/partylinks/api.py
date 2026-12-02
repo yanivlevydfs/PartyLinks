@@ -382,6 +382,9 @@ class RailsOut(BaseModel):
     art: dict[str, str] = {}
     themes: list[RailThemeOut] = []  # the row filter's chips (home_rails.themes)
     row_themes: dict[str, list[str]] = {}  # row -> its themes (partylinks.home_rails.themes)
+    # The first rows keep their place (trending, tonight, the rows only we make, the coming holiday's): the web
+    # shuffles the ones after them on every load of the site (the owner's call, 2.12.2026).
+    lead: int = 0
 
 
 def _kept_rails(cache: ResponseCache, path: str) -> dict[str, list[dict[str, Any]]]:
@@ -412,6 +415,7 @@ class RailsCompactOut(BaseModel):
     art: dict[str, str] = {}
     themes: list[RailThemeOut] = []
     row_themes: dict[str, list[str]] = {}
+    lead: int = 0
 
 
 class MapEventOut(_Out):
@@ -2246,7 +2250,9 @@ def _register_routes(app: FastAPI) -> None:
             # The coming holiday's row, from rail_days before it (partylinks.holiday_pages).
             soon = now.date() + timedelta(days=cfg.holiday_pages.rail_days)
             # A season holiday (Christmas, Ramadan) is not it: its own rows (home_rails rows with its genre) show it.
-            coming = next(
+            # None in a day of mourning's hours (from ahead_hours before): no festive row on Memorial Day.
+            quiet = mourning.quiet(cfg, now)
+            coming = None if quiet else next(
                 (
                     (h, n)
                     for h, n in holiday_pages.with_pages(session, cfg, now.date())
@@ -2270,6 +2276,7 @@ def _register_routes(app: FastAPI) -> None:
                 r
                 for r in cfg.home_rails.rows
                 if not (r.holiday and not r.genre and out.holiday and out.holiday.key == r.holiday)
+                and not (r.holiday and quiet)  # a holiday's rows wait out a day of mourning (partylinks.mourning)
             ]
             for spec in specs:
                 try:
@@ -2316,10 +2323,12 @@ def _register_routes(app: FastAPI) -> None:
 
             if cfg.smart_rails.after not in rows:  # no such row (or it failed): they lead
                 add_smart()
+                out.lead = len(out.rails)
             for key, cards in rows.items():
                 out.rails[key] = cards
                 if key == cfg.smart_rails.after:
                     add_smart()
+                    out.lead = len(out.rails)  # up to the smart rows: the time-bound head keeps its place
             home_pins.pin(session, out.rails, wheres, [*event_filters(request), *mourn], load)
             art = {r.key: r.art for r in cfg.home_rails.rows if r.art}
             if out.holiday and (holiday_art := cfg.holiday_pages.art.get(out.holiday.key)):
@@ -2348,6 +2357,7 @@ def _register_routes(app: FastAPI) -> None:
                 art=full.art,
                 themes=full.themes,
                 row_themes=full.row_themes,
+                lead=full.lead,
             )
 
         return _cached(request, build_compact if compact else build)

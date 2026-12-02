@@ -41,6 +41,13 @@ The order: the configured rows of `home_rails.rows` in file order, with the smar
 `smart_rails.after` (`tonight`), the coming holiday's row first among them. A row with fewer than 3 cards
 not over yet is not drawn, nor a row whose key has no title in `web/src/i18n.ts` (`t.rails`).
 
+**A new order on every visit** (the owner's call, 2.12.2026): the head keeps that order, every row up to the
+last smart row (`lead` in the answer: trending, the season's rows, `tonight`, the smart and holiday rows); the
+web shuffles the rows after it once per load of the site (`visitOrder` in `web/src/api.ts`, a seed per load),
+so a refresh brings another order while moving around the site and back keeps it. The row search lists the
+rows in the same order. A visitor's own pinned rows (stage 2 of the personalization plan) will lead the
+shuffled part once built.
+
 On 1.12.2026: 107 configured rows, 10 smart rows (the two weather rows only with that weather), and the
 holiday row while a holiday is near. `home_rails.exclude_genres: [cinema]` (the owner's rule, 29.11.2026): no
 row shows screenings except the two new-films rows.
