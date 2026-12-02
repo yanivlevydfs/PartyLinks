@@ -41,9 +41,10 @@ The order: the configured rows of `home_rails.rows` in file order, with the smar
 `smart_rails.after` (`tonight`), the coming holiday's row first among them. A row with fewer than 3 cards
 not over yet is not drawn, nor a row whose key has no title in `web/src/i18n.ts` (`t.rails`).
 
-**A new order on every visit** (the owner's call, 2.12.2026): the head keeps that order, every row up to the
-last smart row (`lead` in the answer: trending, the season's rows, `tonight`, the smart and holiday rows); the
-web shuffles the rows after it once per load of the site (`visitOrder` in `web/src/api.ts`, a seed per load),
+**A new order on every visit** (the owner's call, 2.12.2026): the order above is the admin's, and the rows named in
+`home_rails.fixed` (default `[trending]`; any key, the smart and holiday rows too; editable in the admin config tab)
+keep their place in it (`fixed` in the answer). The web shuffles every other row into the remaining places (a head of
+13 fixed rows, trending to the smart rows, read as "always the same order") once per load of the site (`visitOrder` in `web/src/api.ts`, a seed per load),
 so a refresh brings another order while moving around the site and back keeps it. The row search lists the
 rows in the same order. A visitor's own pinned rows (stage 2 of the personalization plan) will lead the
 shuffled part once built.

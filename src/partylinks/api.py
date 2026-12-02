@@ -382,9 +382,9 @@ class RailsOut(BaseModel):
     art: dict[str, str] = {}
     themes: list[RailThemeOut] = []  # the row filter's chips (home_rails.themes)
     row_themes: dict[str, list[str]] = {}  # row -> its themes (partylinks.home_rails.themes)
-    # The first rows keep their place (trending, tonight, the rows only we make, the coming holiday's): the web
-    # shuffles the ones after them on every load of the site (the owner's call, 2.12.2026).
-    lead: int = 0
+    # The rows that keep their place (home_rails.fixed); the web shuffles the rest on every load of the site.
+    fixed: list[str] = []
+    lead: int = 0  # how many first rows are fixed (what a web from before `fixed` reads)
 
 
 def _kept_rails(cache: ResponseCache, path: str) -> dict[str, list[dict[str, Any]]]:
@@ -415,6 +415,7 @@ class RailsCompactOut(BaseModel):
     art: dict[str, str] = {}
     themes: list[RailThemeOut] = []
     row_themes: dict[str, list[str]] = {}
+    fixed: list[str] = []
     lead: int = 0
 
 
@@ -2327,12 +2328,14 @@ def _register_routes(app: FastAPI) -> None:
 
             if cfg.smart_rails.after not in rows:  # no such row (or it failed): they lead
                 add_smart()
-                out.lead = len(out.rails)
             for key, cards in rows.items():
                 out.rails[key] = cards
                 if key == cfg.smart_rails.after:
                     add_smart()
-                    out.lead = len(out.rails)  # up to the smart rows: the time-bound head keeps its place
+            # The admin's order (home_rails.rows, the smart rows after smart_rails.after): the rows in home_rails.fixed
+            # keep their place, the web shuffles the others into the rest on each load (the owner's call, 2.12.2026).
+            out.fixed = [k for k in out.rails if k in cfg.home_rails.fixed]
+            out.lead = next((i for i, k in enumerate(out.rails) if k not in cfg.home_rails.fixed), len(out.rails))
             home_pins.pin(session, out.rails, wheres, [*event_filters(request), *mourn], load)
             art = {r.key: r.art for r in cfg.home_rails.rows if r.art}
             if out.holiday and (holiday_art := cfg.holiday_pages.art.get(out.holiday.key)):
@@ -2361,6 +2364,7 @@ def _register_routes(app: FastAPI) -> None:
                 art=full.art,
                 themes=full.themes,
                 row_themes=full.row_themes,
+                fixed=full.fixed,
                 lead=full.lead,
             )
 

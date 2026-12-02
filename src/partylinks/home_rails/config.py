@@ -97,8 +97,11 @@ class RailTheme(BaseModel):
 
 
 class HomeRailsSettings(BaseModel):
-    # In screen order.
+    # In screen order (the admin's order: the rows in `fixed` keep it, the web shuffles the others).
     rows: list[HomeRail] = Field(default_factory=list)
+    # Rows that keep their place in that order (any row key, the smart and holiday rows too). Every other row the
+    # web shuffles into the remaining places on each load of the site (the owner's call, 2.12.2026).
+    fixed: list[str] = Field(default_factory=lambda: ["trending"])
     # Genres no home row shows, the smart and holiday rows too (and their sub-genres): the owner's rule.
     exclude_genres: list[str] = Field(default_factory=list)
     # Cards per row's pool (the page shows a random dozen of them).

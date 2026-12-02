@@ -47,10 +47,10 @@ def test_rows_and_the_price_before_a_drop(tmp_path: Path) -> None:
         rails = {k: {e["title"] for e in v} for k, v in answer["rails"].items()}
         keys = list(rails)
         assert keys.index("now") == keys.index("tonight") + 1  # right after the `after` row
-        # The head keeps its place up to the last smart row; the web shuffles the rows after it on each visit.
-        smart = [k for k in keys if k in rail_filters(settings, datetime.now(ZoneInfo(settings.timezone)), lambda **kw: [], [])]
-        assert answer["lead"] == max(keys.index(k) for k in smart) + 1 and answer["lead"] < len(keys)
-        assert client.get("/events/rails?compact=true").json()["lead"] == answer["lead"]
+        # Only "trending" keeps its place (home_rails.fixed); the web shuffles every other row on each visit.
+        assert keys[0] == "trending" and answer["fixed"] == ["trending"] and answer["lead"] == 1
+        compact = client.get("/events/rails?compact=true").json()
+        assert (compact["fixed"], compact["lead"]) == (["trending"], 1)
         assert rails["free_now"] == {"Free before midnight"}  # not one whose free entry ends in five days
         assert rails["price_down"] == {"Cheaper now"}
         assert rails["now"] == {"On right now"}

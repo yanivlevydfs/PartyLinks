@@ -183,6 +183,10 @@ popularity:
 # multi (only events on more than one ticket site). The web shows a row only when it has a title for its key
 # (t.rails in web/src/i18n.ts). Change or add rows in the admin config tab; an override of `rows` replaces the list.
 home_rails:
+  # The rows' order below is the admin's; the rows named here keep their place in it (any key: the smart and holiday
+  # rows too, e.g. tonight, now, holiday), and the web shuffles every other row into the rest on each load of the
+  # site (the owner's call, 2.12.2026: the order must change on every refresh). Editable in the admin config tab.
+  fixed: [trending]
   # 20, not 30: ~90 rows in one response (/events/rails); at 30 x 41 rows it was 2.2MB (310KB gzip), 26.11.2026.
   pool: 20                # cards per row's pool (the page shows a random dozen)
   # Each row kept on its own (home_rails.RowCache): 81 rows built together took 42 s of queries (prod, 26.11.2026);
