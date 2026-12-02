@@ -4491,6 +4491,10 @@ sources:
       request_delay_seconds: 0.5
 
   hypd:
+    # sections: /sitemaps/events.xml (140 pages on 2.12.2026) holds every event of /discover ('לוח מלא': 127,
+    # 0 missing), /teen, /silvester, /tonight, /weekend, the city / genre / venue pages; /world (19) and /nature (31)
+    # also link 8 / 24 events not in it, the sampled ones all past nights (Sept-Nov 2026) - all coming events read
+    # (checked 2.12.2026); not read: magazine, artists, equipment rental, price index, producers / about / FAQ
     # hypd (hypd.co.il, "ההייפ מוצדק"): curated party board for Israel (club nights, raves, festivals).
     # /sitemaps/events.xml (1 request, ~110 upcoming pages; past ones are in another sitemap) and each
     # page's MusicEvent JSON-LD: place with coordinates, performers, the producer's seller link (Zygo,
@@ -4866,6 +4870,8 @@ sources:
       concurrency: 4
 
   geektime:
+    # sections: /event (the events calendar, every upcoming card) - read (checked 2.12.2026); the rest of the
+    # menu is article categories (AI, funding, cyber, gadgets, jobs...) and 'לפרסום אירוע' (a submit form): no events
     # Geektime's hi-tech events calendar: one GET of /event/ lists every upcoming card (no API).
     # Online-only events are skipped; anyone can submit, so spam titles are skipped too.
     enabled: true
@@ -5520,6 +5526,9 @@ sources:
       concurrency: 2
 
   issta:
+    # sections: /tickets (every concert / show package on one page: U2, Celine Dion, Oasis... 2027) - read
+    # (checked 2.12.2026); not read: flights, holiday packages, village resorts, kosher holidays, support pages (no
+    # events)
     # Issta: packages (flight + hotel + ticket) to concerts abroad, all on one tickets page (one
     # GET). The show's date is on the package page, which robots.txt disallows: events span the
     # trip (departure to return). Destination from the airport code (airportsdata).
@@ -5597,6 +5606,7 @@ sources:
     # package_fee: 175  # USD the site adds to every package; a price-mismatch warning means it changed
 
   fomo:
+    # sections: listed in the comment below (audited 26.11.2026: every section read or a reason given)
     # FOMO (fomo-events.co): self-service box office + resale. /api/events is the whole public catalogue
     # in one call (past and test rows too), /api/events/<id> each upcoming one (tickets in agorot, fee).
     # 1 + N requests a run (N = 2 on 26.11.2026). Sections: /he/events and its category chips
@@ -5687,6 +5697,7 @@ sources:
       request_delay_seconds: 0.5
 
   kaspit:
+    # sections: listed in the comment below (audited 27.11.2026: every section read or a reason given)
     # Kaspit (kaspit-art.co.il): an artist agency (Idan Raichel, Ehud Banai, Gidi Gov, Danny Robas,
     # Shazamat...); its "לוח הופעות" page lists every coming show: month + day (no year), artist, time,
     # venue as typed, a note, the seller link (Barby, Zappa, Eventer, Smarticket, Ticketmaster, Tomix,
@@ -5717,6 +5728,7 @@ sources:
       request_delay_seconds: 1.0
 
   eventati:
+    # sections: listed in the comment below (audited 27.11.2026: every section read or a reason given)
     # Eventati (eventati.org, إڤنتاتي): a Wix box office for culture in Arab society (Nazareth, Haifa,
     # Umm al-Fahm, Shefa-Amr, Jerusalem...). Sections: /allevents (the events widget: every listed upcoming
     # event as JSON, hasMore false: 10 on 27.11.2026; /events is the same 10), the event-pages sitemap
@@ -5738,6 +5750,7 @@ sources:
       timeout_seconds: 90
 
   solidaritytlv:
+    # sections: listed in the comment below (audited 27.11.2026: every section read or a reason given)
     # Solidarity (solidaritytlv.org): the Solidarity Festival for Film and Human Rights at the Tel Aviv
     # Cinematheque (2026: 10-19.12), a Wix site. Every screening on it links a Cinematheque PRES order and
     # is read by cinematheque_tlv (27.11.2026: all 33 order ids of films, timetable, specialscreenings,
@@ -5760,6 +5773,7 @@ sources:
       request_delay_seconds: 2.0
 
   undertheradar:
+    # sections: listed in the comment below (audited 28.11.2026: every section read or a reason given)
     # Under The Radar (undertheradar.events, "מתחת לרדאר"): a psytrance party line's one-page site, one
     # party at a time (28.11.2026: 4.12, Sharabiya, Old Jaffa, 15:30-00:30). Sections: the calendar feed
     # /api/event/calendar (every coming party: 1) -> read; the home page's party card (poster, text) ->
@@ -5782,6 +5796,8 @@ sources:
       request_delay_seconds: 2.0
 
   curated:
+    # sections: none: SPOTX's own hand-made list (no site, no request), each event from the page stated in its
+    # source_url (checked 2.12.2026)
     # SPOTX's own list (scrapers/curated.py): public events no site we read lists, each from the page that states
     # it (its source_url, the event's link). Christmas 2026, checked 28.11.2026 against the JPost programme
     # (article-915402, 19.11.2026) and omri-travel's Christmas 2026 guide. Left out until a 2026 date is
@@ -5940,6 +5956,7 @@ sources:
       concurrency: 1
 
   dungeon:
+    # sections: listed in the comment below (audited 24.11.2026: every section read or a reason given)
     # The Dungeon (dungeon.co.il, "הדאנג'ן"), HaArba'a 10, Tel Aviv: the fetish / BDSM club's parties (Thursday,
     # Friday; 18+, a dress code). WordPress + WooCommerce: every party is a product in the Store API, read to the last
     # page (33 products on 24.11.2026 = the product sitemap's 33). Sections: product categories ציבורי (11: read)
@@ -6040,6 +6057,9 @@ sources:
       concurrency: 1
 
   israelmusicfest:
+    # sections: the home page's concert list = the festival's concert posts (wp-json), each one's page and
+    # its registration page - read (checked 2.12.2026); not read: about, the programme PDF (the same concerts),
+    # privacy / accessibility PDFs
     # Israel Music Festival (חג המוזיקה הישראלית, the Culture Ministry's): a week of free concerts of original
     # Israeli music in several cities. WordPress: one wp-json call lists the concert posts (title, artwork, city);
     # each concert's page gives its text and the registration link (the producer's Wix site), whose JSON-LD gives
@@ -6058,6 +6078,9 @@ sources:
       request_delay_seconds: 0.5
 
   hamenagen:
+    # sections: the menu's 'הופעות ואירועים' (/events/) is the app API's list (/wp-json/hm-app/v1/events: every
+    # upcoming event) - read (checked 2.12.2026); not read: songs, clips, albums, playlists, programmes, magazine,
+    # shorts, artists, premium / sign-up (music news and media, no events)
     # HaMenagen: Jewish / Hasidic music site's concert calendar. Its app API
     # (/wp-json/hm-app/v1/events) lists every upcoming event in one call: title, date and time,
     # "venue, city" text, artists, flyer and the seller's link (mostly Tickchak / Glatticket),
