@@ -31,7 +31,9 @@ HEBCAL = {
 
 @pytest.mark.parametrize("year", sorted(HEBCAL))
 def test_dates_match_hebcal(year: int) -> None:
-    assert {key: rule(year).isoformat() for key, rule in core.RULES.items()} == HEBCAL[year]
+    hebrew = {key: rule for key, rule in core.RULES.items() if key != "october_7"}  # a Gregorian date
+    assert {key: rule(year).isoformat() for key, rule in hebrew.items()} == HEBCAL[year]
+    assert core.october_7(year) == date(year, 10, 7)
 
 
 def test_moved_days() -> None:
@@ -117,6 +119,9 @@ def test_holidays_whose_dates_hold_a_day_of_mourning() -> None:
         assert "memorial_day" in {w.key for w in core.between(cfg, *_holiday(year, "independence_day"))}
     assert [w.key for w in core.between(cfg, *_holiday(2027, "halloween"))] == ["oct7_memorial"]
     assert [w.key for w in core.between(cfg, *_holiday(2027, "orthodox_easter"))] == ["yom_hashoah"]
+    # 7 October on Sukkot (2028: its eve on the holiday's 3rd day), Rabin's day in Halloween's week 2028.
+    assert [w.key for w in core.between(cfg, *_holiday(2028, "sukkot"))] == ["october_7"]
+    assert [w.key for w in core.between(cfg, *_holiday(2028, "halloween"))] == ["rabin_memorial"]
     assert core.between(cfg, *_holiday(2027, "hanukkah")) == []
     cfg.mourning.enabled, cfg.mourning.genres = False, []  # the party switch: holidays still leave the day out
     assert core.outside(cfg, *_holiday(2027, "independence_day"))
@@ -195,10 +200,10 @@ def test_no_holiday_row_or_bot_button_in_a_days_hours(tmp_path: Path, monkeypatc
 def test_until_reaches_the_coming_days() -> None:
     cfg = Settings()
     cfg.mourning.ahead_hours = 0
-    eve = datetime(2027, 10, 10, cfg.mourning.eve_hour, tzinfo=IL)  # Yom Kippur's eve
+    eve = datetime(2027, 5, 3, cfg.mourning.eve_hour, tzinfo=IL)  # Yom HaShoah's eve
     thursday = eve - timedelta(days=3)
     assert core.current(cfg, thursday) == [] and core.clauses(cfg, thursday) == []
-    assert [w.key for w in core.current(cfg, thursday, until=eve + timedelta(hours=1))] == ["yom_kippur"]
+    assert [w.key for w in core.current(cfg, thursday, until=eve + timedelta(hours=1))] == ["yom_hashoah"]
 
 
 def test_the_bot_picks_and_the_mail_digest_leave_out_the_hours_ahead(

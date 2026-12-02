@@ -46,7 +46,8 @@ HEBCAL_CHECK = {"Chanukah: 1 Candle": "hanukkah", "Purim": "purim", "Pesach I": 
                 "Lag BaOmer": "lag_baomer", "Tu BiShvat": "tu_bishvat", "Tu B'Av": "tu_bav",
                 "Yom HaAtzma'ut": "independence_day", "Shmini Atzeret": "simchat_torah", "Family Day": "family_day",
                 "Sigd": "sigd", "Yom Yerushalayim": "jerusalem_day"}  # fmt: skip
-# Hebcal title -> the day of mourning / memorial it is (mourning.core.RULES): the very day.
+# Hebcal title -> the day of mourning / memorial it is (mourning.core.RULES): the very day (7 October itself is a
+# Gregorian date, nothing to check).
 HEBCAL_MEMORIAL = {"Yom HaShoah": "yom_hashoah", "Yom HaZikaron": "memorial_day", "Tish'a B'Av": "tisha_bav",
                    "Yom Kippur": "yom_kippur", "Swords of Iron War Memorial Day": "oct7_memorial",
                    "Yitzhak Rabin Memorial Day": "rabin_memorial"}  # fmt: skip
@@ -100,7 +101,7 @@ def check_hebcal(years: list[int]) -> None:
             start, end = _holiday(year, key)
             if not start <= day <= end:
                 raise SystemExit(f"{key} {year}: Hebcal {day}, ours {start}..{end}")
-        if missing := sorted(set(MEMORIAL_RULES) - seen):
+        if missing := sorted(set(HEBCAL_MEMORIAL.values()) - seen):
             raise SystemExit(f"Hebcal {year} lost {', '.join(missing)}: check HEBCAL_MEMORIAL")
     print(f"Hebcal agrees with our Hebrew-calendar dates ({', '.join(map(str, years))})")
 

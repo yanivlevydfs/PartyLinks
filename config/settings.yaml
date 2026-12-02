@@ -546,6 +546,7 @@ mourning:
     # Memorial days with no closure law: no party promoted in their hours either (the owner's rule, 2.12.2026).
     oct7_memorial: {he: "יום הזיכרון לחללי מלחמת חרבות ברזל", end_hour: 24}   # 24 Tishrei (Shabbat: Sunday 25)
     rabin_memorial: {he: "יום הזיכרון ליצחק רבין", end_hour: 24}   # 12 Cheshvan (Friday: Thursday 11)
+    october_7: {he: "7 באוקטובר", end_hour: 24}   # the Gregorian date too (the owner's call, 2.12.2026)
 
 # Weekly lines (src/partylinks/lines): the same title at the same place on the same weekday, on at least
 # min_dates upcoming dates; its card says "🔁 every Thursday".

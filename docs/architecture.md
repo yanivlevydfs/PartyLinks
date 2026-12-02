@@ -174,8 +174,9 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
   (`web/public/holidays/<key>.webp` row banners, `<key>-og.webp` page previews) are drawn by
   `scripts/holiday_art.py` (original vector art: `python scripts/holiday_art.py web`).
 - **Mourning and memorial days** (`mourning/`, settings `mourning`): Yom HaShoah, Memorial Day, Tisha B'Av, Yom
-  Kippur, the Swords of Iron (7 October) memorial day (24 Tishrei) and Rabin's memorial day (12 Cheshvan), each
-  by its own Hebrew-calendar rule. From the eve at `eve_hour` to the day's `end_hour` (applied `ahead_hours`
+  Kippur, the Swords of Iron (7 October) memorial day (24 Tishrei), 7 October itself and Rabin's memorial day
+  (12 Cheshvan), each by its own rule. When one falls on a holiday (7 October on Sukkot 2028, Rabin's day in
+  Halloween's week 2028, Yom HaShoah's eve on Orthodox Easter), the day of mourning wins on every promoted surface. From the eve at `eve_hour` to the day's `end_hour` (applied `ahead_hours`
   before), the home rows, the week's top, the bot's highlights, picks, daily tip, channel and digest, the
   email digest's own picks and the paid picks promote no party (`mourning.genres`) starting in those hours (the
   digests look up to their last day). They are never a holiday: no page, row, genre or search word (the config

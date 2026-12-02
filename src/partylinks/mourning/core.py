@@ -74,6 +74,12 @@ def rabin_memorial(year: int) -> date:
     return d - (_DAY if d.weekday() == 4 else 0 * _DAY)
 
 
+def october_7(year: int) -> date:
+    """7 October itself (the Gregorian date of the 2023 massacre), beside the state's day on 24 Tishrei (the owner's
+    call, 2.12.2026); it can fall on Sukkot or Simchat Torah (as in 2023): the day of mourning wins."""
+    return date(year, 10, 7)
+
+
 RULES: dict[str, Callable[[int], date]] = {
     "yom_hashoah": yom_hashoah,
     "memorial_day": memorial_day,
@@ -81,6 +87,7 @@ RULES: dict[str, Callable[[int], date]] = {
     "yom_kippur": yom_kippur,
     "oct7_memorial": oct7_memorial,
     "rabin_memorial": rabin_memorial,
+    "october_7": october_7,
 }
 
 
