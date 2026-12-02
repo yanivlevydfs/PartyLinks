@@ -6401,6 +6401,11 @@ sources:
       - {url: https://www.baitisraeli.co.il, city: מועצה אזורית גוש עציון, regional: true, feed: false}
 
   haifamuni:
+    # sections: /culture/city-events/ (76 cards on 2.12.2026) + the 21 category pages of event_cat-sitemap.xml
+    # (the menu's: hanukkah, haifahag, lol, music, family, art, lectures, theater, sport, pyramida, games, סדנאות,
+    # מחול, community, haifa-books, cinema, בית-נגלר, בית-אבא-חושי, פעילויות-הפגה, טבע-וסיורים-בחיפה, roundel:
+    # 91 more events, 167 in all), each event page - all read (checked 2.12.2026); not read: ?date_option=today /
+    # tomorrow (the same cards), /culture/* guides (places, halls, beaches, magazine articles: no event list)
     # Haifa municipality city-events (WordPress; REST API closed): one listing page (~60 events),
     # each event page read for performances, price/free, venue, address, categories and the seller's
     # link (purchase_url, so dedup merges with Haifa Theatre, Smarticket, Eventer...). One event per

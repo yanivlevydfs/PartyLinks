@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
-from partylinks.scrapers.haifamuni import parse_event, parse_listing
+from partylinks.scrapers.haifamuni import category_pages, parse_event, parse_listing
 
 TZ = "Asia/Jerusalem"
 FIXTURES = Path(__file__).parent / "fixtures/haifamuni"
@@ -20,6 +20,19 @@ def test_listing_each_post_once() -> None:
     cards = parse_listing((FIXTURES / "city_events.html").read_text("utf-8"))
     assert [post_id for post_id, _ in cards] == ["756794", "651731"]  # 756794 repeats in another rail
     assert cards[0][1].startswith("https://www.haifa.muni.il/event/")
+
+
+def test_every_category_page_once() -> None:
+    sitemap = (FIXTURES / "event_cat_sitemap.xml").read_text("utf-8")
+    menu = '<a href="https://www.haifa.muni.il/event_cat/music/">x</a><a href="/event_cat/roundel/">y</a>'
+    pages = category_pages(menu, sitemap, "https://www.haifa.muni.il")
+    assert [p.rsplit("/event_cat/", 1)[1] for p in pages] == ["hanukkah/", "music/", "theater/", "roundel/"]
+    assert pages[-1] == "https://www.haifa.muni.il/event_cat/roundel/"
+
+
+def test_category_page_cards() -> None:  # a category page lists events the city-events page lacks (2.12.2026)
+    cards = parse_listing((FIXTURES / "event_cat_theater.html").read_text("utf-8"))
+    assert [post_id for post_id, _ in cards] == ["1074579", "1451294"]
 
 
 def test_paid_event_with_seller_link() -> None:

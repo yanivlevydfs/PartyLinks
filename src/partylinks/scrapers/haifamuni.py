@@ -1,9 +1,12 @@
 """Haifa municipality events (haifa.muni.il/culture/city-events/) - culture, sport, community.
 
 WordPress; robots.txt allows everything, the REST API answers 401. Listing: the city-events page
-holds every current event as ``div.place-archive-item`` cards (~95, some repeated across category
-rails; ``data-id`` is the post id) with title, link, image and a "חינם" badge. Each event page
-(``/event/<slug>/``) gives, inside ``#top_content``: one line per performance ("יום א' 25/10/2026,
+holds current events as ``div.place-archive-item`` cards (some repeated across category rails;
+``data-id`` is the post id) with title, link, image and a "חינם" badge, but not all of them: each
+category page (``/event_cat/<slug>/``, 21 named by ``event_cat-sitemap.xml``) lists its own cards in
+the same markup, and on 2.12.2026 they held 91 events the city-events page lacked (76 there, 167 in
+all: music 36, stand-up 25, family 10). Every category page is read and the cards merged by post id.
+Each event page (``/event/<slug>/``) gives, inside ``#top_content``: one line per performance ("יום א' 25/10/2026,
 שעה 20:30") or a season ("בין תאריכים: 01/09/2026 - 31/10/2026", kept as its first day, no time),
 the price ("55 ₪", "₪130", "חברי ההסתדרות 59 ₪ | מחיר רגיל 89 ₪", "הכניסה חופשית"), venue and street
 address, categories, description and the seller's button (Haifa Theatre, Smarticket, Eventer...),
@@ -19,6 +22,7 @@ import re
 from collections.abc import AsyncIterator
 from datetime import date, datetime, time
 from decimal import Decimal
+from urllib.parse import unquote, urljoin
 
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
@@ -36,6 +40,7 @@ _FREE = ("חופשית", "ללא עלות", "חינם")
 class HaifaMuniSettings(SourceSettings):
     site_url: str
     listing_path: str  # /culture/city-events/
+    category_sitemap: str = "/event_cat-sitemap.xml"  # every /event_cat/<slug>/ page, each read for its cards
     city: str
 
 
@@ -43,10 +48,16 @@ class HaifaMuniScraper(BaseScraper[HaifaMuniSettings]):
     name = "haifamuni"
     settings_model = HaifaMuniSettings
 
-
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
-        cards = parse_listing(await self.get_text(s.site_url + s.listing_path))
+        listing = await self.get_text(s.site_url + s.listing_path)
+        merged = dict(parse_listing(listing))
+        sitemap = await self.optional("category sitemap", self.get_text(s.site_url + s.category_sitemap))
+        for url in category_pages(listing, sitemap or "", s.site_url):
+            if page := await self.optional(f"category {url}", self.get_text(url)):
+                for post_id, link in parse_listing(page):
+                    merged.setdefault(post_id, link)
+        cards = list(merged.items())
         self.log.debug("listed %d events", len(cards))
 
         async def fetch(card: tuple[str, str]) -> list[ScrapedEvent]:
@@ -55,7 +66,9 @@ class HaifaMuniScraper(BaseScraper[HaifaMuniSettings]):
 
         async for events in self.stream_isolated(cards, fetch, label=lambda c: c[1]):
             for event in events:  # past performances and started seasons are on the page too
-                if is_current(event.start_at, event.end_at, RetentionSettings(), self.timezone, time_known=event.time_known):
+                if is_current(
+                    event.start_at, event.end_at, RetentionSettings(), self.timezone, time_known=event.time_known
+                ):
                     yield event
 
 
@@ -71,6 +84,17 @@ def parse_listing(page_html: str) -> list[tuple[str, str]]:
         if link and (url := clean_str(link.attributes.get("href"))):
             cards.setdefault(item.attributes.get("data-id") or url, url)
     return list(cards.items())
+
+
+def category_pages(listing_html: str, sitemap_xml: str, site_url: str) -> list[str]:
+    """Every /event_cat/<slug>/ page: the category sitemap's, then any the listing's menu adds, each once."""
+    found = re.findall(r"<loc>\s*(https?://[^<\s]+/event_cat/[^<\s]+)\s*</loc>", sitemap_xml)
+    found += re.findall(r'href="((?:https?://[^"/]+)?/event_cat/[^"?#]+)"', listing_html)
+    pages: dict[str, str] = {}
+    for href in found:
+        url = urljoin(site_url + "/", href)
+        pages.setdefault(unquote(url).rstrip("/").lower(), url)
+    return list(pages.values())
 
 
 def parse_event(page_html: str, post_id: str, url: str, city: str, timezone: str) -> list[ScrapedEvent]:
