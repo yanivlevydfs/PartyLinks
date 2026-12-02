@@ -5531,6 +5531,14 @@ sources:
     listing_path: /tickets
 
   happytlv:
+    # sections (sitemap, 3,965 pages, 2.12.2026): read: /tel-aviv-parties (dated pages from yesterday on), the
+    # happy-hour bars (/tel-aviv-happy-hours), the place sections below (escape rooms, attractions + /p-ylvyvt,
+    # coffee carts /happycoffee, fine dining, work spaces, volunteering /volunteer, team activities, clubs), and since
+    # 2.12.2026 /shows (198 show pages: theatre, stand-up, music; 'הופעות' in the menu) and /tel-aviv-kids (747
+    # upcoming kids' events) - both were unread; not read: hubs (cities, areas, genres, months, venues, artists,
+    # ages: /happy-hour-tel-aviv/*, /tel-aviv-bars/*, /coffee/*, /shows/<genre|month|venue|artist>), /tel-aviv-kids/
+    # פעילויות/* (museums, pools, playgrounds: places without hours), /best-restaurants-tel-aviv (articles about
+    # restaurants), /post, /guides, /tel-aviv-party (the parties again), /map, /open-now, about / contact
     # HappyTLV: Tel Aviv night-out guide. One sitemap; upcoming party pages (the date is in the path,
     # ~170) give a schema.org Event with the seller's link, and bars' happy-hour pages (~240) give
     # the deal and its weekly hours, made into one event per day over `happy_hour_days`, under the
@@ -5562,6 +5570,11 @@ sources:
       /volunteer/: volunteering
       /officehappyhour/: team activities
       /tel-aviv-clubs/: nightclubs
+    # Event sections (2.12.2026): every show page (/shows/<name>-<id>: one event per date) and every upcoming
+    # kids' event page (/tel-aviv-kids/<name>-<date>); ~950 pages more a run.
+    event_sections:
+      /shows/: הופעות
+      /tel-aviv-kids/: ילדים
     http:
       concurrency: 4
       request_delay_seconds: 0.5

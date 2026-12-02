@@ -20,6 +20,12 @@ robots.txt allows everything but ``/_api/``. One sitemap lists every page; three
   for most, ``openingHoursSpecification``. Like a happy hour it becomes one event per day it is open
   over the next ``place_days`` days; a place without hours is an all-day event (midnight, no end).
   Hubs (cities, themes) are ``ItemList`` pages and are skipped.
+* Shows and kids' events (``event_sections``: section path -> category word, since 2.12.2026): a show's page
+  (``/shows/<name>-<id>``: cb12224, lev95103, gesher2659...) carries one schema.org ``ComedyEvent`` /
+  ``TheaterEvent`` / ``MusicEvent`` per date, a kids' event page (``/tel-aviv-kids/<name>-<yyyy-mm-dd>``,
+  upcoming only) one ``ChildrensEvent``; each becomes an event like a party, its seller's link kept. Hubs
+  (genres, months, cities, venues, artists, ages) and the kids' activity places (``/פעילויות/``: museums,
+  pools, no hours) are not read: a hub's events are the show pages' own, and ``event_page`` matches no hub.
 """
 
 from __future__ import annotations
@@ -80,7 +86,11 @@ class HappyTlvSettings(SourceSettings):
     # Categories whose places are listed only with their opening hours: a club without hours is not open every
     # day (only on its party nights, which come as events): "Art Club, tonight" on a night with no party (29.11.2026).
     hours_only: list[str] = Field(default_factory=list)
-    max_pages: int = Field(2000, ge=1)
+    # Event sections: path (/shows/) -> the category word its events are declared under; a page is read when
+    # its last path segment matches event_page (a show's id, a kids' event's date: hubs have neither).
+    event_sections: dict[str, str] = Field(default_factory=dict)
+    event_page: str = r"-[a-z]+\d+(?:-[0-9a-f]{3,})?$|-\d{4}-\d{2}-\d{2}$"
+    max_pages: int = Field(3000, ge=1)
 
 
 class HappyTlvScraper(BaseScraper[HappyTlvSettings]):
@@ -90,8 +100,10 @@ class HappyTlvScraper(BaseScraper[HappyTlvSettings]):
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
         today = datetime.now(zone(self.timezone)).date()
-        parties, bars, places = split_sitemap(await self.get_text(s.site_url + s.sitemap_path), s, today)
-        pages = nearest_first(parties, [*bars, *places], today)
+        sitemap = await self.get_text(s.site_url + s.sitemap_path)
+        parties, bars, places = split_sitemap(sitemap, s, today)
+        shows = event_section_pages(sitemap, s, today)
+        pages = nearest_first([*parties, *shows], [*bars, *places], today)
         # The hub's tags ("דייט", "קוקטיילים"): one request for every bar.
         cards = happytlv_cards(
             await self.optional("hub", self.get_text(s.site_url + s.happy_hours_path.rstrip("/"))) or ""
@@ -105,6 +117,8 @@ class HappyTlvScraper(BaseScraper[HappyTlvSettings]):
 
         async def fetch(url: str) -> list[ScrapedEvent]:
             page = await self.get_text(url)
+            if url in shows:
+                return parse_event_page(page, url, self.timezone, shows[url])
             if url in party_pages:
                 party = parse_party(page, url, self.timezone)
                 return [party] if party else []
@@ -140,6 +154,23 @@ def split_sitemap(sitemap: str, s: HappyTlvSettings, today: date) -> tuple[list[
     return list(parties), list(bars), places
 
 
+def event_section_pages(sitemap: str, s: HappyTlvSettings, today: date) -> dict[str, str]:
+    """The event pages of ``event_sections`` (page -> category word): a dated page only from yesterday on."""
+    pattern = re.compile(s.event_page)
+    pages: dict[str, str] = {}
+    for url in map(html.unescape, _LOC.findall(sitemap)):
+        path = unquote(urlsplit(url).path).rstrip("/")
+        section = next((p for p in s.event_sections if path.startswith(p.rstrip("/") + "/")), None)
+        last = path.rsplit("/", 1)[-1]
+        if section is None or path.count("/") != 2 or not pattern.search(last):
+            continue
+        day = _PARTY_DATE.search(last)
+        if day and date.fromisoformat(day.group(1)) < today - timedelta(days=1):
+            continue
+        pages[url] = s.event_sections[section]
+    return pages
+
+
 def nearest_first(parties: list[str], places: list[str], today: date) -> list[str]:
     """Pages in fetch order, soonest first: parties by the date in their path; happy hours and places,
     whose events start today, after today's parties and before tomorrow's. A run cut short (a deploy)
@@ -166,11 +197,56 @@ def _without_query(url: str | None) -> str | None:
     return urlunsplit(urlsplit(url)._replace(query="", fragment="")) if url else None
 
 
+_EVENT_KINDS = {"comedyevent": "סטנדאפ", "theaterevent": "תיאטרון", "musicevent": "הופעה", "childrensevent": "ילדים",
+                "danceevent": "מחול"}  # fmt: skip
+
+
+_OFFSET = re.compile(r"(?:[+-]\d{2}:?\d{2}|Z)$")
+
+
+def _same_page(a: Any, b: str) -> bool:
+    return isinstance(a, str) and unquote(a).rstrip("/") == unquote(b).rstrip("/")
+
+
+def parse_event_page(page_html: str, url: str, timezone: str, category: str) -> list[ScrapedEvent]:
+    """A show's / kids' event's page: one event per date (its own Event nodes, not a hub's), cancelled ones left out."""
+    nodes = [
+        n
+        for n in jsonld_nodes(page_html)
+        if any(t == "event" or t.endswith("event") for t in schema_types(n))
+        and (not n.get("url") or _same_page(n.get("url"), url))
+    ]
+    if not nodes:
+        raise ParseError(f"{url}: no Event JSON-LD of its own")
+    slug = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    events = []
+    for node in nodes:
+        # The kids' pages write the wall clock with +03:00 all year ("08:30" on 25.12 read 07:30, the page's FAQ
+        # says 08:30): the clock is taken as Israel time whatever offset it carries.
+        node = {
+            k: _OFFSET.sub("", v) if k in ("startDate", "endDate") and isinstance(v, str) else v
+            for k, v in node.items()
+        }
+        event = _party_event(node, url, timezone)
+        if event is None:
+            continue
+        kinds = [k for t in schema_types(node) if (k := _EVENT_KINDS.get(t))]
+        event.source_event_id = f"{slug}@{event.start_at:%Y%m%dT%H%M}" if event.start_at else slug
+        event.source_genres = list(dict.fromkeys([category, *kinds]))
+        events.append(event)
+    return events
+
+
 def parse_party(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     """The page's ``Event``; None when cancelled."""
     event = next((n for n in jsonld_nodes(page_html) if "event" in schema_types(n)), None)
     if event is None:
         raise ParseError(f"{url}: no Event JSON-LD")
+    return _party_event(event, url, timezone)
+
+
+def _party_event(event: dict[str, Any], url: str, timezone: str) -> ScrapedEvent | None:
+    """One schema.org Event node as an event; None when cancelled."""
     if str(event.get("eventStatus") or "").endswith("EventCancelled"):
         return None
     title, start = clean_str(event.get("name")), parse_iso(event.get("startDate"), timezone)

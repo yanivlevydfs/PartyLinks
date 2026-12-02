@@ -6,10 +6,14 @@ import json
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from zoneinfo import ZoneInfo
+
+import pytest
 
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
+from partylinks.parsing import ParseError
 from partylinks.scrapers import happytlv
 
 FIXTURES = Path(__file__).parent / "fixtures" / "happytlv"
@@ -197,3 +201,38 @@ def test_a_party_priced_zero_is_no_price_unless_the_page_says_free() -> None:
     free = zero.replace('"@type":"Event"', '"@type":"Event","isAccessibleForFree":true', 1)
     party = happytlv.parse_party(free, url, "Asia/Jerusalem")
     assert party is not None and [t.is_free for t in party.tickets] == [True]
+
+
+def test_show_and_kids_event_pages_are_read_hubs_and_activity_places_not() -> None:
+    # The sitemap's /shows/ and /tel-aviv-kids/ sections (2.12.2026): 198 show pages and 720 upcoming kids' events
+    # were never read; their hubs (genres, months, venues, artists, ages) and activity places are not events.
+    settings = SETTINGS.model_copy(update={"event_sections": {"/shows/": "הופעות", "/tel-aviv-kids/": "ילדים"}})
+    pages = happytlv.event_section_pages(page("sitemap_events.xml"), settings, date(2026, 12, 2))
+    paths = {unquote(urlsplit(u).path) for u in pages}
+    assert any(p.startswith("/shows/") for p in paths)
+    assert any(p.startswith("/tel-aviv-kids/") for p in paths)
+    assert not paths & {"/shows/standup", "/shows/theater", "/shows/december-2026", "/tel-aviv-kids/גיל-3-6"}
+    assert not any("/venue/" in p or "/artist/" in p or "/פעילויות/" in p for p in paths)
+    assert all(not p.endswith("-2026-11-03") for p in paths)  # past kids' events left out
+    assert {pages[u] for u in pages} <= {"הופעות", "ילדים"}
+
+
+def test_a_show_page_is_one_event_per_date() -> None:
+    url = f"{SITE}/shows/%D7%9C%D7%99%D7%90%D7%95%D7%A8-%D7%93%D7%95%D7%91%D7%93%D7%91%D7%A0%D7%99-cb12224"
+    events = happytlv.parse_event_page(page("show.html"), url, "Asia/Jerusalem", "הופעות")
+    assert len(events) >= 2 and len({e.source_event_id for e in events}) == len(events)
+    first = events[0]
+    assert first.title == "ליאור דובדבני" and first.venue_name == "תיאטרון גבעתיים" and first.city == "גבעתיים"
+    assert first.start_at == datetime(2026, 12, 17, 21, 0, tzinfo=TZ)
+    assert "סטנדאפ" in first.source_genres and "הופעות" in first.source_genres
+    assert str(first.extra["purchase_url"]).startswith("https://tickets.comedybar.net/")
+
+
+def test_a_kids_event_page_and_a_hub_gives_none_of_its_own() -> None:
+    url = f"{SITE}/tel-aviv-kids/%D7%9C%D7%95%D7%9E%D7%93%D7%99%D7%9D-%D7%91%D7%98%D7%91%D7%A2-%D7%97%D7%95%D7%A8%D7%A3-26-2026-12-25"
+    [kids] = happytlv.parse_event_page(page("kids_event.html"), url, "Asia/Jerusalem", "ילדים")
+    assert kids.title == "לומדים בטבע חורף 26" and kids.address == "שדרות רוקח ישראל 100"
+    assert kids.start_at == datetime(2026, 12, 25, 8, 30, tzinfo=TZ)  # "+03:00" on a winter date: the clock counts
+    assert kids.tickets[0].price == 120 and "ילדים" in kids.source_genres
+    with pytest.raises(ParseError):  # the hub's 20 ComedyEvents are the show pages' own
+        happytlv.parse_event_page(page("shows_hub.html"), f"{SITE}/shows/standup", "Asia/Jerusalem", "הופעות")
