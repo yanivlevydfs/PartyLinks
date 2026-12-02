@@ -5503,8 +5503,8 @@ sources:
   # ----------------------------------------------------------------- abroad (concerts and festivals)
   kishreyteufa:
     # sections: the sport & show engine's one feed (allEventsJsonLite, every row) - music rows read
-    # ('הופעות מוזיקה', 431 on 2.12.2026); not read: its sport rows (1,026: matches and races abroad) - left to the
-    # owner's decision (sport abroad); the rest of the site is flights and holiday packages (checked 2.12.2026)
+    # ('הופעות מוזיקה', 431 on 2.12.2026); not read: its sport rows (1,026: matches and races abroad, travel packages):
+    # sport abroad is outside SPOTX's abroad scope, as Eventbrite's sports abroad (2.12.2026); the rest of the site is flights and holiday packages (checked 2.12.2026)
     # Kishrey Teufa: tickets to concerts and festivals abroad. Its sport & show engine (shared
     # with Ophir Tours and Mona Tours) embeds the whole catalogue as JSON in every engine page;
     # one request, music rows only (~360): date, venue, city, ISO country, price and currency.
