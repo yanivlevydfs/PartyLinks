@@ -1,0 +1,343 @@
+[
+ {
+  "id": 3333,
+  "name": "סוד המטמון העתיק: איפה מחביאים את דמי החנוכה?",
+  "permalink": "https://museumstore.haifa.ac.il/product/%d7%a1%d7%95%d7%93-%d7%94%d7%9e%d7%98%d7%9e%d7%95%d7%9f-%d7%94%d7%a2%d7%aa%d7%99%d7%a7-%d7%90%d7%99%d7%a4%d7%94-%d7%9e%d7%97%d7%91%d7%99%d7%90%d7%99%d7%9d-%d7%90%d7%aa-%d7%93%d7%9e%d7%99-%d7%94%d7%97/",
+  "description": "<p><strong><em>מטביעים מדליון בהשראת מטבעות עתיקים, מרפאים קופת חיסכון אישית מחרס ומגלים איך שמרו כסף בימי קדם?<br />\n</em></strong></p>\n<p><strong>סיור בלשי קצר בתצוגות: נחזור אחורה בזמן אל ימי קדם, נתחקה אחר מטמוני כסף שהוטמנו &quot;מתחת לבלטות&quot;, נבחן מטבעות קדומים ונגלה מה זה בעצם &quot;רפאות&quot; ואיך מרכיבים כלי חרס שנשבר לרסיסים.</strong></p>\n<p><strong>סדנת רפאות ויצירה: כל משתתף מקבל ערכת רפאות אמיתית ומרכיב קופת חיסכון אישית מחרס (בהשראת הפכיות הקדומות!), מטביע מדליון ייחודי בסגנון מטבעות עתיקים, ויוצא הביתה עם קופה משלו לשמור בה את דמי החנוכה.</strong></p>\n<p><strong>מתאים למשפחות וילדים מגיל 5 ומעלה (ילדים עד גיל 9 בליווי מבוגר).</strong></p>\n<p><strong>משך הפעילות: כשעה וחצי (סיור מודרך + סדנת יצירה).</strong></p>\n<p><strong>מחיר: 45 ₪ למשתתף | הורה מלווה ללא תשלום.</strong></p>\n<p>&nbsp;</p>\n<p><strong> </strong></p>\n<p><strong><em> </em></strong></p>",
+  "categories": [
+   {
+    "name": "ילדים",
+    "slug": "%d7%99%d7%9c%d7%93%d7%99%d7%9d-2"
+   },
+   {
+    "name": "לכל המשפחה",
+    "slug": "%d7%9c%d7%9b%d7%9c-%d7%94%d7%9e%d7%a9%d7%a4%d7%97%d7%94"
+   }
+  ],
+  "attributes": [
+   {
+    "id": 0,
+    "name": "תאריך ושעה",
+    "taxonomy": null,
+    "has_variations": true,
+    "terms": [
+     {
+      "id": 0,
+      "name": "תאריך: 7.12.26; שעה: 10:30",
+      "slug": "תאריך: 7.12.26; שעה: 10:30"
+     },
+     {
+      "id": 0,
+      "name": "תאריך: 9.12.26; שעה: 10:30",
+      "slug": "תאריך: 9.12.26; שעה: 10:30"
+     }
+    ]
+   }
+  ],
+  "variations": [
+   {
+    "id": 3335,
+    "attributes": [
+     {
+      "name": "תאריך ושעה",
+      "value": null
+     }
+    ]
+   }
+  ],
+  "prices": {
+   "price": "4500",
+   "regular_price": "4500",
+   "sale_price": "4500",
+   "price_range": null,
+   "currency_code": "ILS",
+   "currency_symbol": "₪",
+   "currency_minor_unit": 2,
+   "currency_decimal_separator": ".",
+   "currency_thousand_separator": ",",
+   "currency_prefix": "",
+   "currency_suffix": " ₪"
+  },
+  "images": [
+   {
+    "src": "https://museumstore.haifa.ac.il/wp-content/uploads/2026/11/תמונה-לפרסום.webp"
+   }
+  ],
+  "is_in_stock": true
+ },
+ {
+  "id": 3205,
+  "name": "חוה&quot;מ סוכות במוזיאון הכט- סיור מודרך לכל המשפחה",
+  "permalink": "https://museumstore.haifa.ac.il/product/%d7%97%d7%95%d7%94%d7%9e-%d7%a1%d7%95%d7%9b%d7%95%d7%aa-%d7%91%d7%9e%d7%95%d7%96%d7%99%d7%90%d7%95%d7%9f-%d7%94%d7%9b%d7%98-%d7%a1%d7%99%d7%95%d7%a8-%d7%9e%d7%95%d7%93%d7%a8%d7%9a-%d7%9c%d7%9b/",
+  "description": "<p>סיור מודרך לכל המשפחה</p>\n<p>בשעה 11:00</p>\n<p>משך הסיור: כשעה</p>\n<p>מחיר: 20 ש&quot;ח למשתתף</p>\n<p>גילאי: 6+</p>",
+  "categories": [
+   {
+    "name": "ילדים",
+    "slug": "%d7%99%d7%9c%d7%93%d7%99%d7%9d-2"
+   },
+   {
+    "name": "לכל המשפחה",
+    "slug": "%d7%9c%d7%9b%d7%9c-%d7%94%d7%9e%d7%a9%d7%a4%d7%97%d7%94"
+   },
+   {
+    "name": "מבוגרים",
+    "slug": "%d7%9e%d7%91%d7%95%d7%92%d7%a8%d7%99%d7%9d"
+   },
+   {
+    "name": "סיורים וסדנאות",
+    "slug": "%d7%a1%d7%93%d7%a0%d7%90%d7%95%d7%aa"
+   }
+  ],
+  "attributes": [
+   {
+    "id": 0,
+    "name": "בחירת תאריך",
+    "taxonomy": null,
+    "has_variations": true,
+    "terms": [
+     {
+      "id": 0,
+      "name": "27.9.26",
+      "slug": "27.9.26"
+     },
+     {
+      "id": 0,
+      "name": "28.9.26",
+      "slug": "28.9.26"
+     },
+     {
+      "id": 0,
+      "name": "29.9.26",
+      "slug": "29.9.26"
+     },
+     {
+      "id": 0,
+      "name": "30.9.26",
+      "slug": "30.9.26"
+     },
+     {
+      "id": 0,
+      "name": "1.10.26",
+      "slug": "1.10.26"
+     }
+    ]
+   }
+  ],
+  "variations": [
+   {
+    "id": 3212,
+    "attributes": [
+     {
+      "name": "בחירת תאריך",
+      "value": "27.9.26"
+     }
+    ]
+   },
+   {
+    "id": 3213,
+    "attributes": [
+     {
+      "name": "בחירת תאריך",
+      "value": "28.9.26"
+     }
+    ]
+   },
+   {
+    "id": 3215,
+    "attributes": [
+     {
+      "name": "בחירת תאריך",
+      "value": "30.9.26"
+     }
+    ]
+   },
+   {
+    "id": 3216,
+    "attributes": [
+     {
+      "name": "בחירת תאריך",
+      "value": "1.10.26"
+     }
+    ]
+   }
+  ],
+  "prices": {
+   "price": "2000",
+   "regular_price": "2000",
+   "sale_price": "2000",
+   "price_range": null,
+   "currency_code": "ILS",
+   "currency_symbol": "₪",
+   "currency_minor_unit": 2,
+   "currency_decimal_separator": ".",
+   "currency_thousand_separator": ",",
+   "currency_prefix": "",
+   "currency_suffix": " ₪"
+  },
+  "images": [
+   {
+    "src": "https://museumstore.haifa.ac.il/wp-content/uploads/2026/09/1001537790.png"
+   }
+  ],
+  "is_in_stock": true
+ },
+ {
+  "id": 2152,
+  "name": "סדרת אוצר מוסיקלי &#8211; עונת 2025-26: עונה מהאגדות!",
+  "permalink": "https://museumstore.haifa.ac.il/product/music25/",
+  "description": "<p><strong>אוצר מוסיקלי מהאגדות &#8211; עונת 2025-26</strong></p>\n<h3><em><strong>&#8211; שבת 11.10.2025:</strong></em></h3>\n<h2><span style=\"color: #ff6600\">🔸 אגדות ג'אז</span></h2>\n<p>החצוצרן אלי פרמינגר וששת חברי ההרכב Eli and the Chocolate Factory מביאים אל הבמה את אגדות הג'אז של ניו-אורלינס</p>\n<hr />\n<h3><em><strong>&#8211; שבת 15.11.2025:</strong></em></h3>\n<h2><span style=\"color: #ff6600\">🔸 אגדות רוק והלהקות הגדולות</span></h2>\n<p>מופע לוהט באנרגיות גבוהות, עם להיטי רוק מכל הזמנים!</p>\n<hr />\n<h3><strong><em>&#8211; רביעי 7.1.2026</em>:</strong></h3>\n<h2><span style=\"color: #ff6600\">🔸 תזמורת הביט בנד &#8211; אגדות מהסרטים</span></h2>\n<p>עיבודים מיוחדים לקלאסיקות הגדולות מסרטים אהובים בליווי תזמורתי ושירה</p>\n<hr />\n<h3><em><strong>&#8211; רביעי 15.4.2026:</strong></em></h3>\n<h2><span style=\"color: #ff6600\">🔸 הלהקות הצבאיות</span></h2>\n<p>מופע מיוחד ומרגש לקראת יום העצמאות!</p>\n<hr />\n<h3><em><strong>&#8211; רביעי 27.5.2026:</strong></em></h3>\n<h2><span style=\"color: #ff6600\">🔸 תזמורת הביט בנד &#8211; פרנק סינטרה</span></h2>\n<p>מופע תזמורתי עשיר ומרגש לסיום העונה, עם שיריו המפורסמים של פרנק סינטרה בעיבודים מיוחדים</p>\n<hr />\n<p>&nbsp;</p>\n<h2><strong>מבצע מיוחד ברכישת סדרה מלאה &#8211; 374 ש&quot;ח לחמישה מופעים (במקום 425 ש&quot;ח!)</strong></h2>",
+  "categories": [
+   {
+    "name": "אוצר מוסיקלי עולמי",
+    "slug": "%d7%90%d7%95%d7%a6%d7%a8-%d7%9e%d7%95%d7%a1%d7%99%d7%a7%d7%9c%d7%99-%d7%a2%d7%95%d7%9c%d7%9e%d7%99"
+   }
+  ],
+  "attributes": [],
+  "variations": [],
+  "prices": {
+   "price": "37400",
+   "regular_price": "42500",
+   "sale_price": "37400",
+   "price_range": null,
+   "currency_code": "ILS",
+   "currency_symbol": "₪",
+   "currency_minor_unit": 2,
+   "currency_decimal_separator": ".",
+   "currency_thousand_separator": ",",
+   "currency_prefix": "",
+   "currency_suffix": " ₪"
+  },
+  "images": [
+   {
+    "src": "https://museumstore.haifa.ac.il/wp-content/uploads/2025/09/671fa3e3-a1a8-4bdf-97a4-732a72b3a4b8-1.jpg"
+   }
+  ],
+  "is_in_stock": true
+ },
+ {
+  "id": 2270,
+  "name": "כרטיס כניסה יחיד | האגף למורשת יהדות דוברת גרמנית במוזיאון הכט",
+  "permalink": "https://museumstore.haifa.ac.il/product/jeckes-ticket/",
+  "description": "<p>בצילום: ישראל פולק ואשתו דינקה בבואם למושבה.<br />\nעין אילה, מושב עולים חדשים למרגלות הכרמל.<br />\nבאדיבות הארכיון הציוני המרכזי.<br />\nמתוך: ר' וייכרט וג' אלרואי (עורכים), &quot;בבואי היה המקום: שירים על הגירה לישראל&quot;, <em>ספרי עיתון</em> 77, תל אביב, 2019</p>",
+  "categories": [
+   {
+    "name": "אגף הייקים",
+    "slug": "%d7%90%d7%92%d7%a3-%d7%94%d7%99%d7%99%d7%a7%d7%99%d7%9d"
+   }
+  ],
+  "attributes": [
+   {
+    "id": 0,
+    "name": "סוג כרטיס:",
+    "taxonomy": null,
+    "has_variations": true,
+    "terms": [
+     {
+      "id": 0,
+      "name": "כרטיס רגיל",
+      "slug": "כרטיס רגיל"
+     },
+     {
+      "id": 0,
+      "name": "חבר/ה בארגון יוצאי מרכז אירופה",
+      "slug": "חבר/ה בארגון יוצאי מרכז אירופה"
+     },
+     {
+      "id": 0,
+      "name": "גמלאים",
+      "slug": "גמלאים"
+     },
+     {
+      "id": 0,
+      "name": "סטודנטים",
+      "slug": "סטודנטים"
+     },
+     {
+      "id": 0,
+      "name": "חיילים",
+      "slug": "חיילים"
+     },
+     {
+      "id": 0,
+      "name": "עובדי אוניברסיטת חיפה",
+      "slug": "עובדי אוניברסיטת חיפה"
+     },
+     {
+      "id": 0,
+      "name": "ילדים ונוער מגיל 4 עד 17",
+      "slug": "ילדים ונוער מגיל 4 עד 17"
+     }
+    ]
+   }
+  ],
+  "variations": [
+   {
+    "id": 2272,
+    "attributes": [
+     {
+      "name": "סוג כרטיס:",
+      "value": "כרטיס רגיל"
+     }
+    ]
+   },
+   {
+    "id": 2273,
+    "attributes": [
+     {
+      "name": "סוג כרטיס:",
+      "value": "חבר/ה בארגון יוצאי מרכז אירופה"
+     }
+    ]
+   },
+   {
+    "id": 2274,
+    "attributes": [
+     {
+      "name": "סוג כרטיס:",
+      "value": "גמלאים"
+     }
+    ]
+   },
+   {
+    "id": 2275,
+    "attributes": [
+     {
+      "name": "סוג כרטיס:",
+      "value": "סטודנטים"
+     }
+    ]
+   },
+   {
+    "id": 2277,
+    "attributes": [
+     {
+      "name": "סוג כרטיס:",
+      "value": "עובדי אוניברסיטת חיפה"
+     }
+    ]
+   }
+  ],
+  "prices": {
+   "price": "1500",
+   "regular_price": "1500",
+   "sale_price": "1500",
+   "price_range": {
+    "min_amount": "1500",
+    "max_amount": "3000"
+   },
+   "currency_code": "ILS",
+   "currency_symbol": "₪",
+   "currency_minor_unit": 2,
+   "currency_decimal_separator": ".",
+   "currency_thousand_separator": ",",
+   "currency_prefix": "",
+   "currency_suffix": " ₪"
+  },
+  "images": [
+   {
+    "src": "https://museumstore.haifa.ac.il/wp-content/uploads/2025/11/כריכה-בבואי-היה-מקום.jpg"
+   }
+  ],
+  "is_in_stock": true
+ }
+]

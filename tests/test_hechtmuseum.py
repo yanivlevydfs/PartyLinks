@@ -3,6 +3,9 @@
 Fixture (23.11.2026): seven event posts as wp-json sends them with ``_embed`` (only the fields read; the text cut to
 2,500 characters): "ארכיאולוגיה עכשיו" lectures (one whose text repeats another date, one with no date line,
 an old copy dated 2007), a stand-up evening and a swing night.
+store_products.json (2.12.2026): four event-shop products from its Store API (description cut to 1,500
+characters): the Hanukkah workshop (two dates in one term list), Sukkot tours (one date sold out: no
+variation), a season series and an admission ticket (no date choice).
 """
 
 from __future__ import annotations
@@ -21,13 +24,22 @@ from partylinks.config import Settings
 from partylinks.enrichment import Enricher
 from partylinks.models import ScrapedEvent
 from partylinks.scrapers import build_scraper
-from partylinks.scrapers.hechtmuseum import HechtMuseumScraper, HechtMuseumSettings, parse_post, ticket_link
+from partylinks.scrapers.hechtmuseum import (
+    HechtMuseumScraper,
+    HechtMuseumSettings,
+    parse_post,
+    parse_product,
+    ticket_link,
+)
 
 TZ = "Asia/Jerusalem"
 IL = ZoneInfo(TZ)
 FIXTURES = Path(__file__).parent / "fixtures" / "hechtmuseum"
 POSTS: list[dict[str, Any]] = json.loads((FIXTURES / "events.json").read_text("utf-8"))
 BY_ID = {p["id"]: p for p in POSTS}
+PRODUCTS: dict[int, dict[str, Any]] = {
+    p["id"]: p for p in json.loads((FIXTURES / "store_products.json").read_text("utf-8"))
+}
 CFG = HechtMuseumSettings.model_validate(
     {
         "cron": "0 0 * * *",
@@ -105,6 +117,9 @@ def test_run_keeps_current_events_once_nearest_first() -> None:
     scraper.http.request_delay_seconds = 0
 
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "museumstore.haifa.ac.il":
+            assert request.url.path == "/wp-json/wc/store/v1/products"
+            return httpx.Response(200, json=list(PRODUCTS.values()))
         assert request.url.path == "/wp-json/wp/v2/event"
         return httpx.Response(200, json=posts, headers={"X-WP-Total": str(len(posts))})
 
@@ -118,4 +133,35 @@ def test_run_keeps_current_events_once_nearest_first() -> None:
     ids = [e.source_event_id for e in events]
     assert "3649" not in ids  # the 2007 copy is past
     assert ids.count("9999") == 1 and "3722" not in ids  # one event per title and day: the newer post
-    assert [e.start_at for e in events] == sorted(e.start_at for e in events)
+    starts = [e.start_at for e in events if e.start_at]
+    assert len(starts) == len(events) and starts == sorted(starts)
+
+
+def test_shop_product_one_event_per_date_on_sale() -> None:
+    workshop = parse_product(PRODUCTS[3333], CFG, TZ)
+    assert [e.start_at for e in workshop] == [
+        datetime(2026, 12, 7, 10, 30, tzinfo=IL),
+        datetime(2026, 12, 9, 10, 30, tzinfo=IL),
+    ]
+    first = workshop[0]
+    assert first.title == "סוד המטמון העתיק: איפה מחביאים את דמי החנוכה?" and first.time_known
+    assert first.source_event_id == "store-3333-202612071030"
+    assert (first.min_price, first.venue_name) == (Decimal(45), "מוזיאון הכט")
+    assert first.extra["purchase_url"] == str(first.url)
+    assert str(first.url).startswith("https://museumstore.haifa.ac.il/product/")
+    assert first.images and "ילדים" in first.source_genres
+    assert "kids" in _genres(first)
+
+
+def test_shop_sold_out_date_skipped_and_time_from_the_text() -> None:
+    tours = parse_product(PRODUCTS[3205], CFG, TZ)
+    assert [e.start_at.day for e in tours if e.start_at] == [27, 28, 30, 1]  # 29.9 has no variation: sold out
+    assert tours[0].start_at == datetime(2026, 9, 27, 11, 0, tzinfo=IL)  # "בשעה 11:00" in the text
+
+
+def test_shop_products_without_a_date_are_no_events() -> None:
+    assert parse_product(PRODUCTS[2152], CFG, TZ) == []  # a season series
+    assert parse_product(PRODUCTS[2270], CFG, TZ) == []  # an admission ticket
+    past = json.loads(json.dumps(PRODUCTS[3333]))
+    past["categories"].append({"name": "אירועי עבר", "slug": "past"})
+    assert parse_product(past, CFG, TZ) == []

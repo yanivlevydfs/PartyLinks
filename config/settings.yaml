@@ -8287,6 +8287,11 @@ sources:
       request_delay_seconds: 0.5
 
   hechtmuseum:
+    # sections: /אירועים/ = the wp-json `event` posts (11 coming on 2.12.2026: ארכיאולוגיה עכשיו, swing nights,
+    # concerts) + the event shop museumstore.haifa.ac.il ("חנות אירועים", Store API: 95 products, each dated
+    # choice still on sale an event: the Hanukkah workshop 7.12 / 9.12, in no post) - all read (checked
+    # 2.12.2026); not read: shop items with no date (season series, classes, the Yekkes wing's admission, books,
+    # the Athena club's membership), "אירועי עבר", the exhibition pages and /גן-הפסלים/אירועים-מיוחדים/ (no list)
     # Hecht Museum, University of Haifa (mushecht.haifa.ac.il): the "ארכיאולוגיה עכשיו" lecture series (monthly,
     # months ahead), swing nights, classical / organ / family concerts, stand-up. One wp-json call: the `event`
     # post type (ACF day; the text gives time, price and the Eventer link: dedup merges with `eventer`) with its
