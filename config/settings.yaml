@@ -4898,7 +4898,11 @@ sources:
     enabled: true
     cron: "13 10,22 * * *"
     proxied: false  # the evomi pool answers these hosts with 500s; Railway's own IP gets 200 (Nov 2026)
-    months_ahead: 6
+    # sections: the activity board (every activity of every park, ~490: tours, family activities, shows,
+    # workshops) + the activities' and parks' REST lists; dates from each activity's Checkfront calendar, month by
+    # month: of 60 sampled activities, 5 had open dates in June (+6, 160 dates) and July 2027 (+7, 20), none in
+    # September (2.12.2026), so 10 months, not 6 - all read (checked 2.12.2026)
+    months_ahead: 10
     http:
       concurrency: 4
       request_delay_seconds: 0.2
