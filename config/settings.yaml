@@ -6729,6 +6729,10 @@ sources:
       request_delay_seconds: 1.0
 
   ogo_us:
+    # sections: the sitemap index (/sitemap/1NN.xml per locale: /he 9 sitemaps, 200-208) lists every event page;
+    # the menu's /he/concerts, /holidays (hanukkah), /exhibitions, /tours, /classes and the /city/<city>/<kind>
+    # pages are filters of the same event pages - all read (checked locally, a US site, 2.12.2026); not read:
+    # /he/places (venues, no dates), /he/wow (articles), the other locales (/ru, /en: the same events)
     run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # OGO USA (us.ogo.events): OGO's guide to events in the USA, same platform as `ogo`: sitemap index,
     # one request per event page dated within days_ahead (JSON-LD, Hebrew locale), seller page fills a
@@ -6828,6 +6832,10 @@ sources:
       request_delay_seconds: 1.0
 
   liveisrael:
+    # sections: /wp-json/wp/v2/party_events (every party post) holds /all-events/ and the 13 menu pages (מסיבות
+    # סודיות, טבע, נוער, חגים, פסח, יום העצמאות, מועדונים, סופ"ש, תל אביב, פסטיבלים, צפון, דרום) and the smart
+    # filter (event_tags views of the same posts) - all read (checked 2.12.2026); not read: /update/ (news),
+    # contact, the WhatsApp group
     # LiveIsrael (liveisrael.co): a party guide (club nights, trance / nature parties, festivals), all of Israel.
     # WordPress: /wp-json/wp/v2/event_tags (1 request) names the tags; /wp-json/wp/v2/party_events in pages of
     # 100 with the image embedded (~5 requests, ~440 rows) gives date, seller link (Zygo, Go-Out), lineup.
@@ -6899,6 +6907,9 @@ sources:
       request_delay_seconds: 0.5
 
   onecity:
+    # sections: each site's /events/ and its category pages (/events/category/*: משפחות, הורים, כללי, the
+    # holiday's...) = /wp-json/geodir/v2/events (every current gd_event of the site, every category) - all read
+    # (checked on karmiel.muni.il 2.12.2026); not read: the municipal service pages (no events)
     # OneCity municipal WordPress + GeoDirectory: public REST /wp-json/geodir/v2/events (current events
     # only) with categories/tags, place, organiser and ticket link; recurring events kept once.
     # Events sold by a Smarticket box office the smarticket source reads are skipped.
@@ -7185,6 +7196,8 @@ sources:
       concurrency: 3
 
   poalimatarim:
+    # sections: the one hub page (every site's Tickchak event link) - read (checked 2.12.2026: between campaigns,
+    # only Tickchak's footer links); no menu or categories
     # Bank Hapoalim "פועלים ישראלי": free entry (registration) to ~50 museums, parks and heritage sites on
     # holiday weekends; a Tickchak hub, dates read from each site's Tickchak page. Seasonal: empty between campaigns.
     enabled: true
@@ -7218,6 +7231,11 @@ sources:
     event_path: /event-details/{slug}
 
   barak:
+    # sections: the 10 city pages of the nav (= /cities/: באר שבע, בנימינה, הרצליה, זכרון יעקב, חיפה והצפון,
+    # ירושלים, לטרון, קיסריה, ראשון לציון, תל אביב) to their last ?page=, and Eventim's search API for each
+    # event (it lists every Barak event: 305 of 305 when last counted) - all read (checked 2.12.2026); the menu's
+    # 7 categories / 14 sub-categories (/events/<cat>/) fill from /api/, which robots.txt disallows (their events
+    # are in the cities); not read: /artist/specielsbarak (a promo rail), subscriptions, account / help
     # Barak Tickets: Haifa-based box office (concerts, theatre, stand-up, kids) on the Eventim Israel
     # platform. No sitemap and the category pages need the disallowed /api/, so events come from the
     # city pages' schema.org ItemList (?page=N) and each event page is read with the Eventim parser.
@@ -7551,6 +7569,9 @@ sources:
       request_delay_seconds: 1.0
 
   jerusalemarts:
+    # sections: the festival's one programme (the home page's 17 show posts = wp-json posts, 2.12.2026) - all
+    # read (checked 2.12.2026); not read: /אודות, accessibility pages, the municipality's ar/en/fr/ru pages
+    # (the same festival)
     # Jerusalem Arts Festival (jerusalemarts.co.il, פסטיבל ירושלים לאמנויות): two December evenings of theatre,
     # dance, performance and music at the Arts Campus (מנורה 3) and Nocturno. 2 calls: wp-json posts (each
     # with its schema.org Event: start, end, hall, price, seller, artwork) and the tag names (the genres).
@@ -7590,6 +7611,11 @@ sources:
       request_delay_seconds: 1.0
 
   israelshow:
+    # sections: the 59 configured pages (genres, theatres, orchestras, top lists, holidays: 518 current shows on
+    # 2.12.2026) + the home menu's 68 other pages (old festivals and seasons: ballet_russian, festival-*,
+    # conservatory, purim, sukot, rosh-hashana, variety...: 2 current shows, both already listed: 0 missing) -
+    # all read (checked 2.12.2026); not read: ru.israelshow.co.il (the same shows in Russian), the white label
+    # (robots.txt: read on kupatbravo.co.il), subscriptions / mailing list, funzing (another site)
     # IsraelShow (israelshow.co.il): a national listings site (Hebrew / Russian) selling through its Kupat Bravo
     # white label (israelshow.kartisim.co.il). ~50 listing pages (genre pages = its categories, theatre and
     # orchestra pages) give ~500 show ids; the white label's robots.txt disallows all, so each show's performances
@@ -7708,6 +7734,9 @@ sources:
       timeout_seconds: 60
 
   glatticket:
+    # sections: the hub's search API (every current event of the home page's rails) + each organiser sub-hub
+    # ("דף מרכז": tiferet.glatticket.co.il pages) - all read (checked 2.12.2026); no menu categories; not read:
+    # glatticket.co.il's own home (the box office, the same event ids)
     # Glatticket (home.glatticket.co.il): Tickchak's box office for the Haredi / religious public, a Tickchak LIVE
     # hub. Its search API (api-live.tickchak.co.il/hub/<id>/searchData, empty text) lists current events first:
     # read until the first past item (2 requests, + 1 per organiser sub-hub such as tiferet.glatticket.co.il); each
@@ -7923,6 +7952,10 @@ sources:
       request_delay_seconds: 1.5
 
   standupfactory:
+    # sections: /לוח-הופעות/ (the show board to its last page, each date's post) and the artist / series pages
+    # (/אומנים/*: the same dates) - all read (checked 2.12.2026); not read: a board card linking out to Mevalim
+    # (standupfactory.mevalim.co.il: "ערב גסויות ★ כפר-סבא", another town's hall, left to mevalim), /תפריטים/
+    # (the bar's menu), contact
     # Stand Up Factory (standupfactory.co.il, סטנדאפ פקטורי): Tel Aviv's stand-up club, a show every night. The show
     # board (~6 pages of 18 dates, nearest first) + each date's post page (~100: GoShow's sale iframe = the purchase
     # link) + 2 wp-json calls (the posts' permalinks and categories: the comedian, or the night's series). Every date
