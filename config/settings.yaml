@@ -5323,7 +5323,10 @@ sources:
     cron: "35 9,21 * * *"
     site_url: https://www.hotcinema.co.il
     events_path: /tickets/TheaterEvents
-    days_ahead: 10  # the feed lists more days than 3/7 (audit, Nov 2026)
+    # sections: the home page (every movie now showing) + TheaterEvents per day, all branches at once, over
+    # days_ahead: day +9 had 3 screenings, +12 9, +14 91, +17 126 (pre-sales), +21 3, +28 0 (2.12.2026): 10 days
+    # cut them, so 35 (one small request a day) - all read (checked 2.12.2026)
+    days_ahead: 35
     branches:
       1: {name: מודיעין, address: "שדרות המלאכה 121, מרכז ישפרו", city: מודיעין, latitude: 31.889012, longitude: 34.963161}
       2: {name: קריון, address: "דרך עכו 192", city: קרית ביאליק, latitude: 32.842737, longitude: 35.089856}
