@@ -6285,6 +6285,7 @@ sources:
     enabled: true
     cron: "53 5,17 * * *"
     site_url: https://israelmusicfest.co.il
+    may_be_empty: true  # a one-week festival: its concerts pass and the site is empty until the next edition (2.12.2026)
     city_names: {"מעלות": "מעלות-תרשיחא"}
     venue_names:   # the halls under the names other sources give them (one venue page each)
       "המשכן לאמנויות הבמה נתיבות": "משכן פיס-היכל התרבות נתיבות"
