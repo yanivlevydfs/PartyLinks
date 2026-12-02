@@ -201,6 +201,9 @@ _EVENT_KINDS = {"comedyevent": "סטנדאפ", "theaterevent": "תיאטרון",
                 "danceevent": "מחול"}  # fmt: skip
 
 
+# A page taken off the calendar (cancelled or changed) while still in the sitemap: "האירוע כבר לא בלוח" (kids),
+# "הערב הזה כבר לא בלוח של HappyTLV" (parties), and no Event JSON-LD. No event, and no error.
+_OFF_CALENDAR = "כבר לא בלוח"
 _OFFSET = re.compile(r"(?:[+-]\d{2}:?\d{2}|Z)$")
 
 
@@ -217,7 +220,7 @@ def parse_event_page(page_html: str, url: str, timezone: str, category: str) -> 
         and (not n.get("url") or _same_page(n.get("url"), url))
     ]
     if not nodes:
-        if "האירוע כבר לא בלוח" in page_html:  # taken off the calendar (cancelled or changed): no event, no error
+        if _OFF_CALENDAR in page_html:
             return []
         raise ParseError(f"{url}: no Event JSON-LD of its own")
     slug = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
@@ -243,6 +246,8 @@ def parse_party(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     """The page's ``Event``; None when cancelled."""
     event = next((n for n in jsonld_nodes(page_html) if "event" in schema_types(n)), None)
     if event is None:
+        if _OFF_CALENDAR in page_html:
+            return None
         raise ParseError(f"{url}: no Event JSON-LD")
     return _party_event(event, url, timezone)
 
