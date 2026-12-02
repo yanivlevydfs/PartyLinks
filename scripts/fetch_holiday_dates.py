@@ -106,6 +106,17 @@ def check_hebcal(years: list[int]) -> None:
     print(f"Hebcal agrees with our Hebrew-calendar dates ({', '.join(map(str, years))})")
 
 
+def check_google_memorials(days: list[tuple[date, str]]) -> None:
+    """The memorial days Hebcal does not list, against Google's calendar."""
+    found = [d for d, name in days if name == "Memorial Day for Ethiopian Jews"]
+    if not found:
+        raise SystemExit("the calendar lost the Ethiopian Jews' memorial day: check its title")
+    for d in found:
+        if MEMORIAL_RULES["ethiopian_jews_memorial"](d.year) != d:
+            raise SystemExit(f"ethiopian_jews_memorial {d.year}: Google {d}, ours {MEMORIAL_RULES['ethiopian_jews_memorial'](d.year)}")
+    print(f"Google agrees with our {len(found)} Ethiopian Jews' memorial days")
+
+
 def check_easter(days: list[tuple[date, str]]) -> None:
     checked = 0
     for d, name in days:
@@ -125,6 +136,7 @@ def main() -> None:
     if not data.get("ramadan") or not data.get("eid_al_adha"):
         raise SystemExit("the calendar lost its Muslim dates: not written")
     check_easter(days)
+    check_google_memorials(days)
     years = sorted({d.year for d, _ in days if d >= date.today()})[:3]
     check_hebcal(years)
     payload = {"source": "Google Holidays in Israel calendar; checked against Hebcal", "fetched": date.today().isoformat(),

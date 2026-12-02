@@ -176,8 +176,10 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
   `python scripts/holiday_art.py web [key ...]`); every holiday has its own (`holiday_pages.art`), no day of
   mourning has one.
 - **Mourning and memorial days** (`mourning/`, settings `mourning`): Yom HaShoah, Memorial Day, Tisha B'Av, Yom
-  Kippur, the Swords of Iron (7 October) memorial day (24 Tishrei), 7 October itself and Rabin's memorial day
-  (12 Cheshvan), each by its own rule. When one falls on a holiday (7 October on Sukkot 2028, Rabin's day in
+  Kippur, the Swords of Iron (7 October) memorial day (24 Tishrei), 7 October itself, Rabin's memorial day
+  (12 Cheshvan) and the Ethiopian Jews' memorial day (by law on Jerusalem Day, 28 Iyar), each by its own rule.
+  Its hours cover Jerusalem Day's: that holiday's page, search and count keep only what starts before its eve's
+  18:00, and its row and bot button hide from `ahead_hours` before. When one falls on a holiday (7 October on Sukkot 2028, Rabin's day in
   Halloween's week 2028, Yom HaShoah's eve on Orthodox Easter), the day of mourning wins on every promoted surface. From the eve at `eve_hour` to the day's `end_hour` (applied `ahead_hours`
   before), the home rows, the week's top, the bot's highlights, picks, daily tip, channel and digest, the
   email digest's own picks and the paid picks promote no party (`mourning.genres`) starting in those hours (the

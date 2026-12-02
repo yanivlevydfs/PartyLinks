@@ -554,6 +554,8 @@ mourning:
     oct7_memorial: {he: "יום הזיכרון לחללי מלחמת חרבות ברזל", end_hour: 24}   # 24 Tishrei (Shabbat: Sunday 25)
     rabin_memorial: {he: "יום הזיכרון ליצחק רבין", end_hour: 24}   # 12 Cheshvan (Friday: Thursday 11)
     october_7: {he: "7 באוקטובר", end_hour: 24}   # the Gregorian date too (the owner's call, 2.12.2026)
+    # On Jerusalem Day (28 Iyar) by law: Jerusalem Day's page, row, bot button and search wait out its hours.
+    ethiopian_jews_memorial: {he: "יום הזיכרון לעולי אתיופיה שנספו בדרכם לארץ ישראל", end_hour: 24}
 
 # Weekly lines (src/partylinks/lines): the same title at the same place on the same weekday, on at least
 # min_dates upcoming dates; its card says "🔁 every Thursday".
@@ -6757,14 +6759,16 @@ sources:
       request_delay_seconds: 0.5
 
   sharepointmuni:
-    # sections: not checked: the one site (rishonlezion.muni.il) is unreachable from production (off since Nov
-    # 2026); its GetJsonItems list is the page's whole programme
+    # sections: read = the one site's GetJsonItems list, the events page's whole programme (every category
+    # of its search grid; checked through the paid proxy 2.12.2026)
     # Municipal event lists on SharePoint: per site one GetJsonItems call (the page's own) lists the
     # coming programme, then one display-form request per event (address, description, payment link).
     # Rows paid through a box office another source reads (skip_hosts) are skipped.
-    # Off: rishonlezion.muni.il answers home Israeli IPs only; from Railway it times out, the proxy gets
-    # 500 and our VPN 502 (Nov 2026, like rosh-haayin). Needs a paid Israeli residential IP.
-    enabled: false
+    # rishonlezion.muni.il answers home Israeli IPs only; from Railway it times out, the free proxy gets
+    # 500 and our VPN 502 (Nov 2026, like rosh-haayin). Through the paid static Israeli proxy
+    # (http.municipal_proxy) it answers: 28 coming events in 53 s (production dry run, 2.12.2026). On again.
+    enabled: true
+    municipal_proxy: true
     cron: "22 5,17 * * *"
     skip_hosts: [htrl.co.il, smarticket.co.il]
     skip_title_words: ["חוג ", "קורס"]

@@ -80,6 +80,13 @@ def october_7(year: int) -> date:
     return date(year, 10, 7)
 
 
+def ethiopian_jews_memorial(year: int) -> date:
+    """The memorial day for the Ethiopian Jews who perished on their way to Israel: by law on Jerusalem Day, 28 Iyar,
+    unmoved (Google's "Holidays in Israel" calendar 2021-2031; Hebcal's Yom Yerushalayim). Its hours cover Jerusalem
+    Day's: the day of mourning wins (the owner's call, 2.12.2026)."""
+    return _hebrew(year, hebrew.IYYAR, 28)
+
+
 RULES: dict[str, Callable[[int], date]] = {
     "yom_hashoah": yom_hashoah,
     "memorial_day": memorial_day,
@@ -88,6 +95,7 @@ RULES: dict[str, Callable[[int], date]] = {
     "oct7_memorial": oct7_memorial,
     "rabin_memorial": rabin_memorial,
     "october_7": october_7,
+    "ethiopian_jews_memorial": ethiopian_jews_memorial,
 }
 
 

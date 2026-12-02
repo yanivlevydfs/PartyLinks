@@ -29,11 +29,17 @@ HEBCAL = {
 }  # fmt: skip
 
 
+# Hebcal's Yom Yerushalayim (28 Iyar, never moved), the Ethiopian Jews' memorial day by law (and Google's calendar).
+YOM_YERUSHALAYIM = {2026: "2026-05-15", 2027: "2027-06-04", 2028: "2028-05-24", 2029: "2029-05-13", 2030: "2030-05-31"}
+
+
 @pytest.mark.parametrize("year", sorted(HEBCAL))
 def test_dates_match_hebcal(year: int) -> None:
-    hebrew = {key: rule for key, rule in core.RULES.items() if key != "october_7"}  # a Gregorian date
+    own = {"october_7", "ethiopian_jews_memorial"}  # a Gregorian date; on Jerusalem Day (below)
+    hebrew = {key: rule for key, rule in core.RULES.items() if key not in own}
     assert {key: rule(year).isoformat() for key, rule in hebrew.items()} == HEBCAL[year]
     assert core.october_7(year) == date(year, 10, 7)
+    assert core.ethiopian_jews_memorial(year).isoformat() == YOM_YERUSHALAYIM[year]
 
 
 def test_moved_days() -> None:
@@ -121,6 +127,8 @@ def test_holidays_whose_dates_hold_a_day_of_mourning() -> None:
     assert [w.key for w in core.between(cfg, *_holiday(2027, "orthodox_easter"))] == ["yom_hashoah"]
     # 7 October on Sukkot (2028: its eve on the holiday's 3rd day), Rabin's day in Halloween's week 2028.
     assert [w.key for w in core.between(cfg, *_holiday(2028, "sukkot"))] == ["october_7"]
+    for year in range(2026, 2031):  # the Ethiopian Jews' memorial day is Jerusalem Day, every year
+        assert [w.key for w in core.between(cfg, *_holiday(year, "jerusalem_day"))] == ["ethiopian_jews_memorial"]
     assert [w.key for w in core.between(cfg, *_holiday(2028, "halloween"))] == ["rabin_memorial"]
     assert core.between(cfg, *_holiday(2027, "hanukkah")) == []
     cfg.mourning.enabled, cfg.mourning.genres = False, []  # the party switch: holidays still leave the day out
@@ -248,3 +256,29 @@ def test_the_config_refuses_a_day_of_mourning_as_a_holiday() -> None:
     enrichment = cfg.enrichment.model_dump()
     with pytest.raises(ValidationError, match="a day of mourning is no holiday: tisha_bav"):
         Settings(enrichment=enrichment | {"holiday_genres": [*cfg.enrichment.holiday_genres, "tisha_bav"]})
+
+
+def test_jerusalem_day_waits_out_the_ethiopian_jews_memorial_day(tmp_path: Path) -> None:
+    """Its hours (the eve from 18:00 to the day's end) cover Jerusalem Day's: its page, count, home row and bot button
+    (where) and its search words list only what starts before them; its row and button hide then (core.quiet)."""
+    from partylinks.holiday_pages.core import counts, upcoming, where
+    from partylinks.search import smart_filters
+
+    settings = settings_for(tmp_path)
+    today = datetime.now(IL).date()
+    h = next(h for h in upcoming(settings, today) if h.key == "jerusalem_day")
+    if h.start <= today:
+        pytest.skip("Jerusalem Day's eve is today")
+    at = lambda d, hour: datetime.combine(d, datetime.min.time(), IL) + timedelta(hours=hour)
+    db = seed(settings, [
+        event("eve_noon", at(h.start, 12), title="Walking tour", source_genres=["tours"]),
+        event("eve_night", at(h.start, 21), title="Jerusalem night party", source_genres=["techno"]),
+        event("day_show", at(h.end, 13), title="Flag day show", source_genres=["live_show"]),
+    ])  # fmt: skip
+    with db.session() as session:
+        listed = set(session.scalars(select(EventRow.source_event_id).where(*where(h, settings))))
+        n = counts(session, [h], settings)[h.key]
+        found = set(session.scalars(select(EventRow.source_event_id).where(*smart_filters("יום ירושלים", settings))))
+    assert listed == found == {"eve_noon"} and n == 1
+    eve = datetime.combine(h.start, datetime.min.time(), IL) + timedelta(hours=settings.mourning.eve_hour)
+    assert core.quiet(settings, eve + timedelta(hours=1)) and core.quiet(settings, eve + timedelta(hours=20))

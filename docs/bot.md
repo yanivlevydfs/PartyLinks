@@ -129,7 +129,7 @@ hash of the chat id, never the id; `/stop` unlinks them; kept `bot.usage_days`.
   events (`holiday_pages.core.where`, soonest first). A season holiday (`holiday_pages.seasons`: Christmas,
   Ramadan, the Eids, both Easters, the Mawlid, Nabi Shu'ayb, Family Day) lists only its own genre's events, not
   everything on its dates. A day of mourning or memorial (`partylinks.mourning`, the `mourning:` block: Yom
-  HaShoah, Memorial Day, Tisha B'Av, Yom Kippur, the 24 Tishrei and 7 October memorial days, Rabin's day) is never on a holiday's
+  HaShoah, Memorial Day, Tisha B'Av, Yom Kippur, the 24 Tishrei and 7 October memorial days, Rabin's day, the Ethiopian Jews' memorial day on Jerusalem Day) is never on a holiday's
   list (`mourning.core.outside`, all its events: Independence Day's eve is Memorial Day until 20:00), and while
   its hours are on (from `mourning.ahead_hours` before) no holiday button shows (`mourning.core.quiet`). The
   picks, daily tip, channel and digest (`core/picks.py`) drop the parties starting in those hours up to their
