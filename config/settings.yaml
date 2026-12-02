@@ -526,7 +526,14 @@ holiday_pages:
     mawlid: "🕌"
     nabi_shuayb: "🌟"
   # Drawn pictures (web/public/holidays, scripts/holiday_art.py): the holiday's row banner and page picture.
-  art: {christmas: christmas, hanukkah: hanukkah, new_year: new_year, purim: purim, ramadan: ramadan, eid_al_fitr: ramadan}
+  # Every holiday has its own (2.12.2026); never one for a day of mourning (they are no holiday: Settings checks it).
+  art: {christmas: christmas, hanukkah: hanukkah, new_year: new_year, purim: purim, ramadan: ramadan,
+       passover: passover, shavuot: shavuot, rosh_hashanah: rosh_hashanah, sukkot: sukkot,
+       simchat_torah: simchat_torah, tu_bishvat: tu_bishvat, lag_baomer: lag_baomer, tu_bav: tu_bav,
+       independence_day: independence_day, jerusalem_day: jerusalem_day, sigd: sigd, mimouna: mimouna,
+       family_day: family_day, womens_day: womens_day, valentines: valentines, halloween: halloween, easter: easter,
+       orthodox_easter: orthodox_easter, eid_al_fitr: eid_al_fitr, eid_al_adha: eid_al_adha, mawlid: mawlid,
+       nabi_shuayb: nabi_shuayb}
 
 # Israel's days of mourning and memorial (src/partylinks/mourning): from the eve at eve_hour (Israel time) to the day's end_hour,
 # the home rows, the week's top, the bot's highlights and the paid picks promote no party (genres, with their

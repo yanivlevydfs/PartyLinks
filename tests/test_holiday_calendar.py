@@ -97,3 +97,19 @@ def test_the_new_holiday_genres_and_their_traps() -> None:
     assert genres("Eastern European folk night", spring) == set()
     assert genres("מסיבת פסח בגגרין", spring) == set()
     assert genres("Easter Sunday brunch in Jaffa", datetime(2027, 11, 1, 20, tzinfo=TZ)) == set()
+
+
+def test_every_holiday_has_its_picture_and_no_day_of_mourning_has_one() -> None:
+    from pathlib import Path
+
+    from PIL import Image
+
+    cfg = get_settings()
+    pictures = Path(__file__).resolve().parents[1] / "web/public/holidays"
+    assert set(cfg.holiday_pages.art) == set(cfg.holiday_pages.names)  # scripts/holiday_art.py
+    for art in set(cfg.holiday_pages.art.values()):
+        assert Image.open(pictures / f"{art}.webp").size == (2400, 240), art
+        assert Image.open(pictures / f"{art}-og.webp").size == (1200, 630), art
+        assert (pictures / f"{art}-og.webp").stat().st_size < 60_000, art
+    for key in cfg.mourning.days:
+        assert key not in cfg.holiday_pages.art and not list(pictures.glob(f"{key}*")), key

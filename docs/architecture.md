@@ -172,7 +172,9 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
   Family Day with the kids' events) list only their own genre's events, so a community's day never takes the
   home's holiday row. The genre group `g_holidays` gathers the holiday genres. The pictures
   (`web/public/holidays/<key>.webp` row banners, `<key>-og.webp` page previews) are drawn by
-  `scripts/holiday_art.py` (original vector art: `python scripts/holiday_art.py web`).
+  `scripts/holiday_art.py` (original vector art, objects and patterns only, no people or religious figures:
+  `python scripts/holiday_art.py web [key ...]`); every holiday has its own (`holiday_pages.art`), no day of
+  mourning has one.
 - **Mourning and memorial days** (`mourning/`, settings `mourning`): Yom HaShoah, Memorial Day, Tisha B'Av, Yom
   Kippur, the Swords of Iron (7 October) memorial day (24 Tishrei), 7 October itself and Rabin's memorial day
   (12 Cheshvan), each by its own rule. When one falls on a holiday (7 October on Sukkot 2028, Rabin's day in
