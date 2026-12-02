@@ -199,3 +199,28 @@ def test_search_engine_agents() -> None:
     assert search.search("Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)")
     assert not search.search("Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)")  # training
     assert _agents(()) is None
+
+
+def test_two_saves_at_once_both_land(tmp_path: Path) -> None:
+    """The shutdown save and a periodic one still in its thread wrote one shared .part: the second rename
+    failed with FileNotFoundError (deploy of 2.12.2026). Each writer now has its own .part."""
+    import threading
+
+    file = tmp_path / "pages.gz"
+    cache = _filled(*((f"/p{i}", b"x" * 20_000) for i in range(50)))
+    errors: list[BaseException] = []
+
+    def save() -> None:
+        try:
+            cache.save(file, 1 << 30)
+        except BaseException as exc:  # noqa: BLE001 - collected for the assert
+            errors.append(exc)
+
+    threads = [threading.Thread(target=save) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert ResponseCache().load(file) == 50
+    assert not list(tmp_path.glob("*.part"))

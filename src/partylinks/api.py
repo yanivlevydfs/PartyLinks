@@ -853,7 +853,9 @@ class ResponseCache:
             total += len(body)
             kept.append((key, wall - (mono - built_at), body, code))
         path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_name(path.name + ".part")
+        # Its own .part per writer: the shutdown save and a periodic one still running in its thread (a cancelled
+        # task does not stop it) wrote one shared .part, and the second rename failed (deploy of 2.12.2026).
+        part = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.part")
         with gzip.open(part, "wb", compresslevel=1) as out:
             for (route, query), built, body, code in kept:
                 head = {"path": route, "query": query, "built": built, "status": code, "size": len(body)}
@@ -907,11 +909,19 @@ class ResponseCache:
         self._pool.submit(run)
 
 
+_SNAPSHOT_LOCK = threading.Lock()  # one save / load at a time: the shutdown save waits for a periodic one
+
+
 def snapshot_caches(app: Any, settings: Settings, action: str) -> None:
     """Save or load (``action``) the JSON and rendered-page caches under ``api.cache_snapshot_dir``. Never
     raises: without a snapshot the site only starts cold, as before."""
     if not settings.api.cache_snapshot_dir:
         return
+    with _SNAPSHOT_LOCK:
+        _snapshot_caches(app, settings, action)
+
+
+def _snapshot_caches(app: Any, settings: Settings, action: str) -> None:
     folder = Path(settings.api.cache_snapshot_dir)
     for name in ("response_cache", "html_cache"):
         cache: ResponseCache | None = getattr(app.state, name, None)
