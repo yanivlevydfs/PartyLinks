@@ -84,6 +84,7 @@ from partylinks.scrapers.hotcinema import HotCinemaScraper
 from partylinks.scrapers.hulyo import HulyoScraper
 from partylinks.scrapers.hypd import HypdScraper
 from partylinks.scrapers.inperson import InpersonScraper
+from partylinks.scrapers.intrance import InTranceScraper
 from partylinks.scrapers.ironit import IronitScraper
 from partylinks.scrapers.israelmusicfest import IsraelMusicFestScraper
 from partylinks.scrapers.israelshow import IsraelShowScraper
@@ -248,6 +249,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         MakoreScraper,
         IwantScraper,
         Music80sScraper,
+        InTranceScraper,
         JerusalemTheatreScraper,
         DropScraper,
         DungeonScraper,

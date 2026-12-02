@@ -2035,7 +2035,7 @@ dedup:
   # workshop free on OGO and Tickster, 29.11.2026).
   guide_sources: [airdrop, beatradar, bgalil, bonire, buki, cluberim, concertevents, curated, efokulam, festivalim,
                   gototlv, happeningnext, happytlv, hypd, inperson, itraveljerusalem, kaspit, kolsadna, kzattarbut,
-                  liveisrael, makore, meety, mugics, music80s, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty,
+                  liveisrael, makore, meety, mugics, music80s, intrance, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty,
                   salsavida, secrettelaviv, secrettelavivapp, secrettelavivplaces, stayhappening, tarbut, tickster,
                   tiuli, yotzim]
   # Broad kinds of event: two listings whose genres share no kind (a kids' show and a lecture) are
@@ -2995,6 +2995,7 @@ search:
     beatradar: ["beat radar", "ביט ראדר"]
     iwant: ["i want", "איוונט", "איי וונט"]
     music80s: ["80smusic", "80s music", "80 מיוזיק"]
+    intrance: ["intrance", "in trance", "אינטראנס"]
     happytlv: ["happy tlv", "הפי תל אביב"]
     secrettelaviv: ["secret tel aviv"]
     secrettelavivapp: ["secret tel aviv app"]
@@ -4500,6 +4501,30 @@ sources:
     enabled: true
     cron: "15 10,22 * * *"
     site_url: https://80smusic.co.il
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.0
+
+  intrance:
+    # IN TRANCE (intrance.co.il): the Israeli trance / techno portal, producer of its own nights (Gagarin, OZEN);
+    # tickets on IWANT. One request to /data/events_live.json (the site's own events engine reads it: every event,
+    # 14 on 2.12.2026, 1 upcoming), then per current event its page's JSON-LD (line-up, offer), each performer's
+    # artist page (profile: genre, photo, Spotify / Discogs) and the IWANT short link's canonical URL (~8 a run).
+    # sections (2.12.2026): read: אירועים /events/ (the feed: 14 = its 14 cards) and its event pages; the sitemap's
+    # /events/<slug>/ entries (14, all in the feed: adds 0; a slug the feed lacks is read from its page); the home
+    # page's upcoming card (the same event). Artists /artists/ (1,363 pages): only the archive (past MusicEvents
+    # of the site's own nights) - read for the performers of current events only. Not read (no events): MUSIC
+    # (/playlists/, /watch/ videos, /sessions/), genres, labels, scenes (world map), festivals (8 world festivals,
+    # descriptions, no dates), timeline / israeli-archive / knowledge / academy / stories / press / gallery (history),
+    # tools (games), community (WhatsApp), promote / submit / for-artists (forms), /en/ (the same events in English),
+    # /lab/ (robots.txt disallows). Overlap: iwant sells its nights (dedup by the canonical event.php link); gagarin
+    # and music80s list some of the same nights.
+    enabled: true
+    cron: "41 11,23 * * *"
+    run_priority: mid
+    site_url: https://intrance.co.il
+    may_be_empty: true  # one night every few months; between them the feed holds only past events
+    skip_title_words: ["קורס", "סדנה", "workshop"]
     http:
       concurrency: 1
       request_delay_seconds: 1.0

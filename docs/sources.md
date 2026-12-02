@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 206 configured sources, all on. Each one has its own module in
+SPOTX collects from 207 configured sources, all on. Each one has its own module in
 `src/partylinks/scrapers/`, an entry in `SCRAPERS` (`scrapers/__init__.py`) and its own block under `sources:` in
 `config/settings.yaml`.
 
@@ -92,6 +92,7 @@ inside every run (fetching, saving, enrichment, grouping, pictures): [scanners](
 | `hulyo` | Hulyo (hulyo.co.il): last-minute show deals. How: Listing: one static JSON feed (`/dynamic/client/shows.json`) holds every show deal nationwide under `products` and `promotedProducts` (id -> deal). Each deal is one performance with date, time, venue, address, area, category and the deal price, so no detail requests are needed. Deals are kept for the configured areas. | 06:42, 18:42 | yes | |
 | `megatickets` | Megatickets (megatickets.co.il). How: Listing: the `/events` page links every Israeli event as `/events/<slug>` (the site's `/festivals` are travel packages abroad and are not collected). | 06:00, 18:00 | yes | |
 | `music80s` | 80sMusic (80smusic.co.il): guide to 80s / 90s / new wave / dark 80s parties; tickets on IWANT. How: The parties page (`/pages/parties`) is static HTML that carries each upcoming party as a schema.org `MusicEvent` in its JSON-LD: name, start, venue (sometimes with street), the site's music genres ("80s", "New Wave", "Dark 80s", "EBM"), the DJs (`performer`), the poster, and the box office link (`offers.url`, so far always IWANT) with the price when the site states it. | 10:15, 22:15 | yes | |
+| `intrance` | IN TRANCE (intrance.co.il): the Israeli trance / techno portal and producer of its own nights; tickets on IWANT. How: One request to the site's own events feed (`/data/events_live.json`: every event, its genres, venue, price text, poster); per current event its page's JSON-LD `MusicEvent` (line-up, offer) and each performer's artist page (artist profile); the sitemap's `/events/` slugs checked against the feed. | 11:41, 23:41 | yes | |
 | `iwant` | IWANT (iwant.co.il): Tel Aviv party box office (80s / new wave / dark eighties, grunge, trance). How: Listing: the home page's own feed, `/events_public.php`: one request returns every event the site holds (~40, past ones too) with name, date, time, venue (sometimes "venue, street"), city, the site's music genres (`genre`, comma separated: "שנות ה-80,גל חדש,דארק אייטיז"), image, lowest price, status and sold-out flag. | 09:22, 21:22 | yes | |
 | `eventbuzz` | Eventbuzz (eventbuzz.co.il): independent productions and community events; unlisted events from the Wayback index, a `site:` search, other sources' ticket links, its own stored upcoming pages (so an archive.org outage misses only new links, not a partial run) and the show pages of venues selling through it (`venue_pages`: Hasimta Theatre, ~49 dates); past ones dropped before saving | 07:10, 19:10 | yes | |
 | `standupist` | Standupist (standupist.co.il), stand-up portal and box office: its EventON API in one call (repeats, pin, prices), post tags name the artists, the listing page marks sold out | 05:47, 17:47 | yes | |
