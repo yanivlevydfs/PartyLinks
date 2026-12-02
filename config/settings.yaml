@@ -6711,6 +6711,8 @@ sources:
     # (~790 all-time) with lastmod; pages modified in the last 120 days are read (~110), past dates
     # dropped. Categories are post classes, named from the taxonomy sitemaps / term pages. Pages sold
     # through the eventshadera Smarticket box office (read by smarticket) are skipped.
+    # The 120-day lastmod window misses nothing: every page of the sitemap (lastmod_days 3650, production dry
+    # run 2.12.2026, 19 min) gave the same 11 coming events as 120 days.
     enabled: true
     # Refuses Railway's IP and the free Israeli proxies (both time out); 200 through our VPN (Nov 2026).
     vpn: true  # our Israeli VPN only (Railway production)
