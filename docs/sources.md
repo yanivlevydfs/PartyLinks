@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 206 configured sources, 205 on (`sharepointmuni` is off). Each one has its own module in
+SPOTX collects from 206 configured sources, all on. Each one has its own module in
 `src/partylinks/scrapers/`, an entry in `SCRAPERS` (`scrapers/__init__.py`) and its own block under `sources:` in
 `config/settings.yaml`.
 
@@ -198,7 +198,7 @@ many of them free.
 | `haderamuni` | Hadera municipality (hadera.muni.il): WordPress sitemap (120 days of lastmod) and event pages; `eventshadera` Smarticket sales left to `smarticket`; Israeli VPN. How: WordPress with Elementor; robots.txt allows everything, the REST API answers 401 and the events page loads its list through admin-ajax, so the core sitemap is the listing: `/wp-sitemap.xml` names `wp-sitemap-posts-muni_events-<n>.xml` (~790 pages all-time, each with `<lastmod>`). | 05:54, 17:54 | yes | VPN |
 | `ironit` | Ashdod culture company (ironit.org.il): its calendar feed (admin-ajax `get_events`), REST types and event pages; sales on the city's Smarticket tenant (`ashdod`) left to `smarticket`, so mostly free community events | 09:14, 21:14 | yes | |
 | `jerusalemmuni` | Jerusalem municipality calendar (jerusalem.muni.il): its GetEventsNew listing, one card per date, a page per event (pin, prices, ticket link); Israeli VPN. How: The calendar is an Umbraco site behind Akamai. Its page posts its filters to `/Umbraco/Surface/Category/GetEventsNew/` (form fields + the page's antiforgery token and cookie) and gets HTML cards back. | 04:37, 16:37 | yes | VPN |
-| `sharepointmuni` | Municipal event lists on SharePoint (Rishon LeZion); rows sold by the culture hall / Smarticket left to `smarticket`. Off: the site answers home Israeli IPs only | 05:22, 17:22 | no | |
+| `sharepointmuni` | Municipal event lists on SharePoint (Rishon LeZion); rows sold by the culture hall / Smarticket left to `smarticket`. The site answers home Israeli IPs only: through the paid static Israeli proxy (`municipal_proxy`, on again 2.12.2026) | 05:22, 17:22 | yes | |
 | `holon` | Holon municipality (holon.muni.il): free and paid events across the city. How: SharePoint site whose REST API (`/_api`) refuses anonymous calls (403), so the page is read. robots.txt only disallows `/_layouts`, `/_vti_bin`, search and `DispForm.aspx`. | 04:09, 16:09 | yes | municipal proxy, IL proxy |
 | `munievents` | Municipal and council calendars on the A.S. Bina CMS: 109 sites (cities, councils, community centres); 17 carry `sold_by` (their events are sold by a box office another source reads) | 06:03, 18:03 | yes | VPN, 11 sites: municipal proxy first |
 | `matnasnet` | Matnasnet (also `*.atarix.co.il`): the CMS of most community centres and some councils. How: Every site has `page.php?type=events` and one page per event `page.php?type=event&id=N`, but each site picks one of a dozen themes, so the listing is read only for its event links (the ones above "ארכיון אירועים", the archive; a calendar theme lists one month, so `months` more month pages are read; an event group's card links `type=events&gr=N`, whose page lists every date of the group, so each group page is read too). | 05:41, 17:41 | yes | VPN |
