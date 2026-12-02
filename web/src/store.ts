@@ -14,12 +14,13 @@ export interface Filters {
   price: string; // "" or a band of PRICE_BANDS: an event with a ticket in it
   freeOnly: boolean;
   discountOnly: boolean;
+  couponOnly: boolean; // community coupons (partylinks.coupons): API ?coupon=true
   hideSoldOut: boolean;
   sort: string;
 }
 
 export const DEFAULT_FILTERS: Filters = {
-  q: "", when: "all", genres: [], slots: [], regions: [], areas: [], city: null, shops: [], price: "", freeOnly: false, discountOnly: false, hideSoldOut: false, sort: "start_at",
+  q: "", when: "all", genres: [], slots: [], regions: [], areas: [], city: null, shops: [], price: "", freeOnly: false, discountOnly: false, couponOnly: false, hideSoldOut: false, sort: "start_at",
 };
 
 interface State {

@@ -5,7 +5,7 @@ import type { Filters } from "../store";
 // Every filter that changes the pins: the link carried only when, categories and free, so a friend saw other pins
 // (the region, city, price, hour or search dropped, 1.12.2026).
 const LISTS = [["genre", "genres"], ["slot", "slots"], ["region", "regions"], ["area", "areas"], ["shop", "shops"]] as const;
-const FLAGS = [["free", "freeOnly"], ["deal", "discountOnly"], ["nosoldout", "hideSoldOut"]] as const;
+const FLAGS = [["free", "freeOnly"], ["deal", "discountOnly"], ["coupon", "couponOnly"], ["nosoldout", "hideSoldOut"]] as const;
 
 export interface MapLink { at: [number, number, number] | null; spot: string | null; filters: Partial<Filters> }
 

@@ -13,6 +13,7 @@ import { EventText } from "../event_text/EventText";
 import { PlaceInfo } from "../places/PlaceInfo";
 import { MapLinks } from "../places/MapLinks";
 import { SaveButton } from "../saved/SaveButton";
+import { EventCoupons } from "../coupons/EventCoupons";
 import { EventPinButton } from "../home_pins/PinButtons";
 import { EventStats } from "../popularity/EventStats";
 import { LineupPlayer } from "../artist_links/ArtistPlayer";
@@ -206,6 +207,8 @@ export default function EventPage() {
               <EventPinButton event={e} />
               <SponsorButton event={e} />
             </div>
+            {/* Discount codes the crowd shared, for every store selling it (partylinks.coupons). */}
+            <EventCoupons eventId={e.id} />
           </div>
         </div>
 

@@ -15,6 +15,7 @@ import { AdminRunPriority } from "../run_priority/AdminRunPriority";
 import { SignInButton } from "../accounts/AccountSlot";
 import { AdminEmail } from "../accounts/AdminEmail";
 import { AdminUsers } from "../accounts/AdminUsers";
+import { AdminCoupons } from "../coupons/AdminCoupons";
 import { AdminBot } from "../bot/AdminBot";
 import { BansCard, Features, JobsCard, OrphansCard, Quality, WorkerCard } from "../admin_insights/AdminInsights";
 
@@ -70,7 +71,7 @@ export const ago = (iso: string | null | undefined) => {
 const adminClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } } });
 
 // --------------------------------------------------------------------------- page
-const TABS = ["overview", "features", "quality", "health", "clicks", "searches", "bot", "users", "email", "sponsored", "pins", "submissions", "requests", "sources", "priority", "runs", "config", "maintenance"] as const;
+const TABS = ["overview", "features", "quality", "health", "clicks", "searches", "bot", "users", "coupons", "email", "sponsored", "pins", "submissions", "requests", "sources", "priority", "runs", "config", "maintenance"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminPage() {
@@ -145,6 +146,7 @@ function Admin() {
       {tab === "config" && <Overrides />}
       {tab === "maintenance" && <Maintenance data={ov.data} />}
       {tab === "users" && <AdminUsers />}
+      {tab === "coupons" && <AdminCoupons />}
       {tab === "email" && <AdminEmail />}
       {tab === "bot" && <AdminBot />}
     </main>

@@ -38,6 +38,8 @@ export interface EventSummary {
   is_sold_out: boolean;
   free_sold_out: boolean;
   has_discount?: boolean;
+  /** Community coupons shown for it, over every store of its group (partylinks.coupons). */
+  coupons?: number;
   /** Set on a paid card at the top of the results (GET /events?sponsored=true): the placement's event id. */
   sponsored?: string | null;
   /** A search of names found it only in the description (an artist named in a bio, say). */

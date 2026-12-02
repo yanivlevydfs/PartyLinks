@@ -1,0 +1,82 @@
+/* Community coupons: the event page's section, the profile's list, the cards' tag, the admin tab. */
+.tag.coupon {
+  color: #ffc53d; border-color: rgb(255 197 61 / .5); background: rgb(255 197 61 / .1);
+}
+
+.coupons {
+  margin-top: 14px; padding: 16px; border-radius: 18px;
+  background: var(--panel); border: 1px dashed rgb(255 197 61 / .45); backdrop-filter: blur(8px);
+}
+.coupons-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.coupons-head h4, .my-coupons h2 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.coupons-count {
+  font-size: 12px; min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+  background: rgb(255 197 61 / .18); color: #ffc53d; font-weight: 600;
+}
+.coupons-add {
+  font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; min-height: 36px; border-radius: 999px; cursor: pointer;
+  color: #ffc53d; background: rgb(255 197 61 / .1); border: 1px solid rgb(255 197 61 / .55);
+}
+.coupons-add:hover { background: rgb(255 197 61 / .2); }
+.coupons-add:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.coupon-send { flex: none; width: auto; padding-inline: 22px; }
+.coupons .muted { margin: 10px 0 0; }
+.coupons-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); opacity: .8; }
+
+.coupon-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.coupon {
+  padding: 10px 12px; border-radius: 14px; background: rgb(255 255 255 / .03); border: 1px solid var(--line);
+  display: grid; gap: 8px;
+}
+.coupon.is-hidden { opacity: .6; }
+.coupon-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.coupon-store { font-size: 14px; }
+.coupon-event { font-weight: 600; color: var(--text); text-decoration: none; }
+.coupon-event:hover { color: var(--pink); }
+.coupon-text { color: var(--muted); font-size: 14px; }
+.coupon-mine { color: var(--cyan); border-color: rgb(25 227 255 / .4); background: rgb(25 227 255 / .1); }
+.coupon-hidden { margin: 0; font-size: 12px; color: var(--red); }
+
+/* The code: a ticket stub, one tap copies it. */
+.coupon-code {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; cursor: pointer;
+  font: inherit; color: var(--text); background: rgb(255 197 61 / .08);
+  border: 1.5px dashed rgb(255 197 61 / .7); border-radius: 10px;
+}
+.coupon-code code { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: .06em; }
+.coupon-copy { font-size: 12px; padding: 3px 8px; border-radius: 7px; background: #ffc53d; color: #1a1205; font-weight: 600; }
+.coupon-code.copied { border-color: var(--lime); }
+.coupon-code.copied .coupon-copy { background: var(--lime); }
+.coupon-code:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.coupon-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.coupon-vote {
+  font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer; min-height: 32px;
+  color: var(--muted); background: none; border: 1px solid var(--line);
+}
+.coupon-vote.yes.on { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 55%, transparent); background: color-mix(in srgb, var(--lime) 10%, transparent); }
+.coupon-vote.no.on { color: var(--red); border-color: rgb(255 77 109 / .55); background: rgb(255 77 109 / .1); }
+.coupon-own { margin-inline-start: auto; display: inline-flex; gap: 12px; }
+.link-btn.danger { color: var(--red); }
+
+.coupon-form { display: grid; gap: 10px; margin-top: 12px; }
+.coupon-form label { display: grid; gap: 4px; font-size: 14px; }
+.coupon-form input, .coupon-form select {
+  font: inherit; padding: 8px 10px; border-radius: 10px; color: var(--text);
+  background: rgb(255 255 255 / .05); border: 1px solid var(--line);
+}
+.coupon-form .coupon-code-input { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; max-width: 260px; }
+.coupon-form.inline { margin-top: 0; }
+.coupon-form-bar { display: flex; align-items: center; gap: 14px; }
+.coupon-error { margin: 0; color: var(--red); font-size: 13px; }
+
+.my-coupons .coupon-list { margin-top: 14px; }
+
+.adm-coupons input { width: 100%; min-width: 90px; }
+.adm-coupons code { font-weight: 700; }
+.adm-dim { opacity: .6; }
+
+@media (max-width: 640px) {
+  .coupons { padding: 12px; }
+  .coupon-own { margin-inline-start: 0; }
+}

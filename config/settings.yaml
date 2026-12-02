@@ -604,6 +604,21 @@ place_info:
   phone_radius_m: 300          # a phone also needs a name that sounds alike: restaurateurs share one
   sound_similarity: 0.7
 
+# Community coupons (src/partylinks/coupons, docs/coupons.md): discount codes signed-in users share for an
+# event's tickets at one store. Key: store + listing + code (case-insensitive). The crowd's "worked / didn't
+# work" votes rank them; one that keeps failing hides itself (its owner and the admin still see it).
+coupons:
+  enabled: true
+  code_min_length: 2
+  code_max_length: 16         # the owner's rule: up to 16 letters (upper / lower), digits, special characters
+  note_max_length: 80
+  max_per_user: 50            # one user's coupons standing at once (they go with their events)
+  max_per_user_day: 15        # added in the last 24 hours
+  max_per_listing: 20         # codes on one store's page of one event
+  hide_min_fails: 3           # hidden from 3 "didn't work"...
+  hide_ratio: 2.0             # ...when they are at least twice the "worked"
+  shown_per_event: 30
+
 # Artists' music / social links (src/partylinks/artist_links), found automatically on MusicBrainz for
 # lineup artists with upcoming shows (most shows first) and shown on the artist and event pages, merged with
 # the ticket sites' artist profiles. Only an exact name / alias match that is the only one counts.

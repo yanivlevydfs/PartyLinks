@@ -32,6 +32,7 @@ export function filterParams(f: FilterState): Params {
     city: f.city ?? undefined,
     free_entry: f.freeOnly ? "true" : undefined,
     discount: f.discountOnly ? "true" : undefined,
+    coupon: f.couponOnly ? "true" : undefined,
     sold_out: f.hideSoldOut ? "false" : undefined,
     ...priceParams(f.price),
     ...whenParams(f.when),
@@ -117,7 +118,7 @@ export function Filters() {
   // Same query as the grid below: shares its cache, so the sheet's "Show N" costs no request.
   const total = useEvents({ ...base, ...filterParams(f), sponsored: "true" }).data?.pages[0]?.total;
 
-  const extras = f.regions.length + f.areas.length + (f.city ? 1 : 0) + f.genres.length + f.shops.length + f.slots.length + (f.price ? 1 : 0) + (f.hideSoldOut ? 1 : 0) + (f.discountOnly ? 1 : 0);
+  const extras = f.regions.length + f.areas.length + (f.city ? 1 : 0) + f.genres.length + f.shops.length + f.slots.length + (f.price ? 1 : 0) + (f.hideSoldOut ? 1 : 0) + (f.discountOnly ? 1 : 0) + (f.couponOnly ? 1 : 0);
   const dirty = extras > 0 || f.freeOnly || f.when !== "all";
   const clear = () => set({ ...DEFAULT_FILTERS, q: f.q, sort: f.sort });
 
@@ -140,6 +141,11 @@ export function Filters() {
       {!mobile && (
         <Chip className="toggle" on={f.discountOnly} onClick={() => set({ discountOnly: !f.discountOnly })}>
           <span className="tick" aria-hidden /> {t.discountOnly}
+        </Chip>
+      )}
+      {!mobile && (
+        <Chip className="toggle" on={f.couponOnly} onClick={() => set({ couponOnly: !f.couponOnly })}>
+          <span className="tick" aria-hidden /> {t.couponOnly}
         </Chip>
       )}
       {!mobile && (
@@ -169,6 +175,7 @@ export function Filters() {
       {f.price && <Pill onClear={() => set({ price: "" })}>{label(t.prices, f.price)}</Pill>}
       {f.freeOnly && <Pill onClear={() => set({ freeOnly: false })}>{t.freeOnly}</Pill>}
       {f.discountOnly && <Pill onClear={() => set({ discountOnly: false })}>{t.discountOnly}</Pill>}
+      {f.couponOnly && <Pill onClear={() => set({ couponOnly: false })}>{t.couponOnly}</Pill>}
       {f.hideSoldOut && <Pill onClear={() => set({ hideSoldOut: false })}>{t.hideSoldOut}</Pill>}
       {!local && <SaveAlertButton filters={f} />}
       {dirty && <button className="f-clear" onClick={clear}>{t.clearFilters}</button>}
@@ -234,6 +241,9 @@ export function Filters() {
                 <Chip className="toggle" on={f.discountOnly} onClick={() => set({ discountOnly: !f.discountOnly })}>
                   <span className="tick" aria-hidden /> {t.discountOnly}
                 </Chip>
+                <Chip className="toggle" on={f.couponOnly} onClick={() => set({ couponOnly: !f.couponOnly })}>
+                  <span className="tick" aria-hidden /> {t.couponOnly}
+                </Chip>
                 <Chip className="toggle" on={f.hideSoldOut} onClick={() => set({ hideSoldOut: !f.hideSoldOut })}>
                   <span className="tick" aria-hidden /> {t.hideSoldOut}
                 </Chip>
@@ -289,6 +299,7 @@ export function Relax({ didYouMean }: { didYouMean?: string | null }) {
     ...f.shops.map((s) => [sourceName(s), { shops: f.shops.filter((x) => x !== s) }] as [string, Partial<FilterState>]),
     ...(f.price ? [[label(t.prices, f.price), { price: "" }] as [string, Partial<FilterState>]] : []),
     ...(f.discountOnly ? [[t.discountOnly, { discountOnly: false }] as [string, Partial<FilterState>]] : []),
+    ...(f.couponOnly ? [[t.couponOnly, { couponOnly: false }] as [string, Partial<FilterState>]] : []),
     ...(f.hideSoldOut ? [[t.hideSoldOut, { hideSoldOut: false }] as [string, Partial<FilterState>]] : []),
   ];
   if (!options.length) return <p className="msg">{t.empty}</p>;

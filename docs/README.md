@@ -47,6 +47,7 @@ Every ticket link points back to the seller.
 | --- | --- |
 | [Images and artwork](artwork.md) | Where pictures come from, download, WebP, image routes, artist photos, drawn cards for events with no picture |
 | [Accounts](accounts.md) | Google / Facebook sign-in, passkeys, sessions, saved events, alerts, the bell, "For you", email, `/api/me` |
+| [Coupons](coupons.md) | Community discount codes per store and event: add / edit / remove your own, votes, the cards' tag, the admin tab |
 | [Alerts](alerts.md) | Site and bot alerts, ⭐ follow, the matcher, daily cap 15 and held alerts, the bell, "For you" |
 | [Email](email.md) | Resend, every email type, the weekly digest, unsubscribe |
 | [Telegram bot](bot.md) | The bot: search in chat, event cards, alerts, reminders, digest |

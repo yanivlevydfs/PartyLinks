@@ -18,6 +18,7 @@ import { SaveButton } from "./saved/SaveButton";
 import { SavedLink } from "./saved/SavedLink";
 import { EventStats } from "./popularity/EventStats";
 import { useMe } from "./accounts/useMe";
+import { CouponTag } from "./coupons/CouponTag";
 import { SiteShare } from "./share/SiteShare";
 import { useWeb } from "./site_params/useWeb";
 import { useStore } from "./store";
@@ -407,6 +408,7 @@ export function Card({ e }: { e: EventSummary }) {
             <span className="tag sold">{t.freeSoldOut}</span>
           )}
           {e.has_discount && !e.is_sold_out && <span className="tag deal">{t.discountOnly}</span>}
+          {!e.is_sold_out && <CouponTag n={e.coupons} />}
           {e.weekly && <span className="tag line">{t.weekly(label(t.days, e.weekly))}</span>}
           {/* Kosher always shows on a place's card, whatever its other genres. */}
           {[...new Set([...e.genres.filter((g) => g === "kosher"), ...e.genres])].slice(0, web.card_genres_shown).map((g) => <span key={g} className="tag">{genreLabel(lang, g)}</span>)}

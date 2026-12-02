@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { PasskeyList } from "../passkeys/PasskeyList";
+import { MyCoupons } from "../coupons/MyCoupons";
 import { Hero, Loader, useTitle } from "../ui";
 import { SignInButton } from "./AccountSlot";
 import { useAccountText } from "./i18n";
@@ -93,6 +94,7 @@ function Profile({ me }: { me: Me }) {
         </label>
         <p className="muted">{t.digestNote}</p>
       </section>
+      <MyCoupons />
       <PasskeyList />
       <section className="acc-danger">
         <h2>{t.deleteTitle}</h2>

@@ -59,6 +59,9 @@ from partylinks.bot.telegram.webhook import username as telegram_username
 from partylinks.box_offices import BoxOfficeOut, box_offices
 from partylinks.config import Settings, get_settings
 from partylinks.config_store import store as config_overrides
+from partylinks.coupons import install as install_coupons
+from partylinks.coupons.filters import has_coupon as coupon_filter
+from partylinks.coupons.routes import group_counts as coupon_counts
 from partylinks.db import (
     Database,
     DealChangeRow,
@@ -237,6 +240,7 @@ class EventSummaryOut(_Out):
     is_sold_out: bool
     free_sold_out: bool
     has_discount: bool = False
+    coupons: int = 0  # community coupons shown for it, over every store of its group (partylinks.coupons)
     # Set only on a paid card at the top of the results (GET /events?sponsored=true, see partylinks.ads):
     # the placement's event id, for /events/sponsored/hit. Such a card must say "Sponsored" (by law).
     sponsored: str | None = None
@@ -1174,6 +1178,7 @@ def build_event_filters(
     free_entry: bool | None = None,
     sold_out: bool | None = None,
     discount: bool | None = None,
+    coupon: bool | None = None,
     day_of_week: list[str] | None = None,
     time_slot: list[str] | None = None,
     area: list[str] | None = None,
@@ -1238,6 +1243,8 @@ def build_event_filters(
         listing = aliased(EventRow)
         discounted = EventRow.group_id.in_(select(listing.group_id).where(listing.has_discount.is_(True)))
         filters.append(discounted if discount else not_(discounted))
+    if coupon is not None:
+        filters.append(coupon_filter(cfg.coupons, coupon))  # community coupons (partylinks.coupons)
     if day_of_week:
         filters.append(EventRow.day_of_week.in_([d.lower() for d in day_of_week]))
     if time_slot:
@@ -1474,6 +1481,7 @@ def create_app(
     app.add_middleware(CORSMiddleware, allow_origins=[settings.site.base_url.rstrip("/")], allow_methods=["GET"])
     app.add_middleware(SecurityMiddleware)  # outermost: rejects before any work is done
     app.include_router(saved_router)  # saved events; before /events/{event_ref} so /events/cards is not an event
+    install_coupons(app)  # community coupons (docs/coupons.md)
     app.include_router(artwork_router)  # drawn cards for events with no picture
     app.include_router(mail_images_router)  # JPEG crops of the pictures, for emails
     _register_routes(app)
@@ -1631,12 +1639,14 @@ def _summary_extras(
     places = placecards.card_extras(session, rows)
     was = smartrails.was_prices(session, cfg, rows, datetime.now(UTC))
     weekly = lines_weekly(session, cfg, rows)
+    coupons = coupon_counts(session, cfg.coupons, rows)  # the cards' "coupon" tag
     return {
         r.id: {
             **liked[r.id],
             **places.get(r.id, {}),
             "was_price": was.get(r.id),
             "weekly": weekly.get(r.id),
+            "coupons": coupons.get(r.id, 0),
             "best_deal": deals.get(r.best_listing_id) if r.best_listing_id else None,
             "sources": sources[r.id],
             "cover_url": r.cover_url or covers.get(r.group_id or "") or drawn.get(r.id),
@@ -1849,6 +1859,9 @@ def _register_routes(app: FastAPI) -> None:
         sold_out: bool | None = None,
         discount: Annotated[
             bool | None, Query(description="A listing of the event is discounted or offers a code")
+        ] = None,
+        coupon: Annotated[
+            bool | None, Query(description="Has a community coupon at one of its stores (partylinks.coupons)")
         ] = None,
         day_of_week: Annotated[
             list[str] | None, Query(max_length=MAX_LIST_PARAMS, description="e.g. thursday (repeatable)")

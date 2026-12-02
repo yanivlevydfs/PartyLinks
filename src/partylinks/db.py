@@ -1019,6 +1019,7 @@ def delete_events(session: Session, event_ids: Sequence[str]) -> list[str]:
         session.execute(delete(DealChangeRow).where(DealChangeRow.event_id.in_(chunk)))
         delete_plans(session, chunk)  # "who's coming?" plans go with their event
         partylinks.saved.models.delete_saved(session, chunk)  # hearts go with their event
+        partylinks.coupons.models.delete_coupons(session, chunk)  # community coupons and their votes
         partylinks.popularity.models.delete_views(session, chunk)  # and its view counts
         partylinks.alerts.models.delete_hits(session, chunk)  # alert matches too
         partylinks.home_pins.models.delete_pins(session, chunk)  # home-row pins
@@ -1053,6 +1054,7 @@ import partylinks.bot.models
 import partylinks.community.models
 import partylinks.config_store.models
 import partylinks.contact.models
+import partylinks.coupons.models
 import partylinks.films.store
 import partylinks.home_pins.models
 import partylinks.mail.models

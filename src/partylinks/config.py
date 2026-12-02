@@ -33,6 +33,7 @@ from partylinks.bot.config import BotSettings
 from partylinks.community.config import CommunitySettings
 from partylinks.config_store.source import OverridesSource
 from partylinks.contact.config import ContactSettings
+from partylinks.coupons.config import CouponsSettings
 from partylinks.evening.config import EveningSettings
 from partylinks.event_text.config import EventTextSettings
 from partylinks.films.config import FilmsSettings
@@ -1042,6 +1043,7 @@ class Settings(BaseSettings):
     community: CommunitySettings = Field(default_factory=CommunitySettings)  # events users post (partylinks.community)
     contact: ContactSettings = Field(default_factory=ContactSettings)  # the /contact form (partylinks.contact)
     place_info: PlaceInfoSettings = Field(default_factory=PlaceInfoSettings)  # hours, booking of places (partylinks.placeinfo)
+    coupons: CouponsSettings = Field(default_factory=CouponsSettings)  # community discount codes (docs/coupons.md)
     artist_links: ArtistLinksSettings = Field(default_factory=ArtistLinksSettings)  # artists' Spotify / YouTube... (MusicBrainz)
     alerts: AlertsSettings = Field(default_factory=AlertsSettings)  # the bell, For you, alert preview (partylinks.alerts)
     plans: PlansSettings = Field(default_factory=PlansSettings)  # who's coming / which party (partylinks.plans)
