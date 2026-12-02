@@ -4476,6 +4476,9 @@ sources:
       concurrency: 4
 
   getin:
+    # sections: /explore (all events, trending: api/filter-events with no filter, Israel, week, trending and every
+    # category), getin.xyz's sitemap and every producer page - read (checked 2.12.2026); the home page's venue cards
+    # (/venue/*) list the same events; not read: dashboard / wallet / my tickets (accounts), help, blog, API docs
     # GETIN (get-in.com / getin.xyz): ticketing platform for club nights and festivals, mostly abroad
     # (Miami, NYC, Toronto, Dubai, Mexico, Thailand, Ibiza) plus a few Israeli nights. api/filter-events
     # (the site's own call; ~35 a filter, so: none, Israel, week, trending, each category: ~15 requests),
@@ -4506,6 +4509,10 @@ sources:
       request_delay_seconds: 0.5
 
   takeabreak:
+    # sections: /events ('אירועים והופעות'), the 5 lineup pages of the menu (dubai, athens, limassol, mykonos,
+    # ibiza) + /full-moon-2026 and /artists - all read (checked 2.12.2026); not read: flights, hotels, packages,
+    # deals, destinations / guides, group trips, bachelor parties, corporate, visa, holiday pages (חנוכה, סילבסטר,
+    # סקי, פסח: trip packages, no dated events), articles, members
     # Take A Break (takebreaktravel.com): an Israeli agency's packages (flight + hotel, often the ticket) to
     # club nights, concerts, festivals and matches abroad. /events (ItemList of the upcoming ones, card kind
     # badges) + each event page (Event JSON-LD, per-person ILS price), /artists + the new artists' pages
@@ -4822,6 +4829,10 @@ sources:
       request_delay_seconds: 0.5
 
   showshappening:
+    # sections: each country's calendar (mt, gb, de, es: every show) holds the home menu's 9 categories
+    # (Clubbing and Parties, Live Music, Classical Music, Arts and Culture, Comedy, Kids, Excursions and Experiences,
+    # Health and Fitness, Educational: /search filters of the same shows) - all read (checked 2.12.2026); not read:
+    # list your event / login
     # ShowsHappening (showshappening.com): ticketing in Malta, the UK, Germany and Spain. Each
     # country's home page is a calendar of every show (path, date, categories, tags, flyer, title);
     # each event page adds the description, the next show's time, venue and city; the next show's
@@ -4893,6 +4904,9 @@ sources:
       request_delay_seconds: 0.2
 
   peoplecomputers:
+    # sections: /events (every upcoming conference and forum meeting: 8 on 2.12.2026) + /feed.rss (5
+    # conferences, all also on the listing) - both read (checked 2.12.2026); /forums/meetings_index lists the same 8;
+    # not read: /events/online (virtual events), /events/archive and the forums' ended meetings (past), login, terms
     # People & Computers (anashim umahshevim): hi-tech conferences, all in one RSS feed (~10).
     # robots.txt allows everything.
     enabled: true
@@ -5472,6 +5486,9 @@ sources:
 
   # ----------------------------------------------------------------- abroad (concerts and festivals)
   kishreyteufa:
+    # sections: the sport & show engine's one feed (allEventsJsonLite, every row) - music rows read
+    # ('הופעות מוזיקה', 431 on 2.12.2026); not read: its sport rows (1,026: matches and races abroad) - left to the
+    # owner's decision (sport abroad); the rest of the site is flights and holiday packages (checked 2.12.2026)
     # Kishrey Teufa: tickets to concerts and festivals abroad. Its sport & show engine (shared
     # with Ophir Tours and Mona Tours) embeds the whole catalogue as JSON in every engine page;
     # one request, music rows only (~360): date, venue, city, ISO country, price and currency.
@@ -5625,6 +5642,10 @@ sources:
       request_delay_seconds: 0.5
 
   bonire:
+    # sections (2.12.2026): the home menu's 11 categories (הופעות, מסיבות, קולנוע, תיאטרון, תערוכות, סטנד-אפ,
+    # קלאסית, מחול, הרצאות, ילדים, פסטיבלים) = the grid's 10 categories + cinema, all read as listed below; the
+    # festival / organiser / venue / artist pages and the event sitemaps read for slugs the grid lacks; the city
+    # versions (?city=..., undisclosed) filter the same rows - all read (checked 2.12.2026)
     run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Bonire (bonire.live): Israeli events guide gathering the box offices' events (Eventer, Go-Out, muzi,
     # Kupat, Smarticket, the cinema chains), each date linked to its seller. Read: 1) the site's "load
@@ -5652,6 +5673,7 @@ sources:
       timeout_seconds: 90
 
   stayhappening:
+    # sections: listed in the comment below (audited 26.11.2026: every Israeli town page and category read)
     # StayHappening (stayhappening.com): an English city guide mirroring the allevents.in catalogue
     # (module happening.py, shared with happeningnext). No sitemap, API or city index (sitemap.xml,
     # /israel, /cities: 404). Sections: each Israeli town's page (/tel+aviv; 404 for a town it lacks;
@@ -5677,6 +5699,8 @@ sources:
       request_delay_seconds: 0.5
 
   happeningnext:
+    # sections: as stayhappening's list (every town read by category: linked ones, the allevents vocabulary and
+    # every tag an event page names; audited 26.11.2026)
     # HappeningNext (happeningnext.com): the second allevents.in mirror (module happening.py, see
     # stayhappening). A town's page is a few sliders (Tel Aviv 27 of ~140), so every town is read by
     # category (/tel+aviv/music): the linked ones, the allevents vocabulary and every tag an event page
