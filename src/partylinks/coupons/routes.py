@@ -24,6 +24,7 @@ from partylinks.coupons.rules import (
     clean_code,
     clean_note,
     code_key,
+    guest_key,
     hidden_clause,
     is_hidden,
     shown_clause,
@@ -143,26 +144,44 @@ def event_coupons(event_ref: str, request: Request, response: Response, user: Op
 
 
 @router.post("/api/coupons", dependencies=WRITE, status_code=status.HTTP_201_CREATED)
-def add_coupon(body: CouponIn, user: UserDep, request: Request, response: Response) -> dict[str, Any]:
-    """Share a code for one store's listing. 409 ``duplicate`` when that store's listing already has it."""
+def add_coupon(body: CouponIn, user: OptionalUserDep, request: Request, response: Response) -> dict[str, Any]:
+    """Share a code for one store's listing, signed in or as a guest (``allow_guests``). 409 ``duplicate`` when
+    that store's listing already has it. A guest's coupon has no owner: only the admin edits or removes it."""
     cfg = _cfg(request)
     response.headers.update(NO_STORE)
+    if user is None and not cfg.allow_guests:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in")
     try:
         code, note = clean_code(body.code, cfg), clean_note(body.note, cfg)
     except CouponError as e:
         raise _reject(e) from None
+    guest = None
+    if user is None:
+        secret = request.app.state.settings.accounts.session_secret
+        guest = guest_key(
+            request.client.host if request.client else "unknown", secret.get_secret_value() if secret else ""
+        )
     with request.app.state.db.session() as session:
         listing = session.scalars(
             select(EventRow).where(EventRow.id == body.event_id, EventRow.source == body.store, upcoming_filter())
         ).first()
         if listing is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "event_gone")
-        mine = select(func.count()).select_from(CouponRow).where(CouponRow.user_id == user.id)
-        if (session.scalar(mine) or 0) >= cfg.max_per_user:
-            raise HTTPException(status.HTTP_409_CONFLICT, "limit_user")
         day = datetime.now(UTC) - timedelta(hours=24)
-        if (session.scalar(mine.where(CouponRow.created_at >= day)) or 0) >= cfg.max_per_user_day:
-            raise HTTPException(status.HTTP_409_CONFLICT, "limit_day")
+        if user is not None:
+            mine = select(func.count()).select_from(CouponRow).where(CouponRow.user_id == user.id)
+            if (session.scalar(mine) or 0) >= cfg.max_per_user:
+                raise HTTPException(status.HTTP_409_CONFLICT, "limit_user")
+            if (session.scalar(mine.where(CouponRow.created_at >= day)) or 0) >= cfg.max_per_user_day:
+                raise HTTPException(status.HTTP_409_CONFLICT, "limit_day")
+        else:
+            today = (
+                select(func.count())
+                .select_from(CouponRow)
+                .where(CouponRow.guest_key == guest, CouponRow.created_at >= day)
+            )
+            if (session.scalar(today) or 0) >= cfg.max_per_guest_day:
+                raise HTTPException(status.HTTP_409_CONFLICT, "limit_day")
         on_listing = (
             select(func.count())
             .select_from(CouponRow)
@@ -178,7 +197,8 @@ def add_coupon(body: CouponIn, user: UserDep, request: Request, response: Respon
                 code_key=code_key(code),
                 code=code,
                 note=note,
-                user_id=user.id,
+                user_id=user.id if user else None,
+                guest_key=guest,
                 created_at=datetime.now(UTC),
                 works=0,
                 fails=0,
@@ -190,7 +210,7 @@ def add_coupon(body: CouponIn, user: UserDep, request: Request, response: Respon
             raise HTTPException(status.HTTP_409_CONFLICT, "duplicate")
         row = session.get(CouponRow, (body.store, body.event_id, code_key(code)))
         assert row is not None
-        return _item(row, cfg, mine=True, vote=None)
+        return _item(row, cfg, mine=user is not None, vote=None)
 
 
 @router.post("/api/coupons/vote", dependencies=WRITE)
@@ -394,7 +414,7 @@ def admin_list(
     base = (
         select(CouponRow, EventRow.title, EventRow.slug, EventRow.code, EventRow.start_at, UserRow.name, UserRow.email)
         .join(EventRow, EventRow.id == CouponRow.event_id)
-        .join(UserRow, UserRow.id == CouponRow.user_id)
+        .outerjoin(UserRow, UserRow.id == CouponRow.user_id)  # a guest's coupon has no user
         .where(*where)
     )
     with request.app.state.db.session(write=False) as session:

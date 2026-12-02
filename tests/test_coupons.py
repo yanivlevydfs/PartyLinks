@@ -71,7 +71,6 @@ def test_rules() -> None:
 def test_add_list_vote_remove(tmp_path: Path, fake: FakeGoogle) -> None:
     app, db = _app(tmp_path)
     with TestClient(app) as dana, TestClient(app) as ori, TestClient(app) as anon:
-        assert _add(anon, "SPOTX10").status_code == 401
         sign_in(dana, fake)
         assert dana.post("/api/coupons", json={"store": "test", "event_id": "test:a", "code": "X10"}).status_code == 403
         added = _add(dana, "Spotx10", note="10% הנחה")
@@ -291,3 +290,39 @@ def test_has_coupon_filter(tmp_path: Path, fake: FakeGoogle) -> None:
         with db.session() as s:
             assert s.scalars(select(EventRow.id).where(has_coupon(off, True))).all() == []
             assert len(s.scalars(select(EventRow.id).where(has_coupon(off, False))).all()) == 3
+
+
+def test_guest_adds_without_signing_in_and_only_the_admin_manages_it(tmp_path: Path, fake: FakeGoogle) -> None:
+    """The owner, 2.12.2026: no sign-in needed to add a coupon. A guest's coupon has no owner: the guest can't
+    edit or remove it, the admin manages it like any other; a guest has a daily cap per address (a keyed hash)."""
+    app, db = _app(tmp_path)
+    app.state.settings.coupons.max_per_guest_day = 2
+    with TestClient(app) as guest, TestClient(app) as boss:
+        assert (
+            guest.post("/api/coupons", json={"store": "test", "event_id": "test:a", "code": "G1"}).status_code == 403
+        )  # our pages only
+        added = _add(guest, "GUEST10", note="10%")
+        assert added.status_code == 201 and added.json()["mine"] is False
+        assert _add(guest, "guest10").json()["detail"] == "duplicate"
+        assert [i["code"] for i in guest.get("/api/coupons/test:a").json()["items"]] == ["GUEST10"]
+        assert _add(guest, "GUEST20", event_id="test:b").status_code == 201
+        assert _add(guest, "GUEST30").json()["detail"] == "limit_day"  # 2 a day from one address
+        key = {"store": "test", "event_id": "test:a", "code": "GUEST10"}
+        assert guest.delete("/api/me/coupons", params=key, headers=OURS).status_code == 401  # a guest can't remove it
+        assert guest.patch("/api/me/coupons", params=key, json={"note": "x"}, headers=OURS).status_code == 401
+        assert (
+            guest.post("/api/coupons/vote", json={**key, "worked": True}, headers=OURS).status_code == 401
+        )  # votes: signed in
+        with db.session() as s:
+            row = s.get(CouponRow, ("test", "test:a", "guest10"))
+            assert row is not None and row.user_id is None and row.guest_key and len(row.guest_key) == 32
+            assert "testclient" not in row.guest_key  # the address itself is never kept
+        sign_in(boss, fake, email=ADMIN, sub="g-admin")
+        listed = {i["code"]: i for i in boss.get("/admin/api/coupons").json()["items"]}
+        assert listed["GUEST10"]["user_name"] is None and listed["GUEST10"]["user_email"] is None
+        assert (
+            boss.patch("/admin/api/coupons", params=key, json={"note": "fixed"}, headers=OURS).json()["note"] == "fixed"
+        )
+        assert boss.delete("/admin/api/coupons", params=key, headers=OURS).status_code == 204
+        app.state.settings.coupons.allow_guests = False
+        assert _add(guest, "NOPE10", event_id="test:b").status_code == 401

@@ -1,7 +1,7 @@
 # Community coupons
 
-We don't know the discount codes the ticket stores hand out; our visitors do. A signed-in user shares a code for
-one event at one store, everyone sees it on the event page, cards carry a **🏷️ coupon** tag (like *discount* and
+We don't know the discount codes the ticket stores hand out; our visitors do. Anyone shares a code for one event
+at one store, **no sign-in needed**, everyone sees it on the event page, cards carry a **🏷️ coupon** tag (like *discount* and
 *free*), a **🏷️ יש קופון** filter sits beside **🎟️ הנחה**, and the crowd's "worked / didn't work" votes keep the list honest.
 
 Code: `src/partylinks/coupons/` (backend), `web/src/coupons/` (UI), `tests/test_coupons.py`.
@@ -35,7 +35,8 @@ in one dedup group (`events.group_id`, see [dedup.md](dedup.md)), so each store 
 | `code_key` | `varchar(64)` | **PK.** The code NFKC-normalised and case-folded: `Summer10` = `SUMMER10` |
 | `code` | `varchar(64)` | The code as the user typed it (trimmed): what visitors copy |
 | `note` | `text` | Optional "what it gives": `10% הנחה`, `1+1 עד 22:00` |
-| `user_id` | `varchar(32)` | Who shared it. FK `users.id`, `ON DELETE CASCADE` |
+| `user_id` | `varchar(32)`, nullable | Who shared it. FK `users.id`, `ON DELETE CASCADE`. **NULL: a guest** (signed out) |
+| `guest_key` | `varchar(32)`, nullable | A guest's address as HMAC-SHA256 with the session secret (32 hex), never the address itself: only for their daily cap |
 | `created_at` | timestamp | |
 | `works`, `fails` | `int` | Vote counts, recounted from `coupon_votes` on every vote |
 | `last_worked_at` | timestamp | The latest "worked" vote |
@@ -78,15 +79,22 @@ Errors come back as a reason the UI words in Hebrew / English: `code_length`, `c
 | | Visitor | Signed-in user | Admin |
 | --- | --- | --- | --- |
 | See coupons and copy a code | ✓ | ✓ | ✓ (also hidden ones) |
-| Add a coupon | sign-in popup | ✓ | ✓ |
+| Add a coupon | **✓, no sign-in** | ✓ | ✓ |
 | Vote worked / didn't work | sign-in popup | ✓, not on their own | ✓ |
-| Edit (code, note) | | **own only** | **any** |
-| Remove | | **own only** | **any** |
+| Edit (code, note) | ✗ (not even their own) | **own only** | **any**, guests' included |
+| Remove | ✗ (not even their own) | **own only** | **any**, guests' included |
 | List | | own, in the profile | all, in the admin tab |
 
 Another user's coupon answers "not found" to an edit or remove (it never says whose it is).
 
-Limits per user: `max_per_user` standing coupons, `max_per_user_day` added in 24 hours; per listing:
+**Guests** (the owner, 2.12.2026: "you don't need to be logged in to add a coupon"): a signed-out visitor adds a
+coupon with no sign-in. It has no owner (`user_id` NULL), so it is not in any profile and the guest can't edit or
+remove it; the form tells them so. The admin manages it like any other (the admin tab shows "Guest" as its
+author). A guest's cap: `max_per_guest_day` coupons in 24 hours per address, counted by `guest_key`. Voting
+stays for signed-in users (one vote per account). `allow_guests: false` brings back "sign in to add".
+
+Limits per user: `max_per_user` standing coupons, `max_per_user_day` added in 24 hours; per guest address:
+`max_per_guest_day`; per listing:
 `max_per_listing`. Writes use the account routes' guard: our pages only (`X-Requested-With: spotx`) and the
 per-IP `accounts.rate_limits.me`.
 
@@ -116,7 +124,7 @@ and delete, never in the path: a code may contain `/`, `#`, `%` or `?`.
 | Method | Path | Who | What |
 | --- | --- | --- | --- |
 | `GET` | `/api/coupons/{event_id}` | anyone | The event's coupons over every store of its group, `stores` one can add to, `admin` flag |
-| `POST` | `/api/coupons` | user | `{store, event_id, code, note?}` → 201 the coupon; 409 `duplicate` / limits; 422 rules |
+| `POST` | `/api/coupons` | **anyone** (guest or user) | `{store, event_id, code, note?}` → 201 the coupon; 409 `duplicate` / limits; 422 rules; 401 only when `allow_guests` is off |
 | `POST` | `/api/coupons/vote` | user | `{store, event_id, code, worked: true / false / null}` → the coupon with new counts |
 | `GET` | `/api/me/coupons` | user | My coupons with their event (title, date, link) |
 | `PATCH` | `/api/me/coupons?store=&event_id=&code=` | user, own | `{code?, note?}` (`note: ""` clears it) |
@@ -143,7 +151,8 @@ All in `web/src/coupons/`:
 | `i18n.ts` | Hebrew / English texts and error wording |
 | `coupons.css` | Styles: the code as a dashed "ticket stub" with a copy button, amber accents |
 
-A signed-out visitor who taps "add" or a vote gets the site's sign-in popup and comes back to the page. If
+A signed-out visitor adds a coupon straight away (with the guest note); a vote asks them to sign in (the
+site's sign-in popup, back to the page). If
 the feature is off (`coupons.enabled: false`) the API answers 404 and every part of the UI renders nothing.
 
 ## The "has coupon" filter
@@ -179,6 +188,8 @@ coupon list is not cached).
 | `max_per_user` | 50 | Coupons one user has standing |
 | `max_per_user_day` | 15 | Added in the last 24 hours |
 | `max_per_listing` | 20 | Codes on one store's page of one event |
+| `allow_guests` | `true` | Anyone adds, no sign-in; off: sign in to add |
+| `max_per_guest_day` | 5 | A guest's coupons in 24 hours, per address |
 | `hide_min_fails` / `hide_ratio` | 3 / 2.0 | When the crowd hides a coupon |
 | `shown_per_event` | 30 | On the event page, best first |
 
@@ -186,7 +197,10 @@ coupon list is not cached).
 
 - **Event over / deleted** (retention): `db.delete_events` → `coupons.models.delete_coupons` removes its
   coupons and votes. We keep no past events, so no past coupons.
-- **Account deleted**: the user's coupons and votes go by `ON DELETE CASCADE`.
+- **Account deleted**: the user's coupons and votes go by `ON DELETE CASCADE`. A guest's coupons have no account:
+  they go with their event, or by the admin.
+- **Schema change for guests** (no migration step): `create_schema` drops `NOT NULL` from `user_id` and adds
+  `guest_key` with its index at the next start.
 - **Regrouping** (dedup): a coupon belongs to a listing, whose id never changes, so it follows its listing into
   whatever group it lands in.
 
@@ -215,7 +229,9 @@ the event page over the group, the cards' count, votes (not one's own, change, t
 removal of one's own only, hiding by votes (owner still sees it), limits, the feature switch, edit (note keeps
 votes, new code resets them, duplicate, invalid), the admin's list / search / filter / edit / remove, codes with
 `/ # % ? &` end to end, clean-up with the event and with the account, and the filter: `?coupon=true / false`
-over the group, a crowd-hidden coupon not counting, an event with no group, the feature switched off.
+over the group, a crowd-hidden coupon not counting, an event with no group, the feature switched off; guests:
+adding with no sign-in, duplicate, the daily cap, no edit / remove / vote for a guest, the address never kept,
+the admin listing ("Guest"), editing and removing a guest's coupon, `allow_guests: false`.
 
 ## Ideas for later
 

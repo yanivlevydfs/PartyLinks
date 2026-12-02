@@ -36,7 +36,10 @@ class CouponRow(Base):
     code_key: Mapped[str] = mapped_column(String(64), primary_key=True)  # rules.code_key: NFKC, case-folded
     code: Mapped[str] = mapped_column(String(64))  # as the user typed it (trimmed): what visitors copy
     note: Mapped[str | None] = mapped_column(Text)  # "10% הנחה", "1+1 עד 22:00"
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # Who shared it; None: a guest (signed out). A guest's coupon is edited or removed by the admin only.
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # A guest's address as a keyed hash (rules.guest_key), never the address itself: their daily cap only.
+    guest_key: Mapped[str | None] = mapped_column(String(32), index=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     # The crowd's votes, counted from coupon_votes on every vote (never written from anything else).
     works: Mapped[int] = mapped_column(Integer, default=0)

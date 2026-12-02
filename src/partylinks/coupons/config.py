@@ -15,6 +15,10 @@ class CouponsSettings(BaseModel):
     max_per_user: int = Field(50, ge=1)
     max_per_user_day: int = Field(15, ge=1)
     max_per_listing: int = Field(20, ge=1)  # codes on one store's page of one event
+    # Guests (signed out) may add coupons too (the owner, 2.12.2026); only the admin edits or removes theirs.
+    # Their cap: coupons from one address (a keyed hash of it) in the last 24 hours.
+    allow_guests: bool = True
+    max_per_guest_day: int = Field(5, ge=1)
     # A coupon hides once at least this many users said it didn't work and they outnumber those it worked for
     # by hide_ratio (3 fails vs 1 work hides it; 3 vs 2 stays). Its owner still sees it in their list.
     hide_min_fails: int = Field(3, ge=1)

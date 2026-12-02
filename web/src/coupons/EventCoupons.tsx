@@ -31,11 +31,11 @@ export function EventCoupons({ eventId }: { eventId: string }) {
       <div className="coupons-head">
         <h4 id="coupons-title">🏷️ {t.title}{data.items.length > 0 && <span className="coupons-count">{data.items.length}</span>}</h4>
         {stores.length > 0 && !adding && (
-          <button type="button" className="coupons-add" onClick={() => { if (!needSignIn()) setAdding(true); }}>{t.add}</button>
+          <button type="button" className="coupons-add" onClick={() => setAdding(true)}>{t.add}</button>
         )}
       </div>
       {data.items.length === 0 && !adding && <p className="muted">{stores.length ? t.empty : t.intro}</p>}
-      {adding && <AddForm stores={stores} onDone={() => setAdding(false)} />}
+      {adding && <AddForm stores={stores} guest={!signedIn} onDone={() => setAdding(false)} />}
       {data.items.length > 0 && (
         <ul className="coupon-list">
           {data.items.map((c) => (
@@ -49,7 +49,8 @@ export function EventCoupons({ eventId }: { eventId: string }) {
   );
 }
 
-function AddForm({ stores, onDone }: { stores: CouponStore[]; onDone: () => void }) {
+/** Anyone adds, signed in or not (the owner, 2.12.2026); a guest is told only the admin can change it then. */
+function AddForm({ stores, guest, onDone }: { stores: CouponStore[]; guest: boolean; onDone: () => void }) {
   const t = useCouponText();
   const { add } = useCouponActions();
   const [store, setStore] = useState(`${stores[0].store}|${stores[0].event_id}`);
@@ -91,6 +92,7 @@ function AddForm({ stores, onDone }: { stores: CouponStore[]; onDone: () => void
       <label>{t.note}
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={NOTE_MAX} placeholder={t.notePlaceholder} dir="auto" />
       </label>
+      {guest && <p className="muted coupon-guest">{t.guestNote}</p>}
       {error && <p className="coupon-error" role="alert">{error}</p>}
       <div className="coupon-form-bar">
         <button className="c-btn coupon-send" disabled={busy || code.trim().length < 2}>{t.send}</button>

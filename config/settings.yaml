@@ -615,6 +615,8 @@ coupons:
   max_per_user: 50            # one user's coupons standing at once (they go with their events)
   max_per_user_day: 15        # added in the last 24 hours
   max_per_listing: 20         # codes on one store's page of one event
+  allow_guests: true          # anyone adds, no sign-in needed (the owner, 2.12.2026); only the admin manages a guest's
+  max_per_guest_day: 5        # a guest's coupons a day, per address (kept as a keyed hash, never the address)
   hide_min_fails: 3           # hidden from 3 "didn't work"...
   hide_ratio: 2.0             # ...when they are at least twice the "worked"
   shown_per_event: 30

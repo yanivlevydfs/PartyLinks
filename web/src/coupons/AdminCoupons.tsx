@@ -10,8 +10,8 @@ import type { MyCoupon } from "./useCoupons";
 import "./coupons.css";
 
 interface AdminCoupon extends MyCoupon {
-  user_name: string;
-  user_email: string;
+  user_name: string | null; // null: a guest (signed out)
+  user_email: string | null;
 }
 type Show = "all" | "shown" | "hidden";
 const PAGE = 50;
@@ -102,7 +102,7 @@ function Row({ c }: { c: AdminCoupon }) {
       <td>{sourceName(c.store)}</td>
       <td dir="auto"><Link to={eventPath({ id: c.event_id, slug: c.slug, code: c.event_code })} target="_blank">{c.title}</Link>
         <br /><small>{when(c.start_at)}</small></td>
-      <td dir="auto">{c.user_name}<br /><small>{c.user_email}</small></td>
+      <td dir="auto">{c.user_name ?? <i>Guest</i>}{c.user_email && <><br /><small>{c.user_email}</small></>}</td>
       <td>{c.works} / {c.fails}</td>
       <td><small>{when(c.created_at)}</small></td>
       <td>

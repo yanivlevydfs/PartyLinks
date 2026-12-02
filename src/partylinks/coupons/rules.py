@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
 import unicodedata
 
@@ -54,6 +56,12 @@ def clean_note(raw: str | None, cfg: CouponsSettings) -> str | None:
     if _LINK.search(note) or _PHONE_IN_TEXT.search(note) or _PHONE.search(note.replace(" ", "").replace("-", "")):
         raise CouponError("note_invalid")
     return note
+
+
+def guest_key(ip: str, secret: str) -> str:
+    """A guest's address as a keyed hash (HMAC-SHA256 with the session secret, 32 hex): it counts their
+    coupons of the day without keeping the address."""
+    return hmac.new(secret.encode(), ip.encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def is_hidden(works: int, fails: int, cfg: CouponsSettings) -> bool:

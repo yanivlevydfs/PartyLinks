@@ -1,6 +1,6 @@
 """Community coupons: discount codes visitors share for an event's tickets at one store (docs/coupons.md).
 
-We don't know the sellers' codes; the crowd does. A signed-in user adds a code for one listing (a store's page
+We don't know the sellers' codes; the crowd does. Anyone (no sign-in needed) adds a code for one listing (a store's page
 of an event), everyone sees it on the event page and a "coupon" tag on its card, and the crowd's
 "worked / didn't work" votes keep the list honest (codes that keep failing hide themselves).
 
