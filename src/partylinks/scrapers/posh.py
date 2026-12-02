@@ -8,10 +8,18 @@ Details: each event page ``/e/<slug>`` is a Next.js page whose data rides in the
 kept in the venue's own zone (the listing's ``timezone``), so New York events show New York time.
 
 The endpoint gives only events starting today plus running multi-day ones (~1,600, ~230 today,
-none later; ``when`` / date / city params are ignored). So every page of the recent events
-sitemap (``/sitemap-events-recent.xml``, 50k URLs) whose ``<lastmod>`` is within
-``sitemap_max_age_days`` is read too (~24k: those with a lastmod are upcoming, those without are
-past), each page giving its own listing fields in the payload's ``eventData``; past ones dropped.
+none later; ``when`` / date / city params are ignored). So the event sitemaps are read too: every
+``sitemap-events-*.xml`` of ``/sitemap-index.xml`` (``-recent`` and 1-8, 50k URLs each; not
+``-removed``). A page with a ``<lastmod>`` is upcoming, one without is past (2.12.2026: ~55k with a
+lastmod; 18 of 18 sampled in sitemaps 1-3, last modified February-September, start December 2026 to
+2032). Only the recent sitemap was read before: ~31k upcoming pages of the older ones never were.
+Each page gives its own listing fields in the payload's ``eventData``; past ones dropped.
+
+**Rotation** (as DICE): a run reads at most ``max_pages_per_run`` sitemap pages, in this order: pages
+not stored yet (our upcoming Posh URLs, ``linked_urls``), stored pages last modified within
+``changed_hours``, then the rotation slot (a stable hash of the URL, ``cycle_runs`` slots, one per
+``rotation_hours``): every stored event is read again once a cycle (7 days at one run a day). A run
+reads part of the catalogue, so ``unlist_missing`` is off.
 An event listed without a lowest price (RSVP events, most of them free) gets its tiers from the event
 page's own tRPC call ``events.getEventTickets`` (name, price, price with fees).
 """
@@ -33,9 +41,11 @@ from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import ParseError, clean_str, parse_iso, to_decimal, to_float
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
+from partylinks.scrapers.dice import rotation_slot, stable_slot
 
 _PUSH = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
 _SITEMAP_URL = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>\s*<lastmod>\s*([^<\s]+)\s*</lastmod>")
+_EVENT_SITEMAP = re.compile(r"<loc>\s*(https?://[^<\s]*/sitemap-events-[^<\s/]+\.xml)\s*</loc>")
 _EVENT_DATA = '"eventData":'
 _US = {"usa", "us", "united states", "united states of america"}
 # Posh has no categories: everything is a night out (the site's "nightclubs" category) unless the
@@ -76,10 +86,13 @@ class PoshSettings(SourceSettings):
     site_url: str
     page_size: int = Field(100, ge=1, le=100)
     max_pages: int = Field(60, ge=1)
-    # Upcoming events beyond today's listing; None = the listing alone.
-    sitemap_path: str | None = "/sitemap-events-recent.xml"
-    # Sitemap pages last modified longer ago are skipped (no lastmod = a past event, skipped too).
-    sitemap_max_age_days: int = Field(60, ge=1)
+    # Upcoming events beyond today's listing: the index of the event sitemaps; None = the listing alone.
+    sitemap_index_path: str | None = "/sitemap-index.xml"
+    # Sitemap pages a run reads, and how the rest rotates (see the docstring).
+    max_pages_per_run: int = Field(25000, ge=0)
+    cycle_runs: int = Field(7, ge=1)
+    rotation_hours: int = Field(24, ge=1)
+    changed_hours: int = Field(48, ge=1)
     # The event page's tRPC call for its tickets (input: {"eventId": ...}), for events listed without a price.
     tickets_path: str = "/api/web/v2/trpc/events.getEventTickets"
 
@@ -96,16 +109,35 @@ class PoshScraper(BaseScraper[PoshSettings]):
             if is_current(event.start_at, event.end_at, retention, self.timezone):  # a multi-day one past its window
                 yield event
         s = self.settings
-        if not s.sitemap_path:
+        if not s.sitemap_index_path:
             return
-        xml = await self.get_text(s.site_url + s.sitemap_path)
-        since = datetime.now(UTC) - timedelta(days=s.sitemap_max_age_days)
-        known = {f"{s.site_url}/e/{e['url']}" for e in listed}
-        urls = [u for u in sitemap_urls(xml, since) if u not in known]
-        self.log.debug("sitemap: %d more upcoming event pages", len(urls))
+        pages = await self._catalogue()
+        read = {page_key(f"{s.site_url}/e/{e['url']}") for e in listed}
+        prefix = page_key(s.site_url) + "/e/"
+        stored = {key for key in map(page_key, self.linked_urls) if key.startswith(prefix)}
+        now = datetime.now(UTC)
+        slot = rotation_slot(now, s.rotation_hours, s.cycle_runs)
+        urls, why = plan_run(pages, read, stored, now, slot, s)
+        self.log.debug(
+            "sitemaps: %d upcoming pages (%d stored); slot %d of %d; reading %d: %s",
+            len(pages), len(stored & pages.keys()), slot, s.cycle_runs, len(urls), why,
+        )  # fmt: skip
         async for event in self.stream_isolated(urls, self._fetch_page, label=lambda u: u):
             if is_current(event.start_at, event.end_at, retention, self.timezone):  # never past events
                 yield event
+
+    async def _catalogue(self) -> dict[str, datetime]:
+        """Every upcoming event page of the event sitemaps, with its newest lastmod; a failing sitemap lists nothing."""
+        s = self.settings
+        index = await self.get_text(s.site_url + str(s.sitemap_index_path))
+        files = [u for u in dict.fromkeys(_EVENT_SITEMAP.findall(index)) if not u.endswith("-removed.xml")]
+        if not files:
+            raise ParseError("the sitemap index lists no event sitemap")
+        pages: dict[str, datetime] = {}
+        for url in files:
+            for page, when in sitemap_pages(await self.optional(f"sitemap {url}", self.get_text(url)) or ""):
+                pages[page] = max(when, pages.get(page, when))
+        return pages
 
     async def _list(self) -> list[dict[str, Any]]:
         s, events, cursor = self.settings, {}, None
@@ -174,15 +206,43 @@ def parse_tickets(data: dict[str, Any], currency: str) -> list[TicketTier]:
     return tiers
 
 
-def sitemap_urls(xml: str, since: datetime) -> list[str]:
-    """Event pages (``/e/``) of the sitemap last modified at or after ``since``, once each."""
-    return list(
-        dict.fromkeys(
-            url
-            for url, lastmod in _SITEMAP_URL.findall(xml)
-            if "/e/" in url and (when := parse_iso(lastmod)) is not None and when >= since
-        )
-    )
+def sitemap_pages(xml: str) -> list[tuple[str, datetime]]:
+    """Event pages (``/e/``) of an event sitemap that have a lastmod (upcoming; none = past), with it."""
+    return [
+        (page_key(url), when)
+        for url, lastmod in _SITEMAP_URL.findall(xml)
+        if "/e/" in url and (when := parse_iso(lastmod)) is not None
+    ]
+
+
+def page_key(url: str) -> str:
+    """An event page's URL as the sitemaps and the stored events both spell it (no query, no trailing slash)."""
+    return url.split("#", 1)[0].split("?", 1)[0].rstrip("/")
+
+
+def plan_run(
+    pages: dict[str, datetime], read: set[str], stored: set[str], now: datetime, slot: int, s: PoshSettings
+) -> tuple[list[str], str]:
+    """The sitemap pages a run reads (not those the listing gave): new ones, stored ones changed within
+    ``changed_hours``, then the rotation slot, in that priority up to ``max_pages_per_run``; newest first."""
+    changed_after = now - timedelta(hours=s.changed_hours)
+    tiers: dict[str, list[str]] = {"new": [], "changed": [], "slot": []}
+    for url, lastmod in pages.items():
+        if url in read:
+            continue
+        if url not in stored:
+            tiers["new"].append(url)
+        elif lastmod >= changed_after:
+            tiers["changed"].append(url)
+        elif stable_slot(url, s.cycle_runs) == slot:
+            tiers["slot"].append(url)
+    chosen: list[str] = []
+    counts = []
+    for name, urls in tiers.items():
+        take = sorted(urls, key=lambda u: -pages[u].timestamp())[: max(s.max_pages_per_run - len(chosen), 0)]
+        chosen += take
+        counts.append(f"{name} {len(take)}/{len(urls)}")
+    return chosen, ", ".join(counts)
 
 
 def page_listing(text: str) -> dict[str, Any] | None:

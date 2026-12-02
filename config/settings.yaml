@@ -4361,6 +4361,8 @@ sources:
     # non-test, published, public: listed and line-only events), the public_seo_catalog RPC (each line's
     # genres) and public_ticket_page_v2 per event (tiers, artwork, lineup). 2 + N requests a run; no
     # coordinates, the street address is geocoded.
+    # sections: read = the whole public events table (every line, listed and line-only events); the app
+    # has no categories, only lines (2.12.2026: still 0 coming public events, its rows are is_test demos).
     enabled: true
     may_be_empty: true  # a young app: its only coming rows are is_test demos now (Nov 2026)
     cron: "53 11,23 * * *"
@@ -4736,6 +4738,11 @@ sources:
     # an empty listing), then the newest event sitemaps (pages changed in the last 14 days, in the
     # countries the city pages cover), then each event's schema.org JSON-LD: ~13,000 requests a run
     # (~7,000 events, ~40 min). Events abroad go to the abroad section. robots.txt allows everything.
+    # sections: read = the city pages (every city of the cities sitemap) and the event sitemaps, which hold
+    # every event page; the festival, concert, venue, series and genre sitemaps lead to the same event
+    # pages. An upcoming event's page changes within 14 days (checked from production 2.12.2026: newest
+    # sitemap 81 of 81 changed in 14 days, its events 10-11.12; sampled pages of sitemaps 300-900 back
+    # changed weeks ago, all past events).
     enabled: true
     skip_title_words: ["קורס"]  # courses, not events (not "חוג": a "חוג בית" is a house concert)
     # Direct, no proxy: from Railway each page answers in 0.1-0.2 s, through the proxy ~3 s (13,000
@@ -4755,14 +4762,19 @@ sources:
   posh:
     run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
     # Posh (posh.vip): party and nightlife ticketing, almost all in the US. The explore page's JSON
-    # endpoint lists ~1,600 upcoming events (100 a page); /sitemap-events-recent.xml adds the rest
+    # endpoint lists ~1,600 events of today; the event sitemaps of /sitemap-index.xml add the rest
     # (entries with a lastmod are upcoming), each event page's RSC payload gives address,
-    # coordinates, description and currency: ~24,000 requests a run (~21,000 events). Through the
-    # proxy each request took ~4 s: the run stopped at the 3 h limit with 16,881 at 6 at once and
-    # 13,622 at 16. From Railway's own IP a page takes 0.25 s (300 pages, all 200, 30-87/s; Nov
-    # 2026): no proxy, 8 at once, ~15 min. Times stay in each venue's own zone. Events abroad go to
-    # the abroad section.
+    # coordinates, description and currency. Through the proxy each request took ~4 s: the run
+    # stopped at the 3 h limit with 16,881 at 6 at once and 13,622 at 16. From Railway's own IP a
+    # page takes 0.25 s (300 pages, all 200, 30-87/s; Nov 2026): no proxy, 8 at once. Times stay in
+    # each venue's own zone. Events abroad go to the abroad section.
+    # sections: read = the explore listing and every event sitemap (-recent and 1-8; not -removed). Only
+    # -recent was read before: 55,749 upcoming pages in all, ~31k of them in sitemaps 1-8 never read
+    # (2.12.2026: 18 of 18 sampled there upcoming, December 2026-2032). Posh has no categories (the
+    # /discover pages filter the same events). A run reads new pages, changed ones and a seventh of the
+    # rest (rotation, 25,000 at most): every stored event once a week; a run sees part: unlist_missing off.
     enabled: true
+    unlist_missing: false
     proxied: false
     cron: "17 3 * * *"  # once a day (abroad, ~2.5 h a run): the 8 slots were 94% used (1.12.2026)
     site_url: https://posh.vip

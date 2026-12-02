@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import asyncio
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from partylinks.config import Settings
+from partylinks.config import HttpSettings, Settings
 from partylinks.enrichment import Enricher
 from partylinks.scrapers import posh
 
@@ -44,14 +45,69 @@ def test_posh_categories_from_title():
     assert posh.categories("Sunday Brunch Market") == ["shopping", "food"]
 
 
-def test_posh_sitemap_keeps_recent_event_pages_only():
+def test_posh_sitemap_keeps_event_pages_with_a_lastmod():
     xml = (
         "<urlset><url><loc>https://posh.vip/e/new</loc><lastmod>2026-11-05T08:41:17.167Z</lastmod></url>"
-        "<url><loc>https://posh.vip/e/stale</loc><lastmod>2026-07-01T00:00:00.000Z</lastmod></url>"
+        "<url><loc>https://posh.vip/e/old-but-upcoming/</loc><lastmod>2026-03-01T00:00:00.000Z</lastmod></url>"
         "<url><loc>https://posh.vip/e/no-lastmod</loc></url>"
         "<url><loc>https://posh.vip/g/a-group</loc><lastmod>2026-11-05T00:00:00.000Z</lastmod></url></urlset>"
     )
-    assert posh.sitemap_urls(xml, datetime(2026, 9, 1, tzinfo=UTC)) == ["https://posh.vip/e/new"]
+    assert [url for url, _ in posh.sitemap_pages(xml)] == [
+        "https://posh.vip/e/new",
+        "https://posh.vip/e/old-but-upcoming",
+    ]
+
+
+def test_posh_reads_every_event_sitemap_of_the_index_not_only_the_recent_one():
+    """2.12.2026: sitemap-events-1..8 held ~31k upcoming pages (changed February-September) never read."""
+    pages = {
+        "/sitemap-index.xml": "<sitemapindex>"
+        + "".join(
+            f"<sitemap><loc>https://posh.vip/sitemap-{n}.xml</loc></sitemap>"
+            for n in ("9", "events-1", "events-recent", "events-removed")
+        )
+        + "</sitemapindex>",
+        "/sitemap-events-recent.xml": "<url><loc>https://posh.vip/e/a</loc><lastmod>2026-11-30T00:00:00Z</lastmod></url>",
+        "/sitemap-events-1.xml": "<url><loc>https://posh.vip/e/a</loc><lastmod>2026-09-01T00:00:00Z</lastmod></url>"
+        "<url><loc>https://posh.vip/e/b</loc><lastmod>2026-08-01T00:00:00Z</lastmod></url>",
+        "/sitemap-events-removed.xml": "<url><loc>https://posh.vip/e/gone</loc><lastmod>2026-11-30T00:00:00Z</lastmod></url>",
+    }
+    scraper = posh.PoshScraper(
+        posh.PoshSettings.model_validate({"site_url": "https://posh.vip", "cron": "0 0 * * *"}), HttpSettings(), "UTC"
+    )
+    asked: list[str] = []
+
+    async def get_text(url: str, **_: object) -> str:
+        asked.append(url.removeprefix("https://posh.vip"))
+        return pages[asked[-1]]
+
+    scraper.get_text = get_text  # type: ignore[method-assign]
+    found = asyncio.run(scraper._catalogue())
+    assert found == {
+        "https://posh.vip/e/a": datetime(2026, 11, 30, tzinfo=UTC),
+        "https://posh.vip/e/b": datetime(2026, 8, 1, tzinfo=UTC),
+    }
+    assert "/sitemap-events-removed.xml" not in asked and "/sitemap-9.xml" not in asked
+
+
+def test_posh_run_plan_new_then_changed_then_the_rotation_slot():
+    now = datetime(2026, 12, 2, 12, tzinfo=UTC)
+    url = "https://posh.vip/e/{}".format
+    pages = {url(n): now - timedelta(days=d) for n, d in (("new", 90), ("changed", 1), ("listed", 0))}
+    rest = {url(f"old{i}"): now - timedelta(days=100) for i in range(70)}
+    pages |= rest
+    stored = {url("changed"), url("listed"), *rest}
+    s = posh.PoshSettings.model_validate(
+        {"site_url": "https://posh.vip", "cron": "0 0 * * *", "max_pages_per_run": 1000}
+    )
+    plan, why = posh.plan_run(pages, {url("listed")}, stored, now, 3, s)
+    assert plan[:2] == [url("new"), url("changed")] and url("listed") not in plan
+    slot = [u for u in rest if posh.stable_slot(u, s.cycle_runs) == 3]
+    assert sorted(plan[2:]) == sorted(slot) and 0 < len(slot) < len(rest)  # a seventh of the stored ones
+    # Every stored page is read once a cycle.
+    assert {u for n in range(s.cycle_runs) for u in posh.plan_run(pages, set(), stored, now, n, s)[0]} >= rest.keys()
+    capped, why = posh.plan_run(pages, set(), stored, now, 3, s.model_copy(update={"max_pages_per_run": 1}))
+    assert capped == [url("new")] and why.startswith("new 1/1, changed 0/")
 
 
 def test_posh_page_alone_gives_the_event():
