@@ -6,6 +6,10 @@ WordPress. The wp-json posts (``posts_path``, ``per_page`` at a time: the server
 its content) give each article's categories (the site's genres: "הצגות", "מוסיקה", "משפחה וילדים"...; named by
 one more call, ``categories_path``; ``skip_categories`` are sections, not genres) and the show links in its
 text. Most articles are years old but many shows they link still play (theatre repertoire).
+The site's pages (``pages_path``: ~600, the menu's "לוח הופעות", the kids' page, ~45 city pages "הופעות ב...",
+abroad shows) hold rails of the white label's shows on sale, rendered into the REST content too: on 2.12.2026
+five of them linked 280 shows, 84 of them in no article. Every page is read the same way after the posts
+(no categories: a page is a list, not an article).
 
 The white label's robots.txt disallows everything, so each show is read from the same id / slug on
 kupatbravo.co.il (robots.txt allows ``/announce/``): its microdata gives every performance's start, hall,
@@ -39,6 +43,8 @@ class KzatTarbutSettings(SourceSettings):
     site_url: str = "https://www.kzat-tarbut.com"
     posts_path: str = "/wp-json/wp/v2/posts"
     post_fields: str = "id,categories,content"
+    pages_path: str | None = "/wp-json/wp/v2/pages"  # the show rails of the menu's pages; None = not read
+    page_fields: str = "id,content"
     categories_path: str = "/wp-json/wp/v2/categories?per_page=100&_fields=id,name"
     per_page: int = 25
     max_pages: int = 100
@@ -74,17 +80,24 @@ class KzatTarbutScraper(BaseScraper[KzatTarbutSettings]):
             and name.casefold() not in skip
         }
 
-        async def page(index: int) -> tuple[list[dict[str, Any]], str | None]:
-            params = {"per_page": s.per_page, "page": index + 1, "orderby": "modified", "_fields": s.post_fields}
-            response = await self.request("GET", s.site_url + s.posts_path, params=params)
-            rows = response.json()
-            return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else [], response.headers.get(
-                "X-WP-Total"
-            )
+        def lister(path: str, fields: str) -> Any:
+            async def page(index: int) -> tuple[list[dict[str, Any]], str | None]:
+                params = {"per_page": s.per_page, "page": index + 1, "orderby": "modified", "_fields": fields}
+                response = await self.request("GET", s.site_url + path, params=params)
+                rows = response.json()
+                return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else [], (
+                    response.headers.get("X-WP-Total")
+                )
 
-        posts = await self.paginate(page, s.per_page, s.max_pages)
-        shows = collect_shows(posts, names, s.show_link)
-        self.log.debug("%d articles link %d shows", len(posts), len(shows))
+            return page
+
+        posts = await self.paginate(lister(s.posts_path, s.post_fields), s.per_page, s.max_pages)
+        pages: list[dict[str, Any]] = []
+        if s.pages_path:
+            listed = self.paginate(lister(s.pages_path, s.page_fields), s.per_page, s.max_pages)
+            pages = await self.optional("pages", listed) or []
+        shows = collect_shows([*posts, *pages], names, s.show_link)
+        self.log.debug("%d articles and %d pages link %d shows", len(posts), len(pages), len(shows))
         if len(shows) > s.max_shows:
             self.log.warning("listing truncated at max_shows=%d (%d found)", s.max_shows, len(shows))
 
