@@ -21,7 +21,7 @@ python -m partylinks worker                  # the scheduler and the sources (se
 Holiday data and pictures, from the repo root, when they change:
 
 ```bash
-python scripts/fetch_holiday_dates.py        # writes src/partylinks/holiday_dates.json (Christian / Muslim / Mimouna dates); once a year
+python scripts/fetch_holiday_dates.py        # writes src/partylinks/holiday_dates.json (Muslim / Mimouna dates); once a year
 python scripts/holiday_art.py web            # draws web/public/holidays/<key>.webp and <key>-og.webp
 ```
 

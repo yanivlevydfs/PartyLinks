@@ -108,14 +108,15 @@ def test_home_rows_leave_out_parties_in_the_hours(tmp_path: Path, monkeypatch: p
 
 
 def test_holidays_whose_dates_hold_a_day_of_mourning() -> None:
-    """Independence Day's eve is Memorial Day every year; Halloween 2027 holds the Oct 7 memorial day: core.between
-    finds them, and core.outside keeps their hours off the holiday."""
+    """Independence Day's eve is Memorial Day every year; Halloween 2027 holds the Oct 7 memorial day, Orthodox
+    Easter 2027 Yom HaShoah's eve: core.between finds them, and core.outside keeps their hours off the holiday."""
     from partylinks.search import _holiday
 
     cfg = Settings()
     for year in range(2026, 2031):
         assert "memorial_day" in {w.key for w in core.between(cfg, *_holiday(year, "independence_day"))}
     assert [w.key for w in core.between(cfg, *_holiday(2027, "halloween"))] == ["oct7_memorial"]
+    assert [w.key for w in core.between(cfg, *_holiday(2027, "orthodox_easter"))] == ["yom_hashoah"]
     assert core.between(cfg, *_holiday(2027, "hanukkah")) == []
     cfg.mourning.enabled, cfg.mourning.genres = False, []  # the party switch: holidays still leave the day out
     assert core.outside(cfg, *_holiday(2027, "independence_day"))

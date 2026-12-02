@@ -1,4 +1,4 @@
-"""Fetches the dates of the holidays the Hebrew calendar does not give (Christian, Muslim, Mimouna...) and writes
+"""Fetches the dates of the holidays the Hebrew calendar does not give (Muslim, Mimouna...) and writes
 src/partylinks/holiday_dates.json, which search._holiday reads before computing a date. Run once a year (the
 Muslim dates are tentative: run again a week before Ramadan / the Eids), from the project root:
 
@@ -7,7 +7,8 @@ Muslim dates are tentative: run again a week before Ramadan / the Eids), from th
 Sources: Google's public "Holidays in Israel" calendar (the en.jewish holiday calendar: Jewish, Israeli,
 Christian - Western, Orthodox, Armenian -, Druze and Muslim days, the Muslim ones marked tentative) for the
 dates, and Hebcal's Israel calendar (https://www.hebcal.com, CC BY 4.0) to check our own Hebrew-calendar
-dates (search._holiday) against it: the script stops if they disagree.
+dates (search._holiday, the memorial days of mourning.core) against it; the Easters we compute (search.easter) are
+checked against Google's: the script stops if any disagree.
 """
 
 from __future__ import annotations
@@ -23,7 +24,8 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from partylinks.search import _holiday
+from partylinks.mourning.core import RULES as MEMORIAL_RULES
+from partylinks.search import _holiday, easter
 
 OUT = ROOT / "src/partylinks/holiday_dates.json"
 GOOGLE = "https://calendar.google.com/calendar/ical/en.jewish%23holiday%40group.v.calendar.google.com/public/basic.ics"
@@ -34,12 +36,20 @@ SPANS = {
     "eid_al_fitr": ("Eid al-Fitr Eve", "Eid al-Fitr Holiday"),
     "eid_al_adha": ("Eid al-Adha Eve", "Eid al-Adha Holiday"),
     "mimouna": ("Mimouna Day", "Mimouna Day"),
+    "mawlid": ("Prophet's Birthday Eve", "Prophet's Birthday"),  # Mawlid al-Nabi
 }
+# Google's Easter Sunday titles -> search.easter's ``orthodox``.
+EASTERS = {"Catholic/Protestant Easter Sunday": False, "Armenian/Orthodox Easter Sunday": True}
 # Hebcal title -> our key, for the cross-check of the dates we compute (their first day).
 HEBCAL_CHECK = {"Chanukah: 1 Candle": "hanukkah", "Purim": "purim", "Pesach I": "passover", "Shavuot": "shavuot",
                 "Rosh Hashana 5787": "rosh_hashanah", "Rosh Hashana 5788": "rosh_hashanah", "Sukkot I": "sukkot",
                 "Lag BaOmer": "lag_baomer", "Tu BiShvat": "tu_bishvat", "Tu B'Av": "tu_bav",
-                "Yom HaAtzma'ut": "independence_day"}  # fmt: skip
+                "Yom HaAtzma'ut": "independence_day", "Shmini Atzeret": "simchat_torah", "Family Day": "family_day",
+                "Sigd": "sigd", "Yom Yerushalayim": "jerusalem_day"}  # fmt: skip
+# Hebcal title -> the day of mourning / memorial it is (mourning.core.RULES): the very day.
+HEBCAL_MEMORIAL = {"Yom HaShoah": "yom_hashoah", "Yom HaZikaron": "memorial_day", "Tish'a B'Av": "tisha_bav",
+                   "Yom Kippur": "yom_kippur", "Swords of Iron War Memorial Day": "oct7_memorial",
+                   "Yitzhak Rabin Memorial Day": "rabin_memorial"}  # fmt: skip
 
 
 def google_days(ics: str) -> list[tuple[date, str]]:
@@ -76,15 +86,35 @@ def spans(days: list[tuple[date, str]]) -> dict[str, list[list[str]]]:
 def check_hebcal(years: list[int]) -> None:
     for year in years:
         items = httpx.get(HEBCAL.format(year=year), timeout=30).json()["items"]
+        seen = set()
         for item in items:
-            key = HEBCAL_CHECK.get(item["title"])
+            title = item["title"].replace("\u2019", "'")  # Hebcal's curly apostrophe ("Tish\u2019a B\u2019Av")
+            day = date.fromisoformat(item["date"][:10])
+            if key := HEBCAL_MEMORIAL.get(title):
+                if MEMORIAL_RULES[key](year) != day:
+                    raise SystemExit(f"{key} {year}: Hebcal {day}, ours {MEMORIAL_RULES[key](year)}")
+                seen.add(key)
+            key = HEBCAL_CHECK.get(title)
             if not key:
                 continue
-            day = date.fromisoformat(item["date"][:10])
             start, end = _holiday(year, key)
             if not start <= day <= end:
                 raise SystemExit(f"{key} {year}: Hebcal {day}, ours {start}..{end}")
+        if missing := sorted(set(MEMORIAL_RULES) - seen):
+            raise SystemExit(f"Hebcal {year} lost {', '.join(missing)}: check HEBCAL_MEMORIAL")
     print(f"Hebcal agrees with our Hebrew-calendar dates ({', '.join(map(str, years))})")
+
+
+def check_easter(days: list[tuple[date, str]]) -> None:
+    checked = 0
+    for d, name in days:
+        if name in EASTERS:
+            if easter(d.year, orthodox=EASTERS[name]) != d:
+                raise SystemExit(f"{name} {d.year}: Google {d}, ours {easter(d.year, orthodox=EASTERS[name])}")
+            checked += 1
+    if not checked:
+        raise SystemExit("the calendar lost its Easters: check EASTERS")
+    print(f"Google agrees with our {checked} Easter Sundays")
 
 
 def main() -> None:
@@ -93,7 +123,8 @@ def main() -> None:
     data = spans(days)
     if not data.get("ramadan") or not data.get("eid_al_adha"):
         raise SystemExit("the calendar lost its Muslim dates: not written")
-    years = sorted({d.year for d, _ in days if d >= date.today()})[:2]
+    check_easter(days)
+    years = sorted({d.year for d, _ in days if d >= date.today()})[:3]
     check_hebcal(years)
     payload = {"source": "Google Holidays in Israel calendar; checked against Hebcal", "fetched": date.today().isoformat(),
                "spans": data}  # fmt: skip

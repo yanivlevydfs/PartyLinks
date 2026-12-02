@@ -89,10 +89,14 @@ def holiday_words(cfg: Settings) -> HolidayWords:
     return tuple((key, tuple(names)) for key, names in cfg.holiday_pages.names.items())
 
 
-# Same dates every year: (month, day) from, to; parties run in the days before.
-YEARLY_DATES = {"halloween": ((10, 25), (10, 31)), "new_year": ((12, 28), (1, 1)), "valentines": ((2, 10), (2, 14))}
-# Holidays of the Muslim and Christian calendars (and the Mimouna): their spans (eve to last day) by Google's
-# "Holidays in Israel" calendar, written by scripts/fetch_holiday_dates.py (the Muslim days are tentative).
+# Same dates every year: (month, day) from, to; parties run in the days before. Nabi Shu'ayb: the Druze feast, by
+# law 25 April (eve 24 to 28, Google's "Holidays in Israel" calendar).
+YEARLY_DATES = {
+    "halloween": ((10, 25), (10, 31)), "new_year": ((12, 28), (1, 1)), "valentines": ((2, 10), (2, 14)),
+    "womens_day": ((3, 7), (3, 8)), "nabi_shuayb": ((4, 24), (4, 28)),
+}  # fmt: skip
+# Holidays of the Muslim calendar (and the Mimouna): their spans (eve to last day) by Google's "Holidays in
+# Israel" calendar, written by scripts/fetch_holiday_dates.py (the Muslim days are tentative).
 DATED: dict[str, list[tuple[date, date]]] = {
     key: [(date.fromisoformat(a), date.fromisoformat(b)) for a, b in spans]
     for key, spans in json.loads((Path(__file__).with_name("holiday_dates.json")).read_text(encoding="utf-8"))[
@@ -129,6 +133,26 @@ def _next_weekday(today: date, weekday: int) -> tuple[date, date]:
     return d, d
 
 
+def easter(year: int, orthodox: bool = False) -> date:
+    """Easter Sunday in the Gregorian calendar: the Western computus (Catholic / Protestant), or the Julian one of
+    the Orthodox and Armenian churches (Meeus), moved to its Gregorian date."""
+    if orthodox:
+        a, b, c = year % 4, year % 7, year % 19
+        d = (19 * c + 15) % 30
+        e = (2 * a + 4 * b - d + 34) % 7
+        month, day = divmod(d + e + 114, 31)
+        return date(year, month, day + 1) + timedelta(days=year // 100 - year // 400 - 2)  # Julian to Gregorian
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = divmod(b, 4)
+    g = (b - (b + 8) // 25 + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    month, day = divmod(h + l_ - 7 * m + 114, 31)
+    return date(year, month, day + 1)
+
+
 def _holiday(year: int, key: str, seasons: Mapping[str, HolidaySeason] | None = None) -> tuple[date, date]:
     """A holiday in Israel in a Gregorian year, eve to last day (a season's own days: holiday_pages.seasons)."""
     # convertdate 2.5.1 (the latest) calls its own deprecated month_days() inside hebrew / holidays: one
@@ -159,8 +183,18 @@ def _holiday_dates(year: int, key: str, seasons: Mapping[str, HolidaySeason] | N
     if key == "jerusalem_day":  # 28 Iyar
         d = date(*hebrew.to_gregorian(year + 3760, hebrew.IYYAR, 28))
         return d - day, d
-    if key == "sigd":  # 29 Cheshvan, 50 days after Yom Kippur (Ethiopian Jews)
+    if key == "sigd":  # 29 Cheshvan, 50 days after Yom Kippur (Ethiopian Jews); on a Shabbat the Thursday before
         d = date(*hebrew.to_gregorian(year + 3761, hebrew.HESHVAN, 29))
+        d -= 2 * day if d.weekday() == 5 else 0 * day
+        return d, d
+    if key in ("easter", "orthodox_easter"):  # Palm Sunday to Easter Monday (Holy Week in Jerusalem)
+        d = easter(year, orthodox=key == "orthodox_easter")
+        return d - 7 * day, d + day
+    if key == "simchat_torah":  # 22 Tishrei (with Shemini Atzeret in Israel); its eve is Hoshana Rabba
+        d = date(*hebrew.to_gregorian(year + 3761, hebrew.TISHRI, 22))
+        return d - day, d
+    if key == "family_day":  # 30 Shevat
+        d = date(*hebrew.to_gregorian(year + 3760, hebrew.SHEVAT, 30))
         return d, d
     if key == "independence_day":  # 5 Iyar, moved off Friday / Saturday / Monday
         d = date(*hebrew.to_gregorian(year + 3760, hebrew.IYYAR, 5))

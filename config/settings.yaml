@@ -453,7 +453,7 @@ holiday_pages:
   # its dates, the bot's too. Its key is the calendar's (search._holiday computes or fetches its dates).
   names:
     hanukkah: ["חנוכה", "hanukkah", "chanukah", "hanukah"]
-    purim: ["פורים", "purim"]
+    purim: ["פורים", "purim", "שושן פורים", "shushan purim"]   # Shushan Purim (Jerusalem's) is its last day
     passover: ["פסח", "passover", "pesach"]
     shavuot: ["שבועות", "shavuot"]
     rosh_hashanah: ["ראש השנה", "rosh hashanah"]
@@ -472,6 +472,17 @@ holiday_pages:
     ramadan: ["רמדאן", "ramadan", "رمضان"]
     eid_al_fitr: ["חג שבירת הצום", "עיד אל-פיטר", "eid al-fitr", "عيد الفطر"]
     eid_al_adha: ["חג הקורבן", "עיד אל-אדחא", "eid al-adha", "عيد الأضحى"]
+    # Added 2.12.2026 ("lots of holidays missing"). Jewish: Simchat Torah (its eve Hoshana Rabba, then the hakafot).
+    simchat_torah: ["שמחת תורה", "simchat torah", "הקפות שניות", "שמיני עצרת"]
+    # Civil: Family Day (30 Shevat), International Women's Day (8 March).
+    family_day: ["יום המשפחה", "family day"]
+    womens_day: ["יום האישה", "יום האשה", "יום האישה הבינלאומי", "women's day", "womens day"]
+    # Christian: Easter, Palm Sunday to Easter Monday (Western; the Orthodox and Armenian one by the Julian calendar).
+    easter: ["חג הפסחא", "פסחא", "easter", "عيد الفصح"]
+    orthodox_easter: ["חג הפסחא האורתודוקסי", "פסחא אורתודוקסי", "orthodox easter"]
+    # Muslim: the Prophet's birthday. Druze: the feast of Nabi Shu'ayb (25 April, the pilgrimage to Hittin).
+    mawlid: ["חג מולד הנביא", "מולד הנביא", "עיד אל-מולד", "mawlid", "المولد النبوي"]
+    nabi_shuayb: ["חג הנביא שועייב", "נבי שועייב", "זיארת נבי שועייב", "nabi shu'ayb", "nabi shuayb", "النبي شعيب"]
   # Season holidays: their page, home rows and bot button list only their own events (the genre) in the season,
   # not every event on their dates. Christmas: the first markets to Armenian Christmas in Jerusalem (19.1).
   seasons:
@@ -479,6 +490,13 @@ holiday_pages:
     ramadan: {genre: ramadan}
     eid_al_fitr: {genre: ramadan}
     eid_al_adha: {genre: eid_al_adha}
+    # A community's own days (and Family Day: the kids' events of the day): their events, not the whole day's
+    # (they would take over the home's holiday row from the next holiday everyone goes out on).
+    easter: {genre: easter}
+    orthodox_easter: {genre: easter}
+    mawlid: {genre: mawlid}
+    nabi_shuayb: {genre: nabi_shuayb}
+    family_day: {genre: kids}
   icons:
     hanukkah: "🕎"
     purim: "🎭"
@@ -500,6 +518,13 @@ holiday_pages:
     ramadan: "🌙"
     eid_al_fitr: "🌙"
     eid_al_adha: "🐑"
+    simchat_torah: "📜"
+    family_day: "👨‍👩‍👧"
+    womens_day: "💐"
+    easter: "🐣"
+    orthodox_easter: "🕯️"
+    mawlid: "🕌"
+    nabi_shuayb: "🌟"
   # Drawn pictures (web/public/holidays, scripts/holiday_art.py): the holiday's row banner and page picture.
   art: {christmas: christmas, hanukkah: hanukkah, new_year: new_year, purim: purim, ramadan: ramadan, eid_al_fitr: ramadan}
 
@@ -1349,6 +1374,12 @@ enrichment:
     ramadan: ["רמדאן", "ramadan", "رمضان", "iftar", "איפטאר", "אפטאר", "إفطار", "سحور", "ليالي رمضان", "חג שבירת הצום", "עיד אל-פיטר",
               "eid al-fitr", "eid al fitr", "عيد الفطر"]
     eid_al_adha: ["חג הקורבן", "עיד אל-אדחא", "eid al-adha", "eid al adha", "عيد الأضحى", "عيد الاضحى"]
+    # Whole words: "easter" is not "eastern", "פסחא" not "פסח"; Palm Sunday, Good Friday and the Holy Fire too.
+    easter: ["פסחא", "חג הפסחא", "easter", "easter sunday", "palm sunday", "good friday", "holy fire", "יום ראשון של הדקלים",
+             "יום שישי הטוב", "האש הקדושה", "عيد الفصح", "الفصح المجيد", "أحد الشعانين", "سبت النور", "الجمعة العظيمة"]
+    mawlid: ["מולד הנביא", "עיד אל-מולד", "mawlid", "mawlid al-nabi", "المولد النبوي", "مولد النبي", "ذكرى المولد"]
+    nabi_shuayb: ["נבי שועייב", "נבי שועיב", "הנביא שועייב", "nabi shuayb", "nabi shu'ayb", "nebi shuaib", "النبي شعيب",
+                  "زيارة النبي شعيب"]
   # Genre words matched only against the categories a source declares (Luma, Geektime, Meetup).
   declared_genres:
     online: ["online", "אונליין", "zoom", "זום", "virtual", "וירטואלי", "webinar", "וובינר", "online events", "אירועים מקוונים"]
@@ -1603,7 +1634,7 @@ enrichment:
     curated: [culture]  # SPOTX's own list: each entry names its kinds
   # Umbrella genres: choosing the parent also shows every sub-genre's events (and counts them).
   genre_families:
-    holidays: [christmas, hanukkah, purim, new_year_eve, ramadan, eid_al_adha]
+    holidays: [christmas, hanukkah, purim, new_year_eve, ramadan, eid_al_adha, easter, mawlid, nabi_shuayb]
     christmas: [christmas_markets]
     markets: [christmas_markets]
     hi_tech: [ai, cyber, software_dev, data, cloud_devops, startups, product, gaming, web3]
@@ -1653,7 +1684,8 @@ enrichment:
     g_tech: [hi_tech, work_spaces, meetups]
     g_community: [lgbt, liberal, kink, sensual, gender_balance, meetups, seniors, english, russian, women_only,
                   singles_dating, accessible, students]
-    g_holidays: [holidays, christmas, christmas_markets, hanukkah, purim, new_year_eve, ramadan, eid_al_adha]
+    g_holidays: [holidays, christmas, christmas_markets, hanukkah, purim, new_year_eve, ramadan, eid_al_adha, easter, mawlid,
+                 nabi_shuayb]
   detect_genres_from_text: true
   # Sources whose own categories are precise: their text is not read for genres.
   # Ticketeams: "יוטה ג'אז" in a title is the Utah Jazz, not jazz.
@@ -1756,14 +1788,14 @@ enrichment:
                  christmas_markets]  # a market in the text is often where a concert's ticket also lets you in (YMCA)
   # A title that names its holiday keeps the others to their titles: Tel Aviv's "אירועי חנוכה 2026" guide was Christmas
   # because one of its items is "לקראת חנוכה וכריסמס" (28.11.2026).
-  holiday_genres: [christmas, hanukkah, purim, new_year_eve, ramadan, eid_al_adha]
+  holiday_genres: [christmas, hanukkah, purim, new_year_eve, ramadan, eid_al_adha, easter, mawlid, nabi_shuayb]
   # Nov 2026 categories that say who an event is for or narrow its kind: they never take the place of its
   # fallback / source-default kind (a museum tour stays a tour, a seniors' talk a lecture).
   extra_genres: [musicals, russian, parents_babies, seniors, english, literature, museums, circus_magic, meditation,
                  sports_matches, running, tastings, cooking_class, singles_dating, women_only, accessible, quiz_games,
                  students, drag_cabaret, improv, lgbt, youth,
                  # A holiday says when, not what: a Hanukkah kids' show stays a kids' show (ticket4u's default).
-                 christmas, christmas_markets, hanukkah, purim, new_year_eve, ramadan, eid_al_adha]
+                 christmas, christmas_markets, hanukkah, purim, new_year_eve, ramadan, eid_al_adha, easter, mawlid, nabi_shuayb]
   talk_keywords: ["הרצאה", "הרצאות", "lecture", "סדנה", "סדנת", "workshop", "קפה דעת"]
   # A ticket tier named with one of these and priced 0 is treated as free entry.
   # DJ / performer extraction from descriptions. A line matching a header keyword
@@ -2829,6 +2861,9 @@ search:
     christmas: ["כריסמס", "קריסמס", "christmas", "xmas", "חג המולד", "عيد الميلاد", "рождество"]
     christmas_markets: ["שוק כריסמס", "שווקי כריסמס", "יריד כריסמס", "christmas market", "christmas markets"]
     ramadan: ["רמדאן", "ramadan", "رمضان", "איפטאר", "iftar"]
+    easter: ["פסחא", "חג הפסחא", "easter", "פסחא אורתודוקסי", "orthodox easter"]
+    mawlid: ["מולד הנביא", "mawlid"]
+    nabi_shuayb: ["נבי שועייב", "nabi shuayb"]
     g_holidays: ["חגים", "holidays"]
     live_show: ["הופעה", "הופעה חיה", "קונצרט", "concert", "live", "קונצרטים", "concerts", "gig"]
     classical_opera: ["קונצרט", "קונצרטים", "קלאסי", "מוזיקה קלאסית", "תזמורת", "פילהרמונית", "orchestra", "symphony"]

@@ -1,8 +1,9 @@
-"""Holidays in Israel (Hanukkah, Purim, Pesach, Independence Day, Shavuot, Rosh Hashanah, Sukkot, Lag BaOmer, Tu
-BeAv, Silvester, the Mimouna, Christmas, Ramadan, the Eids...): their next dates, from the search's own calendar
-(names: ``holiday_pages.names``; dates: ``search._holiday``, eve to last day), and the events on them. A season holiday
-(``holiday_pages.seasons``: Christmas, Ramadan) lists only its own events (its genre) in its season. Each holiday
-has a page (/holiday/<key>) once it has enough events.
+"""Holidays in Israel (Hanukkah, Purim, Pesach, Independence Day, Shavuot, Rosh Hashanah, Sukkot, Simchat Torah, Lag
+BaOmer, Tu BeAv, Silvester, Women's Day, the Mimouna, Christmas, Easter, Ramadan, the Eids, the Mawlid, Nabi Shu'ayb...):
+their next dates, from the search's own calendar (names: ``holiday_pages.names``; dates: ``search._holiday``, eve to
+last day), and the events on them, never those in a day of mourning's hours (``mourning.core.outside``). A season
+holiday (``holiday_pages.seasons``: Christmas, Ramadan, Easter...) lists only its own events (its genre) in its
+season. Each holiday has a page (/holiday/<key>) once it has enough events.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ def _names(names: list[str], key: str) -> tuple[str, str]:
     Arabic one ("رمضان" is a search word, not a title)."""
     he = next(n for n in names if _HEBREW.search(n))
     en = next((n for n in names if _LATIN.search(n) and not _HEBREW.search(n)), key.replace("_", " "))
-    return he, en.title()
+    return he, re.sub(r"'([A-Z])", lambda m: "'" + m[1].lower(), en.title())  # "Women's Day", not "Women'S"
 
 
 def upcoming(cfg: Settings, today: date) -> list[Holiday]:

@@ -159,20 +159,30 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
 - **Hero title by the hour**: `site.hero_titles` (Israel time, by hour and weekday; the admin can edit it),
   served by `GET /site` (`hero_titles`). The first match wins; none: "לאן יוצאים?".
 - **Holidays** (`holiday_pages/`, dates in `search._holiday`): Jewish and Israeli holidays from the Hebrew
-  calendar; Halloween, Silvester and Valentine's on fixed dates (`search.YEARLY_DATES`); the Christian and
-  Muslim days and the Mimouna from `src/partylinks/holiday_dates.json`, written by
-  `scripts/fetch_holiday_dates.py` (Google's "Holidays in Israel" calendar, our Hebrew-calendar dates checked
-  against Hebcal; run once a year). Their names (`holiday_pages.names`) are words the search and the bot read
-  as dates ("מסיבות חנוכה"). A holiday with at least `min_events` events gets `/holiday/<key>` and a line on
-  `/holidays`; its home row shows from `rail_days` before it. Season holidays (`holiday_pages.seasons`:
-  Christmas 1.12-20.1, Ramadan, the Eids) list only their own genre's events. The genre group `g_holidays`
-  gathers the holiday genres. The pictures (`web/public/holidays/<key>.webp` row banners, `<key>-og.webp` page
-  previews) are drawn by `scripts/holiday_art.py` (original vector art: `python scripts/holiday_art.py web`).
-- **Mourning days** (`mourning/`, settings `mourning`): Yom HaShoah, Memorial Day, Tisha B'Av and Yom Kippur,
-  each by its own Hebrew-calendar rule. From the eve at `eve_hour` to the day's `end_hour` (applied
-  `ahead_hours` before), the home rows, the week's top, the bot's highlights and the paid picks promote no
-  party (`mourning.genres`) starting in those hours. Listings and search stay complete; these are no holiday
-  page, row or search word.
+  calendar (Hanukkah, Tu BiShvat, Purim with Shushan Purim, Pesach, the Mimouna, Independence Day, Lag BaOmer,
+  Jerusalem Day, Shavuot, Tu BeAv, Rosh Hashanah, Sukkot, Simchat Torah, the Sigd, Family Day); Halloween,
+  Silvester, Valentine's, Women's Day and the Druze Nabi Shu'ayb feast (25 April) on fixed dates
+  (`search.YEARLY_DATES`); Easter and Orthodox Easter by the computus (`search.easter`, Palm Sunday to Easter
+  Monday); Ramadan, the Eids, the Mawlid and the Mimouna from `src/partylinks/holiday_dates.json`, written by
+  `scripts/fetch_holiday_dates.py` (Google's "Holidays in Israel" calendar; our Hebrew-calendar dates, memorial
+  days and Easters checked against Hebcal and Google; run once a year). Their names (`holiday_pages.names`) are
+  words the search and the bot read as dates ("מסיבות חנוכה"). A holiday with at least `min_events` events gets
+  `/holiday/<key>` and a line on `/holidays`; its home row shows from `rail_days` before it. Season holidays
+  (`holiday_pages.seasons`: Christmas 1.12-20.1, Ramadan, the Eids, both Easters, the Mawlid, Nabi Shu'ayb,
+  Family Day with the kids' events) list only their own genre's events, so a community's day never takes the
+  home's holiday row. The genre group `g_holidays` gathers the holiday genres. The pictures
+  (`web/public/holidays/<key>.webp` row banners, `<key>-og.webp` page previews) are drawn by
+  `scripts/holiday_art.py` (original vector art: `python scripts/holiday_art.py web`).
+- **Mourning and memorial days** (`mourning/`, settings `mourning`): Yom HaShoah, Memorial Day, Tisha B'Av, Yom
+  Kippur, the Swords of Iron (7 October) memorial day (24 Tishrei) and Rabin's memorial day (12 Cheshvan), each
+  by its own Hebrew-calendar rule. From the eve at `eve_hour` to the day's `end_hour` (applied `ahead_hours`
+  before), the home rows, the week's top, the bot's highlights, picks, daily tip, channel and digest, the
+  email digest's own picks and the paid picks promote no party (`mourning.genres`) starting in those hours (the
+  digests look up to their last day). They are never a holiday: no page, row, genre or search word (the config
+  refuses one, `Settings._holidays_known`); no event of their hours is on a holiday's page, count, home row, bot
+  button or search dates (`mourning.core.outside`: Independence Day's eve is Memorial Day until 20:00); and
+  while their hours are on, no holiday row, banner or bot button shows (`mourning.core.quiet`). Listings and
+  plain search stay complete.
 
 ## Films (`films/`)
 
@@ -367,7 +377,7 @@ src/partylinks/
   hebrew_places.py            Arabic-script venue names and addresses shown in Hebrew
   search.py, search_index.py  smart search (words -> filters) and its full-text index (events.search_v1)
   searches.py                 our count of searches (no IP, cookie or user agent)
-  holiday_dates.json          Christian / Muslim / Mimouna dates, written by scripts/fetch_holiday_dates.py
+  holiday_dates.json          Muslim / Mimouna dates, written by scripts/fetch_holiday_dates.py
   artistdb.py, artists.py     artist dictionary (artists, artist_profiles); what a ticket site says of an artist
   artist_photos.py            artist photos downloaded after each run, stored as WebP (/artist-photos/)
   artist_bio.py               an artist page's short "about", written from our own listings

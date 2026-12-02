@@ -127,10 +127,13 @@ hash of the chat id, never the id; `/stop` unlinks them; kept `bot.usage_days`.
   hot this week") and a button for each holiday starting within `holiday_pages.rail_days` (like the home
   page's holiday row; its icon from `holiday_pages.icons`, 🎊 when it has none), with the holiday page's
   events (`holiday_pages.core.where`, soonest first). A season holiday (`holiday_pages.seasons`: Christmas,
-  Ramadan, Eid al-Fitr, Eid al-Adha) lists only its own genre's events, not everything on its dates. On a day of
-  mourning (`partylinks.mourning`, the `mourning:` block: Yom HaShoah, Memorial Day, Tisha B'Av, Yom Kippur) a
-  holiday's list drops the parties (`mourning.genres`) that start in its hours, from `mourning.ahead_hours`
-  before (`mourning.core.clauses`): Independence Day's eve is Memorial Day. No holiday that close: no button. `bot.results` cards a page; "more" carries its offset in
+  Ramadan, the Eids, both Easters, the Mawlid, Nabi Shu'ayb, Family Day) lists only its own genre's events, not
+  everything on its dates. A day of mourning or memorial (`partylinks.mourning`, the `mourning:` block: Yom
+  HaShoah, Memorial Day, Tisha B'Av, Yom Kippur, the 7 October and Rabin memorial days) is never on a holiday's
+  list (`mourning.core.outside`, all its events: Independence Day's eve is Memorial Day until 20:00), and while
+  its hours are on (from `mourning.ahead_hours` before) no holiday button shows (`mourning.core.quiet`). The
+  picks, daily tip, channel and digest (`core/picks.py`) drop the parties starting in those hours up to their
+  last day (`mourning.core.clauses(until=...)`). No holiday that close: no button. `bot.results` cards a page; "more" carries its offset in
   the button (`hl:t:<n>`, `hl:h:<key>:<n>`). Counted as `top` and `holiday` in the bot tab.
 - **🌙 Plan my evening** (`core/evening.py`): a menu button and words ("תכנן לי ערב בתל אביב", "plan an
   evening in Haifa tomorrow"). The place and date are read like any search (tonight by default); no place:
