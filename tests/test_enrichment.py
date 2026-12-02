@@ -403,6 +403,15 @@ def test_hebrew_genre_words_match_whole_words_only() -> None:
         assert "techno" in ENRICHER._detect_genres(make(title=title, description="")), title
 
 
+def test_bring_the_house_down_is_not_house_music() -> None:
+    # Shabak at Barby (secrettelaviv, 2.12.2026) was tagged house from this English idiom.
+    gig = make(title="Shabak", description="The Yavne legends are hitting the Barby stage to bring the house down.")
+    assert "house" not in ENRICHER._detect_genres(gig)
+    drinks = make(title="Friday", description="First drink on the house")
+    assert "house" not in ENRICHER._detect_genres(drinks)
+    assert "house" in ENRICHER._detect_genres(make(title="Friday", description="deep house all night"))
+
+
 def test_ballroom_dancing_from_its_own_words_only() -> None:
     def ballroom(title: str, description: str = "") -> bool:
         return "ballroom" in ENRICHER._detect_genres(make(title=title, description=description))
