@@ -140,6 +140,7 @@ from partylinks.scrapers.onecity import OneCityScraper
 from partylinks.scrapers.ozen import OzenScraper
 from partylinks.scrapers.parks import ParksScraper
 from partylinks.scrapers.parties247 import Parties247Scraper
+from partylinks.scrapers.partiq import PartiqScraper
 from partylinks.scrapers.paykal import PaykalScraper
 from partylinks.scrapers.peoplecomputers import PeopleComputersScraper
 from partylinks.scrapers.petahtikvamuni import PetahTikvaMuniScraper
@@ -250,6 +251,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         IwantScraper,
         Music80sScraper,
         InTranceScraper,
+        PartiqScraper,
         JerusalemTheatreScraper,
         DropScraper,
         DungeonScraper,

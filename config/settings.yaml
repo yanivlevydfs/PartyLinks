@@ -1419,6 +1419,7 @@ enrichment:
     melodic_techno: ["melodic", "מלודיק", "מלודי"]  # beatradar / getin's genre label; hypd's and beatradar's Hebrew tags
     electronic: ["música electrónica", "אלקטרו", "אלקטרוניקה", "דאנס"]  # iwant / beatradar tags (source audit, Nov 2026)
     happy_hour: ["happy hour", "happy-hour", "happyhour", "האפי האוור", "האפי אוור", "הפי האוור"]
+    nightclubs: ["nightlife/club"]  # partiq's category (its "Other" names nothing: the title and text do)
     # HappyTLV's place sections (see happytlv.places): one word each, declared by the scraper.
     escape_rooms: ["escape rooms", "מרחב בריחה", "מרחבי בריחה", "חדר בריחה", "חדרי בריחה"]
     attractions: ["attractions"]
@@ -3060,6 +3061,7 @@ search:
     skiddle: ["סקידל", "skiddle.com"]
     vibez: ["וייבז"]
     shotgun: ["שוטגאן"]
+    partiq: ["partiq", "פרטיק"]
     eventbrite: ["איוונטברייט"]
     ticketingo: ["טיקטינגו", "ticketingo", "sportsevents365"]
     showshappening: ["shows happening", "שואוז הפנינג"]
@@ -4525,12 +4527,39 @@ sources:
     cron: "41 11,23 * * *"
     run_priority: mid
     site_url: https://intrance.co.il
+    proxied: false  # an open static site (Netlify): direct is faster than the proxy pool (700 artist pages a run)
     max_new_artists: 700  # ~12 min of artist pages a run at 1 s each; the site answers each request (progress)
     may_be_empty: true  # one night every few months; between them the feed holds only past events
     skip_title_words: ["קורס", "סדנה", "workshop"]
     http:
       concurrency: 1
       request_delay_seconds: 1.0
+
+  partiq:
+    # partiq (app.partiq.co): ticketing platform for parties and festivals, in Israel and abroad (Gernik, The
+    # Audiophil, Alaya Poleg, HaflaGoa, Collective, Electric People...). Its own API, no sign-in: /parties/public
+    # (100 a call, paged by startDate: 109 upcoming from 49 producers, 3.12.2026), then /parties/<slug>/preview per
+    # party (time zone, category, line-up, ticket prices). ~110 requests a run.
+    # sections (3.12.2026): read: the public feed (the app's explore page reads it), every party page. Every slug:
+    # the sitemap /parties.xml (11, all in the feed: adds 0), each producer's list /brands/<id>/parties/published
+    # (49 producers: adds 0), other sources' links to app.partiq.co (link_hosts) and extra_slugs (link-only
+    # parties). Not read: my-parties / my-tickets / brand-hub / create-event (accounts), privacy / terms.
+    enabled: true
+    cron: "37 10,22 * * *"
+    run_priority: mid
+    site_url: https://app.partiq.co
+    proxied: false  # its API answers any client directly (3.12.2026)
+    # The platform's own tests and demos (3.12.2026): titles and producers.
+    skip_title_words: ["test", "tests", "demo", "example", "dummy", "wallet", "wallets", "payments-manual",
+                       "payments-auto-approval", "currencies", "sealed party", "collection 1", "rooms range",
+                       "manual approved tickets", "duplicate party", "אירוע חדש", "לינק סודי", "fdfdfdfd", "rooms",
+                       "תרומה", "דמי חבר", "הסדר תשלום", "אינטנסיב", "קורס", "סדנה", "workshop", "דמו", "יום הולדת ל"]  # + a private birthday
+    skip_brands: ["US Demo", "Demo Brand🥳", "Full Bloom DEMO", "midburn demo 26", "midburndemo26126", "gal",
+                  "zolty_brand", "pixels", "mbd", "balkan21", "balkan29", "Hosted Fields", "partiq.english"]
+    extra_slugs: ["collective2026"]  # the owner, 3.12.2026: COLLECTIVE EARLY NEW YEARS 24.12.26 (link-only page)
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.5
 
   jerusalemtheatre:
     # sections: the board feed (85 shows on 2.12.2026) holds the 8 menu groups (קולנוע 17, פסטיבלים 17, תיאטרון
