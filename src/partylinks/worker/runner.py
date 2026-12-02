@@ -88,15 +88,16 @@ class Worker:
         task.add_done_callback(_log_failure)  # a background step that raised said nothing before
 
     async def _startup(self) -> None:
-        """Before any source writes: artwork still in the database moves to files and genres are re-read
-        if their config changed; then the scrapers start, and map coordinates are filled."""
-        steps = (("move_to_files", lambda: self.service.media.move_to_files()),
-                 ("recompute_genres", lambda: self.service.recompute_genres()))  # fmt: skip
-        for name, job in steps:
-            try:
-                await asyncio.to_thread(job)
-            except Exception:  # the scrapers run regardless
-                log.exception("worker: startup step %s failed", name)
+        """Before any source writes: artwork still in the database moves to files; then the scrapers start,
+        genres are re-read in the background if their config changed, and map coordinates are filled."""
+        try:
+            await asyncio.to_thread(self.service.media.move_to_files)
+        except Exception:  # the scrapers run regardless
+            log.exception("worker: startup step move_to_files failed")
+        # Beside the scrapers, not before them: a changed genre config re-reads every stored event (~25 min at 343k
+        # rows), and the scrapers waited for it after a deploy (2.12.2026). A source saving an event meanwhile may keep
+        # its older genres until its next run (ScrapeService.recompute_genres); a restart midway re-reads it all.
+        self._spawn(asyncio.to_thread(self.service.recompute_genres))
         # WebP copies older files still lack: in the background, so the scrapers start now.
         self._spawn(asyncio.to_thread(self.service.media.build_missing_variants))
         # Short-link codes for rows stored before events.code (new rows get theirs when stored): a no-op query once done.

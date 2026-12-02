@@ -256,3 +256,36 @@ def test_a_stopping_service_waits_for_its_runs_to_record_their_end(tmp_path: Pat
     finally:
         lock.release()
         service.shutdown()
+
+
+def test_the_scrapers_start_while_the_genres_are_still_re_read(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A changed genre config re-reads every stored event (~25 min at 343k rows); the scrapers waited for it
+    after a deploy (2.12.2026). Now the scheduler starts first and the re-read runs beside it."""
+    settings = settings_for(tmp_path)
+    db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
+    db.create_schema()
+    release, began = threading.Event(), threading.Event()
+
+    async def scenario() -> tuple[bool, bool]:
+        worker = Worker(settings, db)
+
+        def slow_genres(force: bool = False) -> int:
+            began.set()
+            release.wait(10)
+            return 0
+
+        monkeypatch.setattr(worker.service, "recompute_genres", slow_genres)
+        monkeypatch.setattr(worker.service, "geocode", lambda: None)
+        await asyncio.wait_for(worker._startup(), 10)  # returns while the genres are still being re-read
+        running = worker.scheduler.running
+        await asyncio.to_thread(began.wait, 5)
+        still_reading = not release.is_set()
+        release.set()
+        for task in list(worker._tasks):
+            await task
+        worker.scheduler.shutdown(wait=False)
+        worker.service.shutdown()
+        return running, still_reading
+
+    running, still_reading = asyncio.run(scenario())
+    assert running and still_reading
