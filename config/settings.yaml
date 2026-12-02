@@ -1675,6 +1675,19 @@ enrichment:
     # copied dates (2027) showed past nights as coming ones.
     "מוגן:", "protected:",
   ]
+  # Spam posing as events (partylinks/spam.py): a phone number in the title, one of these words in the title or
+  # text, and no city. posh, 1.12.2026: 130 "📞✈️ +1↣844↣523↣8011 🌍 American Airlines Denver Office 🏢" listings
+  # (airline offices / terminals, property sales), venue "United States", no city. A real party's "text STEAK to
+  # 832.752.2196" has a city and none of the words; a time ("16:00 - 17:00") is no phone number.
+  spam:
+    enabled: true
+    min_digits: 10
+    words: [
+      "airlines", "airline", "airways", "customer service", "customer care", "customer support", "helpline",
+      "help line", "help desk", "helpdesk", "toll free", "toll-free", "refund", "cancellation", "flight change",
+      "baggage", "reservations", "office", "terminal", "for sale", "property manager", "property management",
+      "rental management", "landlord", "real estate",
+    ]
   # Online-only events (Zoom) get the genre "online" from every source, told apart from events people go out to
   # (and kept out of the weather rows): telaviv's "מפגש באפליקציית זום - Zoom" (a parents' talk filed as a tour)
   # showed in "perfect evening outside" (24.11.2026). Prod then had ~60 such listings

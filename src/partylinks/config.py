@@ -50,6 +50,7 @@ from partylinks.promote.config import PromoteSettings
 from partylinks.run_priority.config import RunPrioritySettings
 from partylinks.similar.config import SimilarSettings
 from partylinks.smartrails.config import SmartRailsSettings
+from partylinks.spam import SpamSettings
 from partylinks.weekly_top.config import WeeklyTopSettings
 
 CONFIG_ENV_VAR = "PARTYLINKS_CONFIG"
@@ -483,6 +484,8 @@ class EnrichmentSettings(BaseModel):
     # Pages that are not an event, from any source ("MAKE SENSE | Ticket Management": a promoter's page of
     # passes to several parties, past ones included). Case-insensitive, anywhere in the title: dropped.
     skip_titles: list[str] = Field(default_factory=list)
+    # Spam posing as events: a phone number for a "service" listed as an event (partylinks/spam.py).
+    spam: SpamSettings = Field(default_factory=SpamSettings)
     # Online-only events get the genre "online", told apart from events people go out to (telaviv's "מפגש
     # באפליקציית זום - Zoom" came in as a tour and showed in "perfect evening outside", Nov 2026). A venue or address containing one of
     # ``online_places``; a venue that is exactly one of ``online_venues`` with no street number (a real club named

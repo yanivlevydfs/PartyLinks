@@ -23,6 +23,7 @@ from partylinks.hebrew_places import HebrewPlaces
 from partylinks.models import ONLINE_GENRE, EntryType, ScrapedEvent, TicketKind, TicketTier
 from partylinks.parsing import drop_lost_emails, slugify
 from partylinks.places import PlaceIndex, all_cities, city_name, city_point, israeli_places, latin_town
+from partylinks.spam import is_spam
 
 _EDGE_DECOR = re.compile(r"^[^\w'\"(]+|[^\w'\")]+$")
 _LEADING_WITH = re.compile(r"^(?:w/|with|feat\.?|ft\.?)\s+", re.IGNORECASE)
@@ -345,6 +346,8 @@ class Enricher:
         """Return the enriched event, or ``None`` if config says to drop it."""
         title = event.title.casefold()
         if any(skip.casefold() in title for skip in self.settings.skip_titles):
+            return None
+        if is_spam(self.settings.spam, event.title, event.description, event.city):  # a phone line posing as an event
             return None
         # "فندق رمادا" -> "מלון רמדה": before the slug, area, map and dedup read the place.
         for field, kept in (("venue_name", "arabic_venue"), ("address", "arabic_address")):
