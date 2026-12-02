@@ -3254,6 +3254,10 @@ sources:
     longitude: 34.7627
 
   grayclub:
+    # sections: the 3 branch pages (תל אביב 60, יהוד 57, מודיעין 55 on 2.12.2026: each one's load-more list to
+    # its end) and /סטנדאפ/ ('מופעי בידור', term 367: 28 shows, 0 outside the branches), /events/ (no list of its
+    # own), the artist pages (artist-sitemap) - all read (checked 2.12.2026); not read: gift card, customer portal,
+    # about / contact
     enabled: true
     cron: "52 7,19 * * *"
     site_url: https://grayclub.co.il
@@ -3520,6 +3524,10 @@ sources:
       request_delay_seconds: 0.3
 
   pres:
+    # sections: each host's /api/presentations/ = every upcoming performance of the box office, no category or
+    # date filter (the site's menus filter the same list), with /api/features/ for its shows: kupat 372 / 82, comy
+    # 590 / 84, muza 142 / 21, jmc 36 / 21, givshmu 133 / 36, cameri 405 / 129, habima 253 / 51, opera 125 / 54, khan
+    # 71 / 21 (2.12.2026; 3 features without a performance: sold out / ended) - all read (checked 2.12.2026)
     # PRES ticketing platform: one API per box office (theatres, opera, IPO, Kupat Tel Aviv).
     # Kupat also resells other venues' seats, so cross-host duplicates are expected (dedup merges them).
     enabled: true
@@ -3555,6 +3563,8 @@ sources:
          artwork_index: "https://www.khan.co.il/shows-list", artwork_page_link: 'https://www\.khan\.co\.il/shows/\d+/[^"]+'}
 
   pres_il:
+    # sections: as `pres`: each host's /api/presentations = every upcoming performance (lessin 192 performances
+    # of 19 shows, ipo 149 of 61; 1 show without one, 2.12.2026) - all read (checked 2.12.2026)
     # The PRES box offices on presglobal.store answer Israeli IPs only (403 to Railway's and the
     # proxy's, Nov 2026): same API as `pres`, through the Israeli proxies.
     enabled: true
@@ -3773,6 +3783,9 @@ sources:
       request_delay_seconds: 0.5
 
   hangar11:
+    # sections: /events ('מופעים ואירועי תרבות': the list view's iCal feed, every upcoming event) - read
+    # (checked 2.12.2026); not read: /private and /business (hall rental for private / company events, not public),
+    # /en.html (the same hall in English)
     # Hangar 11 (hangar11.co.il), Tel Aviv Port concert hall: The Events Calendar with no REST API. The list
     # view's iCal feed lists every upcoming event (one request, with the hall's point); each event page adds
     # the ticket link (toMix / Eventer...) and price. robots.txt: Crawl-Delay 20, so one request every 20 s.
@@ -3791,6 +3804,9 @@ sources:
       request_delay_seconds: 20
 
   comy:
+    # sections: the site has one list: the home page's show cards (every /event/ page, each with all its
+    # performances) - read (checked 2.12.2026); no menu categories; not read: customer portal, terms / privacy;
+    # the PRES box office (tickets.comy.co.il) is read by `pres`
     # Comy stand-up box office (WordPress). Tickets are sold on PRES (tickets.comy.co.il), whose
     # robots.txt disallows all, so the home page lists show pages (/event/<slug>/) and each page
     # is parsed for its performances (date, time, place, PRES/Gray Club link, sold-out badge).
@@ -3854,6 +3870,8 @@ sources:
       request_delay_seconds: 1.5
 
   smarticket_il:
+    # sections: as `smarticket`: each tenant's /api/shows is its whole catalogue, calendar feed as fallback -
+    # all read (checked 2.12.2026)
     # Smarticket box offices that answer our Israeli VPN only (403 to Railway's and evomi's IPs, Nov 2026):
     # same API as `smarticket`, their own source so only they go through the VPN.
     enabled: true
@@ -3873,6 +3891,10 @@ sources:
       - {host: friends, venue_name: FRIENDS}
 
   smarticket:
+    # sections: per tenant, /api/shows = the box office's whole catalogue (every show, every performance;
+    # the tenant site's category menu (show_cat) filters the same list, as checked on FRIENDS 23.11.2026), and the
+    # calendar feed where /api/shows answers empty - all read; which halls are tenants is the tenant list below (not
+    # re-audited here: 239 hosts). Checked 2.12.2026
     # Smarticket white-label box offices: one GET /api/shows per tenant (prices inline).
     # The vendor's main site disallows /api/ (tenant hosts have no robots.txt), so stay gentle:
     # concurrency 2, one call per tenant. An empty /api/shows (Petah Tikva) falls back to the
@@ -4226,6 +4248,10 @@ sources:
       request_delay_seconds: 1.0
 
   secrettelavivapp:
+    # sections: the app's pages load the Event entity; read with no category filter: every active event
+    # ending from today (398 on 2.12.2026: 395 upcoming + 3 live, the same as the query's statuses), each one's
+    # Location, and all 47 EventCategory names - all read (checked 2.12.2026); places, restaurants and happy hours
+    # are `secrettelavivplaces`
     # Secret Tel Aviv App (secrettelaviv.app): the same team's newer guide, a Base44 app whose pages are an
     # empty JS shell. Read from the public entities API its own pages call: Event (filtered server-side to
     # upcoming / live, so no past event is fetched), Location (venue name, Hebrew address) and EventCategory
@@ -4269,6 +4295,8 @@ sources:
     event_night_kinds: [Club]
 
   inperson:
+    # sections: /events (ItemList of every coming event, all communities) - read (checked 2.12.2026); the menu
+    # has no other list: blog, about, FAQ, host sign-up, event calculator, login, terms (no events)
     # inperson (inperson.social): Tel Aviv social-meetup app (tables of six, matchmaking evenings, yoga,
     # cocktail workshops), invite-only and age-gated. /events lists every coming event in an ItemList
     # JSON-LD (~5); one request per event page for its SocialEvent JSON-LD. No coordinates: the city is
@@ -4311,6 +4339,8 @@ sources:
       concurrency: 2
       request_delay_seconds: 1.0
   gototlv:
+    # sections: the site is one page loading events.json (the whole two-week edition) - read (checked
+    # 2.12.2026); its only other page is privacy.html
     # Daniel Tel Aviv (gototlv.co.il): a hand-picked two-week Tel Aviv guide (parties, culture, free
     # stuff). Its page loads events.json: the whole edition (~30 events) in one request, plus one
     # request per new event for the linked page's og:image (the guide has no images). No coordinates:
