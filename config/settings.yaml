@@ -140,7 +140,7 @@ mail:
 # everywhere on /alerts.
 push:
   enabled: true
-  vapid_public_key: ""          # base64url (87 characters): python -c "from partylinks.push.send import generate_keys; print(generate_keys())"
+  vapid_public_key: "BIQUv90adyLo_YlsqBrLvCu9k7fAd8HEn_rl2GWDtqlhtqVKZF4G7ebbqb-KnRtX-R2wHobNmyRNDqbZUFK7_Vc"  # base64url (87 characters): python -c "from partylinks.push.send import generate_keys; print(generate_keys())"
   ttl_seconds: 43200            # a phone that is off gets a notification within 12 h
   max_age_hours: 36             # matches older than this never go (a day of mourning holds them ~25 h)
 
