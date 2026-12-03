@@ -35,6 +35,17 @@ export function heroTitle(rules: HeroTitle[] | undefined, now = new Date()): Her
   return null;
 }
 
+/** The rules the server put in the home page's HTML (seo.render), so the first paint has the hour's headline. */
+function embeddedHeroTitles(): HeroTitle[] | undefined {
+  try {
+    const el = typeof document === "undefined" ? null : document.getElementById("hero-titles");
+    return el?.textContent ? (JSON.parse(el.textContent) as HeroTitle[]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const EMBEDDED_HERO = embeddedHeroTitles();
+
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
 // /price/<slug> pages of the price bands (seo.py PRICE_PAGES).
@@ -186,7 +197,11 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   const quizDone = useStore((s) => s.quizDone);
   const quiz = !landing && !f.q && !quizDone;
   // The headline by the hour (site.hero_titles), from the ["site"] query other parts share; checked every 5 minutes.
-  const heroRules = useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json() as Promise<{ hero_titles?: HeroTitle[] }>) }).data?.hero_titles;
+  // The page's own copy first (no request): only from /site, "לאן יוצאים?" showed and then changed (the owner, 4.12.2026).
+  const siteRules = useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json() as Promise<{ hero_titles?: HeroTitle[] }>) });
+  const heroRules = siteRules.data?.hero_titles ?? EMBEDDED_HERO;
+  // Neither yet (the bare app shell): the headline waits, empty, instead of showing a title that changes.
+  const heroPending = !heroRules && siteRules.isPending;
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setClock(new Date()), 5 * 60e3);
@@ -208,7 +223,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 
   return (
     <>
-      <Hero title={quiz ? (hero?.[lang] ?? t.quiz.title) : heading} className={quiz ? "hero-quiz" : undefined}>
+      <Hero title={quiz ? (hero?.[lang] ?? t.quiz.title) : heading} className={quiz ? "hero-quiz" : undefined} pending={quiz && heroPending}>
         {quiz && !!all && <p className="hero-pitch"><b>{all.toLocaleString(t.locale)}</b> {t.quiz.pitch}</p>}
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
         {/* With the quiz, the home rows under it (~100) get a search of their own beside the site's (row_filter). */}

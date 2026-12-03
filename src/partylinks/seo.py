@@ -1856,6 +1856,11 @@ def render(template: str, page: Page, cfg: Settings, alt: Page | None = None) ->
         f'<link rel="alternate" type="application/rss+xml" title="{escape(cfg.site.name)}" href="/blog/rss.xml" />',
         *(_jsonld_tag(d) for d in page.jsonld),
     ]
+    if page.path == "/" and cfg.site.hero_titles:
+        # The headline's rules in the page itself (web/src/pages/Home.tsx heroTitle reads them before the first paint):
+        # from GET /site alone, "לאן יוצאים?" showed first and turned into the hour's headline a moment later.
+        rules = json.dumps([t.model_dump() for t in cfg.site.hero_titles], ensure_ascii=False).replace("<", "\\u003c")
+        head.append(f'<script id="hero-titles" type="application/json">{rules}</script>')
     html = template.replace("<!--seo-->", "\n    ".join(head), 1)
     html = _strip_title(html, keep=head[0])
     html = html.replace('<html lang="he" dir="rtl">', f'<html lang="{page.lang}" dir="{"rtl" if page.lang == "he" else "ltr"}">', 1)

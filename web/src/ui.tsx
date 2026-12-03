@@ -245,12 +245,13 @@ const TABS: [string, keyof Strings["nav"], ReactNode][] = [
   ["/blog", "blog", <><path d="M5 4h11l3 3v13H5z" /><path d="M9 10h6M9 14h6M9 18h4" /></>],
 ];
 
-export function Hero({ title, children, className }: { title: string; children?: ReactNode; className?: string }) {
+/** ``pending``: the title is not known yet; its line keeps its place, empty, so no wrong title shows first. */
+export function Hero({ title, children, className, pending }: { title: string; children?: ReactNode; className?: string; pending?: boolean }) {
   return (
     <section className={"hero" + (className ? ` ${className}` : "")}>
       <div className="hero-fx" aria-hidden />
       <div className="wrap">
-        <h1 dir="auto">{title}</h1>
+        <h1 dir="auto" style={pending ? { visibility: "hidden" } : undefined}>{title}</h1>
         {children}
       </div>
     </section>
