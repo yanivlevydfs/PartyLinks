@@ -1,5 +1,5 @@
 """The notifications job: every ``notifications.interval_minutes``, each kind's due notifications (reminders,
-prices, answers), marked sent first, then sent to the users' browsers; what the push services answer is kept on
+prices, answers, maybes), marked sent first, then sent to the users' browsers; what the push services answer is kept on
 the subscriptions (partylinks.push.jobs.settle). Off without push keys, and in a day of mourning's hours."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from sqlalchemy import delete
 
 from partylinks.db import utcnow
 from partylinks.mourning.core import quiet
-from partylinks.notifications import answers, prices, reminders
+from partylinks.notifications import answers, maybes, prices, reminders
 from partylinks.notifications.common import recipients
 from partylinks.notifications.models import NotificationSentRow
 from partylinks.push.jobs import Notice, settle
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 JOB_ID = "notifications"
-KINDS = (reminders, prices, answers)
+KINDS = (reminders, prices, answers, maybes)
 
 
 def collect(settings: Settings, db: Database) -> dict[str, list[Notice]]:
@@ -73,10 +73,11 @@ def run(settings: Settings, db: Database, client: httpx.Client | None = None) ->
     with db.session() as session:
         sent, gone, failed = settle(session, outcomes, utcnow())
     log.info(
-        "notifications: %d reminders, %d price drops, %d answers; %d browsers sent, %d gone, %d failed",
+        "notifications: %d reminders, %d price drops, %d answers, %d maybes; %d browsers sent, %d gone, %d failed",
         len(due[reminders.KIND]),
         len(due[prices.KIND]),
         len(due[answers.KIND]),
+        len(due[maybes.KIND]),
         len(sent),
         len(gone),
         len(failed),

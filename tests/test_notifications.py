@@ -156,9 +156,14 @@ def test_each_kind_has_its_switch(tmp_path: Path, fake: FakeGoogle) -> None:
     user = _user(app, fake, phone)
     with TestClient(app) as c:
         sign_in(c, fake)
-        assert c.get("/api/me/notifications").json() == {"reminders": True, "prices": True, "answers": True}
+        assert c.get("/api/me/notifications").json() == {
+            "reminders": True,
+            "prices": True,
+            "answers": True,
+            "maybes": True,
+        }
         off = c.patch("/api/me/notifications", json={"reminders": False}, headers=OURS)
-        assert off.json() == {"reminders": False, "prices": True, "answers": True}
+        assert off.json() == {"reminders": False, "prices": True, "answers": True, "maybes": True}
         assert c.patch("/api/me/notifications", json={"prices": False}).status_code == 403  # not from our pages
     now = datetime.now(UTC)
     party = _event(settings, db, "s1", now + timedelta(hours=20), title="Switched Off")
@@ -226,3 +231,27 @@ def test_a_ride_or_the_same_answer_again_is_no_news_and_an_event_over_none(tmp_p
         _move(db, party, start_at=datetime.now(UTC) - timedelta(days=2), end_at=datetime.now(UTC) - timedelta(days=1))
         c.post("/plans/plan2/votes", json=friend | {"answer": "no"})
         assert _pass(settings, db, phone) == []  # the event is over
+
+
+def test_a_maybe_gets_one_nudge_a_day_before(tmp_path: Path, fake: FakeGoogle) -> None:
+    app, db, settings = _app(tmp_path)
+    phone = Browser()
+    user = _user(app, fake, phone)
+    now = datetime.now(UTC)
+    party = _event(settings, db, "m1", now + timedelta(hours=20), title="Maybe Party")
+    later = _event(settings, db, "m2", now + timedelta(days=3), title="Later Party")
+    with db.session() as s:
+        s.add_all([PlanRow(id="planm", event_id=party), PlanRow(id="plant", event_id=later)])
+        s.flush()
+        s.add_all([
+            PlanVoteRow(plan_id="planm", voter="me1", name="Dana", answer="maybe", user_id=user, answered_at=now - timedelta(days=2)),
+            PlanVoteRow(plan_id="plant", voter="me2", name="Dana", answer="maybe", user_id=user, answered_at=now - timedelta(days=2)),
+        ])  # fmt: skip
+    got = _pass(settings, db, phone)
+    assert [n["title"] for n in got] == ["🤔 Maybe Party מחר. באים?"] and got[0]["url"].endswith("/plan/planm")
+    assert _pass(settings, db, phone) == []  # once
+    with TestClient(app) as c:  # turned off: the later one never comes
+        sign_in(c, fake)
+        c.patch("/api/me/notifications", json={"maybes": False}, headers=OURS)
+    _move(db, later, start_at=now + timedelta(hours=10))
+    assert _pass(settings, db, phone) == []

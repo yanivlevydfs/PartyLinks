@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from partylinks.db import Base, UTCDateTime, utcnow
 
-KINDS = ("reminders", "prices", "answers")
+KINDS = ("reminders", "prices", "answers", "maybes")
 
 
 class NotificationPrefsRow(Base):
@@ -23,13 +23,14 @@ class NotificationPrefsRow(Base):
     reminders: Mapped[bool] = mapped_column(Boolean, default=True)
     prices: Mapped[bool] = mapped_column(Boolean, default=True)
     answers: Mapped[bool] = mapped_column(Boolean, default=True)
+    maybes: Mapped[bool] = mapped_column(Boolean, default=True)  # a day before, to a plan I answered "maybe"
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
 
 class NotificationSentRow(Base):
     """What a user was told, so nothing goes twice. ``kind``: ``remind:24`` / ``remind:2`` (``ref`` the event),
     ``price`` (the event; ``value`` the price the user last heard of, or saw first: the next drop counts from it),
-    ``answers`` (the plan; ``at`` the answers up to when were told)."""
+    ``answers`` (the plan; ``at`` the answers up to when were told), ``maybe`` (the plan)."""
 
     __tablename__ = "notifications_sent"
 
