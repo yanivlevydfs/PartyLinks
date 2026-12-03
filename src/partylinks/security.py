@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 from partylinks import page_guard
 from partylinks.admin import LOOPBACK
 from partylinks.config import SecuritySettings
+from partylinks.scrape_guard import ScrapeGuard
 
 log = logging.getLogger(__name__)
 
@@ -184,6 +185,7 @@ class Guard:
         # ip -> wrong admin tokens already counted (hashed): the admin page sends several requests
         # with one token, so a single typo must be one strike, not five (it banned the owner).
         self.bad_tokens: dict[str, set[str]] = defaultdict(set)
+        self.scrape = ScrapeGuard()  # scrapers blocked outright, apart from bans (partylinks.scrape_guard)
 
     def bad_token(self, ip: str, token: str, cfg: SecuritySettings, now: float) -> None:
         """A wrong admin token: a strike the first time this IP sends it."""
@@ -204,6 +206,7 @@ class Guard:
     def pardon(self, ip: str | None = None) -> list[str]:
         """Lift the ban and strikes of ``ip``, or of every address; the addresses that were banned."""
         lifted = list(self.banned) if ip is None else [ip] if ip in self.banned else []
+        lifted += [a for a in self.scrape.pardon(ip) if a not in lifted]
         for table in (self.banned, self.strikes, self.bad_tokens):
             if ip is None:
                 table.clear()
@@ -281,6 +284,8 @@ class SecurityMiddleware:
                 *HEADERS, *(extra or []),
             ]})  # fmt: skip
             await send({"type": "http.response.body", "body": body})
+            if code == 429 and not local:  # told to stop: going on regardless is a scraper (partylinks.scrape_guard)
+                await self.guard.scrape.refused(ip, agent, cfg, time.monotonic())
 
         if cfg.bans and not local and self.guard.is_banned(ip, now):  # first, token or not: a ban also stops token guessing
             return await reject(403, "forbidden")
@@ -289,6 +294,10 @@ class SecurityMiddleware:
         token = state.settings.admin.token
         given = headers.get("authorization", "").removeprefix("Bearer ").strip()
         owner = token is not None and bool(given) and hmac.compare_digest(given.encode(), token.get_secret_value().encode())
+        if cfg.scraper_block and not local and not owner and self.guard.scrape.is_blocked(ip, now):
+            return await reject(403, "forbidden")
+        if path == "/api/me" and scope["method"] == "GET":  # the app ran in a browser here
+            self.guard.scrape.app_load(ip, now)
         host = headers.get("host", "").rsplit(":", 1)[0].strip("[]").lower()
         if cfg.allowed_hosts and host not in LOOPBACK | {"testserver"} | {h.lower() for h in cfg.allowed_hosts}:
             return await reject(400, "unknown host")
@@ -350,6 +359,8 @@ class SecurityMiddleware:
             if cfg.bans:
                 self.guard.banned[ip] = now + cfg.ban_minutes * 60
                 log.warning("banned %s for %g min: fetched the trap link (%s)", ip, cfg.ban_minutes, agent[:80])
+            if not owner:
+                await self.guard.scrape.block(ip, agent, "fetched the trap link", cfg, now)
             return await reject(410, "gone")
         # Pages: a share per IP, so the event pages can't all be copied (partylinks.page_guard).
         pages = not local and not owner and scope["method"] == "GET" and not path.startswith(
@@ -392,6 +403,7 @@ class SecurityMiddleware:
                 message = {**message, "headers": out}
                 if pages and message["status"] == 200 and any(k.lower() == b"content-type" and v.startswith(b"text/html") for k, v in out):
                     page_guard.count(self.guard.hits, ip, time.monotonic())
+                    await self.guard.scrape.page(ip, agent, cfg, time.monotonic())
             await send(message)
 
         return await self.app(scope, receive, send_with_headers)

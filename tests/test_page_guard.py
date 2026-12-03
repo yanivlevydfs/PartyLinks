@@ -52,8 +52,9 @@ def test_the_trap_link_bans_who_follows_it(app) -> None:  # type: ignore[no-unty
         assert c.get("/about").status_code == 403  # banned
 
 
-def test_with_bans_off_the_trap_answers_gone_and_locks_no_one_out(app) -> None:  # type: ignore[no-untyped-def]
+def test_with_bans_and_scraper_block_off_the_trap_answers_gone_and_locks_no_one_out(app) -> None:  # type: ignore[no-untyped-def]
     app.state.settings.security.bans = False  # the owner's setting since 26.11.2026
+    app.state.settings.security.scraper_block = False  # on, the trap blocks anyway (tests/test_scrape_guard.py)
     with TestClient(app, client=("198.51.100.11", 1)) as c:
         assert c.get("/archive/all-events").status_code == 410
         assert c.get("/about").status_code == 200

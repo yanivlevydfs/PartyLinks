@@ -935,6 +935,21 @@ class SecuritySettings(BaseModel):
     # A link no person sees (hidden, nofollow, disallowed in robots.txt): fetching it bans the address at once.
     # Empty: no trap. Not under a data path (/events...), which have their own rules.
     trap_path: str = "/archive/all-events"
+    # Scrapers are blocked, not only rate limited (partylinks.scrape_guard): 403 on the whole site for
+    # scraper_block_minutes. Its own switch, apart from bans. Never the owner's token or localhost.
+    scraper_block: bool = True
+    scraper_block_minutes: float = Field(360, gt=0)
+    # This many pages within scraper_window_minutes and not one app load (GET /api/me) = a script reading the HTML.
+    scraper_pages_without_app: int = Field(40, ge=1)
+    scraper_window_minutes: float = Field(30, gt=0)
+    # This many 429 answers within 10 minutes = it kept going after being told to stop.
+    scraper_refusals: int = Field(40, ge=1)
+    # Crawlers the site welcomes that don't run the app (AI search): never blocked here, still limited per page.
+    scraper_allowed_agents: list[str] = Field(default_factory=lambda: [
+        "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
+        "PerplexityBot", "Perplexity-User", "Google-Extended", "facebookexternalhit", "WhatsApp", "TelegramBot",
+        "Twitterbot", "LinkedInBot", "Slackbot", "Discordbot",
+    ])  # fmt: skip
 
 
 class WeatherSettings(BaseModel):

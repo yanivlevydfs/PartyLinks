@@ -203,6 +203,14 @@ def bans(request: Request) -> dict[str, float]:
     return {ip: round((until - now) / 60, 1) for ip, until in (guard.banned.items() if guard else ()) if until > now}
 
 
+@router.get("/scrapers")
+def scrapers(request: Request) -> list[dict[str, object]]:
+    """Addresses blocked as scrapers (partylinks.scrape_guard): minutes left, why, their User-Agent.
+    /bans/lift lifts these too."""
+    guard = getattr(request.app.state, "guard", None)
+    return guard.scrape.listing(time.monotonic()) if guard else []
+
+
 @router.post("/bans/lift")
 def lift_bans(request: Request, ip: str | None = None) -> dict[str, list[str]]:
     """Lift the ban of ``ip`` (every ban when left out): the owner locked out by their own checks.
