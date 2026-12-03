@@ -15,6 +15,7 @@ export function AddOption({ plan, onAdded }: { plan: Plan; onAdded: (plan: Plan)
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
   const debounce = useWeb().search_debounce_ms;
   useEffect(() => {
     const id = setTimeout(() => setQ(text.trim()), debounce);
@@ -31,7 +32,7 @@ export function AddOption({ plan, onAdded }: { plan: Plan; onAdded: (plan: Plan)
     queryFn: async () => (await (await fetch(`/events?${qs}`)).json()) as EventPage,
     enabled: open,
   });
-  if (plan.options.length >= 4) return null;
+  if (plan.options.length >= plan.max_options) return null; // the server's plans.max_options
   if (!open) return <button type="button" className="f-pill plan-add" onClick={() => setOpen(true)}>{p.add}</button>;
 
   const have = new Set(plan.options.map((o) => o.id));
@@ -45,10 +46,11 @@ export function AddOption({ plan, onAdded }: { plan: Plan; onAdded: (plan: Plan)
     });
     setBusy("");
     if (res.ok) {
+      setError("");
       onAdded((await res.json()) as Plan);
       setOpen(false);
       setText("");
-    }
+    } else setError(res.status === 422 ? p.otherDay : res.status === 409 ? p.optionsFull : p.failedSave);
   };
   return (
     <section className="plan-addbox" aria-labelledby="plan-add-h">
@@ -57,6 +59,7 @@ export function AddOption({ plan, onAdded }: { plan: Plan; onAdded: (plan: Plan)
         <button type="button" className="f-pill" onClick={() => setOpen(false)}>{p.close}</button>
       </div>
       <input className="search" type="search" value={text} onChange={(ev) => setText(ev.target.value)} placeholder={p.addSearch} aria-label={p.addSearch} />
+      {error && <p className="plan-note" role="alert">{error}</p>}
       {!isFetching && list.length === 0 && <p className="msg">{p.noMore}</p>}
       <ul className="plan-pick-list">
         {list.map((x) => (

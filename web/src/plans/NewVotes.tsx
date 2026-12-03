@@ -4,17 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { usePlanText } from "./i18n";
 import type { Vote } from "./types";
 
-const sig = (v: Vote) => `${v.answer}|${v.ride}|${v.picks.join()}`;
+const sig = (v: Vote) => `${v.name}|${v.answer}|${v.ride}|${v.picks.join()}|${v.note ?? ""}`;
 
 export function useNewVotes(votes: Vote[] | undefined): Vote[] {
-  const seen = useRef<Map<string, string> | null>(null);
+  const seen = useRef<Map<number, string> | null>(null); // by the answer's id: two friends may share a name
   const [news, setNews] = useState<Vote[]>([]);
   useEffect(() => {
     if (!votes) return;
     const before = seen.current;
-    seen.current = new Map(votes.filter((v) => !v.mine).map((v) => [v.name, sig(v)]));
+    seen.current = new Map(votes.filter((v) => !v.mine).map((v) => [v.id, sig(v)]));
     if (!before) return;
-    const changed = votes.filter((v) => !v.mine && before.get(v.name) !== sig(v));
+    const changed = votes.filter((v) => !v.mine && before.get(v.id) !== sig(v));
     if (changed.length) setNews(changed);
   }, [votes]);
   useEffect(() => {
@@ -32,7 +32,7 @@ export function NewVotesToast({ news, listId }: { news: Vote[]; listId: string }
   return (
     <button type="button" className="plan-toast" role="status" onClick={show}>
       {news.slice(0, 3).map((v) => (
-        <span key={v.name} dir="auto">🔔 {v.name}: {p[v.answer]}</span>
+        <span key={v.id} dir="auto">🔔 {v.name}: {p[v.answer]}</span>
       ))}
     </button>
   );

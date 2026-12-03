@@ -95,6 +95,27 @@ const he = {
   signInToChange: "את התשובה הזו אפשר לשנות רק מהחשבון שענה אותה",
   slowDown: "יותר מדי ניסיונות, נסו שוב בעוד דקה",
   loadFailed: "לא הצלחנו לטעון, נסו לרענן בעוד רגע",
+  otherDay: "אפשר להשוות רק מסיבות מאותו יום",
+  optionsFull: "הגעתם למספר המסיבות המרבי בקבוצה",
+  removeOption: "הסרת המסיבה מהקבוצה",
+  removeVote: (name: string) => `מחיקת התשובה של ${name}`,
+  confirmRemove: (name: string) => `למחוק את התשובה של ${name}?`,
+  note: "הערה קצרה (לא חובה)",
+  notePlaceholder: "למשל: מגיע/ה אחרי 23:00",
+  decided: (title: string) => `🎉 הולכים ${to(title)}`,
+  meet: "נפגשים",
+  decideTitle: "סגרנו? 🎉",
+  decideIntro: "בחרו לאן הולכים, ואם תרצו גם שעה ומקום מפגש. כולם יראו את זה בראש העמוד.",
+  decideWhere: "הולכים ל",
+  meetTime: "שעת מפגש",
+  meetPlace: "מקום מפגש",
+  meetPlaceholder: "למשל: ליד הכניסה",
+  decide: "פרסום ההחלטה",
+  undecide: "ביטול ההחלטה",
+  shareDecision: "שליחת ההחלטה בוואטסאפ",
+  decisionMessage: (title: string, when: string, meet: string) => `🎉 סגרנו! הולכים ${to(title)}
+${when}${meet ? `
+נפגשים: ${meet}` : ""}`,
 };
 
 const en: typeof he = {
@@ -188,6 +209,27 @@ const en: typeof he = {
   signInToChange: "Only the account that gave this answer can change it",
   slowDown: "Too many tries, wait a minute",
   loadFailed: "Couldn't load it, try refreshing in a moment",
+  otherDay: "Only parties of the same day can be compared",
+  optionsFull: "This group has the most parties it can compare",
+  removeOption: "Remove this party from the group",
+  removeVote: (name) => `Delete ${name}'s answer`,
+  confirmRemove: (name) => `Delete ${name}'s answer?`,
+  note: "A short note (optional)",
+  notePlaceholder: "e.g. coming after 23:00",
+  decided: (title) => `🎉 We're going to ${title}`,
+  meet: "Meeting",
+  decideTitle: "Decided? 🎉",
+  decideIntro: "Pick where you're going, and a meeting time and place if you like. Everyone sees it at the top.",
+  decideWhere: "Going to",
+  meetTime: "Meeting time",
+  meetPlace: "Meeting place",
+  meetPlaceholder: "e.g. by the entrance",
+  decide: "Announce it",
+  undecide: "Cancel the decision",
+  shareDecision: "Send it on WhatsApp",
+  decisionMessage: (title, when, meet) => `🎉 Decided! We're going to ${title}
+${when}${meet ? `
+Meeting: ${meet}` : ""}`,
 };
 
 export function usePlanText() {

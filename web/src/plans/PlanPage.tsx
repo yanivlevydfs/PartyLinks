@@ -10,6 +10,7 @@ import type { EventSummary } from "../types";
 import { AddToCalendar, eventPath, Img, Loader, sized, useT, useTitle, when } from "../ui";
 import { forecastAt, Weather } from "../Weather";
 import { AddOption } from "./AddOption";
+import { DecideForm, DecisionBanner } from "./Decision";
 import { FreeEntry, freeTime, freeUntil } from "./FreeEntry";
 import { GroupName } from "./GroupName";
 import { NewVotesToast, useNewVotes } from "./NewVotes";
@@ -82,6 +83,7 @@ function PlanView() {
   const [gender, setGender] = useState<Gender | null>(null);
   useEffect(() => { if (me?.gender) setGender((g) => g ?? me.gender); }, [me]);
   const [note, setNote] = useState("");
+  const [remark, setRemark] = useState(""); // the friend's short note beside the answer ("after 23:00")
   const [copied, setCopied] = useState(false);
   // This browser's saved answer fills the form once, when the plan first loads.
   const [filled, setFilled] = useState(false);
@@ -94,6 +96,7 @@ function PlanView() {
       setRide(mine.ride);
       if (mine.gender) setGender(mine.gender);
       if (mine.seats) setSeats(mine.seats);
+      setRemark(mine.note ?? "");
     }
   }, [data, filled, mine]);
   // Back from signing in: this browser's answer joins the account once, so the group is in "my groups".
@@ -151,7 +154,7 @@ function PlanView() {
     const r = next.ride !== undefined ? next.ride : ride;
     const send = () => fetch(`/plans/${encodeURIComponent(id)}/votes`, {
       method: "POST", headers: WRITE_HEADERS,
-      body: JSON.stringify({ voter, name: clean, answer, picks: many ? chosen : undefined, ride: r, seats: r === "drive" ? next.seats ?? seats : undefined, gender: next.gender ?? gender ?? undefined }),
+      body: JSON.stringify({ voter, name: clean, answer, picks: many ? chosen : undefined, ride: r, seats: r === "drive" ? next.seats ?? seats : undefined, gender: next.gender ?? gender ?? undefined, note: remark.trim() }),
     });
     let res = await send();
     if (res.status === 403 && !mine) { // this browser's key holds another account's answer (signed out, or signed in as someone else)
@@ -175,18 +178,29 @@ function PlanView() {
   const men = data.votes.filter((v) => v.answer !== "no" && v.gender === "male").length;
   const women = data.votes.filter((v) => v.answer !== "no" && v.gender === "female").length;
   const copy = () => navigator.clipboard?.writeText(url).then(() => setCopied(true), () => {});
+  const setPlan = (plan: Plan) => client.setQueryData<Plan>(key, plan);
+  // The creator cleans: an answer (spam, a joke name) or an added party. DELETE, signed in as the creator.
+  const remove = async (path: string) => {
+    const res = await fetch(`/plans/${encodeURIComponent(id)}/${path}`, { method: "DELETE", headers: WRITE_HEADERS });
+    if (res.ok) setPlan((await res.json()) as Plan);
+    else setNote(p.failedSave);
+  };
+  const removeVote = (v: Vote) => { if (window.confirm(p.confirmRemove(v.name))) void remove(`votes/${v.id}`); };
+  const removeOption = (optionId: string) => void remove(`events/${encodeURIComponent(optionId)}`);
 
   return (
     <main className="wrap plan">
       <NewVotesToast news={news} listId="plan-list" />
-      <GroupName plan={data} onSaved={(plan) => client.setQueryData<Plan>(key, plan)} />
+      <GroupName plan={data} onSaved={setPlan} />
+      <DecisionBanner plan={data} onSaved={setPlan} />
       {many ? (
         <section className="plan-which" aria-labelledby="plan-which-h">
           <h1 id="plan-which-h">{p.which} <span>{dayText}</span></h1>
           <p className="plan-sub">{p.whichIntro}</p>
           <ol className="plan-options">
             {data.options.map((o) => (
-              <Option key={o.id} o={o} votes={counts.get(o.id) ?? 0} leading={top > 0 && counts.get(o.id) === top} />
+              <Option key={o.id} o={o} votes={counts.get(o.id) ?? 0} leading={top > 0 && counts.get(o.id) === top}
+                onRemove={data.owner && o.id !== e.id ? () => removeOption(o.id) : undefined} />
             ))}
           </ol>
         </section>
@@ -213,12 +227,15 @@ function PlanView() {
         </div>
       </section>
       <FreeEntry events={data.options} planUrl={url} />
-      <AddOption plan={data} onAdded={(plan) => client.setQueryData<Plan>(key, plan)} />
+      <AddOption plan={data} onAdded={setPlan} />
 
       <section className="plan-vote" aria-labelledby="plan-vote-h">
         <h2 id="plan-vote-h">{mine ? p.change : p.yourName}</h2>
         <input className="search" value={name} maxLength={40} onChange={(ev) => { setName(ev.target.value); setNote(""); }}
           placeholder={p.yourName} aria-label={p.yourName} autoComplete="given-name" />
+        <input className="search plan-remark" value={remark} maxLength={60} onChange={(ev) => setRemark(ev.target.value)}
+          onBlur={() => { if (mine && remark.trim() !== (mine.note ?? "")) void save({}); }}
+          placeholder={p.notePlaceholder} aria-label={p.note} dir="auto" />
         {many && (
           <fieldset className="plan-where">
             <legend>{p.where}</legend>
@@ -278,7 +295,10 @@ function PlanView() {
         {data.votes.length === 0 ? <p className="msg">{p.nobody}</p> : ANSWERS.map((a) => by(a).length > 0 && (
           <div key={a} className={`plan-group ${a}`}>
             <h3>{p[a]}</h3>
-            <ul>{by(a).map((v, i) => <VoteChip key={i} v={v} options={data.options} many={many} you={p.you} fresh={news.includes(v)} />)}</ul>
+            <ul>{by(a).map((v) => (
+              <VoteChip key={v.id} v={v} options={data.options} many={many} you={p.you} fresh={news.some((n) => n.id === v.id)}
+                onRemove={data.owner && !v.mine ? () => removeVote(v) : undefined} removeLabel={p.removeVote(v.name)} />
+            ))}</ul>
           </div>
         ))}
         {(drivers.length > 0 || riders.length > 0) && (
@@ -290,6 +310,8 @@ function PlanView() {
           </div>
         )}
       </section>
+
+      <DecideForm plan={data} onSaved={setPlan} />
 
       <section className="plan-next">
         <h2>{p.next}</h2>
@@ -310,7 +332,7 @@ function PlanView() {
 }
 
 /** One event of a "which party?" plan: poster, time, place, its votes, tickets. */
-function Option({ o, votes, leading }: { o: EventSummary; votes: number; leading: boolean }) {
+function Option({ o, votes, leading, onRemove }: { o: EventSummary; votes: number; leading: boolean; onRemove?: () => void }) {
   const { t } = useT();
   const p = usePlanText();
   return (
@@ -324,15 +346,20 @@ function Option({ o, votes, leading }: { o: EventSummary; votes: number; leading
       </Link>
       <span className="plan-votes">{leading && <em>{p.leading}</em>} {p.votesFor(votes)}</span>
       <a className="f-pill" href={`${o.url}?at=buy`} target="_blank" rel="noopener noreferrer">{p.buy} ↗</a>
+      {onRemove && <button type="button" className="plan-x" onClick={onRemove} aria-label={p.removeOption} title={p.removeOption}>✕</button>}
     </li>
   );
 }
 
-function VoteChip({ v, options, many, you, fresh }: { v: Vote; options: EventSummary[]; many: boolean; you: string; fresh: boolean }) {
+function VoteChip({ v, options, many, you, fresh, onRemove, removeLabel }: {
+  v: Vote; options: EventSummary[]; many: boolean; you: string; fresh: boolean; onRemove?: () => void; removeLabel: string;
+}) {
   const where = many ? v.picks.map((id) => options.findIndex((o) => o.id === id) + 1).filter((n) => n > 0).sort().join(",") : "";
   return (
     <li dir="auto" className={fresh ? "fresh" : undefined}>
       {v.name}{where && <small> · {where}</small>}{v.ride === "drive" && " 🚗"}{v.ride === "need" && " 🙋"} {v.mine && <small>{you}</small>}
+      {onRemove && <button type="button" className="plan-x" onClick={onRemove} aria-label={removeLabel} title={removeLabel}>🗑</button>}
+      {v.note && <small className="plan-remark-text" dir="auto">{v.note}</small>}
     </li>
   );
 }
