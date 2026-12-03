@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from partylinks.accounts.guard import SameOrigin, limited, same_origin
 from partylinks.accounts.models import Gender, UserRow
 from partylinks.accounts.sessions import OptionalUserDep, UserDep, optional_user
-from partylinks.db import EventRow
+from partylinks.db import EventRow, utcnow
 from partylinks.parsing import tidy_text
 from partylinks.plans.config import MAX_OPTIONS_CAP
 from partylinks.plans.models import GROUP_NAME_LENGTH, NAME_LENGTH, PlanEventRow, PlanRow, PlanVoteRow
@@ -239,6 +239,8 @@ def vote(plan_id: str, body: VoteIn, request: Request) -> PlanOut:
             row = PlanVoteRow(plan_id=plan_id, voter=body.voter)
             session.add(row)
         ride = body.ride if body.answer != "no" else None
+        if row.answer != body.answer:
+            row.answered_at = utcnow()  # a new answer, or a changed one: news for the plan's maker
         row.name, row.answer, row.picks = name, body.answer, picks
         row.ride, row.seats = ride, (body.seats or 1) if ride == "drive" else None
         row.gender = body.gender or row.gender

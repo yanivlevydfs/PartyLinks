@@ -15,7 +15,8 @@ encryption, VAPID) and needs push ready (both VAPID keys).
   2 h before, none. An event with only a date (no hour) gets no reminder under 24 h.
 - Price: the first time a saved event is seen, its price is noted, nothing sent. A rise is noted (the next drop
   counts from it); a small drop is not (small steps add up). Sold-out events are skipped.
-- Answers: the user's own answer is not news. A plan met for the first time counts only the last
+- Answers: the user's own answer is not news, nor a ride or seats changed, nor the same answer sent again on signing
+  in (`plan_votes.answered_at` moves only when in / maybe / no changes), nor a plan whose event is over. A plan met for the first time counts only the last
   `answers_lookback_minutes` (30) of answers, so the first pass after a deploy floods nobody.
 - Each notification is marked in `notifications_sent` before it goes: at most once. No daily cap (the owner,
   3.12.2026). Nothing in a day of mourning's hours (`mourning.quiet`).

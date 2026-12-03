@@ -44,6 +44,9 @@ class PlanVoteRow(Base):
     name: Mapped[str] = mapped_column(String(NAME_LENGTH))
     answer: Mapped[str] = mapped_column(String(8))  # yes | maybe | no
     at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+    # When the answer itself (in / maybe / no) was given or changed: a ride, seats or the same answer sent again (on
+    # signing in) leave it, so the plan's maker is not told twice (partylinks.notifications.answers). None: older rows.
+    answered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     # "Which party?": the options (event ids) this friend would go to; None in a one-event plan.
     picks: Mapped[list[str] | None] = mapped_column(NullableJSON)
     # "Who's driving?": drive (has ``seats`` free) | need (a ride) | None. Nullable, no Boolean: added later.

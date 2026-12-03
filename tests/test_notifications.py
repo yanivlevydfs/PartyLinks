@@ -205,3 +205,24 @@ def test_the_job_is_scheduled_only_with_accounts_and_notifications_on() -> None:
     settings.notifications.enabled = False
     jobs.schedule(Scheduler(), settings, None)  # type: ignore[arg-type]
     assert added == [jobs.JOB_ID]
+
+
+def test_a_ride_or_the_same_answer_again_is_no_news_and_an_event_over_none(tmp_path: Path, fake: FakeGoogle) -> None:
+    app, db, settings = _app(tmp_path)
+    phone = Browser()
+    user = _user(app, fake, phone)
+    party = _event(settings, db, "a2", datetime.now(UTC) + timedelta(days=3), title="Ride Party")
+    with db.session() as s:
+        s.add(PlanRow(id="plan2", event_id=party, owner_id=user, name="נסיעה"))
+    friend = {"voter": "voter-cccc-3333", "name": "Noa", "answer": "yes"}
+    with TestClient(app) as c:  # a friend, not signed in
+        assert c.post("/plans/plan2/votes", json=friend).status_code == 200
+        assert [n["body"] for n in _pass(settings, db, phone)] == ["Noa ✓"]
+        c.post("/plans/plan2/votes", json=friend | {"ride": "need"})  # only a ride: no news
+        c.post("/plans/plan2/votes", json=friend)  # the same answer again
+        assert _pass(settings, db, phone) == []
+        c.post("/plans/plan2/votes", json=friend | {"answer": "maybe"})
+        assert [n["body"] for n in _pass(settings, db, phone)] == ["Noa 🤔"]
+        _move(db, party, start_at=datetime.now(UTC) - timedelta(days=2), end_at=datetime.now(UTC) - timedelta(days=1))
+        c.post("/plans/plan2/votes", json=friend | {"answer": "no"})
+        assert _pass(settings, db, phone) == []  # the event is over
