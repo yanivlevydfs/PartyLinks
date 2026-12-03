@@ -89,6 +89,6 @@ def status(session: Session, settings: Settings, user_id: str, now: datetime) ->
         select(func.count(AlertHitRow.event_id.distinct()), func.min(AlertHitRow.matched_at))
         .where(AlertHitRow.user_id == user_id, AlertHitRow.matched_at >= now - DAY)
     ).one()  # fmt: skip
-    full = recent[0] >= settings.accounts.max_hits_per_day
+    full = bool(settings.accounts.max_hits_per_day) and recent[0] >= settings.accounts.max_hits_per_day  # 0: no cap
     return {"count": count, "until": recent[1] + DAY if full and recent[1] else None,
             "per_day": settings.accounts.max_hits_per_day}  # fmt: skip

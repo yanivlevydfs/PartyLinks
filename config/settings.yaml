@@ -107,8 +107,8 @@ accounts:
   session_days: 30         # a signed-in browser stays signed in this long (rolled forward on use)
   max_alerts: 20           # alerts per user
   max_saved: 500           # saved events per user
-  max_hits_per_pass: 30    # new bell notifications per user per matcher pass (soonest kept): a flood guard
-  max_hits_per_day: 15     # ...and per user in any 24 hours (a source back after failing dumps its backlog)
+  max_hits_per_pass: 0     # new bell notifications per user per matcher pass (soonest kept); 0 = no cap (owner, 3.12.2026)
+  max_hits_per_day: 0      # ...and per user in any 24 hours; 0 = no cap (users turn an alert or push off themselves)
   hold_over_cap: true      # matches over the day's cap wait and come as the 24 hours free up (the bell says so)
   max_held_per_user: 100   # matches one user can have waiting, the soonest kept
 

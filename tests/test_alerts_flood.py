@@ -161,3 +161,27 @@ def test_ended_matches_still_count_toward_the_days_cap(tmp_path: Path, fake: Fak
                 start_at=datetime.now(UTC) - timedelta(hours=9), end_at=datetime.now(UTC) - timedelta(hours=3)))  # fmt: skip
         seed(settings, [event("b", SOON + timedelta(hours=5), title="Techno night b")])
         assert matcher.run(settings, db) == 0  # still the same 24 hours: it waits (held), not a third today
+
+
+def test_no_cap_by_default_every_match_comes_and_waiting_ones_are_released(tmp_path: Path, fake: FakeGoogle) -> None:
+    """3.12.2026, the owner: no cap on the bell (users turn an alert or push off themselves). 40 new matches in one
+    pass all come; matches held under an earlier cap come at the next pass once the cap is gone."""
+    settings = _settings(tmp_path)
+    assert (settings.accounts.max_hits_per_pass, settings.accounts.max_hits_per_day) == (0, 0)
+    db = seed(settings, [])
+    app = create_app(settings, start_scheduler=False)
+    matcher.run(settings, db)
+    with TestClient(app) as c:
+        sign_in(c, fake)
+        c.post("/api/me/alerts", json={"criteria": {"q": "techno"}}, headers=OURS)
+        seed(settings, [event(f"n{i}", SOON + timedelta(hours=i), title=f"Techno night {i}") for i in range(40)])
+        assert matcher.run(settings, db) == 40
+        # Under a cap of 2 a day, five more wait...
+        settings.accounts.max_hits_per_day = 2
+        seed(settings, [event(f"w{i}", SOON + timedelta(hours=i), title=f"Techno wave {i}") for i in range(5)])
+        assert matcher.run(settings, db) == 0
+        assert c.get("/api/me/bell").json()["held"]["count"] == 5
+        # ...and the cap gone, they all come at the next pass, with nothing new.
+        settings.accounts.max_hits_per_day = 0
+        assert matcher.run(settings, db) == 5
+        assert "held" not in c.get("/api/me/bell").json() or c.get("/api/me/bell").json()["held"]["count"] == 0

@@ -71,8 +71,8 @@ Per user, the soonest events first:
 
 | Setting | Value | |
 | --- | --- | --- |
-| `accounts.max_hits_per_pass` | 30 | new notifications from one pass |
-| `accounts.max_hits_per_day` | 15 | new notifications in any 24 hours (code default 10) |
+| `accounts.max_hits_per_pass` | 0 | new notifications from one pass (0 = no cap, since 3.12.2026; was 30) |
+| `accounts.max_hits_per_day` | 0 | new notifications in any 24 hours (0 = no cap, since 3.12.2026; was 15) |
 | `accounts.hold_over_cap` | true | what is over the cap waits instead of being dropped |
 | `accounts.max_held_per_user` | 100 | waiting matches kept per user, the soonest |
 
@@ -124,8 +124,9 @@ Emails, unsubscribe links (digest / instant / all) and the admin's email switche
   its own clock, venue and our copy of its picture, a tap opens the event; several -> "N אירועים חדשים להתראות
   שלך" and the first three names, a tap opens `/alerts`. A match goes once (`alert_hits.push_sent_at`); one
   older than `push.max_age_hours` (36) never goes.
-- **No daily cap** (the owner, 3.12.2026: "why limit?"): matches over the bell's daily cap (`alert_held`) are
-  not matches yet, so they come when the bell takes them.
+- **No daily cap** (the owner, 3.12.2026: "why limit?"), and the bell has none either since the same day
+  (`accounts.max_hits_per_*: 0`), so every match comes. With a cap set again, matches waiting over it
+  (`alert_held`) are not matches yet and come when the bell takes them.
 - **Turning it off:** an alert's "התראה לטלפון" switch (`event_alerts.push`, on by default); "כיבוי במכשיר
   הזה"; "כיבוי בכל המכשירים" (`DELETE /api/me/push/all`); the browser's own permission switch (its push
   service then answers 404 / 410 and the subscription is deleted). 20 failed sends in a row also delete it.
@@ -194,3 +195,5 @@ Details of the bot: [bot](bot.md). Its alerts:
 - 1.12.2026: the flood-guard log says why matches were held or dropped (`1c57574`).
 - 1.12.2026: daily cap 15 (was 10); matches over it wait in `alert_held` instead of being dropped, and
   the bell says how many wait and from when (`eb76411`). A user at the cap that day had lost 5 matches.
+- 3.12.2026: no caps at all, bell and bot (the owner: users turn an alert, push or the bot off themselves);
+  `0` means none. The matches that were waiting come at the first pass after the deploy.

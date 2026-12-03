@@ -209,8 +209,9 @@ def run(settings: Settings, db: Database) -> int:
         ).all()
         starts = {i: s for i, s, _ in info}
         titles = {i: t for i, _, t in info}
-        # A new show listed at many dates is one notification, its soonest date. Flood guard: one pass gives
-        # a user at most max_hits_per_pass new events, the soonest, and no more than max_hits_per_day in 24 hours.
+        # A new show listed at many dates is one notification, its soonest date. Flood guard when set (0 = none, the
+        # owner since 3.12.2026): one pass gives a user at most max_hits_per_pass new events, the soonest, and no more
+        # than max_hits_per_day in 24 hours.
         day = session.execute(
             select(AlertHitRow.user_id, func.count(AlertHitRow.event_id.distinct()))
             .where(AlertHitRow.user_id.in_(list(per_user)), AlertHitRow.matched_at >= now - timedelta(days=1))
@@ -219,13 +220,15 @@ def run(settings: Settings, db: Database) -> int:
         had = dict(day)
         rows: list[tuple[int, str, str, datetime]] = []
         over: list[tuple[int, str, str]] = []
+        per_pass, per_day = settings.accounts.max_hits_per_pass, settings.accounts.max_hits_per_day
         for u, events in per_user.items():
-            cap = min(settings.accounts.max_hits_per_pass, settings.accounts.max_hits_per_day - had.get(u, 0))
             shows: dict[str, str] = {}
             for e in sorted(events, key=lambda e: (starts.get(e) is None, starts.get(e) or now, e)):
                 if e in starts:  # an event deleted since it was held is gone
                     shows.setdefault(titles.get(e) or e, e)
             ordered = list(shows.values())
+            caps = ([per_pass] if per_pass else []) + ([per_day - had.get(u, 0)] if per_day else [])
+            cap = min(caps) if caps else len(ordered)
             soonest, rest = ordered[: max(cap, 0)], ordered[max(cap, 0) :]
             rows += [(a, e, u, stamp) for e in soonest for a in events[e]]
             over += [(a, e, u) for e in rest for a in events[e]]

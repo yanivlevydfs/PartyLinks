@@ -33,10 +33,10 @@ class AccountsSettings(BaseModel):
     session_days: int = Field(30, ge=1, le=365)
     max_alerts: int = Field(20, ge=1)
     max_saved: int = Field(500, ge=1)
-    # New bell notifications one user can get from one matcher pass (every 15 min): a flood guard.
-    max_hits_per_pass: int = Field(30, ge=1)
-    # ...and from all passes of the last 24 hours: a source back after days of failures lists its backlog at once.
-    max_hits_per_day: int = Field(10, ge=1)
+    # New bell notifications one user can get from one matcher pass (every 15 min), and from all passes of the last
+    # 24 hours. 0 = no cap, the default since 3.12.2026 (the owner: users turn an alert or push off themselves).
+    max_hits_per_pass: int = Field(0, ge=0)
+    max_hits_per_day: int = Field(0, ge=0)
     # Matches over the daily cap wait (alert_held) and come as the 24 hours free up; false: dropped, as before.
     hold_over_cap: bool = True
     max_held_per_user: int = Field(100, ge=1)  # matches one user can have waiting (the soonest kept)
