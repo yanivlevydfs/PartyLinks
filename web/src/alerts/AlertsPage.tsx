@@ -15,6 +15,7 @@ import { EMPTY } from "./SaveAlertButton";
 import { criteriaWords, isEmpty, useAlertActions, useAlerts, useCriteriaName, usePreview, type Alert, type Criteria } from "./useAlerts";
 import "./alerts.css";
 import PushPanel from "../push/PushPanel";
+import NotificationPrefs from "../notifications/NotificationPrefs";
 
 const WHEN = ["all", "weekend", "week", "month"] as const;
 
@@ -244,6 +245,7 @@ export default function AlertsPage() {
         ) : alerts.isLoading ? <Loader /> : items.length ? (
           <>
             <PushPanel />
+            <NotificationPrefs />
             <div className="alert-list-head">
               <h2>{t.listTitle} <small>{t.limit(items.length, max)}</small></h2>
               {!adding && items.length < max && <button type="button" className="c-btn" onClick={() => setAdding(true)}>{t.add}</button>}
