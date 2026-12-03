@@ -10,6 +10,8 @@
 .user-btn { width: 36px; padding: 0; }
 @media (max-width: 520px) { .sign-in span { display: none; } .sign-in { width: 36px; padding: 0; } }
 
+.sign-in-wait { width: 36px; padding: 0; cursor: default; }
+.sign-in-wait:hover { border-color: var(--line); box-shadow: none; }
 .avatar {
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; object-fit: cover;
   background: var(--grad); color: #fff; font-weight: 700;

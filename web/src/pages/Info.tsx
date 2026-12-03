@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ContactForm } from "../contact/ContactForm";
 import type { Lang } from "../i18n";
-import { Hero, HiddenEmail, useT, useTitle } from "../ui";
+import { Hero, HiddenEmail, Loader, useT, useTitle } from "../ui";
 
 // Footer links, in this order.
 export const INFO_LINKS: { path: string; label: Record<Lang, string> }[] = [
@@ -19,12 +19,15 @@ export const INFO_LINKS: { path: string; label: Record<Lang, string> }[] = [
 const title = (path: string, lang: Lang) => INFO_LINKS.find((l) => l.path === path)!.label[lang];
 
 function useEmail() {
-  return useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json() as Promise<{ email?: string }>) }).data?.email;
+  return useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json() as Promise<{ email?: string }>) });
 }
 
 export function Mail({ subject }: { subject?: string }) {
   const { lang } = useT();
-  const email = useEmail();
+  const site = useEmail();
+  const email = site.data?.email;
+  // Still coming: the loader, never "will be published soon" that turns into the address (the owner, 4.12.2026).
+  if (site.isPending) return <p><Loader small /></p>;
   if (!email) return <p className="muted">{lang === "he" ? "כתובת הדוא\"ל תפורסם בקרוב." : "Our email address will be published soon."}</p>;
   return (
     <ul className="contact">

@@ -9,6 +9,7 @@ import { PasskeyOffer } from "../passkeys/PasskeyOffer";
 import { PasskeySignIn } from "../passkeys/PasskeySignIn";
 import { SavedMenuItem } from "../saved/SavedLink";
 import { useStore } from "../store";
+import { Loader } from "../ui";
 import { useAccountText } from "./i18n";
 import { SignInSheet } from "./SignInSheet";
 import { signInUrl, useAccountsOn, useMe, useProviders, useSignOut } from "./useMe";
@@ -127,7 +128,9 @@ export function AccountSlot() {
   const me = useMe();
   const t = useAccountText();
   const [choosing, setChoosing] = useState(false);
-  if (!on || me.isLoading) return null;
+  if (!on) return null;
+  // Who is signed in is still coming: the small loader holds the button's place (no late jump of the header).
+  if (me.isLoading) return <span className="sign-in sign-in-wait" aria-busy="true"><Loader small /></span>;
   return (
     <>
       {me.data ? <UserMenu /> : (
