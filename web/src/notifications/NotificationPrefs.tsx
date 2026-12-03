@@ -1,5 +1,5 @@
 // "What to notify me about" under the push panel on /alerts: one switch per kind (reminders before saved events,
-// price drops of saved events, friends' answers to my plans). Shown once push is on in at least one browser.
+// price drops of saved events, friends' answers to my plans, a nudge a day before a plan I said "maybe" to). Shown once push is on in at least one browser.
 import { usePush } from "../push/usePush";
 import { useT } from "../ui";
 import { KINDS, useNotificationPrefs, type Kind } from "./useNotificationPrefs";
@@ -13,6 +13,7 @@ const TEXT: Record<"he" | "en", { title: string; failed: string; kinds: Record<K
       reminders: ["⏰ תזכורת לפני אירוע ששמרתי", "יום לפני ושעתיים לפני"],
       prices: ["💸 ירידת מחיר באירוע ששמרתי", "כשהמחיר יורד ב-5% או יותר"],
       answers: ["👥 תשובות חברים לקבוצה שלי", "כשמישהו עונה ב\"מי בא איתי\""],
+      maybes: ["🤔 תזכורת כשעניתי \"אולי\"", "יום לפני האירוע: באים או לא?"],
     },
   },
   en: {
@@ -22,6 +23,7 @@ const TEXT: Record<"he" | "en", { title: string; failed: string; kinds: Record<K
       reminders: ["⏰ Reminder before an event I saved", "A day before and two hours before"],
       prices: ["💸 Price drop on an event I saved", "When the price falls by 5% or more"],
       answers: ["👥 Friends' answers to my groups", "When someone answers \"who's coming?\""],
+      maybes: ["🤔 A nudge when I said \"maybe\"", "A day before the event: coming or not?"],
     },
   },
 };

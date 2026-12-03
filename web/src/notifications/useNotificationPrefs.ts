@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { meJSON, send, useMe } from "../accounts/useMe";
 
-export const KINDS = ["reminders", "prices", "answers"] as const;
+export const KINDS = ["reminders", "prices", "answers", "maybes"] as const;
 export type Kind = (typeof KINDS)[number];
 export type Prefs = Record<Kind, boolean>;
 
