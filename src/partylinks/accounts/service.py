@@ -82,7 +82,7 @@ def delete_user(session: Session, user_id: str) -> None:
     """Sessions, saved events, alerts and their matches go with it (ON DELETE CASCADE); its group
     answers and ownerships explicitly (those columns were added later, without a database FK)."""
     from partylinks.community.publish import forget_user as forget_poster
-    from partylinks.plans.routes import forget_user  # local: plans imports accounts
+    from partylinks.plans.cleanup import forget_user  # local: plans imports accounts
 
     forget_user(session, user_id)
     forget_poster(session, user_id)  # its posted events off the site

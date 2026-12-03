@@ -15,13 +15,15 @@ from tests.test_accounts import OURS, FakeGoogle, sign_in
 from tests.test_storage_api import event, seed, settings_for
 
 ME, FRIEND = "voter-aaaa-1111", "voter-bbbb-2222"
+# One day for every event (11:00-15:00 in Israel, two days ahead): a plan compares one day's events only.
+DAY = (datetime.now(UTC) + timedelta(days=2)).replace(hour=9, minute=0, second=0, microsecond=0)
 
 
 def _app(tmp_path: Path):
     settings = settings_for(tmp_path)
     settings.security.rate_limit_per_minute = settings.security.data_rate_limit_per_minute = 100_000
     settings.security.page_rate_limit_per_minute = settings.security.page_rate_limit_per_day = 100_000  # partylinks.page_guard
-    db = seed(settings, [event(k, datetime.now(UTC) + timedelta(days=2, hours=i)) for i, k in enumerate("abcde")])
+    db = seed(settings, [event(k, DAY + timedelta(hours=i)) for i, k in enumerate("abcde")])
     return create_app(settings, start_scheduler=False), db
 
 
@@ -109,7 +111,7 @@ def _accounts_app(tmp_path: Path):
     from tests.test_accounts import _settings
 
     settings = _settings(tmp_path)
-    db = seed(settings, [event(k, datetime.now(UTC) + timedelta(days=2, hours=i)) for i, k in enumerate("ab")])
+    db = seed(settings, [event(k, DAY + timedelta(hours=i)) for i, k in enumerate("ab")])
     return create_app(settings, start_scheduler=False), db
 
 

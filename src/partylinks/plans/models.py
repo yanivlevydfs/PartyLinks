@@ -12,11 +12,13 @@ from partylinks.db import Base, NullableJSON, UTCDateTime, utcnow
 
 NAME_LENGTH = 40
 GROUP_NAME_LENGTH = 60
+NOTE_LENGTH = 60  # a friend's short note beside the answer ("after 23:00")
+MEET_PLACE_LENGTH = 80
 
 
 class PlanRow(Base):
     """One "who's coming?" link for an event. No foreign key to events (like ``sponsored``): retention
-    deletes the plan with its event (``routes.delete_plans``)."""
+    deletes the plan with its event (``cleanup.delete_plans``)."""
 
     __tablename__ = "plans"
 
@@ -26,6 +28,10 @@ class PlanRow(Base):
     # A group in the creator's account ("my groups"), when made signed in; renamed only by them.
     owner_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     name: Mapped[str | None] = mapped_column(String(GROUP_NAME_LENGTH))
+    # "We're going to X!": the creator's decision (one of the plan's events), the meeting time ("21:30") and place.
+    decided_event_id: Mapped[str | None] = mapped_column(Text)
+    meet_time: Mapped[str | None] = mapped_column(String(5))
+    meet_place: Mapped[str | None] = mapped_column(String(MEET_PLACE_LENGTH))
 
 
 class PlanVoteRow(Base):
@@ -47,6 +53,7 @@ class PlanVoteRow(Base):
     # When the answer itself (in / maybe / no) was given or changed: a ride, seats or the same answer sent again (on
     # signing in) leave it, so the plan's maker is not told twice (partylinks.notifications.answers). None: older rows.
     answered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    note: Mapped[str | None] = mapped_column(String(NOTE_LENGTH))  # "after 23:00", "bringing Ron"
     # "Which party?": the options (event ids) this friend would go to; None in a one-event plan.
     picks: Mapped[list[str] | None] = mapped_column(NullableJSON)
     # "Who's driving?": drive (has ``seats`` free) | need (a ride) | None. Nullable, no Boolean: added later.

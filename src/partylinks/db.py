@@ -1009,7 +1009,7 @@ def _upsert(session: Session, model: type[Base], rows: list[dict[str, Any]], key
 
 def delete_events(session: Session, event_ids: Sequence[str]) -> list[str]:
     """Bulk delete events with their tickets and images. Returns local artwork files to remove."""
-    from partylinks.plans.routes import delete_plans  # local: plans.routes imports accounts, which imports db
+    from partylinks.plans.cleanup import delete_plans  # local: plans imports db
 
     files: list[str] = []
     for chunk in _chunks(list(event_ids), 1000):

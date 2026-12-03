@@ -11,14 +11,25 @@ names, renames or deletes it, and a friend who answers signed in (``plan_votes.u
 and changes the answer from any device; only that account can. It still goes with its event. Account
 links are made only on writes from our own pages (``X-Requested-With``), never by a cross-site post.
 
-- ``models``: the ``plans`` and ``plan_votes`` tables, on the app's one ``Base`` (``partylinks.db``
-  imports them, so ``create_schema`` sees them).
-- ``routes``: ``POST /plans``, ``GET /plans/{id}``, ``POST /plans/{id}/votes`` (public writes, each with
-  its own per-IP limit), ``PATCH /plans/{id}`` (rename), ``/api/me/groups`` (list, leave / delete),
-  ``delete_plans`` (called by ``db.delete_events``: no plan outlives its event), ``forget_user``
-  (called by ``accounts.service.delete_user``) and the server-rendered ``/plan/{id}`` that WhatsApp's
-  link preview reads (never indexed).
+The creator also cleans and decides: removes an answer (spam) or an added event, and sets "we're going to X"
+with a meeting time and place. A friend may add a short note beside the answer.
 
-Hooks into the rest of the app, one line each: ``db`` imports ``models`` and calls ``delete_plans``,
-``api`` includes ``router``, ``seo.register`` calls ``register_page``, ``delete_user`` calls ``forget_user``.
+One file per concern:
+- ``models``: the ``plans``, ``plan_votes`` and ``plan_events`` tables, on the app's one ``Base`` (``partylinks.db``
+  imports them, so ``create_schema`` sees them).
+- ``schemas``: what the endpoints take and give.
+- ``service``: the shared logic (a plan's live events, the plan as the page sees it, who writes, who owns).
+- ``routes``: ``POST /plans``, ``GET /plans/{id}``, ``POST /plans/{id}/votes`` (public writes, each with its own
+  per-IP limit), ``PATCH /plans/{id}`` (rename), ``POST`` / ``DELETE /plans/{id}/events`` (an event of the same
+  day; the creator removes one), ``DELETE /plans/{id}/votes/{n}`` and ``PUT`` / ``DELETE /plans/{id}/decision``
+  (the creator).
+- ``groups``: ``/api/me/groups`` (list, leave / delete).
+- ``cleanup``: ``delete_plans`` (called by ``db.delete_events``: no plan outlives its event) and ``forget_user``
+  (called by ``accounts.service.delete_user``).
+- ``preview``: the server-rendered ``/plan/{id}`` that WhatsApp's link preview reads (never indexed).
+
+Hooks into the rest of the app, one line each: ``db`` imports ``models`` and calls ``cleanup.delete_plans``,
+``api`` includes ``routes.router``, ``seo.register`` calls ``preview.register_page``, ``delete_user`` calls
+``cleanup.forget_user``. Push notifications about plans (friends' answers, a reminder to the "maybe"s) are in
+``partylinks.notifications``.
 """

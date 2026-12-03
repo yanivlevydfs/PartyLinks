@@ -315,7 +315,7 @@ a known end shows when it closes, with a ready reminder for the group and a cale
 
 Each browser keeps a random voter key (localStorage) to change its own answer; keys are never sent back.
 Up to 60 answers per plan. A plan is deleted with its own event (`db.delete_events` calls
-`plans.routes.delete_plans`); a compared event that is over just leaves the options. All code lives in
+`plans.cleanup.delete_plans`); a compared event that is over just leaves the options. All code lives in
 `src/partylinks/plans/` and `web/src/plans/`; the rest of the app has one-line hooks only.
 
 ## Accounts, saved events, alerts and email (`accounts/`, `saved/`, `alerts/`, `mail/`)
