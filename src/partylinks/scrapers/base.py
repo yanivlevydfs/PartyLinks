@@ -195,6 +195,13 @@ def _proxy_down(exc: Exception | None) -> bool:
     return isinstance(exc, httpx.ConnectError) and bool(_UNREACHABLE.search(str(exc)))
 
 
+# A connection the municipal proxy cut mid-way (curl 56 "Connection closed abruptly"): now and then on a site it
+# reaches (beitberl.ac.il, 3.12.2026: the next GETs through it answered in 0.2 s), so the same proxy goes again,
+# a few times a run, before the source leaves it for a route the site may have banned (beitberl's VPN exit).
+_CUT = re.compile(r"curl: \(56\)|closed abruptly", re.IGNORECASE)
+MUNICIPAL_CUT_RETRIES = 2
+
+
 def _municipal_alive(proxies: list[str], dead_for: float) -> list[str]:
     now = time.monotonic()
     with _municipal_lock:
@@ -364,6 +371,7 @@ class BaseScraper[S: SourceSettings](ABC):
         self._pace = Pace(self.http.concurrency, self.http.request_delay_seconds, self.http.pace, self.log)
         self._probe: asyncio.Task[None] | None = None  # the Israeli pool's one parallel check (see _probe_israeli)
         self._reached = False  # the site answered at least once this run (any status), on whatever route
+        self._municipal_cuts = 0  # connections the municipal proxy cut this run, tried on it again (_CUT)
         self._backoff = wait_exponential(multiplier=self.http.backoff_seconds, max=self.http.backoff_max_seconds)
         self._source_http = http  # the global block, for a sibling on another route (via_municipal_proxy)
         self._siblings: list[BaseScraper[S]] = []  # opened by via_municipal_proxy, closed with this one
@@ -422,6 +430,10 @@ class BaseScraper[S: SourceSettings](ABC):
         """Move to the next proxy of the pool, once per failed client (parallel requests share it).
         True when the request should go again: on a new proxy, or one a parallel request just switched to."""
         if failed is not self._client:
+            return True
+        if self._proxy in self._municipal and self._municipal_cuts < MUNICIPAL_CUT_RETRIES and _CUT.search(str(exc or "")):
+            self._municipal_cuts += 1
+            self.log.info("municipal proxy cut the connection (%d/%d): trying it again", self._municipal_cuts, MUNICIPAL_CUT_RETRIES)
             return True
         global _israel_good
         if exc is not None and self._proxy in self._municipal and _proxy_down(exc):

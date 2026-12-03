@@ -102,6 +102,7 @@ chosen per source in `config/settings.yaml` (code: `BaseScraper.__init__` in `sr
 Set only on Railway, as `PARTYLINKS_HTTP__MUNICIPAL_PROXY` (unset locally: every route stays as it was). It
 goes first for:
 
+- **beitberl** (`municipal_proxy: true`): direct times out, the VPN's exit is banned.
 - **holon** (`municipal_proxy: true` in its block). No other route answered it (the run was paused, blocked);
   through the proxy it read 89 listed, 58 events in 6 s on 30.11.2026. Behind it: holon's own route, the free
   Israeli proxies, evomi, the VPN.
@@ -114,7 +115,10 @@ goes first for:
 (CONNECT timeout, 502, RemoteProtocolError, ReadTimeout); they stay switched on in case they come back.
 
 **Failing over.** On the municipal proxy a request gets 10 s to connect and `municipal_proxy_timeout_seconds`
-(20) to read, with no retries; a site that does not answer moves to the source's own route at once. A 500 / 502
+(20) to read, with no retries; a site that does not answer moves to the source's own route at once. A connection
+the proxy cuts mid-way (curl 56 "Connection closed abruptly") goes through it again, up to
+`MUNICIPAL_CUT_RETRIES` (2) times a run, before that: beitberl's next GETs through it answered (3.12.2026), and
+its own route, the VPN, is banned. A 500 / 502
 from the proxy is that one site's answer, not a dead proxy. The proxy itself down (407, or its address refusing
 the connection) is logged once as a WARNING and left by every source for `municipal_proxy_dead_seconds` (1800),
 on their own routes meanwhile (kept in memory: a restart tries it again).

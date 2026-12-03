@@ -161,6 +161,26 @@ def test_a_site_that_does_not_answer_through_the_proxy_falls_back_at_once(failur
     assert _Probe(SourceSettings(cron=CRON, vpn=True, municipal_proxy=True), http, "UTC").http.proxy == MUNI
 
 
+CUT = "Failed to perform, curl: (56) Connection closed abruptly."  # beitberl.ac.il through it, 3.12.2026
+
+
+def test_a_connection_the_proxy_cut_goes_through_it_again_a_few_times_a_run() -> None:
+    http = http_with(municipal_proxy=MUNI, israel_vpn="http://vpn:8888", max_retries=3)
+    scraper = _Probe(SourceSettings(cron=CRON, vpn=True, municipal_proxy=True), http, "UTC")
+    cuts = iter([True, False, True, True])  # cut, answered, cut, cut again: the third cut leaves it
+
+    def answer(proxy: str | None, request: httpx.Request) -> httpx.Response:
+        if proxy == MUNI and next(cuts):
+            raise httpx.ConnectError(CUT, request=request)
+        return httpx.Response(200)
+
+    asked = routed(scraper, answer)
+    assert get(scraper, 2) == [200, 200]
+    vpn = f"http://probe@{VPN_HOST}"
+    assert asked == [MUNI, MUNI, MUNI, MUNI, vpn]
+    assert base._municipal_dead == {}  # the proxy is up: not left by the other sources
+
+
 def test_reads_on_the_municipal_proxy_give_up_sooner() -> None:
     http = HttpSettings(municipal_proxy=MUNI, timeout_seconds=120, municipal_proxy_timeout_seconds=20)
     scraper = _Probe(SourceSettings(cron=CRON, municipal_proxy=True), http, "UTC")
