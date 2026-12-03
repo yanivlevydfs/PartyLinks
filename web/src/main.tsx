@@ -143,6 +143,12 @@ for (const type of ["copy", "cut", "contextmenu", "dragstart"]) {
 }
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
+// GET /site's answer, in the page the server rendered (seo.render): the first paint already has the home headline,
+// the account button, the cards' settings, never a default that changes a moment later (the owner, 4.12.2026).
+try {
+  const site = document.getElementById("site-data")?.textContent;
+  if (site) queryClient.setQueryData(["site"], JSON.parse(site));
+} catch { /* a broken copy: GET /site as before */ }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

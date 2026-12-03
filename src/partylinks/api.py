@@ -1750,28 +1750,34 @@ def _home_row_filters(
     return filters
 
 
+def site_payload(app: FastAPI) -> dict[str, Any]:
+    """GET /site: public site details the website shows (name, contacts, account UI, the web app's parameters).
+    Also in every page the server renders (seo.render), so the app's first paint already has them."""
+    settings = app.state.settings
+    site = settings.site
+    # Addresses never travel as text (harvesters read JSON too): reversed and base64-encoded, decoded
+    # in the browser only when a person asks to see one (web/src/ui.tsx HiddenEmail).
+    return {
+        "name": site.name,
+        "base_url": site.base_url,
+        "email": hide_email(site.contact_email),
+        "accessibility": site.accessibility.model_dump(mode="json") | {"email": hide_email(site.accessibility.email)},
+        "privacy": site.privacy.model_dump(mode="json") | {"email": hide_email(site.privacy.email)},
+        "accounts": settings.accounts.ready,  # any account UI at all
+        "providers": settings.accounts.providers,  # the "Continue with ..." buttons
+        "telegram": telegram_username(app),  # the bot's @name (web/src/bot/TelegramFab.tsx)
+        "card_sources_shown": site.card_sources_shown,  # names on a card before "+N" (web/src/card_stores)
+        "passkey_offer_days": site.passkey_offer_days,  # web/src/passkeys/PasskeyOffer.tsx
+        "web": site.web.model_dump(),  # web/src/site_params/useWeb.ts
+        "hero_titles": [t.model_dump() for t in site.hero_titles],  # web/src/pages/Home.tsx heroTitle
+    }
+
+
 def _register_routes(app: FastAPI) -> None:
     @app.get("/site", tags=["meta"])
     def site_info(request: Request) -> dict[str, Any]:
         """Public site details the website shows (name, accessibility and privacy contacts)."""
-        site = request.app.state.settings.site
-        # Addresses never travel as text (harvesters read JSON too): reversed and base64-encoded, decoded
-        # in the browser only when a person asks to see one (web/src/ui.tsx HiddenEmail).
-        return {
-            "name": site.name,
-            "base_url": site.base_url,
-            "email": hide_email(site.contact_email),
-            "accessibility": site.accessibility.model_dump(mode="json")
-            | {"email": hide_email(site.accessibility.email)},
-            "privacy": site.privacy.model_dump(mode="json") | {"email": hide_email(site.privacy.email)},
-            "accounts": request.app.state.settings.accounts.ready,  # any account UI at all
-            "providers": request.app.state.settings.accounts.providers,  # the "Continue with ..." buttons
-            "telegram": telegram_username(request.app),  # the bot's @name (web/src/bot/TelegramFab.tsx)
-            "card_sources_shown": site.card_sources_shown,  # names on a card before "+N" (web/src/card_stores)
-            "passkey_offer_days": site.passkey_offer_days,  # web/src/passkeys/PasskeyOffer.tsx
-            "web": site.web.model_dump(),  # web/src/site_params/useWeb.ts
-            "hero_titles": [t.model_dump() for t in site.hero_titles],  # web/src/pages/Home.tsx heroTitle
-        }
+        return site_payload(request.app)
 
     @app.get("/health", tags=["meta"])
     def health(request: Request, response: Response) -> dict[str, Any]:

@@ -2169,7 +2169,7 @@ def register(app: FastAPI, site_dir: Path) -> None:
     if not index.is_file():
         return
 
-    from partylinks.plans.routes import register_page
+    from partylinks.plans.preview import register_page
 
     register_page(app, page)  # /plan/<id>: the WhatsApp preview of a "who's coming?" link
 
