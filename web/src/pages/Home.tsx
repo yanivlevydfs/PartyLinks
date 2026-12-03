@@ -248,7 +248,9 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
         ) : (
           <>
             {!landing && !f.q && <button className="quiz-again" onClick={again}>✨ {t.quiz.again}</button>}
-            {landing && info?.intro && <p className="landing-intro">{info.intro}</p>}
+            {/* The intro's place is kept, with the loader, until /landing-info answers: filters and list never jump down. */}
+            {landing && infoQuery.isPending ? <p className="landing-intro"><Loader small /></p>
+              : landing && info?.intro && <p className="landing-intro">{info.intro}</p>}
             {landing === "city" && <CityBar />}
             <Filters />
             {/* A search keeps its results right under the filters. */}
