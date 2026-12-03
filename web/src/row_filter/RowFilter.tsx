@@ -75,7 +75,7 @@ export function RowSearch({ onBack }: { onBack?: () => void } = {}) {
             {f.shown.map((x) => (
               <li key={x.key}>
                 <button type="button" onClick={() => { setJump(false); jumpTo(x.key); }}>
-                  <span dir="auto">{x.title}</span><small>{x.live}</small>
+                  <RowTitle title={x.title} />
                 </button>
               </li>
             ))}
@@ -83,6 +83,20 @@ export function RowSearch({ onBack }: { onBack?: () => void } = {}) {
         </nav>
       )}
     </div>
+  );
+}
+
+/** A row's leading emoji (a title's own icon, "⏰ מתחיל בעוד רגע"), split off into its own column. */
+const LEAD_ICON = /^(\p{Extended_Pictographic}[\u{FE0F}\u{200D}\p{Extended_Pictographic}]*)\s+/u;
+
+/** The jump list's line: the icon in a fixed column (empty for a row without one), so every title starts in line. */
+function RowTitle({ title }: { title: string }) {
+  const lead = LEAD_ICON.exec(title);
+  return (
+    <>
+      <i className="rowsearch-ico" aria-hidden>{lead?.[1]}</i>
+      <span dir="auto">{lead ? title.slice(lead[0].length) : title}</span>
+    </>
   );
 }
 
