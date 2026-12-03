@@ -43,6 +43,7 @@ from partylinks.home_rails.config import HomeRailsSettings
 from partylinks.lines.config import LinesSettings
 from partylinks.mail.config import MailSettings
 from partylinks.mourning.config import MourningSettings
+from partylinks.notifications.config import NotificationSettings
 from partylinks.pace import PaceSettings
 from partylinks.placeinfo.config import PlaceInfoSettings
 from partylinks.plans.config import PlansSettings
@@ -1049,6 +1050,8 @@ class Settings(BaseSettings):
     alerts: AlertsSettings = Field(default_factory=AlertsSettings)  # the bell, For you, alert preview (partylinks.alerts)
     plans: PlansSettings = Field(default_factory=PlansSettings)  # who's coming / which party (partylinks.plans)
     push: PushSettings = Field(default_factory=PushSettings)  # web push notifications of alerts (partylinks.push)
+    # reminders, price drops, plan answers as push notifications (partylinks.notifications)
+    notifications: NotificationSettings = Field(default_factory=NotificationSettings)
     seo: SeoSettings = Field(default_factory=SeoSettings)  # server-rendered pages, sitemap (partylinks.seo)
     search: SearchSettings = Field(default_factory=SearchSettings)  # smart search (partylinks.search)
     blog: BlogSettings = Field(default_factory=BlogSettings)  # partylinks.blog

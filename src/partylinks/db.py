@@ -1058,6 +1058,7 @@ import partylinks.coupons.models
 import partylinks.films.store
 import partylinks.home_pins.models
 import partylinks.mail.models
+import partylinks.notifications.models
 import partylinks.page_codes
 import partylinks.passkeys.models
 import partylinks.placeinfo.models

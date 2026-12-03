@@ -47,6 +47,8 @@ Measurements and index work: [postgres-performance.md](postgres-performance.md).
 | `email_runs`, `mail_switches` | `mail/` | Each send run; the admin's on/off per kind of email |
 | `event_views` | `popularity/` | One row per event, visitor (salted hash) and day; pruned after `popularity.keep_days` |
 | `plans`, `plan_votes`, `plan_events` | `plans/` | "Who's coming with me?" plans, the answers, the compared events |
+| `notification_prefs` | `notifications/` | A user's switch for each notification kind (reminders, prices, answers); no row: all on |
+| `notifications_sent` | `notifications/` | What a user was told (reminder offsets, the last price told, plan answers up to when): nothing twice |
 | `push_subscriptions` | `push/` | A user's browsers with web push on: push service endpoint, the browser's keys, device, last sent, failures in a row (with it: `event_alerts.push`, `alert_hits.push_sent_at`) |
 | `community_events`, `community_uploads` | `community/` | Events posted on `/submit` and their pictures |
 | `promote_requests`, `contact_messages` | `promote/`, `contact/` | The `/promote` and `/contact` forms, for the admin's requests tab |

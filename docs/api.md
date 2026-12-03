@@ -87,7 +87,8 @@ The API never returns a seller's raw URL. Every event's `url` is its `/go/` link
 
 `/api/me` (profile; `PATCH` to change it, `DELETE` to delete the account), `POST /api/auth/logout`, `/api/me/saved` (saved events), `/api/me/alerts` (alerts and their
 previews), `/api/me/bell`, `/api/me/for-you` and `/api/me/push` (web push: `GET` the state and VAPID key, `POST` a browser's
-subscription, `DELETE` it or `DELETE /all`, `POST /test`; [alerts](alerts.md)): see the table in [accounts](accounts.md). They need the
+subscription, `DELETE` it or `DELETE /all`, `POST /test`; [alerts](alerts.md)), `/api/me/notifications` (`GET` / `PATCH` the switches `{reminders, prices,
+answers}`; [notifications](notifications.md)): see the table in [accounts](accounts.md). They need the
 `spotx_session` cookie (401 without it), answer `Cache-Control: private, no-store`, and their writes need the
 header `X-Requested-With: spotx` (and our own `Origin` when the browser sends one). Account writes are
 limited to 30 a minute per IP.

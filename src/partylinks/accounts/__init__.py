@@ -69,6 +69,9 @@ def install(app: FastAPI, settings: Settings) -> None:
     from partylinks.push.routes import router as push_router
 
     app.include_router(push_router)  # /api/me/push (partylinks.push)
+    from partylinks.notifications.prefs import router as notifications_router
+
+    app.include_router(notifications_router)  # /api/me/notifications (partylinks.notifications)
     from partylinks.mail.admin_routes import router as mail_admin_router
     from partylinks.mail.routes import router as mail_router
 

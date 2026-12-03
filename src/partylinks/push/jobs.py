@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from sqlalchemy import delete, exists, select, tuple_, update
+from sqlalchemy.orm import Session
 
 from partylinks.accounts.models import UserRow
 from partylinks.alerts.models import AlertHitRow, AlertRow
@@ -115,6 +116,33 @@ def pending(settings: Settings, db: Database) -> tuple[list[Notice], dict[str, l
     return notices, hits
 
 
+def settle(session: Session, outcomes: dict[int, Outcome], now: datetime) -> tuple[list[int], list[int], list[int]]:
+    """What the push services answered, kept on the subscriptions: sent resets the failures, gone (404 / 410) drops
+    the browser, failed counts up and drops it at ``MAX_FAILURES``. Returns (sent, gone, failed) subscription ids.
+    Shared with partylinks.notifications."""
+    sent = [s for s, o in outcomes.items() if o == "sent"]
+    gone = [s for s, o in outcomes.items() if o == "gone"]
+    failed = [s for s, o in outcomes.items() if o == "failed"]
+    if sent:
+        session.execute(
+            update(PushSubscriptionRow).where(PushSubscriptionRow.id.in_(sent)).values(last_sent_at=now, failures=0)
+        )
+    if failed:
+        session.execute(
+            update(PushSubscriptionRow)
+            .where(PushSubscriptionRow.id.in_(failed))
+            .values(failures=PushSubscriptionRow.failures + 1)
+        )
+        session.execute(
+            delete(PushSubscriptionRow).where(
+                PushSubscriptionRow.id.in_(failed), PushSubscriptionRow.failures >= MAX_FAILURES
+            )
+        )
+    if gone:
+        session.execute(delete(PushSubscriptionRow).where(PushSubscriptionRow.id.in_(gone)))
+    return sent, gone, failed
+
+
 def run(settings: Settings, db: Database, client: httpx.Client | None = None) -> int:
     """One pass: returns the notifications delivered (one per browser)."""
     if not settings.push.ready or quiet(settings, datetime.now(ZoneInfo(settings.timezone))):
@@ -132,31 +160,12 @@ def run(settings: Settings, db: Database, client: httpx.Client | None = None) ->
     finally:
         if own:
             http.close()
-    sent = [s for s, o in outcomes.items() if o == "sent"]
-    gone = [s for s, o in outcomes.items() if o == "gone"]
-    failed = [s for s, o in outcomes.items() if o == "failed"]
     reached = {n.user_id for n in notices if any(outcomes.get(s) == "sent" for s, _ in n.targets)}
     # Users with no event left to show are done too; a user whose every browser failed is tried at the next pass.
     done = reached | (set(hits) - {n.user_id for n in notices})
     now = utcnow()
     with db.session() as session:
-        if sent:
-            session.execute(
-                update(PushSubscriptionRow).where(PushSubscriptionRow.id.in_(sent)).values(last_sent_at=now, failures=0)
-            )
-        if failed:
-            session.execute(
-                update(PushSubscriptionRow)
-                .where(PushSubscriptionRow.id.in_(failed))
-                .values(failures=PushSubscriptionRow.failures + 1)
-            )
-            session.execute(
-                delete(PushSubscriptionRow).where(
-                    PushSubscriptionRow.id.in_(failed), PushSubscriptionRow.failures >= MAX_FAILURES
-                )
-            )
-        if gone:
-            session.execute(delete(PushSubscriptionRow).where(PushSubscriptionRow.id.in_(gone)))
+        sent, gone, failed = settle(session, outcomes, now)
         stamped = [pair for user_id in done for pair in hits[user_id]]
         for i in range(0, len(stamped), 500):
             session.execute(

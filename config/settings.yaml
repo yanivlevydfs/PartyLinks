@@ -144,6 +144,16 @@ push:
   ttl_seconds: 43200            # a phone that is off gets a notification within 12 h
   max_age_hours: 36             # matches older than this never go (a day of mourning holds them ~25 h)
 
+# Push notifications other than alert matches (src/partylinks/notifications, docs/notifications.md): reminders
+# before a saved event, its price drops, friends' answers to a plan. Each user turns each kind on or off.
+notifications:
+  enabled: true
+  interval_minutes: 5
+  reminder_hours: [24, 2]       # before a saved event starts
+  min_drop_percent: 5           # a smaller price drop is no news
+  answers_lookback_minutes: 30  # a plan seen first: only answers this recent are news
+  keep_days: 120
+
 # The Telegram bot (src/partylinks/bot, docs/bot.md): search in chat, event cards with ticket links, alerts.
 # Off until both secrets are set, in the environment only: PARTYLINKS_BOT__TELEGRAM_TOKEN (from @BotFather)
 # and PARTYLINKS_BOT__TELEGRAM_WEBHOOK_SECRET (any 1-256 of A-Z a-z 0-9 _ -). Every value below can be
