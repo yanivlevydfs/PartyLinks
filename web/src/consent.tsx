@@ -187,6 +187,12 @@ export const STORAGE: StorageItem[] = [
     duration: { he: "עד שתמחקו את נתוני האתר בדפדפן", en: "Until you clear the site's data in your browser" },
   },
   {
+    name: "push-subscription", provider: US, category: "necessary",
+    kind: { he: "מנוי התראות בדפדפן (Push API)", en: "Browser push subscription (Push API)" },
+    purpose: { he: "רק אם הפעלתם התראות לטלפון ולמחשב: כתובת המנוי של הדפדפן הזה בשירות ההתראות שלו (Google, Mozilla או Apple) ומפתחות ההצפנה שלו, כדי לשלוח לכאן התראות על אירועים חדשים שמתאימים להתראות שלכם. נמחק כשאתם מכבים.", en: "Only if you turned on phone and computer notifications: this browser's subscription address at its push service (Google, Mozilla or Apple) and its encryption keys, to send notifications of new events matching your alerts here. Deleted when you turn them off." },
+    duration: { he: "עד שתכבו את ההתראות", en: "Until you turn notifications off" },
+  },
+  {
     name: "pl-save-alert, partylinks-tg-app, chunk-reload", provider: US, category: "necessary",
     kind: { he: "אחסון לסשן (sessionStorage)", en: "Session storage (sessionStorage)" },
     purpose: { he: "התראה ששמרתם לפני הכניסה לחשבון (נוצרת אחריה), סימון שהאתר נפתח מתוך הבוט בטלגרם, והגנה מטעינה חוזרת בלולאה אחרי עדכון של האתר.", en: "An alert you saved before signing in (created after it), a mark that the site was opened from the Telegram bot, and a guard against a reload loop after a site update." },

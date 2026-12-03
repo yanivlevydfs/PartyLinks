@@ -110,6 +110,34 @@ Log lines (INFO / WARNING, logger `partylinks.alerts.matcher`):
 
 Emails, unsubscribe links (digest / instant / all) and the admin's email switches: [email](email.md).
 
+### Push notifications (phone and computer)
+
+`src/partylinks/push/` (since 3.12.2026, the owner's request): standard Web Push, no app, no Firebase, no cost.
+
+- **Turning it on:** the "התראות לטלפון ולמחשב" panel on `/alerts` (`web/src/push/PushPanel.tsx`). The browser
+  asks for permission only after that tap; the browser subscribes with `push.vapid_public_key`, `POST
+  /api/me/push` stores it (`push_subscriptions`), and a test notification follows. Desktop: Chrome, Edge,
+  Firefox, Safari on a Mac. Android: the browser. iPhone / iPad: only the site added to the home screen (iOS
+  16.4+); the panel says how.
+- **What is sent:** after each matcher pass (`alerts:match`, every 15 minutes), the pass's new matches of alerts
+  with `push` on, one notification per user to each of their browsers: one event -> its name, day and time in
+  its own clock, venue and our copy of its picture, a tap opens the event; several -> "N אירועים חדשים להתראות
+  שלך" and the first three names, a tap opens `/alerts`. A match goes once (`alert_hits.push_sent_at`); one
+  older than `push.max_age_hours` (36) never goes.
+- **No daily cap** (the owner, 3.12.2026: "why limit?"): matches over the bell's daily cap (`alert_held`) are
+  not matches yet, so they come when the bell takes them.
+- **Turning it off:** an alert's "התראה לטלפון" switch (`event_alerts.push`, on by default); "כיבוי במכשיר
+  הזה"; "כיבוי בכל המכשירים" (`DELETE /api/me/push/all`); the browser's own permission switch (its push
+  service then answers 404 / 410 and the subscription is deleted). 20 failed sends in a row also delete it.
+- **Days of mourning:** nothing goes in their hours (`mourning.quiet`); the matches wait and go after.
+- **Safety:** the browser gives the endpoint, so only https URLs on `push.service_hosts` (Google, Mozilla,
+  Apple, Windows) are taken; nothing is posted anywhere else. The payload is encrypted for the browser
+  (aes128gcm) and signed with our VAPID key.
+- **Keys:** `python -c "from partylinks.push.send import generate_keys; print(generate_keys())"` gives
+  (public, private): the public one in `push.vapid_public_key`, the private one only in the Railway variable
+  `PARTYLINKS_PUSH__VAPID_PRIVATE_KEY`. Push is off until both are set. A new pair breaks every subscription
+  (users turn it on again).
+
 ### Retention and deletion
 
 - Matches of events that are over leave `alert_hits` at the start of every pass, and waiting ones leave

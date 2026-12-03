@@ -25,6 +25,7 @@ export interface Alert {
   name: string;
   criteria: Criteria;
   instant: boolean;
+  push: boolean; // a phone / computer notification per new match (src/partylinks/push)
   active: boolean;
   unseen: number;
 }
@@ -69,7 +70,7 @@ export function criteriaWords(c: Criteria, t: ReturnType<typeof useT>["t"], lang
 
 export function useAlerts() {
   const me = useMe().data;
-  return useQuery<{ items: Alert[]; max: number; instant_email?: boolean }>({
+  return useQuery<{ items: Alert[]; max: number; instant_email?: boolean; push?: boolean }>({
     queryKey: ["alerts", me?.id],
     queryFn: () => meJSON("/api/me/alerts"),
     enabled: !!me,
@@ -86,7 +87,7 @@ export function useAlertActions() {
       await refresh();
       return made;
     },
-    edit: async (id: number, patch: Partial<Pick<Alert, "name" | "instant" | "active" | "criteria">>) => {
+    edit: async (id: number, patch: Partial<Pick<Alert, "name" | "instant" | "push" | "active" | "criteria">>) => {
       await send(`/api/me/alerts/${id}`, "PATCH", patch);
       await refresh();
     },

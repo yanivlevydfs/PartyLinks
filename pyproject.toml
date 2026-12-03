@@ -43,6 +43,8 @@ dependencies = [
     "python-telegram-bot[rate-limiter]>=22,<23",  # the Telegram bot (partylinks.bot)
     "icalendar>=7,<8",  # the bot's 📅 calendar file (partylinks.bot.core.calendar)
     "webauthn>=2.5",
+    "py-vapid>=1.9",  # web push: VAPID signatures (partylinks.push)
+    "http-ece>=1.2",  # web push: payload encryption (partylinks.push)
 ]
 
 [dependency-groups]

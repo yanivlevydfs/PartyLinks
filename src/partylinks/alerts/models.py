@@ -23,6 +23,7 @@ class AlertRow(Base):
     criteria: Mapped[dict[str, Any]] = mapped_column(NullableJSON)
     criteria_hash: Mapped[str] = mapped_column(String(64), index=True)
     instant: Mapped[bool] = mapped_column(Boolean, default=False)  # email each new match (at most hourly)
+    push: Mapped[bool] = mapped_column(Boolean, default=True)  # a push notification per new match (partylinks.push)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
@@ -40,6 +41,7 @@ class AlertHitRow(Base):
     matched_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     seen_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     instant_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    push_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # in a push notification (partylinks.push)
     digest_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     # Removed from the bell: kept (not deleted) so "For you" hides the event too and no email sends it.
     cleared_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

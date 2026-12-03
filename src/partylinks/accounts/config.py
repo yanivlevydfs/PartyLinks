@@ -14,6 +14,7 @@ class RateLimitSettings(BaseModel):
     passkey: int = Field(20, ge=1, le=1000)  # adding / removing one's own passkeys
     plans: int = Field(20, ge=1, le=1000)  # creating a plan and adding an event to compare
     plan_votes: int = Field(60, ge=1, le=1000)  # answers on a plan
+    push_test: int = Field(5, ge=1, le=1000)  # test push notifications (partylinks.push, counted in the "me" bucket)
     fb_deletion: int = Field(30, ge=1, le=1000)  # Meta's data-deletion callback
     promote: int = Field(5, ge=1, le=1000)  # promotion requests sent from /promote (partylinks.promote)
     promote_search: int = Field(120, ge=1, le=5000)  # its event picker's searches (a few per typed name)

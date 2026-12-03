@@ -14,6 +14,7 @@ import { useAlertText } from "./i18n";
 import { EMPTY } from "./SaveAlertButton";
 import { criteriaWords, isEmpty, useAlertActions, useAlerts, useCriteriaName, usePreview, type Alert, type Criteria } from "./useAlerts";
 import "./alerts.css";
+import PushPanel from "../push/PushPanel";
 
 const WHEN = ["all", "weekend", "week", "month"] as const;
 
@@ -44,7 +45,7 @@ function AlertCard({ a }: { a: Alert }) {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const instantEmail = useAlerts().data?.instant_email; // before the edit form's early return: hooks run every render
+  const { instant_email: instantEmail, push } = useAlerts().data ?? {}; // before the edit form's early return: hooks run every render
   const show = () => {
     useStore.getState().setFilters({ ...DEFAULT_FILTERS, ...a.criteria, shops: [], hideSoldOut: false, sort: "start_at" });
     useStore.getState().setQuizDone(true);
@@ -63,6 +64,7 @@ function AlertCard({ a }: { a: Alert }) {
       <div className="alert-switches">
         <Switch on={a.active} onChange={() => edit(a.id, { active: !a.active })}>{a.active ? t.active : t.paused}</Switch>
         {instantEmail && <Switch on={a.instant} onChange={() => edit(a.id, { instant: !a.instant })}>{t.email}</Switch>}
+        {push && <Switch on={a.push} onChange={() => edit(a.id, { push: !a.push })}>{t.push}</Switch>}
       </div>
       {confirm ? (
         <div className="alert-actions" role="group" aria-label={t.confirmRemove}>
@@ -241,6 +243,7 @@ export default function AlertsPage() {
           <div className="alert-empty"><p>{t.signedOut}</p><SignInButton next="/alerts" /></div>
         ) : alerts.isLoading ? <Loader /> : items.length ? (
           <>
+            <PushPanel />
             <div className="alert-list-head">
               <h2>{t.listTitle} <small>{t.limit(items.length, max)}</small></h2>
               {!adding && items.length < max && <button type="button" className="c-btn" onClick={() => setAdding(true)}>{t.add}</button>}

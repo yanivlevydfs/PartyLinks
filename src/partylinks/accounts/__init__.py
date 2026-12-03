@@ -66,6 +66,9 @@ def install(app: FastAPI, settings: Settings) -> None:
     COUNTS["saved"] = saved_counts
     COUNTS["alerts"] = alert_counts
     app.include_router(alerts_router)
+    from partylinks.push.routes import router as push_router
+
+    app.include_router(push_router)  # /api/me/push (partylinks.push)
     from partylinks.mail.admin_routes import router as mail_admin_router
     from partylinks.mail.routes import router as mail_router
 

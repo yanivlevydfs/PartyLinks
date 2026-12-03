@@ -1064,6 +1064,7 @@ import partylinks.placeinfo.models
 import partylinks.plans.models
 import partylinks.popularity.models
 import partylinks.promote.models
+import partylinks.push.models
 import partylinks.saved.models
 import partylinks.shortlinks
 import partylinks.venue_profiles

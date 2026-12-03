@@ -11,6 +11,7 @@ import { useAlertText } from "./i18n";
 import { useT } from "../ui";
 import { criteriaWords, isEmpty, toCriteria, useAlertActions, useAlerts, useCriteriaName, type Criteria } from "./useAlerts";
 import "./alerts.css";
+import PushOffer from "../push/PushOffer";
 
 export const SAVE_PARAM = "save_alert";
 export const EMPTY: Criteria = {
@@ -95,6 +96,7 @@ export function SaveAlertButton({ filters, q, label }: { filters?: Filters; q?: 
         <span className="alert-done" role="status">
           <Link className="alert-save done" to="/alerts"><DoneCheck /> {withoutLead(t.savedManage, "✓")}</Link>
           {state.id !== null && <button type="button" className="link-btn" onClick={() => undo(state.id!)}>{t.undo}</button>}
+          <PushOffer />
         </span>
       ) : state.k === "confirm" || state.k === "saving" ? (
         <span className="alert-confirm" role="group" aria-label={t.confirmTitle}>

@@ -55,12 +55,14 @@ class AlertIn(BaseModel):
     criteria: Criteria
     name: str = Field("", max_length=80)
     instant: bool = False
+    push: bool = True  # a push notification per new match, on the browsers the user turned push on in
 
 
 class AlertPatch(BaseModel):
     criteria: Criteria | None = None
     name: str | None = Field(None, max_length=80)
     instant: bool | None = None
+    push: bool | None = None
     active: bool | None = None
 
 
@@ -96,7 +98,7 @@ def _checked(criteria: Criteria, cfg: Settings) -> Criteria:
 
 def _out(a: AlertRow, unseen: int = 0) -> dict[str, Any]:
     return {
-        "id": a.id, "name": a.name, "criteria": a.criteria, "instant": a.instant, "active": a.active,
+        "id": a.id, "name": a.name, "criteria": a.criteria, "instant": a.instant, "push": a.push, "active": a.active,
         "created_at": a.created_at, "unseen": unseen,
     }  # fmt: skip
 
@@ -124,6 +126,7 @@ def list_alerts(user: UserDep, request: Request, response: Response) -> dict[str
             "items": [_out(a, unseen.get(a.id, 0)) for a in alerts],
             "max": request.app.state.settings.accounts.max_alerts,
             "instant_email": request.app.state.settings.mail.instant_enabled,
+            "push": request.app.state.settings.push.ready,
         }
 
 
@@ -140,7 +143,7 @@ def create_alert(body: AlertIn, user: UserDep, request: Request, response: Respo
             raise HTTPException(status.HTTP_409_CONFLICT, "too many alerts")
         alert = AlertRow(
             user_id=user.id, name=body.name.strip() or criteria.q or "Alert", criteria=criteria.model_dump(),
-            criteria_hash=criteria.digest(), instant=body.instant,
+            criteria_hash=criteria.digest(), instant=body.instant, push=body.push,
         )  # fmt: skip
         session.add(alert)
         session.flush()
@@ -161,6 +164,8 @@ def edit_alert(alert_id: int, body: AlertPatch, user: UserDep, request: Request,
             alert.name = body.name.strip()
         if body.instant is not None:
             alert.instant = body.instant
+        if body.push is not None:
+            alert.push = body.push
         if body.active is not None:
             alert.active = body.active
         alert.updated_at = utcnow()

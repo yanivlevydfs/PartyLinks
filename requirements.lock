@@ -41,7 +41,9 @@ convertdate==2.5.1
 cryptography==50.0.2
     # via
     #   authlib
+    #   http-ece
     #   joserfc
+    #   py-vapid
     #   pyopenssl
     #   webauthn
 curl-cffi==0.16.3
@@ -63,6 +65,8 @@ h11==0.16.0
     #   httpcore
     #   httpcore2
     #   uvicorn
+http-ece==1.2.1
+    # via partylinks (pyproject.toml)
 httpcore==1.0.9
     # via httpx
 httpcore2==2.16.0
@@ -112,6 +116,8 @@ psycopg==3.3.6
     # via partylinks (pyproject.toml)
 psycopg-binary==3.3.6
     # via psycopg
+py-vapid==1.9.6
+    # via partylinks (pyproject.toml)
 pyasn1==0.6.5
     # via
     #   pyasn1-modules

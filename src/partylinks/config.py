@@ -48,6 +48,7 @@ from partylinks.placeinfo.config import PlaceInfoSettings
 from partylinks.plans.config import PlansSettings
 from partylinks.popularity.config import PopularitySettings
 from partylinks.promote.config import PromoteSettings
+from partylinks.push.config import PushSettings
 from partylinks.run_priority.config import RunPrioritySettings
 from partylinks.similar.config import SimilarSettings
 from partylinks.smartrails.config import SmartRailsSettings
@@ -1047,6 +1048,7 @@ class Settings(BaseSettings):
     artist_links: ArtistLinksSettings = Field(default_factory=ArtistLinksSettings)  # artists' Spotify / YouTube... (MusicBrainz)
     alerts: AlertsSettings = Field(default_factory=AlertsSettings)  # the bell, For you, alert preview (partylinks.alerts)
     plans: PlansSettings = Field(default_factory=PlansSettings)  # who's coming / which party (partylinks.plans)
+    push: PushSettings = Field(default_factory=PushSettings)  # web push notifications of alerts (partylinks.push)
     seo: SeoSettings = Field(default_factory=SeoSettings)  # server-rendered pages, sitemap (partylinks.seo)
     search: SearchSettings = Field(default_factory=SearchSettings)  # smart search (partylinks.search)
     blog: BlogSettings = Field(default_factory=BlogSettings)  # partylinks.blog

@@ -13,6 +13,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 
 from partylinks.alerts import matcher
 from partylinks.mail import jobs as mail
+from partylinks.push import jobs as push
 
 if TYPE_CHECKING:
     from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -25,11 +26,15 @@ MATCH_JOB_ID = "alerts:match"
 
 
 async def _match(service: ScrapeService) -> None:
-    """Match, then email the new matches of alerts set to "email me at once"."""
+    """Match, then push the new matches (partylinks.push), then email those of alerts set to "email me at once"."""
     try:
         await asyncio.to_thread(matcher.run, service.settings, service.db)
     except Exception:
         log.exception("alert matching failed")
+    try:
+        await asyncio.to_thread(push.run, service.settings, service.db)
+    except Exception:
+        log.exception("push notifications failed")
     await _mail(mail.instant, service)
 
 

@@ -134,6 +134,16 @@ mail:
   matcher_interval_minutes: 15      # how often new events are matched against alerts
   calendar_attachment: true         # digest / instant emails carry their events as one .ics (sent one by one: Resend's batch takes no attachments)
 
+# Web push notifications of alert matches on phones and computers (src/partylinks/push, docs/alerts.md). Off until
+# both keys are set: vapid_public_key here, the private key in the environment only
+# (PARTYLINKS_PUSH__VAPID_PRIVATE_KEY). No daily cap (the owner, 3.12.2026): users turn push off per alert or
+# everywhere on /alerts.
+push:
+  enabled: true
+  vapid_public_key: ""          # base64url (87 characters): python -c "from partylinks.push.send import generate_keys; print(generate_keys())"
+  ttl_seconds: 43200            # a phone that is off gets a notification within 12 h
+  max_age_hours: 36             # matches older than this never go (a day of mourning holds them ~25 h)
+
 # The Telegram bot (src/partylinks/bot, docs/bot.md): search in chat, event cards with ticket links, alerts.
 # Off until both secrets are set, in the environment only: PARTYLINKS_BOT__TELEGRAM_TOKEN (from @BotFather)
 # and PARTYLINKS_BOT__TELEGRAM_WEBHOOK_SECRET (any 1-256 of A-Z a-z 0-9 _ -). Every value below can be

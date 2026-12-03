@@ -1,0 +1,14 @@
+/* The push panel on /alerts (PushPanel.tsx): the site's panel look, like the alert cards. */
+.push-panel { padding: 16px 18px; margin: 0 0 24px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.push-panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.push-intro { color: var(--muted); margin: 0 0 12px; }
+.push-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line-hot); }
+.push-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+.push-on { font-weight: 600; }
+.push-devices { color: var(--muted); }
+.push-offer { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.push-offer.ok { font-weight: 600; }
+/* After "Saved · Manage · Undo": the offer on its own line, never squeezed beside them on a phone. */
+.alert-done:has(.push-offer) { flex-wrap: wrap; }
+.alert-done .push-offer { flex-basis: 100%; }
+.push-hint { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
