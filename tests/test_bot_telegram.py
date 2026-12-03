@@ -274,3 +274,21 @@ def test_matches_not_sent_within_a_day_are_dropped(tmp_path: Path) -> None:
         s.execute(update(BotAlertHitRow).values(matched_at=datetime.now(UTC) - timedelta(days=2)))
     assert alerts.prune(db) == 1
     assert alerts.due(settings, db) == []
+
+
+def test_no_daily_cap_by_default_and_a_set_cap_still_holds(tmp_path: Path) -> None:
+    """3.12.2026, the owner: no daily cap (a user who gets too many deletes the alert or sends /stop). Three alerts
+    with four new events each: all 12 are due (the old cap was 10); with a cap of 5, five."""
+    settings = settings_for(tmp_path)
+    assert settings.bot.alert_max_per_day == 0
+    db = seed(settings, [])
+    alerts.match(settings, db)
+    chat = _chat_with_alert(db, "techno")
+    with db.session() as s:
+        s.add_all([BotAlertRow(chat_ref=chat, query="jazz"), BotAlertRow(chat_ref=chat, query="salsa")])
+    seed(settings, [event(f"{w}{i}", SOON + timedelta(hours=i), title=f"{w.title()} {i}")
+                    for w in ("techno", "jazz", "salsa") for i in range(4)])  # fmt: skip
+    assert alerts.match(settings, db) == 12
+    assert sum(len(d.event_ids) for d in alerts.due(settings, db)) == 12
+    capped = settings.model_copy(update={"bot": settings.bot.model_copy(update={"alert_max_per_day": 5})})
+    assert sum(len(d.event_ids) for d in alerts.due(capped, db)) == 5

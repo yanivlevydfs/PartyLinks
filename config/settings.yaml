@@ -151,7 +151,7 @@ bot:
   max_alerts: 10              # alerts per chat
   alert_interval_minutes: 30  # how often new events are matched against the chats' alerts and sent
   alert_max_events: 5         # event cards in one alert message (the soonest)
-  alert_max_per_day: 10       # alert cards per chat in any 24 hours
+  alert_max_per_day: 0        # alert cards per chat in any 24 hours; 0 = no cap (the owner, 3.12.2026)
   reminder_hours: [24, 2]     # ⏰ under a card: a message this many hours before the start, each
   max_reminders: 30           # events with a reminder, per chat
   max_watches: 20             # 👁 watched events (price drop, sold out, tickets back), per chat

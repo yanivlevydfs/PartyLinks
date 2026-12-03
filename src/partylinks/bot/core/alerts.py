@@ -97,7 +97,7 @@ def prune(db: Database) -> int:
 
 def due(settings: Settings, db: Database) -> list[Due]:
     """Unsent hits per chat and alert, at most ``alert_max_events`` per message and ``alert_max_per_day``
-    events per chat in any 24 hours (the soonest). A show at many dates goes once, its soonest date.
+    events per chat in any 24 hours (the soonest; 0: no cap). A show at many dates goes once, its soonest date.
     What a cap leaves out waits for a later pass, until ``prune`` drops it as stale."""
     cfg = settings.bot
     with db.session(write=False) as session:
@@ -122,7 +122,9 @@ def due(settings: Settings, db: Database) -> list[Due]:
             .group_by(BotAlertRow.chat_ref)
         ).all())  # fmt: skip
     out: dict[tuple[int, int], Due] = {}
-    left = {c: cfg.alert_max_per_day - sent_today.get(c, 0) for c in chats}
+    # No daily cap at 0 (the owner, 3.12.2026: a user who gets too many deletes the alert or sends /stop).
+    cap = cfg.alert_max_per_day or float("inf")
+    left = {c: cap - sent_today.get(c, 0) for c in chats}
     seen: dict[int, set[str]] = defaultdict(set)  # chat -> events (and show titles) already in a message
     for chat_ref, channel, chat_id, lang, alert_id, query, kind, event_id, title in pending:
         message = out.get((chat_ref, alert_id))

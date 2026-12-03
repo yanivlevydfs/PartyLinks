@@ -22,7 +22,7 @@ class BotSettings(BaseModel):
     max_alerts: int = Field(10, ge=1, le=50)  # alerts per chat
     alert_interval_minutes: int = Field(30, ge=5)  # how often new events are matched and sent
     alert_max_events: int = Field(5, ge=1, le=10)  # cards in one alert message (the soonest)
-    alert_max_per_day: int = Field(10, ge=1)  # alert cards per chat in any 24 hours
+    alert_max_per_day: int = Field(0, ge=0)  # alert cards per chat in any 24 hours; 0 = no cap (owner, 3.12.2026)
     # Phase 1b: ⏰ remind me, 👁 watch, ⭐ follow.
     reminder_hours: list[float] = Field(default_factory=lambda: [24.0, 2.0])  # before the start, each one message
     max_reminders: int = Field(30, ge=1, le=200)  # events with a reminder, per chat

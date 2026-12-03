@@ -28,7 +28,7 @@ Not built: a WhatsApp bot and a WhatsApp channel (WhatsApp channels have no post
   buttons: 🎟 tickets (`/go/{id}?at=tg`: counted, UTM `utm_content=tg`) and ℹ️ details (the event page).
 - **Alerts:** 🔔 under a search, then a confirm; or ⭐ (below). Never created any other way. The worker matches new events
   every `bot.alert_interval_minutes` and sends at most `alert_max_events` cards a message and
-  `alert_max_per_day` a day per chat. No event is sent twice, past events never. At most once: an alert is
+  `alert_max_per_day` a day per chat (0, the default since 3.12.2026: no daily cap). No event is sent twice, past events never. At most once: an alert is
   marked sent before it goes out, so one cut short is never resent from its start. Sending a message marks
   the rest of that alert's backlog sent too; a match not sent within `bot.alert_stale_hours` (24) is dropped,
   and a chat that blocks the bot loses what was waiting: no late news. (The site's alerts hold what is over
@@ -238,7 +238,7 @@ redeploy) the web service.
 | `memory_minutes` | 60 | how long a follow-up ("ומחר?") continues the last search |
 | `near_km` | 10 | "near me" radius |
 | `max_alerts` | 10 | alerts per chat (word, artist, venue together) |
-| `alert_interval_minutes` / `alert_max_events` / `alert_max_per_day` | 30 / 5 / 10 | alert job, cards per message, cards per chat a day |
+| `alert_interval_minutes` / `alert_max_events` / `alert_max_per_day` | 30 / 5 / 0 | alert job, cards per message, cards per chat a day (0 = no cap) |
 | `alert_stale_hours` | 24 (code default) | an unsent match is dropped after this |
 | `follow_artists` | 3 (code default) | ⭐ artist buttons per card (plus the venue) |
 | `reminder_hours` / `max_reminders` | [24, 2] / 30 | ⏰ |

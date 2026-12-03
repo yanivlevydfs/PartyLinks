@@ -146,7 +146,7 @@ Details of the bot: [bot](bot.md). Its alerts:
   venues of upcoming events plus a word alert. The tap saves. A word alert of the same name becomes the
   exact one. At most `bot.max_alerts` (10) per chat; `/alerts` lists them (🔔 / 🎤 / 📍), a tap deletes.
 - **Sent:** job `bot:alerts` every `bot.alert_interval_minutes` (30), at most `bot.alert_max_events` (5)
-  cards a message and `bot.alert_max_per_day` (10) a day per chat, soonest first, an event never twice.
+  cards a message and `bot.alert_max_per_day` a day per chat (0 since 3.12.2026: no daily cap; the user deletes an alert or sends `/stop`), soonest first, an event never twice.
   Unlike the site, the bot does not hold: sending a message marks the rest of that alert's backlog as sent,
   and a match not sent within `bot.alert_stale_hours` (24) is dropped. A chat that blocks the bot loses
   what was waiting.
