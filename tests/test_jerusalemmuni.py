@@ -3,6 +3,7 @@ GetEventsNew answer and three event pages (a ticketed show, a free weekly jam, a
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -85,7 +86,7 @@ def test_event_crosses_midnight_and_gets_site_genres() -> None:
     settings = Settings()
     assert "live_show" in Enricher(settings.enrichment, settings.timezone)._detect_genres(event)
     # A date at another hall than the page's: no pin, the hall's name goes to geocoding.
-    moved = jm.build_event(jm.Card(**{**card.__dict__, "venue": "מרכז אחר"}), page("jamsession"), S, TZ)
+    moved = jm.build_event(replace(card, venue="מרכז אחר"), page("jamsession"), S, TZ)
     assert moved is not None and moved.latitude is None and moved.venue_name == "מרכז אחר"
 
 
@@ -98,9 +99,9 @@ def test_mizrahi_surname_and_side_are_no_genre() -> None:
                     longitude=None, purchase_url=None, tiers=[], free=True)  # fmt: skip
     event = jm.build_event(card, plain, S, TZ)
     assert event is not None and "mizrahi" not in detect(event)
-    sung = jm.build_event(card, jm.Page(**{**plain.__dict__, "description": "ערב עם זמר מזרחי ותזמורת מזרחית"}), S, TZ)
+    sung = jm.build_event(card, replace(plain, description="ערב עם זמר מזרחי ותזמורת מזרחית"), S, TZ)
     assert sung is not None and "mizrahi" in detect(sung)
-    declared = jm.build_event(jm.Card(**{**card.__dict__, "genres": ["מזרחי"]}), plain, S, TZ)
+    declared = jm.build_event(replace(card, genres=["מזרחי"]), plain, S, TZ)
     assert declared is not None and "mizrahi" in detect(declared)
 
 
@@ -114,3 +115,32 @@ def test_event_pages_are_fetched_soonest_first() -> None:
     pages = jm.pages_soonest_first(cards)
     assert list(pages) == ["/he/experience/allevents/tour/", "/he/experience/allevents/far/"]
     assert [c.day for c in pages["/he/experience/allevents/tour/"]] == [date(2026, 11, 20), date(2026, 12, 20)]
+
+
+# extremebasketballl (3.12.2026): the event page redirects to a content page (/he/residents/sports/extreme/) with
+# no event block; every run failed it with "event page without its text" and was partial.
+CONTENT_PAGE = """<html><body><nav><a href="/">בית</a></nav><main>
+<h1 class="mainTitle">אקסטרים 2X2 בכדורסל - חנוכה</h1>
+<figure class="mainImg"><img src="/media/sjwns0xc/extrim-hanuka-b.png"></figure>
+<h2 class="subTitle">טורניר הכדורסל אקסטרים 2X2 בחנוכה 6-8.12.2026 בהיכל מלחה, רח' שטרן 3.</h2>
+<div><p>שני שחקנים בכל קבוצה, ארבע קבוצות בכל בית</p>
+<p><a href="https://loglig.com/Activity/Form/63336?seasonId=1796">לוחצים על הקישור לרישום</a>, ממלאים את הפרטים.</p>
+<p><a href="https://chat.whatsapp.com/F6hOtT3kMRqCNnKXhyLuJf">קבוצת הוואטסאפ השקטה</a></p></div>
+</main></body></html>"""
+
+
+def test_event_page_redirected_to_a_content_page_gives_its_text_and_registration() -> None:
+    info = jm.parse_page(CONTENT_PAGE, S)
+    assert info.description and info.description.startswith("טורניר הכדורסל אקסטרים 2X2")
+    assert "אקסטרים 2X2 בכדורסל - חנוכה" not in info.description  # the title is the card's
+    assert info.purchase_url == "https://loglig.com/Activity/Form/63336?seasonId=1796"
+    assert info.tiers == [] and not info.free and info.venue is None and info.latitude is None
+
+
+def test_a_page_with_neither_template_is_a_parse_error() -> None:
+    import pytest
+
+    from partylinks.parsing import ParseError
+
+    with pytest.raises(ParseError):
+        jm.parse_page("<html><body><p>Access denied</p></body></html>", S)

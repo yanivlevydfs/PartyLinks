@@ -47,7 +47,7 @@ class JerusalemMuniSettings(SourceSettings):
     days_ahead: int = 365
     # Filter field -> {the site's value: its label}; each is one more listing request.
     categories: dict[str, dict[str, str]] = Field(default_factory=dict)
-    ticket_words: list[str] = Field(default_factory=lambda: ["כרטיס", "הרשמה", "להרשמה", "הירשמו", "רכישה"])
+    ticket_words: list[str] = Field(default_factory=lambda: ["כרטיס", "הרשמה", "להרשמה", "הירשמו", "לרישום", "רכישה"])
     # Links in the body that are not a ticket seller (club benefit, chat, maps, social profiles).
     not_ticket_hosts: list[str] = Field(
         default_factory=lambda: ["jerusalem.muni.il", "wa.me", "whatsapp.com", "facebook.com", "instagram.com",
@@ -210,7 +210,7 @@ def parse_page(html: str, s: JerusalemMuniSettings) -> Page:
     tree = LexborHTMLParser(html)
     about = tree.css_first(".eventItemAbout .container")
     if about is None:
-        raise ParseError("event page without its text")
+        return parse_content_page(tree, s)
     meta = about.css_first(".eventHeadMeta")
     venue = next(
         (
@@ -234,15 +234,7 @@ def parse_page(html: str, s: JerusalemMuniSettings) -> Page:
     if free and not tiers:
         tiers.append(TicketTier(name="כניסה חופשית", price=to_decimal(0), is_free=True))
 
-    # A link that says tickets / registration; the link block (#a6) also holds "read more" ones.
-    link = None
-    for anchor in (a for a in about.css("a") if any(w in _text(a) for w in s.ticket_words)):
-        href = anchor.attributes.get("href") or ""
-        host = urlsplit(href).hostname or ""
-        if href.startswith("http") and not any(host == h or host.endswith("." + h) for h in s.not_ticket_hosts):
-            link = href
-            break
-
+    link = _ticket_link(about, s)
     for node in [meta, *about.css("h1, h2, #a6")]:
         if node is not None:
             node.decompose()
@@ -255,6 +247,37 @@ def parse_page(html: str, s: JerusalemMuniSettings) -> Page:
         purchase_url=link,
         tiers=tiers,
         free=free,
+    )
+
+
+def _ticket_link(root: LexborNode, s: JerusalemMuniSettings) -> str | None:
+    """A link that says tickets / registration; the link block (#a6) also holds "read more" ones."""
+    for anchor in (a for a in root.css("a") if any(w in _text(a) for w in s.ticket_words)):
+        href = anchor.attributes.get("href") or ""
+        host = urlsplit(href).hostname or ""
+        if href.startswith("http") and not any(host == h or host.endswith("." + h) for h in s.not_ticket_hosts):
+            return href
+    return None
+
+
+def parse_content_page(tree: LexborHTMLParser, s: JerusalemMuniSettings) -> Page:
+    """An event page that redirects to one of the site's content pages (``/he/residents/sports/extreme/``,
+    3.12.2026: no event block, a ``<main>`` with its title, picture and text): the text and a registration link
+    only; the card gives the day, hours and hall. Neither template: a ParseError."""
+    main = tree.css_first("main")
+    if main is None or main.css_first("h1") is None:
+        raise ParseError("event page without its text")
+    link = _ticket_link(main, s)
+    for node in main.css("h1, figure, script, style, nav"):
+        node.decompose()
+    return Page(
+        description=html_to_text(main.html) or None,
+        venue=None,
+        latitude=None,
+        longitude=None,
+        purchase_url=link,
+        tiers=[],
+        free=False,
     )
 
 
