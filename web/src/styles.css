@@ -193,6 +193,11 @@ button, input, select { font: inherit; color: inherit; }
   color: #fff; filter: drop-shadow(0 0 28px rgb(255 46 147 / .35));
   overflow-wrap: anywhere;
 }
+/* The title not known yet (ui.tsx Hero pending): the small loader in its line; the hidden title holds the line's height. */
+.hero h1.hero-pending { position: relative; }
+.hero h1.hero-pending > span[aria-hidden] { visibility: hidden; }
+.hero h1.hero-pending > .loader { position: absolute; inset-inline-start: 0; top: 50%; translate: 0 -50%; }
+.hero h1.hero-pending > .loader .mark { width: 26px; height: 36px; }
 .hero .sub { display: inline-block; margin: 14px 12px 0 0; color: var(--muted); font-size: 17px; }
 .hero a.sub { color: var(--cyan); }
 .hero-pitch { margin: 12px 0 0; color: var(--muted); font-size: 18px; }

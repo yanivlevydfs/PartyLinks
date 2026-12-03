@@ -7,7 +7,7 @@ import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, use
 import { Filters, filterParams, MOBILE, Relax, useMedia } from "../Filters";
 import { CITIES, genreLabel } from "../i18n";
 import { DEFAULT_FILTERS, useStore, type Filters as FilterState } from "../store";
-import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Related, TZ, useT, useTitle, venuePath } from "../ui";
+import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Loader, Related, TZ, useT, useTitle, venuePath } from "../ui";
 import type { EventSummary } from "../types";
 import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
@@ -34,17 +34,6 @@ export function heroTitle(rules: HeroTitle[] | undefined, now = new Date()): Her
   }
   return null;
 }
-
-/** The rules the server put in the home page's HTML (seo.render), so the first paint has the hour's headline. */
-function embeddedHeroTitles(): HeroTitle[] | undefined {
-  try {
-    const el = typeof document === "undefined" ? null : document.getElementById("hero-titles");
-    return el?.textContent ? (JSON.parse(el.textContent) as HeroTitle[]) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-const EMBEDDED_HERO = embeddedHeroTitles();
 
 // Regions with a /region/<key> page (seo.py REGION_NAMES); Tel Aviv and Eilat are city pages.
 const REGION_PAGES = ["gush_dan", "sharon", "jerusalem", "haifa", "galilee", "negev"];
@@ -93,7 +82,8 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   const holiday = landing === "holiday" ? holidays?.find((h) => h.key === holidayKey) : undefined;
   const cityWhen = sub === "tonight" || sub === "weekend" ? sub : undefined;
   // Info from the server: title, intro, related links, and the names of a town that is not in CITIES.
-  const info = useLandingInfo(useLocation().pathname, lang).data;
+  const infoQuery = useLandingInfo(useLocation().pathname, lang);
+  const info = infoQuery.data;
   const cityName = landing === "city" && city ? CITIES[city] ?? info?.city ?? undefined : undefined;
 
   // A landing page starts from a clean filter (keeping the search text) with its own preset;
@@ -164,6 +154,10 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
     : landing === "holiday" ? t.landing.holiday(holiday?.[lang] ?? "")
     : landing ? t.landing[landing] : t.tagline;
   const heading = (landing && info?.title) || title;
+  // One heading from the start (the owner, 4.12.2026): until the server's title comes, the line waits empty instead of
+  // showing the app's own wording first ("מה עושים ב?" with no holiday, a town's Latin slug) and then changing.
+  const headingPending = (!!landing && infoQuery.isPending)
+    || (landing === "holiday" && !holiday && !info?.title) || (landing === "city" && !cityName && !info?.title);
   useTitle(landing ? heading : undefined);
   // Back on "/" from a landing address (a filter dropped): the site's own title again, as the server sends it.
   useEffect(() => {
@@ -197,11 +191,11 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   const quizDone = useStore((s) => s.quizDone);
   const quiz = !landing && !f.q && !quizDone;
   // The headline by the hour (site.hero_titles), from the ["site"] query other parts share; checked every 5 minutes.
-  // The page's own copy first (no request): only from /site, "לאן יוצאים?" showed and then changed (the owner, 4.12.2026).
+  // The rendered page brings /site's answer (main.tsx seeds the query); only the bare app shell waits for it, with the
+  // loader in the headline's line, never "לאן יוצאים?" that then changes (the owner, 4.12.2026).
   const siteRules = useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json() as Promise<{ hero_titles?: HeroTitle[] }>) });
-  const heroRules = siteRules.data?.hero_titles ?? EMBEDDED_HERO;
-  // Neither yet (the bare app shell): the headline waits, empty, instead of showing a title that changes.
-  const heroPending = !heroRules && siteRules.isPending;
+  const heroRules = siteRules.data?.hero_titles;
+  const heroPending = siteRules.isPending;
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setClock(new Date()), 5 * 60e3);
@@ -223,8 +217,9 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
 
   return (
     <>
-      <Hero title={quiz ? (hero?.[lang] ?? t.quiz.title) : heading} className={quiz ? "hero-quiz" : undefined} pending={quiz && heroPending}>
-        {quiz && !!all && <p className="hero-pitch"><b>{all.toLocaleString(t.locale)}</b> {t.quiz.pitch}</p>}
+      <Hero title={quiz ? (hero?.[lang] ?? t.quiz.title) : heading} className={quiz ? "hero-quiz" : undefined} pending={quiz ? heroPending : headingPending}>
+        {/* Its line is there from the start, the small loader where the count goes: the search under it never moves down. */}
+        {quiz && <p className="hero-pitch"><b>{all ? all.toLocaleString(t.locale) : <Loader small />}</b> {t.quiz.pitch}</p>}
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
         {/* With the quiz, the home rows under it (~100) get a search of their own beside the site's (row_filter). */}
         <div className={quiz ? "search-pair" : undefined}>
