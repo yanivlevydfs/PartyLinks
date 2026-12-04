@@ -602,6 +602,10 @@ select option { background: var(--panel-solid); color: var(--text); }
 .sk { background-color: rgb(255 255 255 / .05); border-radius: 8px; }
 .sk-card { pointer-events: none; }
 .sk-card .card-body { display: grid; gap: 10px; }
+/* In a grid, a skeleton card about as tall as a card (its body measured: 220px, a phone's two columns 181px): the
+   list's place is held, the text after it (a blog post's live list) does not jump when the cards come. */
+.grid > .sk-card .card-body { min-height: 220px; align-content: start; }
+@media (max-width: 760px) { .grid > .sk-card .card-body { min-height: 181px; } }
 .sk-line { height: 14px; }
 .sk-line.short { width: 60%; }
 .date-badge .wx-loading { display: block; height: 14px; margin: 5px -2px 0; border-radius: 6px; background-color: rgb(255 255 255 / .08); }

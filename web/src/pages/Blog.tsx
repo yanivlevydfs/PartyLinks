@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEvents, useLoadShare, usePost, usePosts } from "../api";
 import type { PostBlock, PostSummary } from "../types";
-import { Card, Hero, Img, Loader, sized, useT, useTitle } from "../ui";
+import { Card, CardSkeletons, Hero, Img, Loader, sized, useT, useTitle } from "../ui";
 import NotFound from "./NotFound";
 
 // A post's date is a calendar day ("2026-10-20", parsed as UTC midnight): shown in UTC, or a reader west
@@ -29,7 +29,8 @@ function PostCard({ p, featured }: { p: PostSummary; featured?: boolean }) {
 export function BlogIndex() {
   const { category } = useParams();
   const { t, lang } = useT();
-  const all = usePosts(lang).data; // categories (with counts) come from the unfiltered list
+  const allQuery = usePosts(lang); // categories (with counts) come from the unfiltered list
+  const all = allQuery.data;
   const [loaded, onProgress] = useLoadShare();
   const q = usePosts(lang, category, onProgress);
   const name = all?.categories.find((c) => c.key === category)?.[lang];
@@ -37,12 +38,14 @@ export function BlogIndex() {
   const [first, ...rest] = q.data?.items ?? [];
   return (
     <>
-      <Hero title={name ?? t.blog.title}>
+      {/* A category's page: its name comes with the list; the loader stands in the title until then (not "Blog" first). */}
+      <Hero title={name ?? t.blog.title} pending={!!category && allQuery.isPending}>
         <p className="sub">{t.blog.intro}</p>
       </Hero>
       <main className="wrap">
         <nav className="chips filters" aria-label={t.nav.blog}>
           <Link className={"chip" + (!category ? " on" : "")} to="/blog">{t.blog.all}</Link>
+          {allQuery.isPending && <Loader small />}
           {all?.categories.map((c) => (
             <Link key={c.key} className={"chip" + (c.key === category ? " on" : "")} to={`/blog/category/${c.key}`}>
               {c[lang]} <small>{c.posts}</small>
@@ -59,9 +62,12 @@ export function BlogIndex() {
   );
 }
 
-/** A live list inside an article; hidden when nothing matches right now. */
+/** A live list inside an article; hidden when nothing matches right now. Until it answers, its cards' place (the
+ *  embed's page size) holds skeleton cards: the article's text under it does not move down when the list arrives. */
 function LiveEvents({ params }: { params: Record<string, string> }) {
-  const items = useEvents(params).data?.pages[0]?.items ?? [];
+  const q = useEvents(params);
+  if (q.isPending) return <div className="grid post-events" aria-busy="true"><CardSkeletons n={Number(params.page_size) || 6} /></div>;
+  const items = q.data?.pages[0]?.items ?? [];
   if (items.length === 0) return null;
   return <div className="grid post-events">{items.map((e) => <Card key={e.id} e={e} />)}</div>;
 }
