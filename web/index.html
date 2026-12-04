@@ -18,6 +18,11 @@
          fallback font first wraps to another line, then jumps back when Rubik swaps in (layout shift). -->
     <link rel="preload" href="/node_modules/@fontsource/rubik/files/rubik-hebrew-900-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource/rubik/files/rubik-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The body text's font (Heebo 400) and the section titles' (Rubik 700) too: text first drawn in the fallback font
+         re-wrapped when they swapped in (font-display: swap) and moved what was under it. -->
+    <link rel="preload" href="/node_modules/@fontsource/heebo/files/heebo-hebrew-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/heebo/files/heebo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/rubik/files/rubik-hebrew-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Boot screen: covers the prerendered text (kept for crawlers) until the app paints; main.tsx
          removes it. Inline because it must show before any stylesheet; CSP allows inline styles. -->
     <style>
