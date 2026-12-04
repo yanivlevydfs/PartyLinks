@@ -33,7 +33,7 @@ the Resend key, the Telegram bot token and webhook secret) belong in variables o
 | --- | --- |
 | `timezone` | App time zone (`Asia/Jerusalem`): local dates, cron times, display |
 | `database` | PostgreSQL URL (empty: the embedded local server in `local_dir`), pool, timeouts (`statement_timeout_ms` 2 min; `long_read_timeout_ms` 10 min for whole-table reads), keepalives, write mode, retries, startup wait (see [database](database.md)) |
-| `logging` | Level, text or JSON, access log, rotating file |
+| `logging` | Level, text or JSON, access log, a file of today's lines only |
 | `site` | `base_url`, brand name (`SPOTX`), the contact address (`email`; empty: `privacy.email`, now contact@spotx.fun), accessibility and privacy contacts, `hero_titles` (the home headline by Israel time: `days`, `start` / `end` hour, `he`, `en`; first match wins; served by `GET /site`), `web` (the site's tunable numbers), `card_sources_shown` |
 | `utm` | UTM tags on ticket links: `enabled`, `source`, `medium` (see [ticket links](ticket-links.md)) |
 | `accounts` | Optional Google / Facebook accounts: `enabled`, `session_days`, `max_alerts`, `max_saved`, `max_hits_per_pass` (30) and `max_hits_per_day` (15: alert matches per user; the rest wait in `alert_held`), `rate_limits`; secrets (`google_client_id`, `google_client_secret`, `facebook_app_id`, `facebook_app_secret`, `session_secret`, `admin_emails`) from the environment only (see [accounts](accounts.md)) |

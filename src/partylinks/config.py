@@ -77,10 +77,10 @@ class LoggingSettings(BaseModel):
     # text: for people; json: one object per line for log platforms (Railway, Datadog, ...).
     format: Literal["text", "json"] = "text"
     access_log: bool = True  # HTTP request lines: only server errors (5xx) unless debug is on
-    # Optional rotating log file (relative to the project); unset on hosts that collect stdout.
+    # Optional log file (relative to the project), today's lines only (logs._DailyFile); unset on hosts that
+    # collect stdout. Past file_max_mb in one day it starts over.
     file: str | None = None
-    file_max_mb: int = Field(10, ge=1)
-    file_backups: int = Field(5, ge=0)
+    file_max_mb: int = Field(5, ge=1)
     # One status line (uptime, events, runs, scheduler, clicks) every N minutes; 0 = off.
     status_every_minutes: int = Field(30, ge=0)
 

@@ -17,9 +17,11 @@ import json
 import logging
 import logging.handlers
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from io import TextIOWrapper
+from pathlib import Path
 from typing import IO, Any, cast
+from zoneinfo import ZoneInfo
 
 from partylinks.accounts.redact import Redact, scrub
 from partylinks.config import LOG_FORMAT, LoggingSettings, project_path
@@ -70,11 +72,44 @@ class _Below(logging.Filter):
         return record.levelno < self.level
 
 
-class _RotatingFile(logging.handlers.RotatingFileHandler):
+_ISRAEL = ZoneInfo("Asia/Jerusalem")
+
+
+def _today() -> date:
+    return datetime.now(_ISRAEL).date()
+
+
+class _DailyFile(logging.FileHandler):
+    """Today's log only (the owner, 4.12.2026: 60 MB of old logs on disk): the first line of a new day (Israel
+    time) empties the file, no copies are kept, and past ``max_bytes`` in one day it starts over too. Several
+    processes write it (the web servers, the worker): only one whose file is still from an earlier day empties it."""
+
+    def __init__(self, path: Path, max_bytes: int) -> None:
+        super().__init__(path, encoding="utf-8")
+        self.max_bytes = max_bytes
+
     def _open(self) -> TextIOWrapper:  # "\n" endings on Windows too (the stdlib opens in text mode)
         return cast(
             TextIOWrapper, open(self.baseFilename, self.mode, encoding=self.encoding, errors=self.errors, newline="\n")
         )  # the mode is a str variable, so the stubs cannot tell it is text
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            path = Path(self.baseFilename)
+            stat = path.stat() if path.exists() else None
+            old = stat is not None and datetime.fromtimestamp(stat.st_mtime, _ISRAEL).date() < _today()
+            if old or (stat is not None and stat.st_size > self.max_bytes):
+                self.acquire()
+                try:
+                    if self.stream:
+                        self.stream.close()
+                        self.stream = None  # pyrefly: ignore[bad-assignment]  # reopened by emit
+                    path.write_bytes(b"")
+                finally:
+                    self.release()
+        except OSError:
+            pass  # a log line is never worth an error
+        super().emit(record)
 
 
 class _FailedRequestsOnly(logging.Filter):
@@ -140,9 +175,7 @@ def setup_logging(settings: LoggingSettings, verbose: bool = False) -> None:
     if settings.file:
         path = project_path(settings.file)
         path.parent.mkdir(parents=True, exist_ok=True)
-        handlers.append(_RotatingFile(
-            path, maxBytes=settings.file_max_mb * 1024 * 1024, backupCount=settings.file_backups, encoding="utf-8",
-        ))  # fmt: skip
+        handlers.append(_DailyFile(path, settings.file_max_mb * 1024 * 1024))
 
     root = logging.getLogger()
     for old in [h for h in root.handlers if getattr(h, _MARK, False)]:

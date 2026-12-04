@@ -137,7 +137,7 @@ on top.
 
 - **stdout:** INFO and below.
 - **stderr:** WARNING and above.
-- **File:** a rotating file at `data/logs/partylinks.log` (10 MB × 5).
+- **File:** `data/logs/partylinks.log`, today's lines only: the first line of a new day (Israel time) empties it, no copies are kept, and past `logging.file_max_mb` (5 MB) in one day it starts over (`logs._DailyFile`, 4.12.2026).
 - **JSON:** `format: json` writes one JSON object per line.
 
 In debug mode each source run logs its exit (`via <host>` or

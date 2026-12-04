@@ -45,9 +45,8 @@ logging:
   debug: false
   format: text               # text | json (one JSON object per line, for Railway / log platforms)
   access_log: true           # HTTP request lines: only server errors (5xx) unless debug is on
-  file: data/logs/partylinks.log   # rotating file; empty on hosts that collect stdout
-  file_max_mb: 10
-  file_backups: 5
+  file: data/logs/partylinks.log   # today's lines only (emptied each day, no copies); empty on hosts that collect stdout
+  file_max_mb: 5                   # past this in one day the file starts over
   status_every_minutes: 30  # status line (uptime, events, runs, scheduler, clicks); 0 = off
 
 # The public website (React app in web/). base_url is used in canonical links, the sitemap,
