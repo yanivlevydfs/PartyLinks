@@ -1307,6 +1307,44 @@ def build_event_filters(
     return filters
 
 
+def serve_app() -> FastAPI:
+    """One of ``api.web_processes`` web servers (uvicorn's workers, cli ``_serve_processes``): scraping in the
+    worker process, the database pool split between the web processes so all of them and the worker stay
+    within PostgreSQL's connections (100 on Railway: 40 a process before)."""
+    settings = get_settings()
+    n = settings.api.web_processes
+    pool = settings.database.model_copy(
+        update={"pool_size": -(-settings.database.pool_size // n), "max_overflow": -(-settings.database.max_overflow // n)}
+    )
+    return create_app(settings.model_copy(update={"database": pool}), start_scheduler=False, worker_process=True, overrides=True)
+
+
+def _first_web_process(settings: Settings) -> Any:
+    """An open lock file when this is the first of the web processes (or the only one), else None. The first one
+    alone saves the cache snapshots (one file each, which two writers would clobber) and logs the server status
+    every few minutes; every one loads the snapshots and warms its own caches. The lock goes with the process:
+    one started after a crash takes it."""
+    folder = Path(settings.api.cache_snapshot_dir)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        handle = open(folder / "web-first.lock", "a+b")  # noqa: SIM115 (held open for the process's life)
+    except OSError:
+        return True  # no folder to lock in: act alone, as one process does
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        return None
+    return handle
+
+
 def create_app(
     settings: Settings | None = None,
     start_scheduler: bool | None = None,
@@ -1399,6 +1437,9 @@ def create_app(
                 await asyncio.to_thread(snapshot_caches, app, settings, "save")
 
         visitors = run_scheduler or worker_process  # the server that serves visitors
+        # The first of several web processes (api.web_processes) saves the snapshots and logs the status.
+        app.state.first_web = _first_web_process(settings) if visitors else True
+        first = app.state.first_web is not None
         if visitors:  # last deploy's pages, before the first request
             await asyncio.to_thread(snapshot_caches, app, settings, "load")
         jobs = [] if worker_process else [maintenance()]  # the worker runs the startup passes itself
@@ -1406,7 +1447,7 @@ def create_app(
             jobs.append(warm())
             if settings.api.warm_filters_minutes:
                 jobs.append(warm_filters())
-            if settings.api.cache_snapshot_minutes:
+            if settings.api.cache_snapshot_minutes and first:
                 jobs.append(snapshots())
         if app.state.worker:
             jobs.append(app.state.worker.follow_writes())
@@ -1418,7 +1459,7 @@ def create_app(
             server_status.log_startup(settings, db, scheduler, app.state.worker)
         except Exception:  # the banner never blocks startup
             log.exception("status: startup report failed")
-        if settings.logging.status_every_minutes:
+        if settings.logging.status_every_minutes and first:
             beat = asyncio.create_task(server_status.status_loop(settings, db, scheduler, app.state.worker))
             app.state.tasks.add(beat)
             beat.add_done_callback(app.state.tasks.discard)
@@ -1431,7 +1472,7 @@ def create_app(
                 scheduler.shutdown(wait=False)
             for task in app.state.tasks:
                 task.cancel()
-            if visitors:
+            if visitors and first:
                 snapshot_caches(app, settings, "save")
             service.shutdown()
             db.engine.dispose()

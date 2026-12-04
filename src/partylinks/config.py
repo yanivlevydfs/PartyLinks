@@ -146,6 +146,13 @@ class ApiSettings(BaseModel):
     # Open connections past this get a 503 from uvicorn. One phone opening the home page fires ~230 requests in a
     # second (rail images + weather); at 200, 67 of them failed (2026-11-14). Read at startup: a restart applies it.
     limit_concurrency: int = Field(1000, ge=50)
+    # Web server processes (`serve`, scraping in its worker process): each its own core, caches and a share of
+    # the database pool (database.pool_size / max_overflow split between them). One Python process builds every
+    # page on one core (the GIL): at 89-94% CPU, searches waited at "96%" (4.12.2026). Read at startup.
+    web_processes: int = Field(1, ge=1, le=8)
+    # uvicorn's parent kills a web process that does not answer its ping this long: under load a busy process
+    # answers late, and uvicorn's 5 s would kill it in the middle of serving.
+    web_healthcheck_seconds: float = Field(60, ge=5)
     default_page_size: int = Field(50, ge=1)
     max_page_size: int = Field(200, ge=1)
     # Deepest page of a list: a person stops scrolling long before, a dump of every event needs all of them.

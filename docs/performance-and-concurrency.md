@@ -126,6 +126,26 @@ Telegram, Facebook, Twitter, Slack, Discord, LinkedIn, Skype), or a client insid
 A rendered page that gets `CacheBusy` returns the plain app shell with status 503 and `Retry-After: 30`: a
 visitor's browser renders it, a crawler retries.
 
+### Several web processes (`api.web_processes`)
+
+Since 4.12.2026 `serve` runs `api.web_processes` (2 in settings.yaml) web servers on one socket, uvicorn's
+workers (`cli._serve_processes`, each built by `api.serve_app`), beside the scraping worker. One Python
+process builds every page on one core (the GIL); at 89-94% CPU searches waited at "96%".
+
+- Each process has its own caches and build gate (`BuildGate`: 4 visitor slots each), loads the cache
+  snapshots and warms its own caches.
+- The database pool is split between them (`pool_size` / `max_overflow` divided, rounded up: 8 + 13 each
+  for 2), so the web processes together and the worker stay within PostgreSQL's 100 connections.
+- The first process (a lock file, `web-first.lock` in `cache_snapshot_dir`) alone saves the snapshots and
+  logs the status every few minutes. A process started after a crash takes the lock.
+- uvicorn's parent restarts a web process that dies, and kills one that does not answer its ping for
+  `api.web_healthcheck_seconds` (60; uvicorn's 5 s would kill a busy one). A stop signal stops the
+  scraping worker at once, then the web processes (5 s each to close connections).
+- Per process, not shared: rate limits (`security.py` counts in memory, so a client spread over both may
+  make up to twice the limit).
+- Memory: about 2.4 GB a web process (4.12.2026: web 2.4 GB, worker 5.4 GB, container peak 10 GB of 16).
+- Test: `tests/test_web_processes.py` (two processes on one socket, the pool's share, the first process).
+
 ### After a deploy: snapshots, warm-up, delayed scans
 
 Each deploy restarts the process, and an in-memory cache starts empty. With ~200k upcoming events and crawlers

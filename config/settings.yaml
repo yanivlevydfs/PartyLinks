@@ -709,6 +709,9 @@ api:
   # Open connections past this get a 503. One phone on the home page fires ~230 requests in a second
   # (rail images + weather); at 200, 67 failed (2026-11-14). Read at startup: a restart applies it.
   limit_concurrency: 1000
+  # Web server processes, each its own core and caches, the database pool split between them (4.12.2026:
+  # one process at 89-94% CPU, searches stuck at "96%"). Each costs ~2.4 GB of memory. Read at startup.
+  web_processes: 2
   default_page_size: 50
   # Small pages: dumping every event takes many requests (the site asks for 24, the map uses /events/map).
   max_page_size: 50

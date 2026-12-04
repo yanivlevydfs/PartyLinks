@@ -83,6 +83,8 @@ def _serve(reload: bool = False) -> int:
     else:
         # Scraping in a worker process of its own, so it never slows the site (partylinks/worker).
         separate = settings.scheduler.enabled and settings.scheduler.separate_process
+        if separate and settings.api.web_processes > 1:
+            return _serve_processes(settings, net)
         app = create_app(settings, start_scheduler=False if separate else None, worker_process=separate, overrides=True)
         net["limit_concurrency"] = app.state.settings.api.limit_concurrency  # with the admin's override
         # The worker's heartbeat, once the app has started (app.state.worker): a hung worker is restarted.
@@ -101,6 +103,47 @@ def _serve(reload: bool = False) -> int:
         finally:
             if supervisor:
                 supervisor.stop()
+    return 0
+
+
+def _serve_processes(settings: Any, net: dict[str, Any]) -> int:
+    """``api.web_processes`` web servers on one socket (uvicorn's workers, each built by ``api.serve_app``), the
+    scraping worker beside them, as one process serves otherwise. The worker's heartbeat is read with a pool of
+    one connection; the first stop signal stops the worker at once, as ``_uvicorn_server`` does."""
+    import uvicorn
+    from uvicorn.supervisors.multiprocess import Multiprocess
+
+    from partylinks.db import Database
+    from partylinks.worker.link import WorkerLink
+
+    api = settings.api
+    small = settings.database.model_copy(update={"pool_size": 1, "max_overflow": 1})
+    link = WorkerLink(Database(settings.database.url, False, small), settings.scheduler)
+    supervisor = WorkerProcess(settings.scheduler, link.state)
+    supervisor.start()
+    stopping = threading.Event()
+
+    def stop_worker() -> None:
+        if not stopping.is_set():
+            stopping.set()
+            threading.Thread(target=supervisor.stop, name="worker-stop", daemon=True).start()
+
+    class Processes(Multiprocess):
+        def handle_term(self) -> None:
+            stop_worker()
+            super().handle_term()
+
+        def handle_int(self) -> None:
+            stop_worker()
+            super().handle_int()
+
+    config = uvicorn.Config("partylinks.api:serve_app", factory=True, workers=api.web_processes, host=api.host,
+                            port=api.port, log_config=None, timeout_graceful_shutdown=5,
+                            timeout_worker_healthcheck=api.web_healthcheck_seconds, **net)  # fmt: skip
+    try:
+        Processes(config, sockets=[config.bind_socket()]).run()
+    finally:
+        supervisor.stop()
     return 0
 
 
