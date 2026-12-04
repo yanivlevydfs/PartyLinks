@@ -48,5 +48,6 @@ def place_details(session: Session, row: EventRow, cfg: PlaceInfoSettings, lang:
         "tags": [t for t in extra.get("tags") or [] if t in cfg.tags],
         "ontopo_url": cfg.ontopo_booking.format(lang=lang, slug=venue.slug) if venue else None,
         "booking_url": extra.get("booking_url"),
+        "faq": extra.get("faq"),  # the source page's own questions and answers (HappyTLV)
     }
     return {k: v for k, v in found.items() if v}

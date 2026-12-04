@@ -15,6 +15,7 @@ from partylinks.config import Settings
 from partylinks.enrichment import Enricher
 from partylinks.event_text import description_layout
 from partylinks.parsing import ParseError
+from partylinks.placeinfo.seo import place_html
 from partylinks.scrapers import happytlv
 
 FIXTURES = Path(__file__).parent / "fixtures" / "happytlv"
@@ -327,3 +328,10 @@ def test_event_pages_take_their_paragraphs_facts_and_genres() -> None:
     assert happytlv._page_genres(content) == ["סרטים"]
     english = """<main><article class="en"><p class="en-answer">Shalvata has 1 party</p></article></main>"""
     assert happytlv.PageContent(english).text is None
+
+
+def test_a_place_page_shows_its_source_faq() -> None:
+    """HappyTLV's own questions (extra["faq"]) on the server-rendered place page; the app shows the same."""
+    html = place_html({"faq": [["יש חניה?", "יש חניה <חינם>."]]}, "he")
+    assert html == "<h2>שאלות נפוצות</h2><h3>יש חניה?</h3><p>יש חניה &lt;חינם&gt;.</p>"
+    assert place_html({}, "he") == ""

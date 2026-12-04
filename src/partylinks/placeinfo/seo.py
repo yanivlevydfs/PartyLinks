@@ -21,8 +21,8 @@ _DAY_NAMES = {
     "en": {},
 }  # fmt: skip
 _TEXT = {
-    "he": {"hours": "שעות פתיחה", "phone": "טלפון", "book": "הזמנת מקום ב-Ontopo", "rating": "בגוגל", "reviews": "ביקורות"},
-    "en": {"hours": "Opening hours", "phone": "Phone", "book": "Book on Ontopo", "rating": "on Google", "reviews": "reviews"},
+    "he": {"hours": "שעות פתיחה", "phone": "טלפון", "book": "הזמנת מקום ב-Ontopo", "rating": "בגוגל", "reviews": "ביקורות", "faq": "שאלות נפוצות"},
+    "en": {"hours": "Opening hours", "phone": "Phone", "book": "Book on Ontopo", "rating": "on Google", "reviews": "reviews", "faq": "Questions"},
 }  # fmt: skip
 
 
@@ -72,6 +72,9 @@ def place_html(details: dict[str, Any], lang: str) -> str:
         rows.append(f"<h2>{t['hours']}</h2><ul>{lines}</ul>")
     if details.get("ontopo_url"):
         rows.append(f'<p><a href="{escape(details["ontopo_url"])}" rel="nofollow noopener">{t["book"]}</a></p>')
+    if details.get("faq"):  # the app shows the same (web/src/places/PlaceInfo.tsx)
+        answers = "".join(f"<h3>{escape(q)}</h3><p>{escape(a)}</p>" for q, a in details["faq"])
+        rows.append(f"<h2>{t['faq']}</h2>{answers}")
     return "".join(rows)
 
 

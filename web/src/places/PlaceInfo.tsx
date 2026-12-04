@@ -26,6 +26,8 @@ interface Details {
   tags?: string[];
   ontopo_url?: string;
   booking_url?: string;
+  /** The source page's own questions and answers (HappyTLV: "יש חניה?", "מתאים לילדים?"). */
+  faq?: [string, string][];
 }
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -36,6 +38,7 @@ const TEXT = {
     bookable: "הזמנה ב-Ontopo", about: "על המקום", reviews: "ביקורות", google: "בגוגל",
     from: { site: "לפי אתר המקום", happytlv: "לפי גוגל, דרך HappyTLV", ontopo: "לפי Ontopo" },
     check: "בחגים השעות משתנות. כדאי לוודא לפני שיוצאים.",
+    faq: "שאלות נפוצות על המקום",
   },
   en: {
     days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -43,6 +46,7 @@ const TEXT = {
     bookable: "Book on Ontopo", about: "About", reviews: "reviews", google: "on Google",
     from: { site: "From the place's website", happytlv: "Google's, via HappyTLV", ontopo: "From Ontopo" },
     check: "Hours change on holidays. Worth checking before you go.",
+    faq: "Questions about the place",
   },
 };
 // What HappyTLV writes in Hebrew, for the English page. Anything else shows as it came.
@@ -113,6 +117,17 @@ export function PlaceInfo({ id }: { id: string }) {
       </div>
       {d.hours && <p className="pi-from">{d.hours_from && p.from[d.hours_from]}. {p.check}</p>}
       {!!chips.length && <div className="tags">{chips.map((c) => <span key={c} className="tag" dir="auto">{word(c)}</span>)}</div>}
+      {!!d.faq?.length && (
+        <div className="e-faq">
+          <h4>{p.faq}</h4>
+          {d.faq.map(([q, a]) => (
+            <details key={q}>
+              <summary dir="auto">{q}</summary>
+              <p dir="auto">{a}</p>
+            </details>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
