@@ -81,10 +81,14 @@ export function useSignedInGuess(): boolean {
 export const signInUrl = (next = location.pathname + location.search, provider: Provider = "google", terms = true) =>
   `/auth/${provider}/login?next=${encodeURIComponent(next)}${terms ? "&terms=true" : ""}`;
 
+/** The account's saved ids kept in this browser for the hearts' first paint (saved/useSaved.ts). */
+export const SAVED_KEPT = "saved:account-ids";
+
 export function useSignOut() {
   const qc = useQueryClient();
   return async () => {
     await send("/api/auth/logout", "POST");
+    try { localStorage.removeItem(SAVED_KEPT); } catch { /* blocked: nothing was kept */ }
     qc.setQueryData(["me"], null);
     await qc.invalidateQueries();
   };

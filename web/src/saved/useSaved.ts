@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { meJSON, send, useMe, useSignedInGuess } from "../accounts/useMe";
+import { meJSON, SAVED_KEPT, send, useMe, useSignedInGuess } from "../accounts/useMe";
 import { useWeb } from "../site_params/useWeb";
 import type { EventSummary } from "../types";
 
@@ -32,10 +32,14 @@ export interface SavedList {
 }
 
 // The signed-in list's ids as last fetched, kept in this browser: the hearts' first paint on the next visit, while
-// /api/me and /api/me/saved are on their way (a saved heart was drawn empty and filled a moment later).
-const KEPT = "saved:account-ids";
-const kept: string[] = (() => {
-  try { return JSON.parse(localStorage.getItem(KEPT) ?? "[]") as string[]; } catch { return []; }
+// /api/me and /api/me/saved are on their way (a saved heart was drawn empty and filled a moment later). Kept with
+// the account's id: another account signing in on this browser never sees them; signing out removes them.
+interface Kept { id: string; ids: string[] }
+const kept: Kept | null = (() => {
+  try {
+    const k = JSON.parse(localStorage.getItem(SAVED_KEPT) ?? "null") as Kept | null;
+    return k && typeof k.id === "string" && Array.isArray(k.ids) ? k : null; // an older plain list: not used
+  } catch { return null; }
 })();
 
 /** The signed-in user's saved events (null while signed out). */
@@ -45,7 +49,9 @@ export function useServerSaved() {
     queryKey: ["saved", me?.id],
     queryFn: async () => {
       const list = await meJSON<SavedList>("/api/me/saved");
-      try { localStorage.setItem(KEPT, JSON.stringify(list.ids)); } catch { /* full or blocked: only a late heart */ }
+      if (me) {
+        try { localStorage.setItem(SAVED_KEPT, JSON.stringify({ id: me.id, ids: list.ids })); } catch { /* full or blocked: only a late heart */ }
+      }
       return list;
     },
     enabled: !!me,
@@ -81,18 +87,24 @@ export function useSaved() {
   const local = useLocalSaved();
   const maxLocal = useWeb().saved_local_max;
   const server = useServerSaved();
-  // Signed in (or so last time, /api/me still coming) and the list not here yet: the ids kept from the last visit.
-  const ids = me ? server.data?.ids ?? kept : meQuery.isLoading && signedIn ? kept : local.ids;
+  // Signed in (or so last time, /api/me still coming) and the list not here yet: the ids kept from the last visit,
+  // only this account's.
+  const guessing = !me && meQuery.isLoading && signedIn;
+  const keptIds = kept && (guessing || kept.id === me?.id) ? kept.ids : [];
+  const ids = me ? server.data?.ids ?? keptIds : guessing ? keptIds : local.ids;
 
   const toggle = async (id: string) => {
+    if (guessing) return; // who is signed in is not known yet: neither the account nor this device's list
     if (!me) return local.toggle(id, maxLocal);
     const key = ["saved", me.id];
+    await qc.cancelQueries({ queryKey: key }); // a first fetch still on its way must not overwrite this click
     const before = qc.getQueryData<SavedList>(key);
-    const on = !!before?.ids.includes(id);
-    qc.setQueryData<SavedList>(key, (cur) => ({
-      ids: on ? (cur?.ids ?? []).filter((x) => x !== id) : [id, ...(cur?.ids ?? [])],
-      items: cur?.items ?? [],
-    }));
+    const shown = before?.ids ?? keptIds; // what the heart shows: the kept ids until the list arrives
+    const on = shown.includes(id);
+    qc.setQueryData<SavedList>(key, {
+      ids: on ? shown.filter((x) => x !== id) : [id, ...shown],
+      items: before?.items ?? [],
+    });
     try {
       await send(`/api/me/saved/${encodeURIComponent(id)}`, on ? "DELETE" : "PUT");
     } catch {
