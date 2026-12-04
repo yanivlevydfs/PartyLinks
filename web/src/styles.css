@@ -428,6 +428,7 @@ select option { background: var(--panel-solid); color: var(--text); }
   font-size: 13px; cursor: pointer; white-space: nowrap;
 }
 .f-pill span { color: var(--cyan); font-size: 11px; }
+.f-pill:disabled { opacity: .5; cursor: default; } /* "without X: 0 events" */
 .f-sheet {
   margin: auto 0 0; width: 100%; max-width: 100%; max-height: 86dvh; padding: 0;
   flex-direction: column;
@@ -649,6 +650,7 @@ select option { background: var(--panel-solid); color: var(--text); }
 .wx-full i { display: inline-flex; }
 .wx-full img { width: 40px; height: 40px; margin: -10px -8px; }
 .wx-full span { font-weight: 500; color: var(--muted); }
+.facts .wx-none { color: var(--muted); } /* asked, no forecast: the line the loader held */
 .flag {
   position: absolute; bottom: 12px; inset-inline-end: 12px; z-index: 1;
   background: #fff; color: #0a0612; font-weight: 800; font-size: 13px;
@@ -852,7 +854,9 @@ select option { background: var(--panel-solid); color: var(--text); }
   background: rgb(255 255 255 / .06); border: 1px solid var(--line); backdrop-filter: blur(8px);
 }
 .e-info .facts i { width: auto; }
-.e-info .facts .wx-full { font-size: 14px; }
+/* The forecast chip's usual width (112px; phone 103px) from the loader on: the chips after it wrap the same way
+   when the forecast (or "no forecast") takes its place. */
+.e-info .facts .wx-full { font-size: 14px; min-width: 112px; justify-content: center; }
 .e-info .facts .wx-full img { width: 30px; height: 30px; margin: -8px -6px; }
 em.soon {
   font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-inline-start: 8px;
@@ -908,6 +912,7 @@ em.soon {
   background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--text); font: inherit;
 }
 .ev-toggle:hover, .ev-toggle[aria-expanded="true"] { border-color: var(--line-hot); }
+.ev-toggle.ev-none { cursor: default; border-color: var(--line); min-height: 53px; } /* no places nearby: a line, not a button; the button's height */
 .ev-toggle b { font: 800 16px/1.2 var(--display); }
 .ev-toggle small { color: var(--muted); flex: 1; }
 .ev-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 10px; }
@@ -922,6 +927,7 @@ em.soon {
 @media (max-width: 760px) {
   .e-info .facts { gap: 6px; }
   .e-info .facts li { font-size: 13px; padding: 6px 11px; gap: 6px; }
+  .e-info .facts .wx-full { min-width: 103px; }
   .lineup-list.pictured { gap: 12px; }
   .lineup-list.pictured .lineup-item > a { width: 74px; font-size: 12px; }
   .lu-face { width: 64px; height: 64px; font-size: 24px; }
@@ -929,6 +935,7 @@ em.soon {
   .ev-cards { grid-auto-columns: 128px; margin-inline: -16px; padding-inline: 16px; }
   .ev-toggle { padding: 12px 14px; flex-wrap: wrap; row-gap: 2px; }
   .ev-toggle small { flex-basis: 100%; order: 3; }
+  .ev-toggle.ev-none { min-height: 71px; }
   .e-faq summary { padding: 12px 2px; font-size: 15px; }
   .buy-bar { gap: 10px; }
   .buy-bar .date-tile { width: 40px; height: 44px; border-radius: 9px; }

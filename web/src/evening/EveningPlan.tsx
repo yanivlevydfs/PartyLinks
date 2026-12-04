@@ -14,10 +14,11 @@ interface Evening {
   budget_max_level: number;
 }
 
-const TEXT: Record<Lang, { title: string; venue: string; places: (n: number) => string; budget: (cap: string) => string; steps: Record<string, string>; m: (n: number) => string }> = {
+const TEXT: Record<Lang, { title: string; venue: string; places: (n: number) => string; none: string; budget: (cap: string) => string; steps: Record<string, string>; m: (n: number) => string }> = {
   he: {
     title: "🗺️ תכננו את הערב",
     places: (n) => `${n} מקומות ליד: לפני ואחרי`,
+    none: "אין מקומות פתוחים בסביבה",
     budget: (cap) => `💸 רק מקומות זולים (עד ${cap})`,
     venue: "📅 השבוע במקום",
     steps: { drinks: "🥂 לפני: האפי האוור קרוב", dinner: "🍽️ לפני: ארוחה טובה", late: "🍻 אחרי: בר או אוכל בלילה" },
@@ -26,6 +27,7 @@ const TEXT: Record<Lang, { title: string; venue: string; places: (n: number) => 
   en: {
     title: "🗺️ Plan the evening",
     places: (n) => `${n} places nearby: before and after`,
+    none: "No open places nearby",
     budget: (cap) => `💸 Cheap places only (up to ${cap})`,
     venue: "📅 This week at the place",
     steps: { drinks: "🥂 Before: a happy hour nearby", dinner: "🍽️ Before: a good dinner", late: "🍻 After: a bar or late food" },
@@ -63,7 +65,9 @@ function VenueCard({ e }: { e: EventSummary }) {
   );
 }
 
-export function EveningPlan({ eventId }: { eventId: string }) {
+/** ``located``: the event has a place on the map and a start. Without them the plan has no places (the server's
+ *  evening.plan), so nothing holds a place for them; only the venue's other events may come. */
+export function EveningPlan({ eventId, located }: { eventId: string; located: boolean }) {
   const { lang } = useT();
   const p = TEXT[lang];
   const [budget, setBudget] = useState(false);
@@ -79,13 +83,16 @@ export function EveningPlan({ eventId }: { eventId: string }) {
     placeholderData: (prev) => prev, // the toggle keeps the plan on screen while the other one loads
   });
   // Until the plan answers, the loader holds its place (it does not pop in above the questions under it).
-  if (isPending) return <section className="evening evening-wait" aria-busy="true"><Loader small /></section>;
-  if (!data || (!data.steps.length && !data.venue.length && !budget)) return null;
+  if (isPending) return located ? <section className="evening evening-wait" aria-busy="true"><Loader small /></section> : null;
+  // No places near it (or the plan failed): the line says so, in the place the loader held (the page does not move up).
+  const none = located && <section className="evening"><div className="ev-toggle ev-none"><b>{p.title}</b><small>{p.none}</small></div></section>;
+  if (!data) return none || null;
   // Off, the toggle is offered only when a stop costs more than the cap: otherwise it would change nothing.
   const pricey = data.steps.some((s) => s.stops.some((x) => (x.event.price_level ?? 0) > data.budget_max_level));
   const stops = data.steps.reduce((n, s) => n + s.stops.length, 0);
   return (
     <>
+      {!data.steps.length && !budget && none}
       {(data.steps.length > 0 || budget) && (
         <section className="evening">
           {/* Folded to one line: the places are a side plan, not the event. */}

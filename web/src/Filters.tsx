@@ -319,7 +319,11 @@ function RelaxOption({ name, params, onClick }: { name: string; params: Params; 
   // Until its count answers, the loader holds the pill's place (the line of pills does not appear a moment later).
   if (q.isPending) return <span className="f-pill" aria-busy="true"><Loader small /></span>;
   const total = q.data?.pages[0]?.total;
-  return total ? <button className="f-pill" onClick={onClick}>{t.without(name, total)}</button> : null;
+  // The pill stays where its loader was: "without X: 0 events" (not clickable) rather than a line that empties;
+  // a failed count leaves the plain way to drop the filter.
+  if (total === 0) return <button className="f-pill" disabled>{t.without(name, 0)}</button>;
+  if (total == null) return <button className="f-pill" onClick={onClick}>{name} <span aria-hidden>✕</span></button>;
+  return <button className="f-pill" onClick={onClick}>{t.without(name, total)}</button>;
 }
 
 function Pill({ children, onClear }: { children: ReactNode; onClear: () => void }) {

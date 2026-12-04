@@ -255,7 +255,7 @@ export default function EventPage() {
           </section>
         )}
 
-        <EveningPlan eventId={e.id} />
+        <EveningPlan eventId={e.id} located={e.latitude != null && e.longitude != null && !!e.start_at} />
 
         <EventFaq items={eventFaq(e, t, lang)} title={t.faqTitle} />
         </div>

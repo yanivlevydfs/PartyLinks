@@ -13,8 +13,8 @@ const SITE = "https://spotx.fun";
 const DAYS = 5;
 
 const TEXT = {
-  he: { forecast: (city?: string) => (city ? `מזג האוויר ב${city}` : "מזג האוויר"), today: "היום", explore: "בעיר" },
-  en: { forecast: (city?: string) => (city ? `Weather in ${city}` : "Weather"), today: "Today", explore: "In the city" },
+  he: { forecast: (city?: string) => (city ? `מזג האוויר ב${city}` : "מזג האוויר"), today: "היום", explore: "בעיר", none: "התחזית לא זמינה כרגע" },
+  en: { forecast: (city?: string) => (city ? `Weather in ${city}` : "Weather"), today: "Today", explore: "In the city", none: "No forecast right now" },
 };
 
 /** The city's root page: /city/bat-yam/tonight -> /city/bat-yam, /abroad/france/paris/techno -> /abroad/france/paris. */
@@ -53,6 +53,18 @@ export function days(slots: Slot[], zone: string, n = DAYS): Day[] {
 /** The forecast strip's place (its heading and five days), with the loader. */
 const ForecastWait = () => <div className="city-wx-wait"><Loader small /></div>;
 
+/** No forecast (MET failed, or the city has no centre): the strip's place says so, the page under it does not move up. */
+function ForecastNone({ city }: { city?: string }) {
+  const { lang } = useT();
+  const p = TEXT[lang];
+  return (
+    <section className="city-wx city-wx-none" aria-label={p.forecast(city)}>
+      <h2 className="city-bar-h">{p.forecast(city)}</h2>
+      <p>{p.none}</p>
+    </section>
+  );
+}
+
 function Forecast({ center, zone, city }: { center: [number, number]; zone: string; city?: string }) {
   const { lang, t } = useT();
   const p = TEXT[lang];
@@ -66,7 +78,7 @@ function Forecast({ center, zone, city }: { center: [number, number]; zone: stri
   // Until the forecast answers, the loader holds the strip's place: the filters and events under it do not move down.
   if (isPending) return <ForecastWait />;
   const list = data ? days(data, zone) : [];
-  if (!list.length) return null;
+  if (!list.length) return <ForecastNone city={city} />;
   const today = days([[new Date().toISOString(), "", null, null, 1]], zone)[0]?.date;
   const w = WX_WORDS[lang];
   return (
@@ -109,7 +121,9 @@ export function CityBar() {
   return (
     <div className="city-bar">
       {/* The server's page (the placeholder) has no centre yet: the strip's place is kept until /landing-info answers. */}
-      {query.isPlaceholderData ? <ForecastWait /> : info.center && <Forecast center={info.center} zone={info.zone ?? "Asia/Jerusalem"} city={info.city?.[lang]} />}
+      {query.isPlaceholderData ? <ForecastWait />
+        : info.center ? <Forecast center={info.center} zone={info.zone ?? "Asia/Jerusalem"} city={info.city?.[lang]} />
+        : <ForecastNone city={info.city?.[lang]} />}
       {quick.length > 0 && (
         <nav className="city-quick" aria-label={TEXT[lang].explore}>
           {quick.map((l) => <Link key={l.path} className="chip" to={l.path}>{l.label}</Link>)}

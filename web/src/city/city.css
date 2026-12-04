@@ -55,3 +55,6 @@
    events under it never move down when it arrives. Heights measured: the strip 116px, the whole bar 214px (phone 216). */
 .city-wx-wait { display: grid; place-items: center; min-height: 116px; max-width: 560px; }
 .city-bar-wait { display: grid; place-items: center; min-height: 214px; }
+/* No forecast: the strip's heading and one line, in the strip's own height (the page under it does not move up). */
+.city-wx-none { min-height: 116px; box-sizing: border-box; }
+.city-wx-none p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }

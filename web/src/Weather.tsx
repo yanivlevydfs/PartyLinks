@@ -19,11 +19,11 @@ export const iconUrl = (name: string) => ICONS[`/node_modules/@bybas/weather-ico
 
 export const WX_WORDS = {
   he: { clear: "בהיר", partly: "מעונן חלקית", cloudy: "מעונן", fog: "ערפל", drizzle: "טפטוף", rain: "גשם",
-        showers: "ממטרים", thunder: "סופות רעמים", snow: "שלג", sleet: "שלג וגשם", rainMm: "מ״מ גשם", forecast: "תחזית" },
+        showers: "ממטרים", thunder: "סופות רעמים", snow: "שלג", sleet: "שלג וגשם", rainMm: "מ״מ גשם", forecast: "תחזית", noForecast: "אין תחזית" },
   en: { clear: "Clear", partly: "Partly cloudy", cloudy: "Cloudy", fog: "Fog", drizzle: "Drizzle", rain: "Rain",
-        showers: "Showers", thunder: "Thunderstorms", snow: "Snow", sleet: "Sleet", rainMm: "mm rain", forecast: "Forecast" },
+        showers: "Showers", thunder: "Thunderstorms", snow: "Snow", sleet: "Sleet", rainMm: "mm rain", forecast: "Forecast", noForecast: "No forecast" },
 } as const; // prettier-ignore
-type Word = Exclude<keyof (typeof WX_WORDS)["en"], "rainMm" | "forecast">;
+type Word = Exclude<keyof (typeof WX_WORDS)["en"], "rainMm" | "forecast" | "noForecast">;
 
 /** MET symbol -> (Meteocons icon, description). Unsuffixed symbols take day or night from the hour. */
 export function iconFor(symbol: string, night: boolean): [string, Word] {
@@ -125,7 +125,9 @@ export function Weather({ lat, lng, city, start, zone, full = false }: {
   // The event page's facts: the loader holds the forecast's line, not a line that pops in above the venue a moment later.
   if (isLoading) return <li className="wx wx-full"><i><Loader small /></i></li>;
   const slot = data && slotAt(data, when);
-  if (!slot) return null;
+  // Asked (the loader held the line) but no slot: past the forecast's last day, or the forecast failed. The line
+  // says so in the loader's place instead of leaving the facts list (the venue, the buy box under it move up).
+  if (!slot) return full && cell && near ? <li className="wx wx-full wx-none">{WX_WORDS[lang].noForecast}</li> : null;
   const [, symbol, temp, rain] = slot;
   const hour = Number(new Date(when).toLocaleString("en-GB", { timeZone: zone ?? "Asia/Jerusalem", hour: "numeric", hourCycle: "h23" }));
   const [icon, word] = iconFor(symbol, hour < 6 || hour >= 18);

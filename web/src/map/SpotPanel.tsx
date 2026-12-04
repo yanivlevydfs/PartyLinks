@@ -156,7 +156,7 @@ export function SpotPanel({ mode, me, onClose, onHover, onFocus }: {
           <button className="mp-more" onClick={() => setShown(shown + PAGE)}>{m.more} ({rows.length - shown})</button>
         )}
         {/* Around the place: drinks / dinner before, a bar after (the event page's "plan the evening"), for its next event. */}
-        {spot && <div className="mp-evening"><EveningPlan eventId={spot.id} /></div>}
+        {spot && <div className="mp-evening"><EveningPlan eventId={spot.id} located /></div>}
         {spot && first?.city && (
           <div className="mp-alert"><SaveAlertButton filters={{ ...filters, city: first.city, regions: [], areas: [] }} label={m.alertHere(first.city)} /></div>
         )}
