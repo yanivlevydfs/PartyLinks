@@ -1,0 +1,86 @@
+"""A poster's fingerprint (pHash): imagehash's own value without numpy, stable across resizing and re-encoding,
+stored with the picture and backfilled in batches."""
+
+from __future__ import annotations
+
+import io
+import random
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from PIL import Image, ImageDraw
+from sqlalchemy import select
+
+from partylinks.config import MediaSettings, Settings
+from partylinks.db import Database, ImageRow, upsert_events
+from partylinks.media import MediaStore
+from partylinks.models import ScrapedEvent
+from partylinks.poster_hash import backfill, distance, phash, phash_bytes, phash_file
+
+
+def _poster(seed: int, size: tuple[int, int] = (600, 840)) -> Image.Image:
+    rng = random.Random(seed)
+    im = Image.new("RGB", size, tuple(rng.randrange(256) for _ in range(3)))
+    draw = ImageDraw.Draw(im)
+    for _ in range(25):
+        x, y = rng.randrange(size[0]), rng.randrange(size[1])
+        box = (x, y, x + rng.randrange(20, 300), y + rng.randrange(20, 300))
+        draw.ellipse(box, fill=tuple(rng.randrange(256) for _ in range(3)))
+    return im
+
+
+def _png(im: Image.Image) -> bytes:
+    out = io.BytesIO()
+    im.save(out, "PNG")
+    return out.getvalue()
+
+
+def test_the_hash_is_imagehash_phash() -> None:
+    imagehash = pytest.importorskip("imagehash")
+    for seed in range(12):
+        im = _poster(seed, (100 + 37 * seed, 900 - 41 * seed))
+        assert phash(im) == str(imagehash.phash(im))
+
+
+def test_one_flyer_resized_and_recompressed_stays_close_another_flyer_does_not() -> None:
+    flyer = _poster(1)
+    small = io.BytesIO()
+    flyer.resize((300, 420)).save(small, "JPEG", quality=60)
+    assert distance(phash(flyer), phash_bytes(small.getvalue())) <= 6
+    assert distance(phash(flyer), phash(_poster(2))) > 12
+    assert phash_bytes(b"not a picture") == ""
+
+
+def test_a_stored_picture_gets_its_hash_from_its_small_copy(tmp_path: Path) -> None:
+    store = MediaStore(MediaSettings(directory=tmp_path), db=None)  # type: ignore[arg-type]
+    value = store._store("src/a.png", _png(_poster(3)))
+    assert len(value) == 16 and value == phash_file(tmp_path / "src/a.png.640.webp")
+    assert store._store("src/a.png", _png(_poster(3))) == value  # the same flyer again: its copies are there
+
+
+def test_backfill_hashes_stored_pictures_once(tmp_path: Path) -> None:
+    settings = Settings(scheduler={"enabled": False}, media={"directory": str(tmp_path)})
+    db = Database(settings.database.url)
+    db.create_schema()
+    store = MediaStore(settings.media, db)
+    store._write("src/a.png", _png(_poster(4)))
+    start = datetime.now(UTC).replace(microsecond=0) + timedelta(days=2)
+    event = ScrapedEvent(
+        source="src", source_event_id="1", url="https://src.example/1", title="אוזן על פטיפון", start_at=start
+    )
+    with db.session() as s:
+        upsert_events(s, [event])
+        now = datetime.now(UTC)
+        s.add_all([
+            ImageRow(event_id="src:1", position=0, url="https://src.example/a.png", local_path="src/a.png", downloaded_at=now),
+            ImageRow(event_id="src:1", position=1, url="https://src.example/gone.png", local_path="src/gone.png", downloaded_at=now),
+            ImageRow(event_id="src:1", position=2, url="https://src.example/later.png"),  # not stored yet
+        ])  # fmt: skip
+    assert backfill(db, store, batch=1, pause=0) == 2
+    assert backfill(db, store, batch=1, pause=0) == 0  # once: a vanished file gets "" and is not read again
+    with db.session() as s:
+        hashes = dict(s.execute(select(ImageRow.url, ImageRow.poster_hash)).all())
+        assert hashes["https://src.example/gone.png"] == "" and hashes["https://src.example/later.png"] is None
+        stored = hashes["https://src.example/a.png"]
+        assert stored is not None and len(stored) == 16

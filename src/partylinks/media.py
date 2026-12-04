@@ -39,6 +39,7 @@ from sqlalchemy import or_, select, update
 from partylinks.community.models import CommunityUploadRow
 from partylinks.config import HttpSettings, MediaSettings, get_settings, project_path
 from partylinks.db import Database, EventRow, ImageRow, bulk_update_by_id, utcnow, with_db_retry
+from partylinks.poster_hash import phash_bytes, phash_file
 
 _BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 log = logging.getLogger(__name__)
@@ -383,9 +384,11 @@ class MediaStore:
                 }  # fmt: skip
                 if self.settings.storage == "database":
                     row["data"] = data
+                    row["poster_hash"] = await asyncio.to_thread(phash_bytes, data)
                 else:
                     row["local_path"] = _relative_path(source, url, content_type)
-                    await asyncio.to_thread(self._store, row["local_path"], data)  # off the event loop: resizing is CPU
+                    # Off the event loop: resizing is CPU. The poster's fingerprint (dedup.poster_match) comes with it.
+                    row["poster_hash"] = await asyncio.to_thread(self._store, row["local_path"], data)
             except Exception as exc:  # noqa: BLE001 - record and continue with other images
                 from partylinks.scrapers.base import redact  # local: the scrapers import this module
 
@@ -395,18 +398,25 @@ class MediaStore:
                 return {"id": image_id, "error": error, "error_at": utcnow()}
         return row
 
-    def _store(self, relative: str, data: bytes) -> None:
+    def _store(self, relative: str, data: bytes) -> str:
         """Every downloaded artwork file is stored here: the file, then its WebP copies, then the
-        original is deleted (kept only when it can't be converted)."""
+        original is deleted (kept only when it can't be converted). Returns the picture's pHash (from its
+        smallest copy, as ``poster_hash.backfill`` reads it; "" when it has none)."""
         target = self._write(relative, data)
         if has_variants(target):  # files are named by URL: the same flyer again already has them
             target.unlink(missing_ok=True)
-            return
+            return self._poster_hash(relative)
         with self._converting:
             if not webp_only(target, self.settings.webp_quality) and not readable(target):
                 # A cut-off download: not stored, so it is fetched again after the cooldown.
                 target.unlink(missing_ok=True)
                 raise ValueError("unreadable image (cut off?)")
+        return self._poster_hash(relative)
+
+    def _poster_hash(self, relative: str) -> str:
+        """The stored picture's pHash: its smallest WebP copy, else the original kept as it is."""
+        copy = self.path_for(variant_path(relative, VARIANT_WIDTHS[0]))
+        return phash_file(copy if copy.is_file() else self.path_for(relative)) or ""
 
     def _write(self, relative: str, data: bytes) -> Path:
         target = self.path_for(relative)

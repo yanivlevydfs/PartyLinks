@@ -48,7 +48,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pgserver==0.1.4", "pytest>=8", "types-PyYAML>=6", "types-Authlib>=1.6", "types-convertdate>=2.5.1", "ruff>=0.17"]
+dev = ["pgserver==0.1.4", "pytest>=8", "types-PyYAML>=6", "types-Authlib>=1.6", "types-convertdate>=2.5.1", "ruff>=0.17", "imagehash>=4.3"]
 
 [project.scripts]
 partylinks = "partylinks.cli:main"

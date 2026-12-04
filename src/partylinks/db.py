@@ -282,6 +282,9 @@ class ImageRow(Base):
     downloaded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     error: Mapped[str | None] = mapped_column(Text)
     error_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # The picture's perceptual hash (poster_hash.py: 16 hex characters; "" = could not be read), set when it is
+    # stored: one flyer on two sites is one event (dedup.poster_match).
+    poster_hash: Mapped[str | None] = mapped_column(String(16))
 
     event: Mapped[EventRow] = relationship(back_populates="images")
 

@@ -218,6 +218,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("cleanup", help="purge events that are over (retention)")
     sub.add_parser("chillz-links", help="write a page of Chillz links to open and save into the inbox")
     sub.add_parser("venue-profiles", help="read Eventer's venue catalog (logo, about, links) now")
+    posters = sub.add_parser(
+        "poster-hashes", help="fingerprint stored pictures that have none yet (dedup.poster_match), in small batches"
+    )
+    posters.add_argument("--batch", type=int, default=200, help="pictures per batch (one short write each)")
+    posters.add_argument("--limit", type=int, default=None, help="stop after this many pictures")
+    posters.add_argument("--pause", type=float, default=1.0, help="seconds between batches")
     artists = sub.add_parser("artists", help="curate the artist dictionary (used to split glued names)")
     artists.add_argument("action", choices=["list", "add", "block", "unblock"])
     artists.add_argument("names", nargs="*", metavar="NAME")
@@ -247,7 +253,22 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _venue_profiles()
     if args.command == "artists":
         return _artists(args.action, args.names)
+    if args.command == "poster-hashes":
+        return _poster_hashes(args.batch, args.limit, args.pause)
     return _sources()
+
+
+def _poster_hashes(batch: int, limit: int | None, pause: float) -> int:
+    """Backfill event_images.poster_hash: one picture's small WebP copy decoded at a time, a short write per
+    batch, a pause between batches (docs/dedup.md, "Poster")."""
+    from partylinks.media import MediaStore
+    from partylinks.poster_hash import backfill
+
+    settings = get_settings()
+    db = Database(settings.database.url)
+    done = backfill(db, MediaStore(settings.media, db), batch=batch, limit=limit, pause=pause)
+    log.info("poster hashes: %d pictures fingerprinted", done)
+    return 0
 
 
 if __name__ == "__main__":
