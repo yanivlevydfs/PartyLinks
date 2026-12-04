@@ -718,7 +718,7 @@ def moved_to(session: Session, request: Request, ref: str) -> str | None:
     return None if request.url.path == dest else dest
 
 
-_SLUG_PARTS = re.compile(r"^(?P<base>.+-\d{4}-\d{2}-\d{2})-(?P<source>[a-z0-9_]+)-[0-9a-f]{6,8}$")
+_SLUG_PARTS = re.compile(r"^(?P<base>.+-\d{4}-\d{2}-\d{2})-(?P<source>[a-z0-9_]+)-(?P<digest>[0-9a-f]{6,8})$")
 
 
 def successor(session: Session, slug: str) -> EventRow | None:
@@ -726,7 +726,8 @@ def successor(session: Session, slug: str) -> EventRow | None:
     more, when the site gave the event a new id (makore's Chopin marathon, Nov 2026: its old link answered
     "this party is over" while the event was still on sale). An upcoming primary listing of that local
     date whose slug has the same title and date (the redirect goes to the group's primary anyway); the same
-    source first. None: no such event (it is over)."""
+    source first. Else the listing itself under a new title: the same date, source and id hash (the slug's
+    tail is the hash of the listing's id). None: no such event (it is over)."""
     if not (m := _SLUG_PARTS.match(slug)):
         return None
     try:
@@ -744,6 +745,14 @@ def successor(session: Session, slug: str) -> EventRow | None:
         )
     ).all()
     rows = [r for r in rows if (p := _SLUG_PARTS.match(r.slug or "")) and p["base"] == m["base"]]
+    if not rows:  # a new title, same listing (Fever's Hebrew names, 4.12.2026): the source and id's hash stay
+        tail = f"-{m['source']}-{m['digest']}"
+        rows = session.scalars(
+            select(EventRow).where(
+                EventRow.local_date == day, EventRow.source == m["source"], upcoming_filter(),
+                EventRow.slug.endswith(tail, autoescape=True),
+            )
+        ).all()  # fmt: skip
     return min(rows, key=lambda r: (r.source != m["source"], r.id), default=None)
 
 

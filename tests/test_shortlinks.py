@@ -158,9 +158,12 @@ def test_an_old_address_of_a_live_event_reaches_it_and_a_gone_one_says_it_is_ove
         assert a.slug and a.code
         old, code = re.sub(r"-[0-9a-f]{8}$", "-deadbeef", a.slug), a.code
         other_source = re.sub(r"-test-[0-9a-f]{8}$", "-ogo-0badf00d", a.slug)
+        # The listing renamed (Fever's English titles became Hebrew, 4.12.2026): its old title, same tail.
+        renamed = re.sub(r"^.+(?=-\d{4}-\d{2}-\d{2}-test-)", "an-english-title", a.slug)
     assert old != a.slug
     with TestClient(create_app(settings, start_scheduler=False), follow_redirects=False) as client:
-        for gone_address in (old, other_source):
+        assert renamed != a.slug
+        for gone_address in (old, other_source, renamed):
             moved = client.get(f"/event/{gone_address}", headers=UA)
             assert moved.status_code == 301 and moved.headers["location"] == f"/e/{code}", gone_address
         # The address's own (Israel) date, not soon's UTC one: from 00:00 to 02:00 in Israel they differ.
