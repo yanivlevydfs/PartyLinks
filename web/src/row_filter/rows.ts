@@ -39,7 +39,7 @@ export const useRowFilterStore = create<RowFilterState>()((set) => ({
 }));
 
 /** Every home row with a title (a row without one is not drawn), in screen order. */
-function useHomeRows(): { rows: RowInfo[]; themes?: RailTheme[]; rowThemes?: Record<string, string[]> } {
+function useHomeRows(): { rows: RowInfo[]; themes?: RailTheme[]; rowThemes?: Record<string, string[]>; ready: boolean } {
   const { t, lang } = useT();
   const data = useRails().data;
   const holiday = data?.holiday;
@@ -50,12 +50,13 @@ function useHomeRows(): { rows: RowInfo[]; themes?: RailTheme[]; rowThemes?: Rec
   }), [data, t, holiday, lang]);
   // A response from before the themes (a cache kept across a deploy, a copy kept in this browser) has none:
   // no chips then, every row shown.
-  return { rows, themes: data?.themes ?? undefined, rowThemes: data?.row_themes ?? undefined };
+  // ready: the rows are here (a copy kept in this browser counts); until then the chips and counts show the loader.
+  return { rows, themes: data?.themes ?? undefined, rowThemes: data?.row_themes ?? undefined, ready: !!data };
 }
 
 /** The rows the filter leaves, in screen order; `keys` is null while nothing is filtered (every row shows). */
 export function useRowFilter() {
-  const { rows, themes, rowThemes } = useHomeRows();
+  const { rows, themes, rowThemes, ready } = useHomeRows();
   const q = useRowFilterStore((s) => s.q);
   const picked = useRowFilterStore((s) => s.themes);
   const live = useMemo(() => rows.filter((x) => x.live >= MIN_ROW), [rows]);
@@ -97,5 +98,5 @@ export function useRowFilter() {
   const shown = byName.length || !text ? byName : byEvents;
   const filtered = !!text || active.length > 0;
   const keys = useMemo(() => (filtered ? new Set(shown.map((x) => x.key)) : null), [filtered, shown]);
-  return { live, shown, keys, text, filtered, used, active, noName: !!text && !byName.length, byEvents: byEvents.length };
+  return { ready, live, shown, keys, text, filtered, used, active, noName: !!text && !byName.length, byEvents: byEvents.length };
 }

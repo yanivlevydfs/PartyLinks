@@ -128,3 +128,10 @@
   .rowchips-more, .rowsearch-list { animation: none; }
   .rowchip { transition: none; }
 }
+
+/* Until the rows are here (RowFilter): the loader on the chips' line, at its height (a chip 32px + 6px padding), and
+   in the counts' badges. */
+.rowchips.rowchips-wait { align-items: center; justify-content: center; min-height: 38px; box-sizing: border-box; }
+.rows-toggle em.rows-wait { display: grid; place-items: center; padding: 1px 3px; }
+.rows-toggle em.rows-wait .loader.small .mark { width: 9px; height: 12px; }
+.rowsearch-n .loader.small .mark { width: 11px; height: 15px; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_FILTERS, useStore } from "../store";
+import { Loader } from "../ui";
 import { useRowFilterText } from "./i18n";
 import { rowAnchor, useRowFilter, useRowFilterStore } from "./rows";
 import "./row_filter.css";
@@ -26,7 +27,8 @@ export function RowsToggle({ onClick }: { onClick: () => void }) {
     <button type="button" className={"rows-toggle" + (f.filtered ? " on" : "")} onClick={onClick}
       aria-label={`${r.search}: ${r.rows(f.shown.length)}`} title={r.search}>
       <RowsIcon />
-      {f.live.length > 0 && <em aria-hidden>{f.shown.length}</em>}
+      {/* The rows' count: the loader in the badge until the rows are here, not a badge that appears later. */}
+      {!f.ready ? <em aria-hidden className="rows-wait"><Loader small /></em> : f.live.length > 0 && <em aria-hidden>{f.shown.length}</em>}
     </button>
   );
 }
@@ -58,7 +60,7 @@ export function RowSearch({ onBack }: { onBack?: () => void } = {}) {
       <span className="rowsearch-icon"><RowsIcon /></span>
       <input id="rowsearch" ref={input} className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
         placeholder={r.search} aria-label={r.searchLabel} enterKeyHint="search" autoComplete="off" spellCheck={false} />
-      {f.live.length > 0 && (
+      {!f.ready ? <span className="rowsearch-n"><Loader small /></span> : f.live.length > 0 && (
         <span className={"rowsearch-n" + (f.filtered ? " on" : "")} aria-live="polite">{r.rows(f.shown.length)}</span>
       )}
       {onBack ? <button type="button" className="rowsearch-x rowsearch-back" onClick={onBack} aria-label={r.back}>✕</button>
@@ -136,6 +138,9 @@ export function ThemeChips() {
     document.addEventListener("focusin", away);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away); };
   }, [more]);
+  // Until the rows are here (a first visit: no copy kept in this browser), the loader holds the chips' line: the
+  // quiz and the rows under it do not move down when the chips arrive.
+  if (!f.ready) return <div className="rowchips-wrap"><div className="rowchips rowchips-wait"><Loader small /></div></div>;
   // No themes (a response from before them): no line at all, rather than an empty one.
   if (!f.used.length) return null;
   const onLine = f.used.filter((t, i) => i < FIRST_CHIPS || f.active.includes(t.key));
