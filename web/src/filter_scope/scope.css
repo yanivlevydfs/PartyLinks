@@ -1,0 +1,3 @@
+/* ScopedWait: the filters' place (their measured height: 119px, a phone 115px) with the loader, until the scope is known. */
+.filters-wait { display: grid; place-items: center; min-height: 119px; }
+@media (max-width: 760px) { .filters-wait { min-height: 115px; } }

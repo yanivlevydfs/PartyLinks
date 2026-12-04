@@ -5,11 +5,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useCategories, useLandingInfo, useSuggest } from "../api";
 import { CityBar } from "../city/CityBar";
-import { ScopedEvents } from "../filter_scope/ScopedEvents";
+import { ScopedEvents, ScopedWait } from "../filter_scope/ScopedEvents";
 import { locate } from "../filter_scope/NearMe";
 import { whenParams } from "../Filters";
 import type { Facet } from "../types";
-import { Chip, Hero, Related, Select, useT, useTitle } from "../ui";
+import { Chip, Hero, Loader, Related, Select, useT, useTitle } from "../ui";
 import { useWeb } from "../site_params/useWeb";
 
 const UNKNOWN = "ZZ"; // the server's code for an event abroad in an unknown country
@@ -18,7 +18,14 @@ export default function Abroad() {
   const { t, lang } = useT();
   const { country, city: place, sub } = useParams();
   const { pathname } = useLocation();
-  const info = useLandingInfo(pathname, lang).data;
+  const infoQuery = useLandingInfo(pathname, lang);
+  const info = infoQuery.data;
+  // A country's (city's) own title and intro come with /landing-info, or with the server's page (its placeholder):
+  // until then the loader stands in their lines, never the general "abroad" title first (in-app navigation).
+  const textPending = !!country && infoQuery.isPending;
+  // Its country code and the city's name come only with /landing-info (the server's page has neither): until then
+  // the filters' and the list's place is held with the loader, never an empty page that fills a moment later.
+  const scopePending = !!country && (infoQuery.isPending || infoQuery.isPlaceholderData);
   const title = (country && info?.title) || t.abroad.title;
   useTitle(title);
   // Filters: every option comes from the stored events (the categories facets), never a fixed list.
@@ -71,8 +78,9 @@ export default function Abroad() {
 
   return (
     <>
-      <Hero title={title}>
-        <p className="sub">{(country && info?.intro) || t.abroad.intro}</p>
+      {/* Pending: a one-line stand-in behind the loader (a country's title is one line; the general one is two on a phone). */}
+      <Hero title={textPending ? "…" : title} pending={textPending}>
+        <p className="sub">{textPending ? <Loader small /> : (country && info?.intro) || t.abroad.intro}</p>
         {/* Suggestions stay open while focus is anywhere in the box (Tab into them), close on leaving or Escape. */}
         <div className="search-box" onFocus={() => setSuggest(true)} onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
           onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSuggest(false)}>
@@ -112,7 +120,7 @@ export default function Abroad() {
       </div>
       <main className="wrap">
         {place && <CityBar />}
-        {(!country || info?.country) && (!place || where) && (
+        {scopePending ? <ScopedWait /> : (!country || info?.country) && (!place || where) && (
           // The site's full filter (dates, genres, price, shops, time of day, sort), counted within this country / city.
           // Old links' ?from= / ?to= / ?source= still narrow the base. Keyed by place: a new place starts a clean filter.
           <ScopedEvents

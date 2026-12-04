@@ -6,8 +6,9 @@ import type { Params } from "../api";
 import { filterParams, Filters, Relax } from "../Filters";
 import { DEFAULT_FILTERS, type Filters as FilterState } from "../store";
 import type { EventPage } from "../types";
-import { EventGrid } from "../ui";
+import { EventGrid, GridLoading, Loader } from "../ui";
 import { ScopeContext } from "./scope";
+import "./scope.css";
 
 /** `empty`: the page's own word for no match (abroad: "did you mean"), else the filter's "relax" options. */
 export function ScopedEvents({ base, empty }: { base: Params; empty?: (page?: EventPage) => ReactNode }) {
@@ -18,5 +19,16 @@ export function ScopedEvents({ base, empty }: { base: Params; empty?: (page?: Ev
       <Filters />
       <EventGrid params={{ ...base, ...filterParams(f) }} empty={empty ?? (() => <Relax />)} />
     </ScopeContext.Provider>
+  );
+}
+
+/** The filters' and the list's place, with the loader, while the scope itself is still unknown (abroad: the country's
+ *  code comes with /landing-info): the filters and the cards then take the same place, nothing pushed down. */
+export function ScopedWait() {
+  return (
+    <>
+      <div className="filters filters-wait"><Loader small /></div>
+      <GridLoading />
+    </>
   );
 }
