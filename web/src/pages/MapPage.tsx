@@ -242,7 +242,10 @@ function Cats() {
   const f = useStore((s) => s.filters);
   const set = useStore((s) => s.setFilters);
   const cats = useCategories().data;
-  const groups = [...(cats?.genre_groups ?? [])].sort((a, b) => genreLabel(lang, a.value).localeCompare(genreLabel(lang, b.value), lang));
+  // Until /categories answers: every family (their names and icons are the page's own) with the loader in its count,
+  // the same buttons in the same places, not a row that appears a moment later above the filters and the map.
+  const groups = cats ? [...(cats.genre_groups ?? [])] : Object.keys(GROUP_ICON).map((value) => ({ value, events: null as number | null }));
+  groups.sort((a, b) => genreLabel(lang, a.value).localeCompare(genreLabel(lang, b.value), lang));
   if (!groups.length) return null;
   // The families, plus a single category picked below (it shows as one more button).
   const shown = [...groups, ...(cats?.genres ?? []).filter((g) => f.genres.includes(g.value) && !groups.some((x) => x.value === g.value))];
@@ -255,7 +258,7 @@ function Cats() {
       {shown.map((g) => (
         <button key={g.value} className={"map-cat" + (f.genres.includes(g.value) ? " on" : "")} aria-pressed={f.genres.includes(g.value)}
           onClick={() => set({ genres: one(g.value) ? [] : [g.value] })}>
-          <span aria-hidden>{GROUP_ICON[g.value] ?? ICON[g.value] ?? "🎉"}</span><b>{genreLabel(lang, g.value)}</b><small>{g.events}</small>
+          <span aria-hidden>{GROUP_ICON[g.value] ?? ICON[g.value] ?? "🎉"}</span><b>{genreLabel(lang, g.value)}</b><small>{g.events ?? <Loader small />}</small>
         </button>
       ))}
     </div>

@@ -1097,6 +1097,7 @@ em.soon {
   .map-wrap { padding: 0; }
   .map, .map.leaflet-container { border-radius: 0; border-inline: 0; border-bottom: 0; min-height: 300px; }
 }
+.map-cat small .loader.small .mark { width: 11px; height: 15px; } /* a family's count until /categories answers (MapPage Cats) */
 @media (prefers-reduced-motion: reduce) { .map-cat { transition: none; } .map-cat:hover { transform: none; } }
 .map .leaflet-popup-content-wrapper, .map .leaflet-popup-tip {
   background: var(--panel-solid); color: var(--text); border: 1px solid var(--line-hot);
