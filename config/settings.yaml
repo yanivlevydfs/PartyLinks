@@ -5565,6 +5565,9 @@ sources:
     # /theater/<id>). No age ratings. Prices: the BiggerPicture shop the order button redirects to
     # (one redirect per branch, one login per site, one request per event and kind). robots.txt is absent (404).
     enabled: true
+    # Direct, the paid proxy in reserve for when the site rations our IP: the proxy's US exits got 403 on the
+    # order pages (branches 16 and 8 lost all their prices, 4.12.2026); the server's own IP gets 200 on them.
+    proxied: false
     cron: "35 9,21 * * *"
     site_url: https://www.hotcinema.co.il
     events_path: /tickets/TheaterEvents
