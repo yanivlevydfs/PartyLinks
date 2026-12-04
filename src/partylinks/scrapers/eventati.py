@@ -9,7 +9,10 @@ missing from the widget: a sold-out or unlisted copy, 27.11.2026 ``mhmd-n-mt-fy-
 event slug on the organisers' pages (``dynamic-organization`` sitemap). Each event is read from its
 Hebrew page (``/he/event-details/<slug>``: the Hebrew title when the organiser wrote one), which embeds
 the Wix event object (``"event":{...}``: schedule with time zone, venue with coordinates, town, price,
-sold out, status) and the JSON-LD Event (its ticket tiers). No categories: genres come from the text,
+sold out, status) and the JSON-LD Event (its ticket tiers). The description is the event's summary and its
+"פרטי האירוע" text (the event object's ``longDescription``, Wix rich content: paragraphs, headings, lists), which
+holds most of what the page says (the programme, date and place lines, free entry; only the summary was kept
+before, 4.12.2026). No categories: genres come from the text,
 and ``source_default_genres`` when it names none. A page that is only the challenge stops the run as
 blocked; the source goes direct (``proxied: false``), never through another IP.
 """
@@ -137,6 +140,51 @@ def _tiers(page_html: str) -> list[TicketTier]:
     return tiers
 
 
+def rich_text(document: Any) -> str | None:
+    """Wix rich content (``{"nodes": [...]}``) as plain text: a paragraph a line, an empty paragraph a blank line,
+    headings as Markdown titles, list items as bullets (partylinks.event_text lays them out). Pictures, videos
+    and dividers are left out."""
+    if not isinstance(document, dict):
+        return None
+    lines: list[str] = []
+
+    def words(node: Any) -> str:
+        if not isinstance(node, dict):
+            return ""
+        text = (node.get("textData") or {}).get("text") if node.get("type") == "TEXT" else None
+        return str(text or "") + "".join(words(n) for n in node.get("nodes") or [])
+
+    def block(node: Any, bullet: str = "") -> None:
+        if not isinstance(node, dict):
+            return
+        kind = node.get("type")
+        if kind in ("PARAGRAPH", "BLOCKQUOTE"):
+            lines.append(f"{bullet}{words(node).strip()}" if words(node).strip() else "")
+        elif kind == "HEADING":
+            title = words(node).strip()
+            lines.extend(["", f"**{title}**"] if title else [])
+        elif kind in ("BULLETED_LIST", "ORDERED_LIST"):
+            for item in node.get("nodes") or []:
+                for child in (item.get("nodes") or []) if isinstance(item, dict) else []:
+                    block(child, "• ")
+        elif kind not in ("IMAGE", "VIDEO", "GALLERY", "DIVIDER", "GIF", "EMBED"):
+            for child in node.get("nodes") or []:
+                block(child, bullet)
+
+    for node in document.get("nodes") or []:
+        block(node)
+    return clean_str("\n".join(lines))
+
+
+def _join(*parts: str | None) -> str | None:
+    """Texts one after another; a part another already holds, once."""
+    out: list[str] = []
+    for part in parts:
+        if part and not any(part in o for o in out):
+            out = [o for o in out if o not in part] + [part]
+    return "\n\n".join(out) or None
+
+
 def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     """One event page: the embedded Wix event object, its JSON-LD offers. None for a cancelled or
     undated event ("Date and time is TBD"), or a page without the event."""
@@ -171,7 +219,7 @@ def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
         source_event_id=str(event["id"]),
         url=url,
         title=clean_str(event.get("title")) or str(event.get("slug")),
-        description=clean_str(event.get("description")),
+        description=_join(clean_str(event.get("description")), rich_text(event.get("longDescription"))),
         start_at=start,
         end_at=end.astimezone(tz) if end and end > start else None,
         time_known=True,

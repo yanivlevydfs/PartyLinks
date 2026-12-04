@@ -6,7 +6,8 @@ from pathlib import Path
 
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
-from partylinks.scrapers.eventati import list_slugs, parse_event, sitemap_slugs
+from partylinks.event_text import description_layout
+from partylinks.scrapers.eventati import list_slugs, parse_event, rich_text, sitemap_slugs
 
 FIXTURES = Path(__file__).parent / "fixtures" / "eventati"
 TZ = "Asia/Jerusalem"
@@ -53,3 +54,36 @@ def test_enrichment_places_it_in_nazareth() -> None:
     assert event is not None
     enriched = Enricher(Settings().enrichment, TZ).enrich(event)
     assert enriched is not None and enriched.city == "נצרת" and enriched.genres
+
+
+def test_event_page_gives_its_summary_and_its_details_text() -> None:
+    """ليلة أنس (/he/event-details/lylt-ans-2, 4.12.2026): the summary was stored; the page's "פרטי האירוע" (the
+    Wix event's longDescription: the evening, the hosts, its date, place and free entry lines) was lost."""
+    e = parse_event(_read("event_lylt_ans.html"), "https://www.eventati.org/he/event-details/lylt-ans-2", TZ)
+    assert e is not None and e.description is not None
+    assert e.description.startswith("أمسية غنائية مميزة مع فرقة سراج")  # the summary
+    assert "\n\n🎶 **ليلة أُنس مع فرقة سراج** 🎶\n\n" in e.description
+    assert "📅 الخميس، 17.12.2026\n🕖 الساعة 19:00\n📍 المركز الجماهيري – مجد الكروم\n🎟️ الدخول مجاني" in e.description
+    assert e.description.endswith("كونوا على الموعد لنعيش معًا ليلة من الأنس والطرب واللحظات الجميلة")
+    layout = description_layout(e.description, Settings().event_text)
+    assert layout is not None and [b.kind for b in layout.blocks] == ["p", "p", "p", "p", "ul", "p"]
+    enriched = Enricher(Settings().enrichment, TZ).enrich(e)
+    assert enriched is not None and enriched.genres == ["culture"]
+
+
+def test_rich_text_lists_headings_and_no_pictures() -> None:
+    def text(words: str) -> dict[str, object]:
+        return {"type": "TEXT", "textData": {"text": words}}
+
+    doc = {
+        "nodes": [
+            {"type": "HEADING", "nodes": [text("התוכנית")]},
+            {"type": "BULLETED_LIST", "nodes": [{"type": "LIST_ITEM", "nodes": [{"type": "PARAGRAPH", "nodes": [text("א")]}]},
+                                                {"type": "LIST_ITEM", "nodes": [{"type": "PARAGRAPH", "nodes": [text("ב")]}]}]},
+            {"type": "IMAGE", "nodes": [], "imageData": {"altText": "poster"}},
+            {"type": "PARAGRAPH", "nodes": []},
+            {"type": "PARAGRAPH", "nodes": [text("סוף "), text("הערב")]},
+        ]
+    }  # fmt: skip
+    assert rich_text(doc) == "**התוכנית**\n• א\n• ב\n\nסוף הערב"
+    assert rich_text(None) is None and rich_text({"nodes": []}) is None
