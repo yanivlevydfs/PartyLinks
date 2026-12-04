@@ -235,13 +235,19 @@ def _embed_rows(session: Any, params: dict[str, str], cfg: Settings) -> list[Eve
     return seo._upcoming(session, *where, limit=int(params["page_size"]), abroad="country" in params)
 
 
-def blocks(post: Post, cfg: Settings) -> list[dict[str, Any]]:
-    """The body split into HTML chunks and live event lists, for the React page."""
+def blocks(post: Post, cfg: Settings, session: Any = None) -> list[dict[str, Any]]:
+    """The body split into HTML chunks and live event lists, for the React page. With a session, each list also
+    says how many cards it shows now ("shown"): the page holds that many card places while the list loads, and
+    none for a list that is empty (its placeholder cards then vanished and the article jumped up)."""
     out: list[dict[str, Any]] = []
     last = 0
     for m in EMBED.finditer(post.body):
         out.append({"html": post.body[last : m.start()]})
-        out.append({"events": embed_params(m[1], cfg)})
+        params = embed_params(m[1], cfg)
+        block: dict[str, Any] = {"events": params}
+        if session is not None:
+            block["shown"] = len(_embed_rows(session, params, cfg))
+        out.append(block)
         last = m.end()
     out.append({"html": post.body[last:]})
     return [b for b in out if b.get("events") or b.get("html", "").strip()]
@@ -562,7 +568,7 @@ def register(app: FastAPI, page: Any) -> None:
         if post is None:
             raise HTTPException(404, "post not found")
         return cached(request, lambda session: summary(session, post, cfg(request), request.app.state.db) | {
-            "blocks": blocks(post, cfg(request)),
+            "blocks": blocks(post, cfg(request), session),
             "toc": toc(post),
             "faq": [f.model_dump() for f in post.faq],
             "related": [summary(session, p, cfg(request), request.app.state.db) for p in related(posts, post)],

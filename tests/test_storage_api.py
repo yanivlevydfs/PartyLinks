@@ -489,6 +489,7 @@ def test_blog_posts_pages_feed_and_live_embeds(tmp_path: Path, monkeypatch: pyte
     with TestClient(create_app(settings, start_scheduler=False)) as client:
         assert client.get("/posts").json()["items"][0]["category"]["key"] == "music"
         assert client.get("/posts/guide").json()["faq"] == [{"q": "שאלה?", "a": "תשובה."}]
+        assert client.get("/posts/guide").json()["blocks"][1]["shown"] == 2  # its cards now: the page holds 2 places
         assert client.get("/posts/later").status_code == 410
         assert client.get("/posts/guide?lang=en").json()["toc"] == [{"id": "the-best", "title": "The best"}]
         assert "מדריך טכנו" in client.get("/blog/rss.xml").text

@@ -245,7 +245,7 @@ export interface PostList {
 }
 
 /** A post body: HTML chunks and live event lists (an /events query). */
-export type PostBlock = { html: string } | { events: Record<string, string> };
+export type PostBlock = { html: string } | { events: Record<string, string>; shown?: number }; // shown: its cards now (the server)
 
 export interface Post extends PostSummary {
   blocks: PostBlock[];

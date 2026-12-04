@@ -64,16 +64,18 @@ export function BlogIndex() {
 
 /** A live list inside an article; hidden when nothing matches right now. Until it answers, its cards' place (the
  *  embed's page size) holds skeleton cards: the article's text under it does not move down when the list arrives. */
-function LiveEvents({ params }: { params: Record<string, string> }) {
+function LiveEvents({ params, shown }: { params: Record<string, string>; shown?: number }) {
   const q = useEvents(params);
-  if (q.isPending) return <div className="grid post-events" aria-busy="true"><CardSkeletons n={Number(params.page_size) || 6} /></div>;
+  // As many card places as the server found when it sent the post (none for an empty list), else the page size.
+  const n = Math.min(shown ?? Infinity, Number(params.page_size) || 6);
+  if (q.isPending) return n ? <div className="grid post-events" aria-busy="true"><CardSkeletons n={n} /></div> : null;
   const items = q.data?.pages[0]?.items ?? [];
   if (items.length === 0) return null;
   return <div className="grid post-events">{items.map((e) => <Card key={e.id} e={e} />)}</div>;
 }
 
 function Block({ b }: { b: PostBlock }) {
-  return "events" in b ? <LiveEvents params={b.events} /> : <div dangerouslySetInnerHTML={{ __html: b.html }} />;
+  return "events" in b ? <LiveEvents params={b.events} shown={b.shown} /> : <div dangerouslySetInnerHTML={{ __html: b.html }} />;
 }
 
 export function BlogPost() {
