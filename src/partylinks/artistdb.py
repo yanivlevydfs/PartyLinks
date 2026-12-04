@@ -83,7 +83,9 @@ def profile_of(session: Session, name: str) -> ArtistProfile | None:
     r = session.scalar(select(ArtistProfileRow).where(ArtistProfileRow.key == key))  # photo is deferred: not loaded
     if r is None:
         return None
-    stored = session.scalar(select(ArtistProfileRow.key).where(ArtistProfileRow.key == key, ArtistProfileRow.photo.is_not(None)))
+    stored = session.scalar(
+        select(ArtistProfileRow.key).where(ArtistProfileRow.key == key, ArtistProfileRow.photo.is_not(None))
+    )
     return ArtistProfile(name=r.name, source=r.source, kind=r.kind, genre=r.genre,
                          image_url=shown_image(r.key, r.image_url, r.photo_url, stored is not None),
                          spotify_url=r.spotify_url, profile_url=r.profile_url, links=list(r.links or []))  # fmt: skip
