@@ -140,7 +140,9 @@ def test_tiktik_reads_a_catalogue_past_forty_pages() -> None:
 def tiktik_sitemap() -> str:
     from partylinks.config import Settings
 
-    return Settings().sources["tiktik"]["site_url"] + Settings().sources["tiktik"]["sitemap_path"]
+    source = Settings().sources["tiktik"]
+    assert source is not None
+    return source["site_url"] + source["sitemap_path"]
 
 
 def test_tiktik_reads_the_products_the_store_api_hides() -> None:
@@ -176,4 +178,24 @@ def test_tiktik_reads_the_products_the_store_api_hides() -> None:
     # The listed product once (not again from the sitemap), the hidden one added, the English copy left out.
     assert sorted(httpx.URL(u).path for u in read) == sorted(
         httpx.URL(u).path for u in [listed, SITE + "sting-las-vegas-23-10-2027/"]
+    )
+
+
+def test_header_notes_date_not_final_and_package_contents() -> None:
+    """The page header's "התאריך עדיין לא סופי" and a package's contents join the JSON-LD's one line (4.12.2026);
+    the hotel board ("לינה וארוחת בוקר") reads as no food genre."""
+    from partylinks.config import Settings
+    from partylinks.enrichment import Enricher
+
+    enricher = Enricher(Settings().enrichment, "Asia/Jerusalem")
+    package = _parse("package", "olivia-rodrigo-arena-milano-unipol-dome-28-04-2027-package")
+    assert (package.description or "").endswith(
+        "\n\nכולל: טיסה Wizz Air Malta · 3 לילות · לינה וארוחת בוקר · כרטיס להופעה"
+    )
+    assert "התאריך" not in (package.description or "")  # its date is final
+    assert enricher._detect_genres(package) == ["live_show"]
+
+    tickets = _parse("tentative", "pink-las-vegas-30-10-2027")
+    assert (tickets.description or "").endswith(
+        "\n\nהתאריך עדיין לא סופי: המועד הסופי נקבע על ידי מפיקי ההופעה. נעדכן אותך ברגע שייקבע."
     )

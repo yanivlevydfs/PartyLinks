@@ -13,6 +13,11 @@ About one page in six has no ``Product``/offers block: its id, price and stock t
 the listing. One ``ScrapedEvent`` per product; ``source_event_id`` is the product id. Every
 event gets ``country`` (ISO code; "ZZ" when the page names none, since TikTik sells only
 abroad), which keeps it out of the Israeli feed and in the abroad section.
+
+The page's header is read too (``page_notes``, since 4.12.2026): a date not final yet ("התאריך עדיין לא סופי", set
+by the league or the producers) and a package's contents (the airline, nights, board, ticket) join the JSON-LD's one
+line. The "פרטי החבילה" summary under the booking form is left out: its flight, hotel and prices are another
+configuration than the header's.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from partylinks.config import RetentionSettings
 from partylinks.enrichment import UNKNOWN_COUNTRY
@@ -146,12 +152,14 @@ def parse_product(page_html: str, url: str, timezone: str, listed: dict[str, Any
         in_stock = listed.get("is_in_stock") is True
     image = clean_str(event.get("image"))
     artist = clean_str(performer.get("name"))
+    tree = LexborHTMLParser(page_html)
+    notes = page_notes(tree)
     return ScrapedEvent(
         source=TiktikScraper.name,
         source_event_id=product_id or url.rstrip("/").rsplit("/", 1)[-1],
         url=url,
         title=title,
-        description=html_to_text(event.get("description")),
+        description="\n\n".join(t for t in (html_to_text(event.get("description")), notes) if t) or None,
         start_at=start_at,
         time_known=has_time(event.get("startDate")),
         end_at=parse_iso(event.get("endDate"), timezone) if "T" in str(event.get("endDate", "")) else None,
@@ -167,3 +175,27 @@ def parse_product(page_html: str, url: str, timezone: str, listed: dict[str, Any
         is_sold_out=not in_stock,
         extra={"package": "חבילה" in str(product.get("name", ""))},
     )
+
+
+# Bidi isolates around names and numbers ("W4 6434"), by code point: invisible in the source.
+_ISOLATES = re.compile("[" + "".join(map(chr, (0x2066, 0x2067, 0x2068, 0x2069, 0x200E, 0x200F))) + "]")
+
+
+def _words(node: LexborNode | None) -> str:
+    return " ".join(_ISOLATES.sub("", node.text() if node is not None else "").split())
+
+
+def page_notes(tree: LexborHTMLParser) -> str | None:
+    """What the page's header says beyond the JSON-LD's one line: a date not final yet ("התאריך עדיין לא סופי" and
+    why) and a package's contents ("טיסה Wizz Air Malta · 3 לילות · לינה וארוחת בוקר · כרטיס להופעה"). Left out:
+    the booking form, reviews, the site's FAQ, and the "פרטי החבילה" summary under the form, whose flight, hotel and
+    prices are another configuration than the header's (a package "from €392" there "from €668", Dec 2026)."""
+    lines: list[str] = []
+    for policy in tree.css(".tkv2-date-policy.is-tentative, p.final.wait"):
+        note = policy.css_first("span, small")
+        head = _words(policy).removesuffix(_words(note)).strip() if note is not None else _words(policy)
+        lines.append(f"{head}: {_words(note)}" if note is not None and _words(note) else head)
+    included = [w for li in tree.css(".pk2-stub ul.incl li") if (w := _words(li))]
+    if included:
+        lines.append("כולל: " + " · ".join(included))
+    return "\n".join(lines) or None

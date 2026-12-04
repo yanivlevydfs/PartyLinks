@@ -1820,7 +1820,9 @@ enrichment:
                 "טכנו-", "טכנו־",  # "techno-" joined to a word ("שיווק טכנו-באנאלי", a lecture): a prefix, not techno
                 # The Latin Patriarchate / church in Jerusalem's Christian Quarter (itraveljerusalem's tours): not Latin music.
                 "פטריארכיה הלטינית", "כנסייה הלטינית", "כנסיה הלטינית", "קהילה הלטינית", "מתחם הלטיני",
-                "latin patriarchate", "latin community"]
+                "latin patriarchate", "latin community",
+                # A hotel's board in a trip package (TikTik: "3 לילות · לינה וארוחת בוקר"), not a meal event.
+                "לינה וארוחת בוקר"]
   # Titles of talks: their description names genres as a subject, so it is not scanned for genres.
   # Tech events, conferences ("Israeli startups") and films (a drive-in's plot is not its music) are
   # talks: their text is read only for these genres.
