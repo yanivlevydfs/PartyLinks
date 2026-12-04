@@ -58,3 +58,27 @@ def test_listing_slugs() -> None:
         "harmonya-halloween-haoman-17-31-10",
         "markus-schulz-the-place-29-10",
     ]
+
+
+def test_page_body_joins_the_description() -> None:
+    """The badge line, the lineup's sets and stages and the info block under the tickets (doors, partners) join the
+    "about" text; the info block's map and Waze links stay out (4.12.2026)."""
+    live = (FIXTURES / "event_live_show.html").read_text(encoding="utf-8")
+    event = parse_event(
+        live, "https://megatickets.co.il/events/asher-swissa-skazi-and-friends-tox-17-12", "Asia/Jerusalem"
+    )
+    text = event.description or ""
+    assert text.startswith("מופע LIVE · נגנים ואורחים מיוחדים\n\nסקאזי בהופעה")
+    assert "🚪 פתיחת דלתות: 21:00" in text and "🎤 תחילת המופע: 22:00" in text
+    assert "Google Maps" not in text and "Waze" not in text and "\n·\n" not in text
+
+    lineup = (FIXTURES / "event_lineup.html").read_text(encoding="utf-8")
+    event = parse_event(
+        lineup, "https://megatickets.co.il/events/timeless-andrew-rayel-hanukkah-10-12-2026", "Asia/Jerusalem"
+    )
+    text = event.description or ""
+    assert text.startswith("אנחנו מתרגשים להכריז")
+    assert "• Andrew Rayel · Producer Set | Retro Vibe" in text
+    assert "• Yahel · Mainstage · Producer Set | Retro Vibe" in text
+    assert text.endswith("Partners: Lifetime Festival, Ravers Israel, Roger Semaan, David Lewis, Go-Out.")
+    assert "הקווסט, הלוא הוא מועדון הבלוק" not in text  # the venue's own blurb
