@@ -475,6 +475,9 @@ class EnrichmentSettings(BaseModel):
     # Sources whose own categories are precise: their text is not read for genres (a Funzing tour of
     # "the Greek market" is not Greek music).
     declared_genres_only: list[str] = Field(default_factory=list)
+    # Sources whose description is not read for genres, only their title: a page's whole text that is about more
+    # than the event (New Acropolis: a teacher's bio "הורים וילדים" read as kids, its course's ad "קורס" as a workshop).
+    title_genres_only: list[str] = Field(default_factory=list)
     # A source's genres when nothing else names one (a box office that sells only concerts).
     source_default_genres: dict[str, list[str]] = Field(default_factory=dict)
     # Words read in title + description only when nothing else gave the event a genre.

@@ -155,3 +155,25 @@ def test_run_drops_the_course_sessions_and_volunteering() -> None:
 
     ids = sorted(e.source_event_id for e in asyncio.run(go()))
     assert ids == ["listed", "open", "talk"] and not scraper.failures
+
+
+def test_page_body_text_tickets_and_title_only_genres() -> None:
+    """The page's "פרטי האירוע" text and ticket types, not only the JSON-LD's one-line summary (4.12.2026); its
+    genres still from the title alone (a teacher's bio "הורים וילדים" is no kids' event)."""
+    from pathlib import Path
+
+    page = (Path(__file__).parent / "fixtures" / "newacropolis" / "open_evening.html").read_text(encoding="utf-8")
+    event = parse_event(page, f"{SITE}/event-details/hartzaa-ptucha-9-12", _settings())
+    assert event is not None
+    text = event.description or ""
+    assert text.startswith("המסע מתחיל כאן · מפגש פתוח, כניסה חופשית")
+    assert "\n\nאיך חיים, ולא רק עוברים את הימים?\n" in text
+    assert "מה יקרה בערב?\n• נעצור מול ארבע השאלות האלה" in text  # a list item on one line
+    assert "• חניה בסביבה הקרובה. מומלץ לחנות מחוץ לרובע." in text
+    assert "פרטי האירוע" not in text and "\nעוד" not in text  # Wix's heading and "more" button
+    assert [(t.name, t.price, t.is_free) for t in event.tickets] == [("כניסה חינם", 0, True)]
+
+    enricher = Enricher(Settings().enrichment, "Asia/Jerusalem")
+    assert enricher._detect_genres(event) == ["lectures"]
+    bio = event.model_copy(update={"description": text + "\nעוסקת בטיפול פסיכולוגי עם הורים וילדים. סדנה."})
+    assert enricher._detect_genres(bio) == ["lectures"]

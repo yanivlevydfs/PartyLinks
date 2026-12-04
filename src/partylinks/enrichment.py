@@ -414,8 +414,10 @@ class Enricher:
         # singer" was tagged techno, 2026-11-12).
         talk = self._talk is not None and bool(self._talk.search(event.title.lower().translate(_QUOTES)) or self._talk.search(declared))
         read_text = self.settings.detect_genres_from_text and event.source not in self.settings.declared_genres_only
+        # title_genres_only: a page's whole text that is about more than the event (a teacher's bio, a course's ad).
+        body = "" if event.source in self.settings.title_genres_only else event.description or ""
         # A talk's description names its subject, not its kind: only its title is read, for the talk genres.
-        text = (event.title if talk else f"{event.title}\n{event.description or ''}").lower() if read_text else ""
+        text = (event.title if talk else f"{event.title}\n{body}").lower() if read_text else ""
         text = _LINKS.sub(" ", text).translate(_QUOTES)  # "info@bg-house.org" is not house music
         for phrase in self._text_ignore:
             text = text.replace(phrase, " ")
@@ -423,7 +425,7 @@ class Enricher:
         # "tech house" is music, not the declared category "tech".
         found |= {genre for genre, pattern in self._declared.items() if pattern.search(declared.replace("tech house", ""))}
         for genre, beside in self.settings.declared_dropped_beside.items():
-            said = _LINKS.sub(" ", f"{event.title}\n{event.description or ''}".lower()).translate(_QUOTES)
+            said = _LINKS.sub(" ", f"{event.title}\n{body}".lower()).translate(_QUOTES)
             named = any(p.search(said) for p in (self._genres.get(genre), self._declared.get(genre)) if p)
             if genre in found and not named and found & set(self.settings.expand_genres(beside)):
                 found.discard(genre)
@@ -460,7 +462,7 @@ class Enricher:
         genres = found | from_text
         if genres - set(self.settings.extra_genres):
             return sorted(genres)
-        whole = _LINKS.sub(" ", f"{event.title}\n{event.description or ''}".lower()).translate(_QUOTES)
+        whole = _LINKS.sub(" ", f"{event.title}\n{body}".lower()).translate(_QUOTES)
         for phrase in self._text_ignore:
             whole = whole.replace(phrase, " ")
         # The show's own words first ("תזמורת" at a culture hall is a concert), then the source's usual kind.

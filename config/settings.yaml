@@ -1743,6 +1743,9 @@ enrichment:
   # Ticketeams: "יוטה ג'אז" in a title is the Utah Jazz, not jazz.
   # Israel Music Festival: a concert's text is its programme, and piece names ("מדיטציה ראשונה", "Nostalgia") read as genres.
   declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta]  # tzavta: its own categories (its texts named sports for a comedian)
+  # Only the title read for genres: New Acropolis' page text (since 4.12.2026) holds a teacher's bio ("הורים וילדים"
+  # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
+  title_genres_only: [newacropolis]
   # Tel Aviv municipality's catch-all category: "אמנות", "מוזיקה", "קלאסית" in its name made every dance class
   # an exhibition, a concert and classical music too. Its events also carry the real category ("מחול").
   declared_ignore: ["מחול אמנות ומוזיקה"]

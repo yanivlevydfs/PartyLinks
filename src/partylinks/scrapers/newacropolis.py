@@ -11,6 +11,11 @@ to. Past pages are not fetched. Each page (~1.3 MB) carries a schema.org
 text ("סלומון 7, תל אביב-יפו, ישראל", "ברשבסקי 10 ראשון לציון"). Its branches' streets (``branches``)
 give the city and the venue when the text has no comma.
 
+The page's body is read too (since 4.12.2026): the JSON-LD's description is only the event's one-line summary,
+while the page's "פרטי האירוע" (Wix's ``about-section``) holds its full text (what happens in the evening, who it
+is for, parking, the course it opens), and its ticket picker the ticket types and prices ("כניסה חינם", 0.00 ₪).
+The summary stays the description's first line; Wix's "עוד" button and the quantity picker are left out.
+
 Not events: the course's own weekly sessions (``skip_titles``, exact titles; its open evenings and first
 open lesson are kept) and volunteering days (``skip_title_words``). The site has no categories.
 """
@@ -25,16 +30,18 @@ from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
-from partylinks.models import ScrapedEvent
-from partylinks.parsing import clean_str, html_to_text, jsonld_nodes, parse_iso
+from partylinks.models import ScrapedEvent, TicketTier
+from partylinks.parsing import clean_str, html_to_text, jsonld_nodes, parse_iso, to_decimal
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 
 _ENTRY = re.compile(r"<url>\s*<loc>\s*([^<]+?)\s*</loc>\s*(?:<lastmod>\s*([^<]+?)\s*</lastmod>)?")
 _COUNTRY = {"ישראל", "israel"}
 _DATED = re.compile(r"-(\d{4})-(\d{2})-(\d{2})-\d{2}-\d{2}$")  # a recurring event's occurrence: its date and time
+_AMOUNT = re.compile(r"\d[\d,]*(?:\.\d+)?")  # "1,200.00 ₪" (with RLM marks)
 _LINK = re.compile(r"""/event-details/([^\\"'?#&<\s/]+)""")  # a link to an event page: its slug
 
 
@@ -134,16 +141,50 @@ def parse_event(page_html: str, url: str, s: NewAcropolisSettings) -> ScrapedEve
     image = node.get("image")
     image_url = image.get("url") if isinstance(image, dict) else image if isinstance(image, str) else None
     end_at = parse_iso(node.get("endDate"), "Asia/Jerusalem")
+    tree = LexborHTMLParser(page_html)
+    summary = html_to_text(clean_str(node.get("description")))
+    about = about_text(tree)
+    tickets = ticket_types(tree)
+    prices = [t.price for t in tickets if t.price is not None]
     return ScrapedEvent(
         source=NewAcropolisScraper.name,
         source_event_id=url.rstrip("/").rsplit("/event-details/", 1)[-1],
         url=url,
         title=title,
-        description=html_to_text(clean_str(node.get("description"))),
+        # The summary first, unless the text opens with it already.
+        description="\n\n".join(t for t in (None if summary and about and about.startswith(summary) else summary, about) if t)
+        or None,
         start_at=start_at,
         end_at=end_at if end_at and end_at > start_at else None,
         venue_name=venue,
         address=street,
         city=city,
         images=[image_url] if image_url and image_url.startswith("http") else [],
+        tickets=tickets,
+        min_price=min(prices, default=None),
+        max_price=max(prices, default=None),
     )
+
+
+def about_text(tree: LexborHTMLParser) -> str | None:
+    """The page's "פרטי האירוע" text (Wix's rich-text viewer), without its heading and "עוד" button."""
+    section = tree.css_first('[data-hook="about-section"]')
+    viewer = section.css_first('[data-id="content-viewer"]') if section is not None else None
+    if viewer is None:
+        return None
+    for paragraph in viewer.css("li p"):  # a list item's own paragraph: one line, not a blank one after it
+        paragraph.unwrap()
+    return html_to_text(viewer.html)
+
+
+def ticket_types(tree: LexborHTMLParser) -> list[TicketTier]:
+    """The ticket picker's types: name and price (a 0.00 type is Wix's free ticket)."""
+    tiers = []
+    for ticket in tree.css('[data-hook="ticket"]'):
+        name_node, price_node = ticket.css_first('[data-hook="name"]'), ticket.css_first('[data-hook="price"]')
+        name = clean_str(name_node.text()) if name_node is not None else None
+        amount = _AMOUNT.search(price_node.text()) if price_node is not None else None
+        price = to_decimal(amount.group().replace(",", "")) if amount else None
+        if name:
+            tiers.append(TicketTier(name=name, price=price, is_free=price == 0))
+    return tiers
