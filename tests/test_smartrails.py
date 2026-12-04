@@ -46,7 +46,9 @@ def test_rows_and_the_price_before_a_drop(tmp_path: Path) -> None:
         answer = client.get("/events/rails").json()
         rails = {k: {e["title"] for e in v} for k, v in answer["rails"].items()}
         keys = list(rails)
-        assert keys.index("now") == keys.index("tonight") + 1  # right after the `after` row
+        # Right after the `after` row; a coming holiday's own row leads the smart rows (api.py, Hanukkah in December).
+        lead = keys.index("tonight") + 1 + (keys[keys.index("tonight") + 1] == "holiday")
+        assert keys.index("now") == lead
         # Only "trending" keeps its place (home_rails.fixed); the web shuffles every other row on each visit.
         assert keys[0] == "trending" and answer["fixed"] == ["trending"] and answer["lead"] == 1
         compact = client.get("/events/rails?compact=true").json()
