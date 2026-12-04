@@ -393,6 +393,10 @@ class LineupSettings(BaseModel):
     set_qualifiers: list[str] = Field(default_factory=list)
     min_known_length: int = Field(4, ge=2)  # shorter known names are never used as split points
     min_glued_length: int = Field(9, ge=4)  # shorter words are never split
+    # A capitals word that is an English word is not glued names ("CROSSOVER" came out as "CROS" + "SOVER" on 20
+    # listings, 4.12.2026): never split at or above this Zipf frequency ("crossover" 3.7, "afterparty" 2.2; glued
+    # names 0); 0 = off.
+    glued_word_zipf: float = Field(2.0, ge=0)
     # A one-word curated name that is also a common English word ("Love", "Winter", "Blue", "Europe") is not
     # spotted in titles / text ("I LOVE COLLEGE PARTIES"), only taken from a source's own lineup. Its word
     # frequency (wordfreq's Zipf scale: "love" 5.8, "winter" 4.9, "Fisher" 4.0, "Solomun" 1.3); 0 = off.

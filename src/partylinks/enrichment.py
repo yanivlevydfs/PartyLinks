@@ -569,6 +569,8 @@ class Enricher:
         # (they came out as "Moon" + "light" on 114 events, Nov 2026).
         if len(low) < self.settings.lineup.min_glued_length or len(low) != len(word) or not word.isupper():
             return [word]
+        if _common_word(low, self.settings.lineup.glued_word_zipf):  # "CROSSOVER": a word, not CROS + SOVER
+            return [word]
         for known in sorted(self._known, key=len, reverse=True):
             at = low.find(known) if len(known) < len(low) else -1  # a glued word was often recorded as known itself
             if at < 0:

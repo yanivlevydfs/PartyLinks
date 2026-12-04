@@ -80,6 +80,16 @@ def test_lineup_under_room_headers() -> None:
     assert event.lineup == ["ASSAF MICHAEL", "ROY HEYMAN", "EMMA EL SHIR", "BENOR"]
 
 
+def test_a_capitals_word_is_not_split_into_known_names() -> None:
+    """4.12.2026: "OMIKI: CROSSOVER" listed "CROS" and "SOVER" (both known artists) on 20 listings: an English
+    word in capitals is a word, not names glued together."""
+    enricher = Enricher(SETTINGS.enrichment, SETTINGS.timezone)
+    enricher.learn_artists(["CROS", "SOVER", "MILLERO"])
+    assert enricher._unglue("CROSSOVER") == ["CROSSOVER"]
+    assert enricher._unglue("AFTERPARTY") == ["AFTERPARTY"]
+    assert enricher._unglue("MOSKOMILLEROADARU") == ["MOSKO", "MILLERO", "ADARU"]  # glued names still split
+
+
 def test_glued_names_split_on_known_artists() -> None:
     enricher = Enricher(SETTINGS.enrichment, SETTINGS.timezone)
     enricher.learn_artists(["MILLERO", "DALI", "Jackie", "MISSTAKEN", "MOSKOMILLEROADARU", "DJ SHAY"])
