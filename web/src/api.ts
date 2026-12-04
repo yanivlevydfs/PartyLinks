@@ -289,8 +289,12 @@ export interface LandingInfo { title: string | null; intro: string | null; links
   artist_links?: { service: string; url: string }[];
   /** Venue pages: the venue's name (a /v/<code> address names only its code) and its short address */
   venue?: { name: string; path: string };
+  /** Venue pages: its logo and its own pages (Facebook, Instagram, site), from its curated profile */
+  venue_logo?: string | null; venue_links?: string[];
   /** Artist pages: the artist's name (an /a/<code> address names only a code) and its short address */
-  artist?: { name: string; path: string } }
+  artist?: { name: string; path: string };
+  /** Artist pages: its curated profile (a ticket site's): the heading's photo, kind and genre, and its page there */
+  artist_profile?: { name: string; kind: string | null; genre: string | null; image_url: string | null; profile_url: string | null } | null }
 
 // The page the server rendered (div.ssr, replaced by the app) already has this address's title, intro and related
 // links: shown until /landing-info answers, so the heading does not grow a line and the links do not pop in (layout shift).

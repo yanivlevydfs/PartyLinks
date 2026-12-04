@@ -31,6 +31,7 @@ def test_every_upcoming_venue_gets_one_short_code_that_never_changes(tmp_path: P
         assert venue_path(session, "Nowhere") == "/venue/Nowhere"  # no code yet: the old address
         info = landing_info(session, settings, "he", f"/v/{rows['בארבי']}")
         assert info["venue"] == {"name": "בארבי", "path": f"/v/{rows['בארבי']}"}
+        assert (info["venue_logo"], info["venue_links"]) == (None, [])  # no curated profile: no logo, no links
 
 
 def test_a_clash_takes_the_next_candidate(tmp_path: Path, monkeypatch) -> None:

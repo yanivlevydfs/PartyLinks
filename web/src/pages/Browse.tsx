@@ -2,7 +2,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { getJSON, getJSONProgress, type LandingInfo, type Params, toQuery, useCategories, useEvents, useLandingInfo } from "../api";
+import { getJSON, getJSONProgress, type LandingInfo, type Params, toQuery, useEvents, useLandingInfo } from "../api";
 import type { Facet } from "../types";
 import NotFound from "./NotFound";
 import { ArtistLinks } from "../artist_links/ArtistLinks";
@@ -165,7 +165,10 @@ function useShortName(kind: "venue" | "artist") {
   const params = useParams();
   const { lang } = useT();
   const { pathname, search, state } = useLocation();
-  const info = useLandingInfo(pathname, lang).data;
+  const query = useLandingInfo(pathname, lang);
+  const info = query.data;
+  // The page's own answer, not the server page's placeholder (its intro is a venue's generic line, the profile none).
+  const ready = !!info && !query.isPlaceholderData;
   const carried = (state as { name?: string } | null)?.name;
   const own = info?.[kind];
   const name = params.name ?? own?.name ?? carried ?? info?.title ?? "";
@@ -174,41 +177,53 @@ function useShortName(kind: "venue" | "artist") {
   useEffect(() => {
     if (params.name && short && !short.startsWith(`/${kind}/`) && short !== pathname) navigate(short + search, { replace: true, state: { name: params.name } });
   }, [kind, params.name, short, pathname, search, navigate]);
-  return { name, info, related: short ?? pathname };
+  return { name, info, ready, related: short ?? pathname };
 }
 
 export function VenuePage() {
-  const { name, info, related } = useShortName("venue");
+  const { name, info, ready, related } = useShortName("venue");
   if (!name) return info ? <NotFound /> : <Loader />; // never the events of every venue
-  return <VenueBody name={name} about={info?.intro} related={related} />;
+  return <VenueBody name={name} info={ready ? info : undefined} related={related} />;
 }
 
-function VenueBody({ name, about, related }: { name: string; about?: string | null; related: string }) {
+/** ``info``: the page's /landing-info once it answered. Until it and the venue's first events (its address) are here,
+ *  the loader holds the heading's line and the page's place: the logo, the address, the "about" and the list then
+ *  come at once, nothing pushed down a moment later (the owner, 4.12.2026). */
+function VenueBody({ name, info, related }: { name: string; info?: LandingInfo; related: string }) {
   const { t, lang } = useT();
   useTitle(name);
-  // Same query cache as the venues index: no extra request.
-  const profile = useCategories({ anywhere: "true" }).data?.venues.find((f) => f.verified && f.value.toLowerCase() === name.toLowerCase());
-  // Shares the query cache with the grid below, so this costs no extra request.
-  const first = useEvents({ venue: name }).data?.pages[0]?.items[0];
+  const events = useEvents({ venue: name });
+  const first = events.data?.pages[0]?.items[0];
   const where = first && [first.address, first.city, countryName(first.country, lang)].filter(Boolean).join(" · ");
+  const ready = !!info && !events.isPending;
+  const about = info?.intro;
+  const links = info?.venue_links ?? [];
   return (
     <>
       <Hero title={name}>
-        {profile?.image_url && <Img src={profile.image_url} alt={name} className="venue-logo" eager />}
-        {where && <p className="sub">📍 {where}</p>}
-        {first && <MapLinks className="sub" place={{ ...first, venue_name: name }} label={t.map} />}
+        {!ready ? <p className="sub"><Loader small /></p> : (
+          <>
+            {info.venue_logo && <Img src={info.venue_logo} alt={name} className="venue-logo" eager />}
+            {where && <p className="sub">📍 {where}</p>}
+            {first && <MapLinks className="sub" place={{ ...first, venue_name: name }} label={t.map} />}
+          </>
+        )}
       </Hero>
       <main className="wrap">
-        {(about || profile?.links?.length) && (
-          <section className="venue-about">
-            <h4 className="section-title">{t.aboutVenue}</h4>
-            <SocialLinks urls={profile?.links ?? []} />
-            {about && <About text={about} />}
-          </section>
+        {!ready ? <Loader /> : (
+          <>
+            {(about || links.length > 0) && (
+              <section className="venue-about">
+                <h4 className="section-title">{t.aboutVenue}</h4>
+                <SocialLinks urls={links} />
+                {about && <About text={about} />}
+              </section>
+            )}
+            <h4 className="section-title">{t.upcomingAt}</h4>
+            <ScopedEvents key={name} base={{ venue: name }} />
+            <Related path={related} />
+          </>
         )}
-        <h4 className="section-title">{t.upcomingAt}</h4>
-        <ScopedEvents key={name} base={{ venue: name }} />
-        <Related path={related} />
       </main>
     </>
   );
@@ -220,37 +235,48 @@ function Verified() {
 }
 
 export function ArtistPage() {
-  const { name, info } = useShortName("artist");
+  const { name, info, ready } = useShortName("artist");
   if (!name) return info ? <NotFound /> : <Loader />; // never the events of every artist
-  return <ArtistBody name={name} info={info} />;
+  return <ArtistBody name={name} info={ready ? info : undefined} />;
 }
 
+/** ``info``: the page's /landing-info once it answered (the curated profile, the links, the intro). Until then the
+ *  loader stands in the name's line (the profile's spelling may differ) and holds the heading's and the page's place:
+ *  the photo, the kind, the links, the player and the list then come at once (the owner, 4.12.2026). */
 function ArtistBody({ name, info }: { name: string; info?: LandingInfo }) {
   const { t } = useT();
-  useTitle(name);
+  const profile = info?.artist_profile;
+  const shown = profile?.name ?? name;
+  useTitle(shown);
   const about = info?.intro; // written from our listings (artist_bio.py)
-  // Same query cache as the artists index: no extra request.
-  const profile = useCategories({ anywhere: "true" }).data?.lineup.find((f) => f.verified && f.value.toLowerCase() === name.toLowerCase());
   return (
     <>
-      <Hero title={profile?.value ?? name}>
-        {profile?.image_url && <Img src={profile.image_url} alt={profile.value} className="artist-photo" />}
-        <p className="sub">
-          🎧 {[profile?.kind?.toUpperCase(), profile?.genre].filter(Boolean).join(" · ") || t.lineup}
-          {profile?.verified && <Verified />}
-        </p>
-        {/* Spotify, YouTube, Instagram... merged from the ticket sites' profile and MusicBrainz (artist_links) */}
-        <ArtistLinks links={info?.artist_links} name={profile?.value ?? name} />
-        {profile?.profile_url && /^https?:\/\//i.test(profile.profile_url) && (
-          <a className="sub" href={outbound(profile.profile_url, "artist", "profile")} target="_blank" rel="noopener noreferrer">{siteName(profile.profile_url)} ↗</a>
+      <Hero title={shown} pending={!info}>
+        {!info ? <p className="sub"><Loader small /></p> : (
+          <>
+            {profile?.image_url && <Img src={profile.image_url} alt={shown} className="artist-photo" />}
+            <p className="sub">
+              🎧 {[profile?.kind?.toUpperCase(), profile?.genre].filter(Boolean).join(" · ") || t.lineup}
+              {profile && <Verified />}
+            </p>
+            {/* Spotify, YouTube, Instagram... merged from the ticket sites' profile and MusicBrainz (artist_links) */}
+            <ArtistLinks links={info.artist_links} name={shown} />
+            {profile?.profile_url && /^https?:\/\//i.test(profile.profile_url) && (
+              <a className="sub" href={outbound(profile.profile_url, "artist", "profile")} target="_blank" rel="noopener noreferrer">{siteName(profile.profile_url)} ↗</a>
+            )}
+          </>
         )}
       </Hero>
       <main className="wrap">
-        {about && <p className="landing-intro">{about}</p>}
-        <ArtistPlayer name={profile?.value ?? name} links={info?.artist_links} />
-        <h4 className="section-title">{t.upcomingAt}</h4>
-        <ScopedEvents key={name} base={{ artist: name }} />
-        <SimilarArtists name={profile?.value ?? name} />
+        {!info ? <Loader /> : (
+          <>
+            {about && <p className="landing-intro">{about}</p>}
+            <ArtistPlayer name={shown} links={info.artist_links} />
+            <h4 className="section-title">{t.upcomingAt}</h4>
+            <ScopedEvents key={name} base={{ artist: name }} />
+            <SimilarArtists name={shown} />
+          </>
+        )}
       </main>
     </>
   );

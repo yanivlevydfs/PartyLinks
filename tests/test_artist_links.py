@@ -222,9 +222,15 @@ def test_links_on_the_event_api_artist_page_and_json_ld(tmp_path: Path) -> None:
             {"service": "spotify", "url": "https://open.spotify.com/artist/mb"},
         ]))  # fmt: skip
     # A ticket site's curated profile wins for its service (Spotify), MusicBrainz adds the rest.
-    ArtistBook(db).save_profiles(
-        [ArtistProfile(name="INFECTED MUSHROOM", source="goout", spotify_url="https://open.spotify.com/artist/curated")]
+    curated = ArtistProfile(
+        name="INFECTED MUSHROOM",
+        source="goout",
+        spotify_url="https://open.spotify.com/artist/curated",
+        kind="dj",
+        genre="psytrance",
+        profile_url="https://goout.net/a/1",
     )
+    ArtistBook(db).save_profiles([curated])
     models.clear_cache()
     expected = [
         {"service": "spotify", "url": "https://open.spotify.com/artist/curated"},
@@ -235,6 +241,10 @@ def test_links_on_the_event_api_artist_page_and_json_ld(tmp_path: Path) -> None:
         assert detail["lineup_links"] == {"Infected Mushroom": expected}
         info = client.get("/landing-info", params={"path": "/artist/Infected%20Mushroom"}).json()
         assert info["artist_links"] == expected
+        # The curated profile comes with the page's info (the app's heading, drawn once); no stored photo: none.
+        assert info["artist_profile"] == {"name": "INFECTED MUSHROOM", "kind": "dj", "genre": "psytrance",
+                                          "image_url": None, "profile_url": "https://goout.net/a/1"}  # fmt: skip
+        assert client.get("/landing-info", params={"path": "/artist/Nobody"}).json()["artist_profile"] is None
     from partylinks.seo import artist_page, event_page
 
     urls = [link["url"] for link in expected]

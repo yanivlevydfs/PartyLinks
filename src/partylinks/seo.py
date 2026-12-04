@@ -1702,15 +1702,29 @@ def landing_info(session: Session, cfg: Settings, lang: str, path: str) -> dict[
         artist = named_by_path(session, "artist", path)
         intro = artist_bio(session, cfg, lang, artist) if artist else None
         venue = venue_of_path(session, path)
+        profile = venue_profile_for(session, cached_venue_profiles(session), venue) if venue else None
         if venue:
-            profile = venue_profile_for(session, cached_venue_profiles(session), venue)
             intro = profile.about if profile else None
         info: dict[str, Any] = {"title": None, "intro": intro, "links": links, "country": None, "city": None}
         if venue:  # the web app's venue page: its name (a /v/ address names only a code) and its short address
             info["venue"] = {"name": venue, "path": venue_path(session, venue)}
+            # Its logo and its own pages (Facebook, Instagram, site) with the rest of the page's info: the app's
+            # venue page draws its heading once, not waiting for every venue's list (/categories?anywhere=true).
+            info["venue_logo"] = venue_logo_path(profile) if profile else None
+            info["venue_links"] = profile.links if profile and profile.links else []
         if artist:  # the artist's Spotify / YouTube... (partylinks.artist_links), on the page's own request
             info["artist_links"] = artist_links_for(session, cfg.artist_links, [artist]).get(artist, [])
             info["artist"] = {"name": artist, "path": artist_path(session, artist)}  # as info["venue"]
+            from partylinks.artistdb import profile_of  # lazily: artistdb imports db (see artist_links)
+
+            # Its curated profile (photo, kind, genre, ticket site's page) with the rest of the page's info: the app's
+            # artist page draws its heading once, not waiting for every artist's list (/categories?anywhere=true).
+            p = profile_of(session, artist)
+            info["artist_profile"] = (
+                {"name": p.name, "kind": p.kind, "genre": p.genre, "image_url": p.image_url, "profile_url": p.profile_url}
+                if p
+                else None
+            )
         return info
     title, _, intro, _ = _landing_text(land.kind, lang, land.label, land.place)
     from partylinks.holiday_pages.pages import for_genre  # local: it imports this module

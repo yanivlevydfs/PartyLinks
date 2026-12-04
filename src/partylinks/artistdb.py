@@ -76,6 +76,19 @@ def _stored_keys(session: Session) -> builtins.set[str]:
     return set(session.scalars(select(ArtistProfileRow.key).where(ArtistProfileRow.photo.is_not(None))))
 
 
+def profile_of(session: Session, name: str) -> ArtistProfile | None:
+    """One curated artist's profile, as ``ArtistBook.profiles`` gives it, without loading every profile: the web
+    app's artist page draws its heading (photo, kind, genre) from its /landing-info, not from every artist's list."""
+    key = name.strip().casefold()
+    r = session.scalar(select(ArtistProfileRow).where(ArtistProfileRow.key == key))  # photo is deferred: not loaded
+    if r is None:
+        return None
+    stored = session.scalar(select(ArtistProfileRow.key).where(ArtistProfileRow.key == key, ArtistProfileRow.photo.is_not(None)))
+    return ArtistProfile(name=r.name, source=r.source, kind=r.kind, genre=r.genre,
+                         image_url=shown_image(r.key, r.image_url, r.photo_url, stored is not None),
+                         spotify_url=r.spotify_url, profile_url=r.profile_url, links=list(r.links or []))  # fmt: skip
+
+
 class ArtistBook:
     def __init__(self, db: Database) -> None:
         self.db = db
