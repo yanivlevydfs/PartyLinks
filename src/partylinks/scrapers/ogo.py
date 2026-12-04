@@ -13,6 +13,9 @@ with Chillz. That JSON-LD is in Russian on every locale for the city, language a
 comes from the URL's English slug and tags / language are translated below. An event OGO gives
 without a price or picture (~1 in 3, Nov 2026: the page state has ``price_min: null``,
 ``is_free: null`` too) is completed from its seller's page (``seller_offers``).
+The JSON-LD has one offer, the top of the range the page's "עלות" row shows ("45-65 ₪": 65 stored, 4.12.2026,
+6 of 39 pages): ``price_range`` reads the row and the cheapest price becomes a second tier, a copy of the offer
+(a min_price alone is recomputed from the tiers by enrichment). ``ogo_abroad`` gets it through ``parse_event``.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ import html
 import re
 from collections.abc import AsyncIterator
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 from urllib.parse import urljoin
 
 import httpx
@@ -29,7 +33,7 @@ from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent
-from partylinks.parsing import ParseError, clean_str, html_to_text, jsonld_nodes, schema_types, zone
+from partylinks.parsing import ParseError, clean_str, html_to_text, jsonld_nodes, schema_types, to_decimal, zone
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 from partylinks.scrapers.chillz import EVENT_TYPES, parse_page
@@ -204,6 +208,10 @@ def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | Non
         end = None
     # validFrom is the event's own start, not a sale start; tiers without a price say nothing.
     tickets = [t.model_copy(update={"sale_start": None}) for t in event.tickets if t.price is not None]
+    if len(tickets) == 1 and len(shown := price_range(page_html)) > 1 and tickets[0].price == max(shown):
+        # "45-65 ₪": the JSON-LD's one offer is the top of it; the cheapest is a tier too (enrichment
+        # recomputes min_price from the tiers).
+        tickets.insert(0, tickets[0].model_copy(update={"price": min(shown)}))
     language = clean_str(node.get("inLanguage"))
     age_range = clean_str(node.get("typicalAgeRange"))  # "18+", "4+", or a kids' range "2-8"
     min_age = re.fullmatch(r"(\d+)\+", age_range or "")
@@ -226,6 +234,8 @@ def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | Non
         source_genres=[_TAGS.get(t, t) for t in tags],
         min_age=int(min_age.group(1)) if min_age else None,
         tickets=tickets,
+        min_price=min((t.price for t in tickets if t.price is not None), default=event.min_price),
+        max_price=max((t.price for t in tickets if t.price is not None), default=event.max_price),
         is_sold_out=bool(tickets) and all(t.is_sold_out for t in tickets),
         extra={
             **event.extra,
@@ -236,3 +246,16 @@ def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | Non
         },
     )
     return ScrapedEvent.model_validate(data)  # re-validated so the artwork merge sees the filtered images
+
+
+_AMOUNT = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def price_range(page_html: str) -> list[Decimal]:
+    """The amounts the page's "עלות" row shows ("45-65 ₪": 45 and 65; "$75-199" on ogo_abroad's sites). The
+    JSON-LD has one offer, the top of a range (Gennady Khazanov in Tampa, 4.12.2026: $199 stored, "$75-199" on
+    the page; "ירדן ודידי" in Tel Aviv: 65 stored, "45-65 ₪"); words ("בחינם") give none."""
+    for label in LexborHTMLParser(page_html).css("div"):
+        if label.text(deep=False).strip() == "עלות" and (value := label.next) is not None:
+            return [d for a in _AMOUNT.findall(value.text()) if (d := to_decimal(a.replace(",", ""))) is not None]
+    return []

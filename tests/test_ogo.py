@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from partylinks.config import HttpSettings
+from partylinks.config import HttpSettings, Settings
+from partylinks.enrichment import Enricher
 from partylinks.scrapers import ogo
 from partylinks.scrapers.ogo import OgoScraper, OgoSettings, parse_event, upcoming_event_urls
 
@@ -123,3 +124,21 @@ def test_scrape_reads_every_sitemap(monkeypatch: pytest.MonkeyPatch) -> None:
     # The two other listed pages have no fixture: recorded as failures, the rest still comes through.
     assert asyncio.run(run()) == ["xnGgs5FWzgbbqgweE227fm"]
     assert len(scraper.failures) == 2
+
+
+def test_the_pages_price_range_not_only_the_json_ld_offer() -> None:
+    """ירדן ודידי in Tel Aviv (/scYcakwgaaiG7PPhmUm1Fz, 4.12.2026): the page shows "עלות 45-65 ₪", the JSON-LD
+    one offer of 65. The cheapest is a tier too, so the range outlives enrichment (it reads prices from tiers)."""
+    url = f"{BASE}/tel-aviv/2026/12/11/jordan-didi-ages-4-8-scYcakwgaaiG7PPhmUm1Fz"
+    event = parse_event(_read("price_range.html"), url, "Asia/Jerusalem")
+    assert event is not None and event.title.startswith("ירדן ודידי")
+    assert ogo.price_range(_read("price_range.html")) == [Decimal(45), Decimal(65)]
+    assert [t.price for t in event.tickets] == [Decimal(45), Decimal(65)]
+    assert (event.min_price, event.max_price) == (Decimal(45), Decimal(65)) and not event.is_sold_out
+    settings = Settings()
+    enriched = Enricher(settings.enrichment, settings.timezone).enrich(event)
+    assert enriched is not None and (enriched.min_price, enriched.max_price) == (Decimal(45), Decimal(65))
+    # One price ("135 ₪") or none: the JSON-LD's offer alone.
+    assert ogo.price_range(_read("event.html")) == []
+    plain = parse_event(_read("event.html"), URL, "Asia/Jerusalem")
+    assert plain is not None and [t.price for t in plain.tickets] == [Decimal(135)]

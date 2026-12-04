@@ -10,7 +10,7 @@ import pytest
 
 from partylinks.config import HttpSettings, Settings
 from partylinks.enrichment import Enricher
-from partylinks.scrapers import ogo_abroad
+from partylinks.scrapers import ogo, ogo_abroad
 from partylinks.scrapers.ogo_abroad import OgoAbroadSettings, OgoUsScraper, parse_event, upcoming_event_urls, us_zone
 
 FIXTURES = Path(__file__).parent / "fixtures" / "ogo"
@@ -188,5 +188,9 @@ def test_the_pages_price_range_not_only_the_json_ld_offer() -> None:
     event = parse_event(page, url, OgoUsScraper.name, "America/New_York")
     assert event is not None and event.currency == "USD"
     assert (event.min_price, event.max_price) == (75, 199)
+    assert [t.price for t in event.tickets] == [75, 199]  # a tier each: enrichment reads the prices from the tiers
+    settings = Settings()
+    enriched = Enricher(settings.enrichment, settings.timezone).enrich(event)
+    assert enriched is not None and (enriched.min_price, enriched.max_price) == (75, 199)
     assert (event.description or "").startswith("מופע של גנאדי חזאנוב, «על גלי זיכרוני»")
-    assert ogo_abroad.price_range(_read("event.html")) == []  # no range: the JSON-LD's price stands
+    assert ogo.price_range(_read("event.html")) == []  # no range: the JSON-LD's price stands

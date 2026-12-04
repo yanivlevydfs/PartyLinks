@@ -16,17 +16,15 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import AsyncIterator
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 from functools import lru_cache
 from typing import cast
 from urllib.parse import urljoin, urlsplit
 
 import geonamescache
 import httpx
-from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.models import ScrapedEvent
-from partylinks.parsing import ParseError, jsonld_nodes, schema_types, to_decimal, zone
+from partylinks.parsing import ParseError, jsonld_nodes, schema_types, zone
 from partylinks.places import city_zone
 from partylinks.scrapers import ogo
 from partylinks.scrapers.abroad import local_zone
@@ -217,8 +215,6 @@ def parse_event(page_html: str, url: str, source: str, default_zone: str, curren
         event = cast(ScrapedEvent, ogo.parse_event(page_html, il_url, tz))
     if event.city is None:  # "/any-city/" pages: the city is in the address, which geocoding abroad reads by city
         event = event.model_copy(update={"city": address_city(event.address)})
-    if len(shown := price_range(page_html)) > 1:  # "$75-199": the JSON-LD's one offer is the top of it
-        event = event.model_copy(update={"min_price": min(shown), "max_price": max(shown)})
     # Re-validated, not model_copy: the URL must become an HttpUrl again.
     return ScrapedEvent.model_validate(
         {
@@ -230,15 +226,3 @@ def parse_event(page_html: str, url: str, source: str, default_zone: str, curren
             "currency": event.currency if event.tickets else currency,
         }
     )
-
-
-_AMOUNT = re.compile(r"\d[\d,]*(?:\.\d+)?")
-
-
-def price_range(page_html: str) -> list[Decimal]:
-    """The amounts the page's "עלות" row shows ("$75-199": 75 and 199). The JSON-LD has one offer, the top of a
-    range (Gennady Khazanov in Tampa, 4.12.2026: $199 stored, "$75-199" on the page); words ("בחינם") give none."""
-    for label in LexborHTMLParser(page_html).css("div"):
-        if label.text(deep=False).strip() == "עלות" and (value := label.next) is not None:
-            return [d for a in _AMOUNT.findall(value.text()) if (d := to_decimal(a.replace(",", ""))) is not None]
-    return []
