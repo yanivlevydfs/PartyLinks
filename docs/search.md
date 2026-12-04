@@ -69,7 +69,7 @@ listings only, a place listed once rather than once per opening day.
 ## Matching: the full-text index (`search_index.py`)
 
 Each event has a stored `tsvector` in `events.search_v1`, indexed with GIN (`ix_events_search_v1`), built from
-the title, lineup, venue, city, address, organizer, the site's own categories (`event_types`,
+the title, the original English title (`extra.title_en`: Fever, epgb, Secret Tel Aviv; recipe 2, 4.12.2026), lineup, venue, city, address, organizer, the site's own categories (`event_types`,
 `source_genres`) and the first 2000 characters of the description. Genres are matched through a GIN index on
 `genres` (`ix_events_genres_gin`), not through the text.
 
@@ -80,6 +80,8 @@ geresh / gershayim and quotes removed ("ג'אז" is "גאז"), punctuation and s
 A word matches **as the start of a word** in the text ("עומ" finds "עומר", "infect" finds "Infected"),
 also behind Hebrew prefix letters ("בארבי" finds "בבארבי"; prefixes: ב ל מ ה ו כ ש and two-letter forms).
 Known names, and words of one or two letters, match whole words only.
+
+**Recipes**: a change that alters only some rows' vectors raises `RECIPE` instead of `VERSION`: at startup `ensure` recomputes those rows in place (`RECIPE_ROWS`, one pass over the table, then 2000-row batches) and marks the column's comment (`recipe 2`); the index stays in use meanwhile. A `VERSION` bump drops the old column and refills every row, with the slow `ILIKE` search until it ends (and the old version's trigger must be dropped too: it is not tied to the column).
 
 **Upkeep**: a trigger fills the vector on insert and when one of its columns changes (a rescan that only
 marks an event seen costs nothing). At startup (`Database.create_schema` → `search_index.ensure`) the

@@ -28,6 +28,11 @@ log = logging.getLogger(__name__)
 
 # Bump the version when the vector's recipe changes: a new column, trigger and index (the old ones dropped).
 VERSION = 1
+# A change that alters only some rows' vectors: RECIPE up, and ensure() recomputes those rows in place (the
+# column's comment says which recipe it holds). 2: the listing's original English title (extra.title_en,
+# 4.12.2026: Fever's titles became Hebrew, "vivaldi" must still find "Candlelight: ארבע העונות של ויואלדי").
+RECIPE = 2
+RECIPE_ROWS = "extra ? 'title_en'"  # the rows recipe 2 changes: no other row's vector differs
 COLUMN = f"search_v{VERSION}"
 FUNCTION = f"spotx_search_v{VERSION}"
 INDEX = f"ix_events_search_v{VERSION}"
@@ -62,7 +67,7 @@ def _sql_string(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
 
-_SOURCES = "title, venue_name, lineup, city, address, organizer, event_types, source_genres, description"
+_SOURCES = "title, venue_name, lineup, city, address, organizer, event_types, source_genres, description, extra->>'title_en'"
 DDL = [
     # translate() only (no regexp): ranking runs it on each match, ~1 µs.
     (  # one statement, split over lines
@@ -71,9 +76,10 @@ DDL = [
         f"{_sql_string(_PLAIN + _BASES + ' ' * len(_PUNCT))}) $$"
     ),
     f"""CREATE OR REPLACE FUNCTION {FUNCTION}(title text, venue text, lineup jsonb, city text, address text,
-        organizer text, types jsonb, genres jsonb, description text) RETURNS tsvector
+        organizer text, types jsonb, genres jsonb, description text, title_en text) RETURNS tsvector
         LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-        SELECT strip(to_tsvector('simple'::regconfig, spotx_norm(coalesce(title, '') || ' ' || coalesce(lineup::text, '')
+        SELECT strip(to_tsvector('simple'::regconfig, spotx_norm(coalesce(title, '') || ' ' || coalesce(title_en, '')
+            || ' ' || coalesce(lineup::text, '')
             || ' ' || coalesce(venue, '') || ' ' || coalesce(city, '') || ' ' || coalesce(address, '') || ' '
             || coalesce(organizer, '') || ' ' || coalesce(types::text, '') || ' ' || coalesce(genres::text, '') || ' '
             || left(coalesce(description, ''), {DESCRIPTION_CHARS}))))
@@ -83,11 +89,11 @@ DDL = [
     BEGIN
         IF TG_OP = 'INSERT' OR NEW.{COLUMN} IS NULL
             OR (NEW.title, NEW.venue_name, NEW.lineup, NEW.city, NEW.address, NEW.organizer, NEW.event_types,
-                NEW.source_genres, NEW.description)
+                NEW.source_genres, NEW.description, NEW.extra->>'title_en')
                IS DISTINCT FROM (OLD.title, OLD.venue_name, OLD.lineup, OLD.city, OLD.address, OLD.organizer,
-                OLD.event_types, OLD.source_genres, OLD.description) THEN
+                OLD.event_types, OLD.source_genres, OLD.description, OLD.extra->>'title_en') THEN
             NEW.{COLUMN} := {FUNCTION}(NEW.title, NEW.venue_name, NEW.lineup, NEW.city, NEW.address, NEW.organizer,
-                NEW.event_types, NEW.source_genres, NEW.description);
+                NEW.event_types, NEW.source_genres, NEW.description, NEW.extra->>'title_en');
         END IF;
         RETURN NEW;
     END $$""",
@@ -164,12 +170,56 @@ def ensure(engine: Engine) -> None:
         return
     if _done(engine):
         _ready.set()
+        _refresh_recipe(engine, background=max(rows, count or 0) >= SYNC_BUILD_ROWS)
         return
     _ready.clear()
     if max(rows, count or 0) < SYNC_BUILD_ROWS:
         _build(engine, concurrently=False)
         return
     threading.Thread(target=_build, args=(engine, True), name="search-index", daemon=True).start()
+
+
+def _refresh_recipe(engine: Engine, background: bool) -> None:
+    """Recompute, in place, the vectors an older recipe left on the rows it changes (``RECIPE_ROWS``), then
+    mark the column with ``RECIPE``. The search keeps the index meanwhile (other rows' vectors are the same).
+    Once per recipe: a start that finds the column marked does nothing; two processes at once only repeat it."""
+    mark = f"recipe {RECIPE}"
+    try:
+        with engine.connect() as conn:
+            held = conn.scalar(
+                text(
+                    "SELECT col_description('events'::regclass, attnum) FROM pg_attribute "
+                    "WHERE attrelid = 'events'::regclass AND attname = :c"
+                ),
+                {"c": COLUMN},
+            )
+    except DBAPIError as exc:
+        log.error("search index: recipe not checked: %s", exc.orig)
+        return
+    if held == mark:
+        return
+
+    def run() -> None:
+        try:
+            with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+                conn.execute(text("SET statement_timeout = 0"))  # one pass over the table to find the rows
+                ids = conn.scalars(text(f"SELECT id FROM events WHERE {RECIPE_ROWS} ORDER BY id")).all()
+                for i in range(0, len(ids), BATCH):
+                    conn.execute(
+                        text(f"UPDATE events SET {COLUMN} = {FUNCTION}({_SOURCES}) WHERE id = ANY(:ids)"),
+                        {"ids": ids[i : i + BATCH]},
+                    )
+                    if background:
+                        time.sleep(0.2)  # the site and the scrapers write meanwhile
+                conn.execute(text(f"COMMENT ON COLUMN events.{COLUMN} IS {_sql_string(mark)}"))
+                log.info("search index: %s for %d events", mark, len(ids))
+        except DBAPIError as exc:  # retried at the next start
+            log.error("search index: %s not applied: %s", mark, exc.orig)
+
+    if background:
+        threading.Thread(target=run, name="search-index-recipe", daemon=True).start()
+    else:
+        run()
 
 
 def _done(engine: Engine) -> bool:
@@ -252,3 +302,4 @@ def _build(engine: Engine, concurrently: bool) -> None:
         return
     if _done(engine):
         _ready.set()
+        _refresh_recipe(engine, background=concurrently)  # a column filled now holds this recipe: marked

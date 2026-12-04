@@ -318,6 +318,7 @@ def text_match(word: str, whole: bool = False) -> Cond:
     lists = (cast(EventRow.lineup, String), cast(EventRow.event_types, String), cast(EventRow.source_genres, String))
     return or_(*(found(c, whole) for c in lists), *(found(c, exact) for c in (
         EventRow.title, EventRow.description, EventRow.venue_name, EventRow.city, EventRow.address, EventRow.organizer,
+        EventRow.extra["title_en"].astext,  # the original English title (Fever's are Hebrew now), as the index reads it
     )))  # fmt: skip
 
 

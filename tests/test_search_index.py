@@ -138,3 +138,24 @@ def test_suggestions_match_starts_words_and_the_other_alphabet(tmp_path: Path) -
         found = client.get("/search/suggest", params={"q": "herz"}).json()
         assert [(v["value"], v["events"]) for v in found["venues"]] == [("Zappa Herzliya", 1)]
         assert client.get("/search/suggest", params={"q": "z"}).json()["venues"] == []
+
+
+def test_the_original_english_title_is_searched_and_older_vectors_get_it(tmp_path: Path) -> None:
+    """4.12.2026: Fever's titles became Hebrew ("Candlelight: ארבע העונות של ויואלדי"); its English name, kept in
+    extra.title_en, still finds it. A database indexed by the older recipe gets those rows' vectors once."""
+    settings = settings_for(tmp_path)
+    soon = datetime.now(UTC) + timedelta(days=1)
+    title_en = {"title_en": "Candlelight: Vivaldi's Four Seasons"}
+    db = seed(settings, [event("fever", soon, title="Candlelight: ארבע העונות של ויואלדי", extra=title_en)])
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        ids = lambda q: [e["source_event_id"] for e in client.get("/events", params={"q": q}).json()["items"]]
+        assert ids("vivaldi") == ids("ויואלדי") == ["fever"]
+    column = search_index.COLUMN
+    with db.engine.begin() as conn:  # as the older recipe left it: no English words, the column unmarked
+        conn.execute(text(f"UPDATE events SET {column} = to_tsvector('simple', 'candlelight')"))
+        conn.execute(text(f"COMMENT ON COLUMN events.{column} IS 'recipe 1'"))
+    search_index._refresh_recipe(db.engine, background=False)
+    with db.engine.connect() as conn:
+        assert conn.scalar(select(EventRow.id).where(search_index.matches("vivaldi"))) == "test:fever"
+        mark = f"SELECT col_description('events'::regclass, attnum) FROM pg_attribute WHERE attname = '{column}' AND attrelid = 'events'::regclass"
+        assert conn.scalar(text(mark)) == f"recipe {search_index.RECIPE}"
