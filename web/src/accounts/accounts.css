@@ -11,7 +11,12 @@
 @media (max-width: 520px) { .sign-in span { display: none; } .sign-in { width: 36px; padding: 0; } }
 
 .sign-in-wait { width: 36px; padding: 0; cursor: default; }
-.sign-in-wait:hover { border-color: var(--line); box-shadow: none; }
+.sign-in-wait:hover, .sign-in-wait-wide:hover { border-color: var(--line); box-shadow: none; }
+/* Signed out last time: the sign-in button's width (its icon and words, hidden) with the loader over them. */
+.sign-in-wait-wide { position: relative; cursor: default; }
+.sign-in-wait-wide .sign-in-ghost { display: inline-flex; align-items: center; gap: 6px; visibility: hidden; }
+.sign-in-wait-wide > .loader { position: absolute; inset: 0; margin: auto; }
+@media (max-width: 520px) { .sign-in-wait-wide .sign-in-ghost { display: none; } }
 .avatar {
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; object-fit: cover;
   background: var(--grad); color: #fff; font-weight: 700;

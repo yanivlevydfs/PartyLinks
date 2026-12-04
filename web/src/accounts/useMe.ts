@@ -1,5 +1,6 @@
 // The signed-in user (null when signed out) and our own writes to /api/me*.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 export interface Me {
   id: string;
@@ -54,6 +55,25 @@ export function useMe() {
     enabled: on,
     staleTime: 5 * 60_000,
   });
+}
+
+const SIGNED_HINT = "me:in";
+
+/** Signed in? While /api/me is on its way, this browser's last answer: the header's first paint already has the
+ *  signed-in layout (a phone hides the language button, the bell's place is kept), not one that flips a moment
+ *  later. Only the layout guesses; who is signed in still comes from /api/me. */
+export function useSignedInGuess(): boolean {
+  const on = useAccountsOn();
+  const me = useMe();
+  useEffect(() => {
+    if (!me.isSuccess) return;
+    try { localStorage.setItem(SIGNED_HINT, me.data ? "1" : "0"); } catch { /* blocked: no guess next time */ }
+  }, [me.isSuccess, me.data]);
+  if (!on) return false;
+  if (me.isLoading) {
+    try { return localStorage.getItem(SIGNED_HINT) === "1"; } catch { return false; }
+  }
+  return !!me.data;
 }
 
 /** Where "Continue with Google / Facebook" goes: back to this page afterwards. ``terms``: the visitor ticked

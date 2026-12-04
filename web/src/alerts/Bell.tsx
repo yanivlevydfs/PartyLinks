@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { Link } from "react-router-dom";
-import { meJSON, send, useMe } from "../accounts/useMe";
+import { meJSON, send, useMe, useSignedInGuess } from "../accounts/useMe";
 import { RingingBell } from "../anim/AnimatedIcons";
-import { eventPath, Img, sized, TZ, useT, when } from "../ui";
+import { eventPath, Img, Loader, sized, TZ, useT, when } from "../ui";
 import { useAlertText } from "./i18n";
 import { pendingCriteria, SAVE_PARAM, takePending } from "./SaveAlertButton";
 import { isEmpty, useAlertActions, useAlerts, useBell, useCriteriaName, type BellHeld } from "./useAlerts";
@@ -90,6 +90,7 @@ export function Bell() {
   const t = useAlertText();
   const { t: ui } = useT();
   const me = useMe().data;
+  const signedIn = useSignedInGuess();
   const bell = useBell();
   const { clear, remove: removeAlert } = useAlertActions();
   const { open, setOpen } = usePanel();
@@ -110,7 +111,8 @@ export function Bell() {
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
   }, [open, setOpen]); // setOpen: the panel store's, stable
-  if (!me) return null;
+  // Signed in last time and /api/me still coming: the loader holds the bell's place (no late jump of the header).
+  if (!me) return signedIn ? <div className="bell"><span className="bell-btn bell-wait" aria-busy="true"><Loader small /></span></div> : null;
   const unseen = bell.data?.unseen ?? 0;
   /** Remove one notification, or all of them (no id). */
   const remove = (eventId?: string) => { clear(eventId).catch(() => {}); };

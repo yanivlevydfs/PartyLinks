@@ -17,7 +17,7 @@ import { Bell } from "./alerts/Bell";
 import { SaveButton } from "./saved/SaveButton";
 import { SavedLink } from "./saved/SavedLink";
 import { EventStats } from "./popularity/EventStats";
-import { useMe } from "./accounts/useMe";
+import { useSignedInGuess } from "./accounts/useMe";
 import { CouponTag } from "./coupons/CouponTag";
 import { SiteShare } from "./share/SiteShare";
 import { useWeb } from "./site_params/useWeb";
@@ -147,7 +147,7 @@ const LANDING = /^\/(now|holiday|tonight|weekend|genre|city|region)?(\/|$)/;
 export function Layout() {
   const { t, lang } = useT();
   const setLang = useStore((s) => s.setLang);
-  const me = useMe().data;
+  const signedIn = useSignedInGuess(); // the header's layout from the first paint (useMe.ts)
   const catsQuery = useCategories();
   const cats = catsQuery.data;
   const web = useWeb();
@@ -184,7 +184,7 @@ export function Layout() {
             <NavLink to="/stores">{t.nav.stores}</NavLink>
             <NavLink to="/blog">{t.nav.blog}</NavLink>
           </nav>
-          <button className={"lang" + (me ? " lang-signed-in" : "")} onClick={() => setLang(lang === "he" ? "en" : "he")} aria-label={lang === "he" ? "English" : "עברית"} lang={lang === "he" ? "en" : "he"}>
+          <button className={"lang" + (signedIn ? " lang-signed-in" : "")} onClick={() => setLang(lang === "he" ? "en" : "he")} aria-label={lang === "he" ? "English" : "עברית"} lang={lang === "he" ? "en" : "he"}>
             {lang === "he" ? "EN" : "עב"}
           </button>
           <Bell />

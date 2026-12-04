@@ -12,7 +12,7 @@ import { useStore } from "../store";
 import { Loader } from "../ui";
 import { useAccountText } from "./i18n";
 import { SignInSheet } from "./SignInSheet";
-import { signInUrl, useAccountsOn, useMe, useProviders, useSignOut } from "./useMe";
+import { signInUrl, useAccountsOn, useMe, useProviders, useSignedInGuess, useSignOut } from "./useMe";
 import { WelcomeSheet } from "./WelcomeSheet";
 import "./accounts.css";
 
@@ -123,21 +123,33 @@ function UserMenu() {
   );
 }
 
+const UserIcon = () => (
+  <svg className="g-logo" viewBox="0 0 24 24" aria-hidden width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+  </svg>
+);
+
 export function AccountSlot() {
   const on = useAccountsOn();
   const me = useMe();
+  const signedIn = useSignedInGuess();
   const t = useAccountText();
   const [choosing, setChoosing] = useState(false);
   if (!on) return null;
-  // Who is signed in is still coming: the small loader holds the button's place (no late jump of the header).
-  if (me.isLoading) return <span className="sign-in sign-in-wait" aria-busy="true"><Loader small /></span>;
+  // Who is signed in is still coming: the small loader holds the button's place (no late jump of the header): the
+  // avatar's round place if this browser was signed in last time, else the sign-in button's own width (its words
+  // hidden behind the loader), so the language button beside it does not move when the answer comes.
+  if (me.isLoading) return signedIn ? <span className="sign-in sign-in-wait" aria-busy="true"><Loader small /></span> : (
+    <span className="sign-in sign-in-wait-wide" aria-busy="true">
+      <span className="sign-in-ghost" aria-hidden><UserIcon /><span>{t.signIn}</span></span>
+      <Loader small />
+    </span>
+  );
   return (
     <>
       {me.data ? <UserMenu /> : (
         <button type="button" className="sign-in" aria-haspopup="dialog" aria-label={t.signInTitle} onClick={() => setChoosing(true)}>
-          <svg className="g-logo" viewBox="0 0 24 24" aria-hidden width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-          </svg>
+          <UserIcon />
           <span>{t.signIn}</span>
         </button>
       )}
