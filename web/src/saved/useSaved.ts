@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { meJSON, send, useMe } from "../accounts/useMe";
+import { meJSON, send, useMe, useSignedInGuess } from "../accounts/useMe";
 import { useWeb } from "../site_params/useWeb";
 import type { EventSummary } from "../types";
 
@@ -31,12 +31,23 @@ export interface SavedList {
   items: EventSummary[];
 }
 
+// The signed-in list's ids as last fetched, kept in this browser: the hearts' first paint on the next visit, while
+// /api/me and /api/me/saved are on their way (a saved heart was drawn empty and filled a moment later).
+const KEPT = "saved:account-ids";
+const kept: string[] = (() => {
+  try { return JSON.parse(localStorage.getItem(KEPT) ?? "[]") as string[]; } catch { return []; }
+})();
+
 /** The signed-in user's saved events (null while signed out). */
 export function useServerSaved() {
   const me = useMe().data;
   return useQuery<SavedList>({
     queryKey: ["saved", me?.id],
-    queryFn: () => meJSON<SavedList>("/api/me/saved"),
+    queryFn: async () => {
+      const list = await meJSON<SavedList>("/api/me/saved");
+      try { localStorage.setItem(KEPT, JSON.stringify(list.ids)); } catch { /* full or blocked: only a late heart */ }
+      return list;
+    },
     enabled: !!me,
     staleTime: 60_000,
   });
@@ -63,12 +74,15 @@ export function useMergeOnSignIn() {
 }
 
 export function useSaved() {
-  const me = useMe().data;
+  const meQuery = useMe();
+  const me = meQuery.data;
+  const signedIn = useSignedInGuess();
   const qc = useQueryClient();
   const local = useLocalSaved();
   const maxLocal = useWeb().saved_local_max;
   const server = useServerSaved();
-  const ids = me ? server.data?.ids ?? [] : local.ids;
+  // Signed in (or so last time, /api/me still coming) and the list not here yet: the ids kept from the last visit.
+  const ids = me ? server.data?.ids ?? kept : meQuery.isLoading && signedIn ? kept : local.ids;
 
   const toggle = async (id: string) => {
     if (!me) return local.toggle(id, maxLocal);
