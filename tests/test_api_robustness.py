@@ -217,6 +217,30 @@ def test_a_cold_page_waits_a_bounded_time_for_a_build_slot() -> None:
     assert cache.get(("/cold", ""), lambda: b"y") == (b"y", 200)  # a slot free again: built as usual
 
 
+def test_a_bot_gets_the_api_only_from_the_cache() -> None:
+    """4.12.2026: OpenAI's, Meta's and Baidu's calls to the JSON API built answers on the site's one core while
+    visitors' searches waited at "96%". A crawler that is no search engine gets a cached copy or a quick 503."""
+    import pytest
+
+    from partylinks.api import CRAWLING, SEARCH_ENGINE, CacheBusy, ResponseCache
+
+    cache = ResponseCache(build_wait=1, bot_builds=False)
+    crawling = CRAWLING.set(True)
+    try:
+        with pytest.raises(CacheBusy):
+            cache.get(("/events", "q=jazz"), lambda: b"built")
+        assert cache.peek(("/events", "q=jazz")) is None  # nothing built for it
+        search = SEARCH_ENGINE.set(True)  # Google and Bing still build (on their own slot)
+        try:
+            assert cache.get(("/events", "q=jazz"), lambda: b"built") == (b"built", 200)
+        finally:
+            SEARCH_ENGINE.reset(search)
+        assert cache.get(("/events", "q=jazz"), lambda: b"rebuilt") == (b"built", 200)  # a cached copy: served
+    finally:
+        CRAWLING.reset(crawling)
+    assert cache.get(("/events", "q=rock"), lambda: b"visitor") == (b"visitor", 200)  # a visitor builds
+
+
 def test_a_full_cache_drops_the_least_recently_used_not_everything() -> None:
     from partylinks.api import ResponseCache
 

@@ -746,8 +746,13 @@ class ResponseCache:
         min_fresh: float = 0,
         build_wait: float = 0,
         gate: BuildGate | None = None,
+        bot_builds: bool = True,
     ) -> None:
         self.ttl, self.max_bytes, self.max_stale, self.follow_writes = ttl, max_bytes, max_stale, follow_writes
+        # False: a crawler that is no search engine gets a cached copy or a quick 503, never a build (the JSON
+        # API: bots get the server's pages; OpenAI's, Meta's and Baidu's API calls held the site's one core while
+        # visitors' searches waited at "96%", 4.12.2026). Google and Bing still build, on their own slot.
+        self.bot_builds = bot_builds
         self.min_fresh = min_fresh
         # A request waits this long for a build slot, then CacheBusy (0: as long as it takes). Crawlers opening
         # cold pages held all slots; every waiting request held a thread until uvicorn's 200 were full and the
@@ -804,6 +809,8 @@ class ResponseCache:
     ) -> tuple[bytes, int]:
         if background:
             slot = self.gate.refresh()
+        elif not self.bot_builds and CRAWLING.get() and not SEARCH_ENGINE.get():
+            raise CacheBusy(f"bot: {key[0]}")
         else:
             slot = self.gate.crawler(wait, SEARCH_ENGINE.get()) if wait and CRAWLING.get() else self.gate.visitor(wait)
         try:
@@ -1482,7 +1489,7 @@ def create_app(
     app.state.response_cache = ResponseCache(
         ttl=settings.api.cache_ttl_seconds, min_fresh=settings.api.cache_min_fresh_seconds,
         build_wait=settings.api.cache_build_wait_seconds, max_stale=settings.api.json_max_stale_seconds,
-        gate=app.state.build_gate,
+        gate=app.state.build_gate, bot_builds=settings.api.bot_api_builds,
     )  # fmt: skip
     app.state.home_rows = RowCache()  # each home row's cards (/events/rails), refreshed in turns
     sign_in_state(app, settings)  # innermost: only the Google sign-in routes read it

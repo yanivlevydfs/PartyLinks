@@ -108,6 +108,9 @@ Slots (`api.*`):
 - `crawler_build_slots` 1: other bots. **They never wait** (`1fe26f8`, 29.11.2026): if any visitor build is
   waiting or running, or the slot is taken, they get the 503 at once. Before, each held a thread for 8 s and
   got the 503 anyway (200 in 9 minutes).
+  **They build no JSON answer** (`api.bot_api_builds: false`, 4.12.2026): the API (`/events`, `/categories`...)
+  gives them a cached copy or the 503, never a build; they get the server's pages for content. Search engines
+  still build JSON on their slot.
 - `search_build_slots` 1: search engines (user agents in `api.search_agents`: `googlebot`,
   `google-inspectiontool`, `bingbot`, `applebot`, `oai-searchbot`, `claude-searchbot`, `perplexitybot`). They
   wait up to 8 s for visitors' builds to end and for their own slot. Applebot and OAI-SearchBot were added after
@@ -118,7 +121,7 @@ Slots (`api.*`):
 Who counts as a crawler (`CachedPages`, per request, in a `ContextVar` the route threads see): a user agent
 matching `bot|crawl|spider|slurp|externalagent|indexer|lightpanda|headless`, except link previews (WhatsApp,
 Telegram, Facebook, Twitter, Slack, Discord, LinkedIn, Skype), or a client inside `api.crawler_networks`
-(Alibaba Cloud ranges that crawl as "Chrome", 28.11.2026). User agents in `api.visitor_agents`
+(Alibaba Cloud ranges that crawl as "Chrome", 28.11.2026; China Unicom Henan `222.141.0.0/16`, 4.12.2026). User agents in `api.visitor_agents`
 (`chatgpt-user`, `claude-user`, `perplexity-user`: a person asking an assistant now) build on visitors' slots.
 A rendered page that gets `CacheBusy` returns the plain app shell with status 503 and `Retry-After: 30`: a
 visitor's browser renders it, a crawler retries.
@@ -266,6 +269,7 @@ they compute in Python between reads (`service.py _planning`).
 | 26.11.2026 | About 15 Playwright loads of spotx.fun in a few minutes (hundreds of requests each) hit the rate limit; the strikes banned the owner's shared IP for 60 min. | `security.bans: false` (rate limits still answer 429). Load production at most once or twice per check; test UI locally on mocked data. |
 | 28.11.2026 | Crawler waves ran ~24 builds beside visitors; a search took 6 s. | One `BuildGate` for every cache, visitors first (`331a211`). |
 | 29.11.2026 | Bots held a thread 8 s each for a 503. | Other bots get the 503 at once; Google and Bing wait on their own slot (`1fe26f8`). |
+| 4.12.2026 | Searches stuck at "96%": the web process at 89-94% CPU on 5 build threads, a search from inside the container 503 after 11 s; bots (OpenAI, Meta, Baidu, a Chinese range as "Chrome") calling the JSON API. | Bots other than search engines get JSON from the cache only; a second web process (below). |
 | 29.11.2026 | Three extra scan processes started by hand over `railway ssh` beside the worker's 8 slots pushed the container's memory to ~11.65 GB; Railway restarted it, every run was cut, the site answered 503. | At most one extra process, checked memory first, with a memory guard that stops it under the limit. A guard stops a run only at its next event, so a scraper reading pages with no events ignores it. Killing a production process needs the owner's yes. |
 | 29.11-1.12.2026 | Whole-table reads cancelled by the 2-minute statement timeout beside running sources. | `Database.long_read()` for every whole-table read (table above). |
 | 1.12.2026 | Six slow scans held 6 of 8 slots; 169 scans waited up to 8.5 h. | Slow scans are `low`, at most 3 at once ([scheduler](scheduler.md)). |
