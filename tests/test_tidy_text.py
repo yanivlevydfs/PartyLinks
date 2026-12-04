@@ -73,6 +73,8 @@ def test_read_clock() -> None:
         "21:00:00", "20:30:00", "20:50:00", "00:15:00", "19:30:00", "00:30:00",
     ]  # fmt: skip
     assert read_clock("") is None and read_clock("TBA") is None and read_clock("2026-11-06") is None
+
+
 def test_a_title_reads_its_html_entities() -> None:
     """4.12.2026: "Olim Herzliya - Parent &amp; Child" on a card; some sources escape twice."""
     from partylinks.models import ScrapedEvent
@@ -80,3 +82,21 @@ def test_a_title_reads_its_html_entities() -> None:
     title = "Parent &amp; Child &amp;amp; &#39;Kids&#39; AT&T R&B"
     event = ScrapedEvent(source="t", source_event_id="1", url="https://example.com", title=title)  # pyright: ignore[reportArgumentType]
     assert event.title == "Parent & Child & 'Kids' AT&T R&B"
+
+
+def test_a_title_with_no_letter_gets_a_name() -> None:
+    """GO-OUT's Justhat night (4.12.2026) had no title and led the "טכנו" search as an empty card; Dice,
+    Eventbrite and Posh had "@", '"', "!". The lineup, the organizer (once) or the description's first line."""
+    base = {
+        "source": "goout",
+        "source_event_id": "1",
+        "url": "https://x.example/1",
+        "start_at": datetime(2026, 12, 4, 20, tzinfo=UTC),
+    }
+    assert (
+        ScrapedEvent(**base, title="", organizer="Justhat Justhat", description="Justhat.Just us.").title == "Justhat"
+    )
+    assert ScrapedEvent(**base, title="@", artists=["DJ A", "DJ B"], organizer="Org").title == "DJ A · DJ B"
+    assert ScrapedEvent(**base, title="!", description="\n🖤\nמסיבת סוף שנה\nעוד").title == "מסיבת סוף שנה"
+    assert ScrapedEvent(**base, title="KROM | קרום", organizer="Org").title == "KROM | קרום"  # a name: kept
+    assert ScrapedEvent(**base, title="").title == ""  # nothing to name it by

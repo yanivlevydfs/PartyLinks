@@ -137,6 +137,11 @@ class TicketTier(BaseModel):
         return self.price + (self.service_fee or 0)
 
 
+def _has_name(text: str | None) -> bool:
+    """A letter or digit in any script: "@", "!" or "" is no name."""
+    return any(ch.isalnum() for ch in text or "")
+
+
 class ScrapedEvent(BaseModel):
     source: str
     source_event_id: str
@@ -215,6 +220,22 @@ class ScrapedEvent(BaseModel):
         if self.start_at and self.end_at and self.end_at <= self.start_at:
             next_day = self.end_at + timedelta(days=1)
             self.end_at = next_day if self.start_at < next_day <= self.start_at + timedelta(days=1) else None
+        return self
+
+    @model_validator(mode="after")
+    def _named(self) -> ScrapedEvent:
+        """A title with no letter or digit gets a name: the lineup, the organizer (once: GO-OUT's "Justhat
+        Justhat"), or the description's first line. GO-OUT's Justhat night on 4.12.2026 had no title at all and
+        led the "טכנו" search as an empty card; Dice / Eventbrite / Posh had "@", '"', "!", "." (every source:
+        one check here)."""
+        if _has_name(self.title):
+            return self
+        organizer = " ".join(dict.fromkeys((self.organizer or "").split()))
+        first_line = next((ln.strip() for ln in (self.description or "").splitlines() if _has_name(ln)), "")
+        for name in (" · ".join(self.artists[:3]), organizer, first_line[:80]):
+            if _has_name(name):
+                self.title = name.strip()
+                break
         return self
 
     @model_validator(mode="after")
