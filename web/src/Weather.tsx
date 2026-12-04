@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useT } from "./ui";
+import { Loader, useT } from "./ui";
 
 /**
  * The forecast at an event's start: an animated Meteocons icon and the temperature, from the
@@ -122,6 +122,8 @@ export function Weather({ lat, lng, city, start, zone, full = false }: {
     retry: false,
   });
   if (isLoading && !full) return <span className="wx-loading" aria-hidden />;
+  // The event page's facts: the loader holds the forecast's line, not a line that pops in above the venue a moment later.
+  if (isLoading) return <li className="wx wx-full"><i><Loader small /></i></li>;
   const slot = data && slotAt(data, when);
   if (!slot) return null;
   const [, symbol, temp, rain] = slot;
