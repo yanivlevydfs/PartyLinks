@@ -8,7 +8,7 @@ from pathlib import Path
 
 from partylinks.config import get_settings
 from partylinks.enrichment import Enricher
-from partylinks.scrapers.fever import parse_plan, visible_categories
+from partylinks.scrapers.fever import parse_plan, plan_description, visible_categories
 
 TZ = "Asia/Jerusalem"
 URL = "https://feverup.com/m/436641/en"
@@ -56,7 +56,11 @@ def test_one_event_per_session_of_the_ticket_selector() -> None:
     assert first.end_at is not None and first.end_at.isoformat() == "2026-11-17T20:00:00+02:00"
     assert [(t.name, t.price) for t in first.tickets] == [("Zone D", Decimal("93.5")), ("Zone C", Decimal(120))]
     assert (first.min_price, first.max_price, first.is_sold_out) == (Decimal("93.5"), Decimal(120), True)
-    assert later.start_at is not None and later.start_at.isoformat() == "2027-01-27T21:00:00+02:00" and not later.is_sold_out
+    assert (
+        later.start_at is not None
+        and later.start_at.isoformat() == "2027-01-27T21:00:00+02:00"
+        and not later.is_sold_out
+    )
     assert later.min_price == Decimal(150)
     # Place, image and title come from the JSON-LD on every session.
     assert later.venue_name == "Eretz Israel Museum" and later.images == first.images and later.images
@@ -102,3 +106,19 @@ def test_visible_categories_of_a_city_page() -> None:
         '"is_hidden":false,"id_for_redirection":12}'
     )
     assert visible_categories(page) == ["nightlife-clubs", "night-clubs"]
+
+
+def test_the_description_is_the_plans_own_text_in_hebrew() -> None:
+    """Vivaldi's Four Seasons at the Tel Aviv Museum of Art (/m/588812, 4.12.2026): the JSON-LD has only the English
+    "about" paragraph; the plan's own text (its intro, general info, programme and performers) was lost."""
+    page = (Path(__file__).parent / "fixtures" / "fever" / "plan_588812.html").read_text(encoding="utf-8")
+    events = parse_plan(page, "588812", "https://feverup.com/m/588812/en", TZ)
+    assert len(events) == 7 and len({e.description for e in events}) == 1
+    text = events[0].description
+    assert text is not None and text.startswith("⭐ מופעי Candlelight לאור נרות")
+    assert "👤 הגבלת גיל: 8 ומעלה. כל אדם מתחת לגיל 16 חייב בליווי מבוגר" in text
+    assert '• Sonata n.12 in d-minor "La Follia" RV 63' in text and "• String Quartet" in text
+    assert "מפת מקומות ישיבה" not in text  # the seating map's title: its picture is left out
+    enriched = Enricher(get_settings().enrichment, TZ).enrich(events[0])
+    assert enriched is not None and enriched.genres == ["classical_opera", "live_show"]
+    assert plan_description(page.replace('id="serverapp-state"', 'id="other"'), "588812") is None

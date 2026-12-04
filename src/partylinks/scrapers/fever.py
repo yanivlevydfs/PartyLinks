@@ -13,6 +13,11 @@ dated (under a day: a month-long open ticket is a game): its place is the plan's
 The JSON-LD date is only the next session with tickets left; the page's ticket selector holds every
 session, one item per zone with ``starts_at_iso``, ``ends_at_iso``, its price and ``has_available_tickets``:
 one event per session start, priced by its zones and sold out when none has tickets.
+The description is the plan's own (the page's ``serverapp-state``: ``immersive-plan-detail:<id>:__base__``, the
+plan in its base language, Hebrew in Israel, else the page's language): its intro, the general info (venue,
+duration, doors, age, seating), the tentative programme and the performers, as HTML; the JSON-LD's is only the
+English "about" paragraph (4.12.2026: Vivaldi's Four Seasons lost its programme, quartet and age rule). The
+JSON-LD's stays the fallback.
 ~6 city + ~45 category + ~85 plan requests a run. robots.txt allows /m/ pages.
 """
 
@@ -27,7 +32,7 @@ from pydantic import Field
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent, TicketTier
-from partylinks.parsing import clean_str, jsonld_nodes, parse_iso, to_decimal, to_float
+from partylinks.parsing import clean_str, html_to_text, jsonld_nodes, parse_iso, to_decimal, to_float
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 
@@ -125,6 +130,7 @@ def parse_plan(
         }
         if event is None or not sessions:
             return []
+    event.description = plan_description(page_html, plan_id) or event.description
     if not sessions:  # no ticket selector: the JSON-LD's next session alone
         return [event]
     return [
@@ -142,6 +148,31 @@ def parse_plan(
         )
         for start, (end, tiers, sold_out) in sorted(sessions.items())
     ]
+
+
+_STATE = re.compile(r'<script[^>]*\bid="serverapp-state"[^>]*>(.*?)</script>', re.DOTALL)
+# The seating map that ends a plan's text: its title, then only the picture (left out with it).
+_SEAT_MAP = re.compile(
+    r"<p>(?:\s|<br>)*<strong>[^<]*</strong>\s*</p>\s*(?:<center>)?\s*<img[^>]*>\s*(?:</center>)?\s*$"
+)
+
+
+def plan_description(page_html: str, plan_id: str) -> str | None:
+    """The plan's own description from the page's state: the plan in its base language (``__base__``: Hebrew
+    in Israel) first, else in the page's language; None when the page has none."""
+    found = _STATE.search(page_html)
+    try:
+        state = json.loads(found.group(1)) if found else {}
+    except ValueError:
+        return None
+    prefix = f"immersive-plan-detail:{plan_id}:"
+    keys = [k for k in (state if isinstance(state, dict) else {}) if k.startswith(prefix)]
+    for key in sorted(keys, key=lambda k: not k.startswith(f"{prefix}__base__:")):
+        detail = state[key]
+        description = _SEAT_MAP.sub("", str(detail.get("description") or "")) if isinstance(detail, dict) else ""
+        if text := html_to_text(description):
+            return text
+    return None
 
 
 def parse_sessions(page_html: str, timezone: str) -> dict[Any, tuple[Any, list[TicketTier], bool]]:
