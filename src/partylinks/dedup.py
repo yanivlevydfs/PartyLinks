@@ -98,6 +98,7 @@ class _Listing:
     night: tuple[str, ...] = ()  # a music event: its venue's and title's words in order, to find a club's name in
     morning_copy: bool = False  # its morning hour is another listing's night (Deduplicator._morning_copies)
     poster: str | None = None  # its artwork's pHash (poster_hash.py), when dedup.poster_match is on
+    dance: bool = False  # electronic dance (dedup.dance_genres): a club night, whose sites give doors or party hour
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -128,15 +129,46 @@ _REPEATS = re.compile(r"(.)\1+")
 _SPELLING_LIKENESS = 0.8  # a 5-letter skeleton may differ in one letter; shorter ones must be equal
 
 
-def _spell_alike(hebrew: list[str], latin: list[str]) -> bool:
-    """The Latin words are the Hebrew ones spelled out ("נסרין" / "nasrin": n-s-r-n both), not a translation."""
-    he = "".join(hebrew).translate(_HEBREW_SOUNDS).replace("_", "")
-    la = "".join(latin)
+def _skeletons(hebrew: str, latin: str) -> tuple[str, str]:
+    """The consonant skeletons of a Hebrew and a Latin spelling (_HEBREW_SOUNDS, _LATIN_SOUNDS)."""
+    he = hebrew.translate(_HEBREW_SOUNDS).replace("_", "")
+    la = latin
     for digraph, sound in _LATIN_DIGRAPHS:
         la = la.replace(digraph, sound)
     la = la.translate(_LATIN_SOUNDS).replace("_", "")
-    he, la = _REPEATS.sub(r"\1", he), _REPEATS.sub(r"\1", la)
+    return _REPEATS.sub(r"\1", he), _REPEATS.sub(r"\1", la)
+
+
+def _spell_alike(hebrew: list[str], latin: list[str]) -> bool:
+    """The Latin words are the Hebrew ones spelled out ("נסרין" / "nasrin": n-s-r-n both), not a translation."""
+    he, la = _skeletons("".join(hebrew), "".join(latin))
     return min(len(he), len(la)) >= 3 and SequenceMatcher(None, he, la).ratio() >= _SPELLING_LIKENESS
+
+
+def _sounds_alike(x: str, y: str) -> bool:
+    """A short name in two scripts with the very same consonants ("omiki" / "אומיקי": m-k both): 4+ letters each.
+    Only beside other matched words (Deduplicator._same_name); _spell_alike wants 3+ consonants alone."""
+    he, la = (x, y) if _HEBREW_WORD.match(x) else (y, x)
+    if not (_HEBREW_WORD.match(he) and _LATIN_WORD.match(la)) or min(len(he), len(la)) < 4:
+        return False
+    a, b = _skeletons(he, la)
+    return len(a) >= 2 and a == b
+
+
+def _hall_words(slug: str | None) -> set[str]:
+    """A venue slug's words without numbers: "רידינג-3" -> {"רידינג"}, "רדינג3" -> {"רדינג"}."""
+    return {w for w in (re.sub(r"\d", "", part) for part in (slug or "").split("-")) if w}
+
+
+def _halls_alike(a: str | None, b: str | None) -> bool:
+    """One hall by name in two spellings: every word of each alike a word of the other (_words_alike): "רדינג3",
+    "רידינג", "רידינג-3" and "reading-3" are one hall; "moonchild-מון-צ-ילד" is another."""
+    x, y = _hall_words(a), _hall_words(b)
+    return (
+        bool(x and y)
+        and all(any(_words_alike(w, v) for v in y) for w in x)
+        and all(any(_words_alike(v, w) for w in x) for v in y)
+    )
 
 
 _HEBREW_PREFIXES = frozenset("הבולמשכ")
@@ -262,6 +294,7 @@ class Deduplicator:
         self._tenants = set(settings.tenant_sources)
         self._kind_pairs = [tuple(p) for p in settings.compatible_kinds if len(p) == 2]
         self._club_genres = set(settings.club_genres)
+        self._dance_genres = set(settings.dance_genres)
         # Never a one-word name on its own: kinds of event and the genres' names ("techno" in "techno party").
         self._one_name_stop = {w.lower() for w in settings.one_name_stopwords} | {
             g.replace("_", " ") for genres in settings.kinds.values() for g in genres
@@ -336,7 +369,7 @@ class Deduplicator:
         """Name, date, hour, place and kind must all agree; in doubt two listings stay apart."""
         if self._contradict(a, b, kinds=False):
             return False
-        if self._by_rules(a, b, shared_urls):
+        if self._by_rules(a, b, shared_urls) or self._one_hall_night(a, b):
             return True
         # Off by default (dedup.weighted_titles, dedup.poster_match): measured, then the owner decides.
         return self._weighted_title_match(a, b) or self._poster_match(a, b)
@@ -396,6 +429,64 @@ class Deduplicator:
             and a.start is not None and b.start is not None
             and abs((a.start - b.start).total_seconds()) <= s.strong_max_start_gap_minutes * 60
         )  # fmt: skip
+
+    def _same_name(self, a: _Listing, b: _Listing) -> bool:
+        """One name, maybe in two scripts: near-identical titles (strong_title_similarity), or every word of the
+        shorter title alike a word of the other (_words_alike, or a short name's consonants: "omiki" / "אומיקי"),
+        2+ words, one of 5+ letters. "OMIKI: CROSSOVER • READING 3 TLV" is "קרוסאובר | CROSSOVER - אומיקי
+        ברידינג 3 תל אביב" and "אומיקי ברידינג 3 · CROSSOVER"; "OMIKI: SOLO" is not."""
+        s = self.settings
+        if a.title_key and b.title_key and self._ratio(a, b, s.strong_title_similarity) >= s.strong_title_similarity:
+            return True
+        small, big = (a.core, b.core) if len(a.core) <= len(b.core) else (b.core, a.core)
+        if len(small) < 2 or max(map(len, small)) < 5:
+            return False
+        left = set(big)
+        for word in sorted(small):
+            other = word if word in left else next(
+                (w for w in sorted(left) if _words_alike(word, w) or _sounds_alike(word, w)), None
+            )  # fmt: skip
+            if other is None:
+                return False
+            left.discard(other)
+        return True
+
+    def _dance_night(self, a: _Listing, b: _Listing, dance: bool) -> bool:
+        """One club night on two listings up to party_doors_max_start_gap_minutes apart: one site gives the doors
+        (Muzi's 20:30), another the party (GO-OUT's 22:30; OMIKI at Reading 3, 28.1.2027). Music and nothing else,
+        electronic dance (``dance``: dance_genres on a listing of the two groups), one city, one name. Only no
+        contradiction: joining still needs a match (_one_hall_night, or the place rules)."""
+        s = self.settings
+        if not dance or a.abroad or b.abroad or a.place or b.place:
+            return False
+        if not (a.timed and b.timed and a.start is not None and b.start is not None):
+            return False
+        if (a.kinds | b.kinds) - {"music"}:  # a guide's copy may have no kind: ``dance`` comes from its group
+            return False
+        if abs((a.start - b.start).total_seconds()) > s.party_doors_max_start_gap_minutes * 60:
+            return False
+        return bool(a.city) and a.city == b.city and self._same_name(a, b)
+
+    def _one_hall_night(self, a: _Listing, b: _Listing) -> bool:
+        """Two sites' listings of one club night (_dance_night): at one hall, one venue by name ("רדינג3" / "רידינג
+        3", OGO's pin 2.7 km off) or one spot (max_distance_meters), doors or party hour; or at one hour
+        (strong_max_start_gap_minutes) where one site put the wrong hall: another hall within
+        strong_max_distance_meters (Zygo's Moonchild page for Reading's party, 690 m), or no hall and a city's pin
+        under a near-identical title."""
+        s = self.settings
+        if self._site(a) == self._site(b) or not self._dance_night(a, b, a.dance or b.dance):
+            return False
+        if a.venue_slug and (a.venue_slug == b.venue_slug or _halls_alike(a.venue_slug, b.venue_slug)):
+            return True
+        distance = _distance_m(a, b)
+        if distance is not None and distance <= s.max_distance_meters:
+            return True
+        sa, sb = a.start, b.start  # set: _dance_night wants both timed
+        if sa is None or sb is None or abs((sa - sb).total_seconds()) > s.strong_max_start_gap_minutes * 60:
+            return False
+        if distance is not None and distance <= s.strong_max_distance_meters:
+            return True
+        return not (a.venue_slug and b.venue_slug) and self._ratio(a, b) >= s.strong_title_similarity
 
     def _one_spot_and_hour(self, a: _Listing, b: _Listing) -> bool:
         """One spot (max_distance_meters, or one venue by name whatever the pins say) and one hour: within
@@ -535,13 +626,18 @@ class Deduplicator:
 
     def _compatible(self, a: list[_Listing], b: list[_Listing]) -> bool:
         """Matches chain (20:00 ~ 20:50 ~ 21:40): two groups join only if no pair across them contradicts."""
-        return not any(self._contradict(x, y) for x in a for y in b)
+        # A club night by the two groups' genres: a guide's copy often has none (OMIKI on Live Israel, 28.1.2027).
+        dance = any(m.dance for m in a) or any(m.dance for m in b)
+        return not any(self._contradict(x, y, dance=dance) for x in a for y in b)
 
-    def _contradict(self, a: _Listing, b: _Listing, kinds: bool = True) -> bool:
+    def _contradict(self, a: _Listing, b: _Listing, kinds: bool = True, dance: bool | None = None) -> bool:
         """Two listings that cannot be one event whatever links or titles say: separate sessions, hours
-        apart, other numbers in the title, another city, or another kind of event."""
+        apart, other numbers in the title, another city, or another kind of event. ``dance``: the two listings'
+        groups are a club night (_dance_night); None: the two listings alone."""
         s = self.settings
-        if self._sessions(a, b):
+        if dance is None:
+            dance = a.dance or b.dance
+        if self._sessions(a, b, dance):
             return True
         # A date-only listing (no hour) may be any of that day's sessions; _compatible keeps those apart.
         if a.timed and b.timed and a.start and b.start and abs((a.start - b.start).total_seconds()) > s.max_start_gap_minutes * 60:
@@ -549,7 +645,10 @@ class Deduplicator:
             # show's listings hours apart are its sessions.
             gap = abs((a.start - b.start).total_seconds())
             promoter_pages = a.source == b.source and a.source in self._promoter_pages and "music" in a.kinds | b.kinds
-            if (gap > s.party_max_start_gap_minutes * 60 or not (promoter_pages or self._party(a, b))) and not self._night_typo(a, b):
+            if (
+                (gap > s.party_max_start_gap_minutes * 60 or not (promoter_pages or self._party(a, b)))
+                and not self._night_typo(a, b) and not self._dance_night(a, b, dance)
+            ):  # fmt: skip
                 return True
         if a.numbers and b.numbers and not a.numbers & b.numbers:
             return True
@@ -640,7 +739,7 @@ class Deduplicator:
             ratio = self._ratio(a, b)
         return ratio < self.settings.strong_title_similarity
 
-    def _sessions(self, a: _Listing, b: _Listing) -> bool:
+    def _sessions(self, a: _Listing, b: _Listing, dance: bool = False) -> bool:
         """One site's own pages at different hours (sessions of a workshop / show) or under other titles at
         the same hour ("לידה עד גיל שנה" / "גילאי שנה עד שלוש"): separate events. A promoter site has a page per
         promoter, so only its hours count, and only with the party window (see _contradict)."""
@@ -657,6 +756,11 @@ class Deduplicator:
             and a.timed and b.timed and a.start is not None and b.start is not None
             and abs((a.start - b.start).total_seconds()) <= self.settings.doors_gap_minutes * 60
         ):  # fmt: skip
+            return False
+        # Its copies of one club night from each seller, with the seller's hour and hall: OGO's "OMIKI: CROSSOVER •
+        # READING 3 TLV // 28.1" at 20:30 (from Muzi, at "רדינג3") and at 22:30 (from GO-OUT), Bonire's at Reading
+        # and at Moonchild (28.1.2027).
+        if a.source in self._guides and self._dance_night(a, b, dance):
             return False
         if a.start is not None and b.start is not None and a.start != b.start:
             # Sessions, except an evening's doors and its talk at one place under other names: OGO's "מדע על הבר"
@@ -935,6 +1039,7 @@ class Deduplicator:
                 named_link=named_link(_str(extra.get("purchase_url")), self._stopwords),
                 place=bool(extra.get(PLACE_LISTING)),
                 poster=posters.get(r.id) if posters else None,
+                dance=bool(self._dance_genres & set(r.genres or [])),
             )  # fmt: skip
             self._club_words(listing, r.title, r.genres, r.venue_slug)
             # An unlisted row stands alone: as a group's primary it would hide its listed copies.

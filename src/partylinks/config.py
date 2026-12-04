@@ -653,6 +653,15 @@ class DedupSettings(BaseModel):
     # A party's listings may give entry times this far apart (20:00 doors on one site, 21:30 on another):
     # music only, and across sites only under a near-identical title (strong_title_similarity).
     party_max_start_gap_minutes: int = Field(90, ge=0)
+    # A club night's doors and its party hour on two sites: OMIKI at Reading 3 on 28.1.2027, 20:30 on Muzi,
+    # 22:30 on GO-OUT (6 cards). Electronic dance only (dance_genres on a listing of the two groups; a concert's
+    # two shows at 20:00 and 22:30 are two events), one name (dedup._same_name), one city; joining also needs
+    # one hall (by name, "רדינג3" / "רידינג 3", or max_distance_meters).
+    party_doors_max_start_gap_minutes: int = Field(150, ge=0)
+    dance_genres: list[str] = Field(
+        default_factory=lambda: ["techno", "house", "trance", "edm", "electronic", "drum_and_bass", "bass_dubstep",
+                                 "hardstyle", "nightclubs"]
+    )  # fmt: skip
     # Venues' own box offices: one session of a show there on a date sets the hour other sites' copies of
     # it (same venue, same name) group by - a guide's "14:00" for the venue's 20:30 is a typo, not a matinee.
     box_office_sources: list[str] = Field(default_factory=list)

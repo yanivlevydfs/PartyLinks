@@ -37,7 +37,8 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
 - one site's own pages at different hours or under other titles (sessions), except promoter-page sites
   (`promoter_page_sources`) and a guide's copies of one party at one place within the doors gap;
 - timed starts more than `max_start_gap_minutes` (60) apart, except a party's doors times across sites (music,
-  up to `party_max_start_gap_minutes`, 90, under a near-identical title);
+  up to `party_max_start_gap_minutes`, 90, under a near-identical title) and a club night's doors and party hour
+  (below, up to `party_doors_max_start_gap_minutes`, 150);
 - different numbers in the titles ("בחורים טובים 3");
 - different cities more than `max_distance_meters` (300) apart;
 - different kinds (`dedup.kinds`: music, kids, talk, stage, cinema, sport, tour, art, food), unless the titles are
@@ -62,7 +63,32 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
    with 2+ words of 6+ letters; or a city's own page and another site naming one talk their own way: 3+ shared
    distinctive words, one city, the very same minute (`_shared_name`).
 
+4. A club night (below): its doors or party hour at one hall, or one hour at a wrong hall.
+
 **Special cases:**
+
+- **A club night's doors, party hour, wrong halls and two scripts** (4.12.2026): "OMIKI: CROSSOVER • READING 3
+  TLV // 28.1" (Reading 3, 28.1.2027) was 25 listings in 6 groups. Muzi and the sites copying it gave the doors,
+  20:30; GO-OUT and most others the party, 22:30 (some 23:00): 2-2.5 hours, over `party_max_start_gap_minutes`.
+  OGO and Bonire copied both, so each site's two pages were "sessions"; Bonire also copied Zygo's page at
+  Moonchild (690 m off) under Zygo's shorter name, two names at one minute, "sessions" again. OGO wrote the hall
+  "רדינג3" and its pin is 2.7 km off; Live Israel ("קרוסאובר | CROSSOVER - אומיקי ברידינג 3 תל אביב") and
+  Yotzim ("אומיקי ברידינג 3 · CROSSOVER") wrote the name in Hebrew, which no likeness of the Latin title catches.
+  Now a **club night** (`_dance_night`) is two listings of electronic dance (`dance_genres`: techno, house,
+  trance, edm, electronic, drum_and_bass, bass_dubstep, hardstyle, nightclubs, on any listing of the two groups,
+  since a guide's copy often has none; music and no other kind), timed within `party_doors_max_start_gap_minutes`
+  (150), in one city, under **one name** (`_same_name`: near-identical titles, or every word of the shorter title
+  of 2+ words, one of 5+ letters, in the other, as is or written alike, "reading" / "ברידינג", "omiki" /
+  "אומיקי"). A club night is no contradiction by hours, and a guide's two copies of it are no sessions. It is a
+  match (`_one_hall_night`, two sites) at one hall: one venue slug, or one hall by name ("רדינג3" / "רידינג" /
+  "רידינג-3": `_halls_alike`, every word alike, numbers dropped), or `max_distance_meters`; or at one hour
+  (`strong_max_start_gap_minutes`) another hall within `strong_max_distance_meters`, or no hall on one side
+  (a city's pin) under a near-identical title. A concert's two shows (20:00 and 22:30) carry no dance genre and
+  stay two; another party at the hall that night has another name; OMIKI in another city is another city. Test:
+  `test_a_club_nights_doors_and_party_hours_wrong_halls_and_two_scripts_are_one_event` (the six groups before,
+  one after). On the labelled pairs (below) it changes nothing, every rule row the same before and after (current
+  61 / 74 / 8 grouped alone, weighted 96 / 39 / 8): the sample holds pairs within 90 minutes only, so the
+  2-2.5 hour doors gap is checked by the test, not the sample.
 
 - **A party's morning-hour copy** (76f51ed, 30.11.2026): a music listing in Israel at 05:00-12:00
   (`morning_copy_hours`) beside the same party at night (`night_hours` 18:00-04:00, within

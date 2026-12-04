@@ -1165,3 +1165,63 @@ def _fixture_row(item: dict[str, Any]) -> SimpleNamespace:
         has_free_entry=False, free_entry_until=None, is_listed=True, is_sold_out=False, time_known=item["time_known"],
         country=item["country"], address=None, text_link=None,
     )  # fmt: skip
+
+
+def test_a_club_nights_doors_and_party_hours_wrong_halls_and_two_scripts_are_one_event() -> None:
+    """OMIKI: CROSSOVER at Reading 3 on 28.1.2027 (production, 4.12.2026): 25 listings in 6 groups. Muzi and the
+    sites copying it gave the doors (20:30), GO-OUT and most others the party (22:30, some 23:00): 2-2.5 hours, over
+    party_max_start_gap_minutes. Zygo put one page at Moonchild under its own shorter name (Hypd and Bonire copied
+    it; Bonire's two copies at one minute under two names were "sessions"), one at the city's pin. OGO pinned
+    "רדינג3" 2.7 km off; Live Israel and Yotzim wrote the name in Hebrew. Sources, hours, halls and pins as in
+    production; titles and genres partly assumed (the sellers' trance, the guides' none). Another party at Reading
+    that night, OMIKI in Haifa and a concert's two shows at Reading stay apart."""
+    port, ogo_pin, centre = (32.1050861, 34.7790248), (32.105, 34.808), (32.0853, 34.7818)
+    party, late, doors = (NIGHT.replace(hour=h, minute=m) for h, m in ((20, 30), (21, 0), (18, 30)))
+    title, zygos, trance = "OMIKI: CROSSOVER • READING 3 TLV // 28.1", "OMIKI • CROSSOVER", ["trance"]
+    reading, moon = {"where": port, "venue": "רידינג-3"}, {"where": MOON, "venue": "moonchild-מון-צ-ילד"}
+    rows = [
+        # GO-OUT's group: the party hour.
+        _row("goout:6b075ff89d68cc30f2c768d3", title, party, genres=trance, **reading),
+        _row("eventer:omiki", title, party, genres=trance, **reading),
+        _row("popit:omiki", title, late, genres=trance, **reading),
+        _row("ogo:party", title, party, **reading),
+        _row("bonire:party", title, party, **reading),
+        _row("zygo:late", title, late, genres=trance, **reading),
+        _row("airdrop:omiki", title, party, **reading),
+        _row("happytlv:omiki", title, party, **reading),
+        # Muzi's group: the doors.
+        _row("muzi:116081", "OMIKI - CROSSOVER | READING 3", doors, where=port, venue="רידינג"),
+        _row("zygo:6b08919852ea2bfcb4b641b2", title, doors, where=port, venue="רידינג", genres=trance),
+        _row("bonire:e43cccaa", title, doors, where=port, venue="רידינג"),
+        # Zygo's page at Moonchild and its copies; its page at the city's pin.
+        _row("zygo:6b0775b674ec67c7928612f7", zygos, party, genres=trance, **moon),
+        _row("hypd:413880", zygos, party, **moon),
+        _row("bonire:5342ab99", zygos, party, purchase_url="https://zygo.example/zygo:6b0c79ab", **moon),
+        _row("zygo:6b0c79ab", zygos, party, where=centre, genres=trance),
+        # Alone: Hebrew names, OGO's misspelt hall 2.7 km off.
+        _row("liveisrael:4538", "קרוסאובר | CROSSOVER - אומיקי ברידינג 3 תל אביב", doors, where=None, venue="רידינג"),
+        _row("ogo:8rAu3ApqUVaHvBzvV4bJaH", title, doors, where=ogo_pin, venue="רדינג3"),
+        _row("yotzim:omiki-crossover-reading-3-tlv-28-1", "אומיקי ברידינג 3 · CROSSOVER", party, where=None,
+             venue="רידינג"),
+        # Not OMIKI at Reading: another party there that night, OMIKI in Haifa, a concert's two shows at Reading.
+        _row("eventer:other", "SOLSTICE • READING 3 TLV // 28.1", party, genres=trance, **reading),
+        _row("eventer:haifa", "OMIKI • CROSSOVER • HAIFA", party, where=(32.8, 34.99), city="חיפה", genres=trance),
+        _row("barby:early", "שלמה ארצי", doors, genres=["rock_indie"], **reading),
+        _row("ogo:early", "שלמה ארצי", doors, **reading),
+        _row("barby:late", "שלמה ארצי", party, genres=["rock_indie"], **reading),
+        _row("ogo:late", "שלמה ארצי", party, **reading),
+    ]  # fmt: skip
+    omiki = [r.id for r in rows[:18]]
+    before = _groups(rows, party_doors_max_start_gap_minutes=0, dance_genres=[])
+    split: dict[str, list[str]] = {}
+    for rid in omiki:
+        split.setdefault(before[rid], []).append(rid.split(":")[0])
+    assert sorted(split.values()) == sorted([  # production's six groups
+        ["goout", "eventer", "popit", "ogo", "bonire", "zygo", "airdrop", "happytlv"], ["muzi", "zygo", "bonire"],
+        ["zygo", "hypd", "bonire", "zygo"], ["liveisrael"], ["ogo"], ["yotzim"],
+    ])  # fmt: skip
+    groups = _groups(rows)
+    assert {groups[i] for i in omiki} == {"goout:6b075ff89d68cc30f2c768d3"}  # GO-OUT at the hour most sites give
+    assert len({groups[i] for i in ("eventer:other", "eventer:haifa", "barby:early", omiki[0])}) == 4
+    assert groups["barby:early"] == groups["ogo:early"] != groups["barby:late"] == groups["ogo:late"]
+    assert groups["barby:late"] != groups[omiki[0]]
