@@ -8,6 +8,7 @@ from pathlib import Path
 
 from partylinks.config import HttpSettings, Settings
 from partylinks.enrichment import Enricher
+from partylinks.event_text import description_layout
 from partylinks.scrapers.airdrop import (
     AirdropScraper,
     AirdropSettings,
@@ -208,3 +209,37 @@ def test_a_zero_price_is_no_price_unless_the_page_says_free() -> None:
     free = html.replace('"@type":"MusicEvent"', '"@type":"MusicEvent","isAccessibleForFree":true', 1)
     e = parse_event(free, f"{SITE}/justloveit-fullmoon", TZ)
     assert e is not None and e.min_price == Decimal(0)
+
+
+def test_event_page_gives_its_lead_and_its_whole_about_text() -> None:
+    """JustLoveit at Hangar 17 (/hangar-17-teen, 4.12.2026): the JSON-LD holds only the two-line lead; the page's
+    "הכירו את האירוע" (four paragraphs under three headings) was lost."""
+    e = _event("hangar-17-teen.html", "hangar-17-teen")
+    assert e is not None and e.description is not None
+    assert e.description.startswith("אירוע JustLoveit חנוכה מתקיים ביום שני, ה-7 לדצמבר")  # the lead
+    assert "**התוכן המוזיקלי והאווירה ברחבה**" in e.description
+    assert "רמיקסים של שירי פופ ודאנס" in e.description
+    assert e.description.endswith("אירועים, הופעות ומסיבות נושא מובילות.")
+    # Not the page furniture: the auto-made FAQ, the "might interest you" cards, the footer.
+    for noise in ("שאלות נפוצות", "היכן מתקיים", "HIVE Rothschild", "קהילת AIRDROP", "פרטים יבשים"):
+        assert noise not in e.description
+    settings = Settings()
+    layout = description_layout(e.description, settings.event_text)
+    assert layout is not None
+    assert [b.kind for b in layout.blocks] == ["p", "p", "h", "p", "h", "p", "h", "p"]
+    enriched = Enricher(settings.enrichment, settings.timezone).enrich(e)
+    # The page's own music words (mainstream with pop, dance and house remixes), Hanukkah, youth.
+    assert enriched is not None
+    assert {"mainstream", "youth", "hanukkah"} <= set(enriched.genres)
+    assert "conference" not in enriched.genres
+
+
+def test_expo_tel_avivs_full_name_is_no_conference() -> None:
+    """A party at "המרכז הבינלאומי לכנסים ותערוכות - אקספו תל אביב" is no conference (and keeps its New Year)."""
+    html = (FIXTURES / "hangar-17-teen.html").read_text("utf-8")
+    html = html.replace("<h2>הלוקיישן", "<p>במרכז הבינלאומי לכנסים ותערוכות - אקספו תל אביב.</p><h2>הלוקיישן", 1)
+    e = parse_event(html.replace("JustLoveit חנוכה בהאנגר 17", "סילבסטר באקספו"), f"{SITE}/hangar-17-teen", TZ)
+    assert e is not None and "לכנסים ותערוכות" in (e.description or "")
+    settings = Settings()
+    enriched = Enricher(settings.enrichment, settings.timezone).enrich(e)
+    assert enriched is not None and "conference" not in enriched.genres and "new_year_eve" in enriched.genres

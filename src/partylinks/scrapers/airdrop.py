@@ -27,6 +27,11 @@ Clubs: ``/clubs`` lists the active clubs (``ItemList``, ~16) and each club page 
 first and kept as venue profiles (``venue_profiles``, the picture as its logo); a club night
 (``/<club>/<slug>``, or one held under the club's exact name) gets the club's address and pin,
 which its own page lacks, and the profile's key (``VENUE_PROFILE``).
+
+The description is the JSON-LD's (the page's lead, two lines) and the page's "הכירו את האירוע" text under it
+(``div.ev2-rich-copy``: paragraphs under headings about the line, the music, the venue; ~2,500 characters that
+the JSON-LD lacks, 4.12.2026). Its auto-made FAQ (place, date, price, genre again) and the "might interest
+you" cards are left out.
 """
 
 from __future__ import annotations
@@ -38,6 +43,8 @@ from datetime import datetime
 from html import unescape
 from typing import Any
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
+
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.artists import ArtistProfile
 from partylinks.config import RetentionSettings
@@ -338,7 +345,7 @@ def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
         source_event_id=urlsplit(url).path.strip("/"),
         url=clean_str(event.get("url")) or url,
         title=title,
-        description=html_to_text(str(event.get("description") or "")),
+        description=_join(html_to_text(str(event.get("description") or "")), about_text(page_html)),
         start_at=start,
         time_known=has_time(event.get("startDate")),
         end_at=_local(event.get("endDate"), zone, country),
@@ -361,6 +368,31 @@ def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
         else [],
         extra={"purchase_url": urlunsplit(urlsplit(seller)._replace(query="", fragment=""))} if seller else {},
     )
+
+
+def about_text(page_html: str) -> str | None:
+    """The page's "הכירו את האירוע" text (``div.ev2-rich-copy``): its paragraphs and lists, its headings as
+    Markdown titles (partylinks.event_text). None when the page has none."""
+    copy = LexborHTMLParser(page_html).css_first("div.ev2-rich-copy")
+    if copy is None:
+        return None
+    blocks = []
+    for child in copy.iter():
+        if child.tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            title = " ".join(child.text().split())
+            blocks.append(f"**{title}**" if title else None)
+        else:
+            blocks.append(html_to_text(child.html))
+    return "\n\n".join(b for b in blocks if b) or None
+
+
+def _join(*parts: str | None) -> str | None:
+    """Texts one after another, a part the one before already holds once."""
+    out: list[str] = []
+    for part in parts:
+        if part and not any(part in o for o in out):
+            out.append(part)
+    return "\n\n".join(out) or None
 
 
 def _local(value: Any, zone: str, country: str) -> datetime | None:
