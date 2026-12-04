@@ -315,7 +315,10 @@ export function Relax({ didYouMean }: { didYouMean?: string | null }) {
 
 function RelaxOption({ name, params, onClick }: { name: string; params: Params; onClick: () => void }) {
   const { t } = useT();
-  const total = useEvents(params).data?.pages[0]?.total;
+  const q = useEvents(params);
+  // Until its count answers, the loader holds the pill's place (the line of pills does not appear a moment later).
+  if (q.isPending) return <span className="f-pill" aria-busy="true"><Loader small /></span>;
+  const total = q.data?.pages[0]?.total;
   return total ? <button className="f-pill" onClick={onClick}>{t.without(name, total)}</button> : null;
 }
 
