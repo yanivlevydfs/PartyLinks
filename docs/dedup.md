@@ -76,6 +76,74 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
   name the club in its venue or title; the card joins the one group most sites list. Bars' happy hours never match
   by title, only by links.
 
+## Weighted titles and the poster (off by default)
+
+Two rules wait for the owner's decision (4.12.2026), each behind its own switch in the `dedup` block; both only add
+matches in `same_event` and never touch `_contradict`, so a pair they join still has to pass `_compatible`. Both
+join only two sites' listings: one site's two pages at one hour are two events (Eventbrite's "AI Education ...
+Module: BI Strategy" / "... Module: Scrum for beginners" at one address, 6.12.2026).
+
+- **Weighted titles** (`weighted_titles`): two sites naming one show their own way ("אדום - תיאטרון תמונע" /
+  "אדום", "נופר סוויסה" / "נופר סויסה"). Each title word (without filler) weighs its day IDF over places (a venue,
+  else a city: one show that ten sites copy counts once), divided by the number of other hours at its venue whose
+  names hold it ("תיאטרון הקאמרי", "מדובב", "קומדי בר" weigh little), and a fifth when it is the venue's own name.
+  Words match when equal, one Hebrew prefix letter apart, one letter in five apart (5+ letters, edit
+  distance) or spelled alike in the two scripts. A match needs one spot (`max_distance_meters` or one venue slug),
+  the hour within `strong_max_start_gap_minutes` (a party on two sites: `party_max_start_gap_minutes`), no other kind,
+  a shared word of `weighted_title_min_rare` (2.5) or more, and the weighted Dice at `weighted_title_similarity`
+  (0.65) or the lighter title's share in the other at `weighted_title_containment` (0.75).
+- **The poster** (`poster_match`): each stored picture's pHash (`event_images.poster_hash`, `poster_hash.py`, set
+  when stored; `partylinks poster-hashes` backfills older ones in batches). The listings' first pictures within
+  `poster_max_distance` (6) bits, one city, the hour within `strong_max_start_gap_minutes`, no other kind, a shared
+  word of `weighted_title_min_rare` and `poster_min_title_similarity` (0.7) of the titles' weight. A picture one site
+  shows on two of its listings that day under other names (a venue's stock photo) proves nothing. A same picture
+  alone is weak: a studio's one photo for its beginners' and advanced courses, a museum's for every session.
+
+## Measuring
+
+`tests/fixtures/dedup_eval/`: 301 pairs of production listings (5-11.12, 18.12.2026, 8.1.2027) at one spot within
+90 minutes, a stratified sample labelled by hand (135 one event, 166 two), with each day's word weights
+(`day_words.json`). `test_labelled_pairs_weighted_titles_add_true_merges_and_no_false_one` groups each pair alone
+and checks the new rules add true merges and no false one.
+
+Results (4.12.2026; "group" = the pair in one group after a whole day's grouping, "pair" = the pair grouped alone):
+
+| rules | group: merged / missed / false | pair: merged / missed / false |
+|---|---|---|
+| current | 78 / 57 / 2 | 61 / 74 / 7 |
+| `weighted_titles` | 94 / 41 / 2 | 97 / 38 / 7 |
+| `poster_match` | 82 / 53 / 2 | 67 / 68 / 7 |
+| both | 94 / 41 / 2 | 97 / 38 / 7 |
+| what-if, both + other kinds ignored when the weighted titles are 0.95 alike | 105 / 30 / 2 | 103 / 32 / 7 |
+| what-if, both + one site's two pages at one spot and minute with weighted-alike titles not sessions | 96 / 39 / 2 | 97 / 38 / 7 |
+| what-if, both + both changes | 107 / 28 / 2 | 103 / 32 / 7 |
+
+Of 135 pairs that are one event and 166 that are two. The false merges are the same pairs in every row, none from
+the new rules: whole day, two Hanukkah camps in Herzliya at one hour (pairs 212, 248); grouped alone, pairs whose
+other listings that day keep them apart. The poster rows use the sample's posters only (563 hashed); on this set the
+poster adds nothing beyond the weighted titles. The what-ifs change `_contradict` / `_sessions` and are not in the
+code: the owner decides on them. The thresholds were tuned on these same pairs, so the gain may be a little high.
+
+On whole days (5-11.12, 18.12.2026, 8.1.2027: 91,661 listed listings), `weighted_titles` takes the cards from
+71,845 to 71,394 (-451, 9 to 96 a day). Of 40 random new joins (6.12 and 10.12), 38 were one event, one was
+debatable (a jazz series' name and its evening) and one doubtful (two Funzing quilling workshops, joined through a
+third listing). Before the rule was kept to two sites' listings, the same check found 7 of 40 wrong, all one site's
+two pages. A day's regrouping took about as long with the rule as without (the timing was noisy on a busy machine;
+an earlier quiet run measured 10-40% more).
+
+What still splits events, from the misses:
+
+- **One site's two pages of one show** under other titles at one hour are its sessions (`_sessions`), and a
+  group holding one of them never joins a group holding the other (`_compatible`). OGO lists "אוזן על פטיפון" twice
+  (pins 8 m apart: `_sessions` wants one pin or one venue slug), so Ozen's 18.12 party stays two cards whatever the
+  titles; most of the misses with the titles matched are this.
+- **Kinds from noisy genres**: "live_show" makes a play music, so "נישואים גרעיניים" (stage) and its copy (music)
+  are other kinds unless the plain title likeness is 0.95.
+- Titles with nothing in common ("Solstars" / "סולסטארס", a Russian title and its Hebrew one).
+
+The 8.1.2027 "רוני ששון" split is no rule: the other six sites' listings are unlisted (`is_listed` false: their
+last complete run did not find them), and an unlisted listing stands alone and is not shown.
+
 ## Which listing fronts the card and prices it
 
 `_group_rows` writes to every member: `group_id`, `is_primary`, `group_size`, `group_min_price`, `group_max_price`,

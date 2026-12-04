@@ -650,6 +650,27 @@ class DedupSettings(BaseModel):
     # the same group sells it (OGO's "free" Mitchell College lecture, ₪125 at the city's own box office).
     guide_sources: list[str] = Field(default_factory=list)
     kinds: dict[str, list[str]] = Field(default_factory=dict)
+    # Weighted titles (off until the owner sees the numbers, docs/dedup.md): two sites naming one show their own
+    # way ("אוזן על פטיפון ★ התקליט האחרון" / "אוזן על פטיפון 💿 מסיבת נוסטלגיה 80s 90s") match by the words
+    # they share, each weighted by how rare it is that day (IDF) and at that venue: "סדנת", "מדובב", the hall's
+    # own name count little, "פטיפון" a lot. One spot (max_distance_meters or one venue), the hour within
+    # strong_max_start_gap_minutes (a party's: party_max_start_gap_minutes), no other kind. A match: the
+    # weighted Dice at weighted_title_similarity, or the smaller title's weight that much inside the other
+    # (weighted_title_containment), with a shared word at least weighted_title_min_rare heavy.
+    weighted_titles: bool = False
+    weighted_title_similarity: float = Field(0.65, ge=0, le=1)
+    weighted_title_containment: float = Field(0.75, ge=0, le=1)
+    weighted_title_min_rare: float = Field(2.5, ge=0)
+    # The poster (off until the owner sees the numbers): two listings showing one flyer (pHash within
+    # poster_max_distance bits, poster_hash.py) on one date, in one city, within strong_max_start_gap_minutes
+    # and of no other kind are one event when their titles share a weighted word at least
+    # weighted_title_min_rare heavy and poster_min_title_similarity of their weight (weighted Dice or the
+    # lighter title's share): one studio's stock photo on its "קורס רקיחת בשמים למתחילים" and "...למתקדמים"
+    # shares "רקיחת" and no more. A flyer one site shows on two of its listings that day under other names
+    # proves nothing.
+    poster_match: bool = False
+    poster_max_distance: int = Field(6, ge=0, le=64)
+    poster_min_title_similarity: float = Field(0.7, ge=0, le=1)
 
 
 class RetentionSettings(BaseModel):

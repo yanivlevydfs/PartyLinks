@@ -21,7 +21,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -30,12 +30,14 @@ from typing import Any
 from urllib.parse import parse_qsl, unquote, urlparse
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from partylinks.config import DedupSettings
-from partylinks.db import EventRow, TicketRow, bulk_update_by_id, utcnow
+from partylinks.db import EventRow, ImageRow, TicketRow, bulk_update_by_id, utcnow
 from partylinks.models import PAGE_ALIASES
+from partylinks.parsing import is_site_logo
+from partylinks.poster_hash import distance as poster_distance
 from partylinks.venues import PLACE_LISTING
 
 log = logging.getLogger(__name__)
@@ -95,6 +97,7 @@ class _Listing:
     club: tuple[str, ...] = ()  # a club's daily card: its name's words ("Reading 3" -> ("reading",))
     night: tuple[str, ...] = ()  # a music event: its venue's and title's words in order, to find a club's name in
     morning_copy: bool = False  # its morning hour is another listing's night (Deduplicator._morning_copies)
+    poster: str | None = None  # its artwork's pHash (poster_hash.py), when dedup.poster_match is on
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -134,6 +137,38 @@ def _spell_alike(hebrew: list[str], latin: list[str]) -> bool:
     la = la.translate(_LATIN_SOUNDS).replace("_", "")
     he, la = _REPEATS.sub(r"\1", he), _REPEATS.sub(r"\1", la)
     return min(len(he), len(la)) >= 3 and SequenceMatcher(None, he, la).ratio() >= _SPELLING_LIKENESS
+
+
+_HEBREW_PREFIXES = frozenset("הבולמשכ")
+
+
+def _edits_within(x: str, y: str, limit: int) -> bool:
+    """Whether x becomes y in at most ``limit`` one-letter edits (Levenshtein; title words are short)."""
+    if abs(len(x) - len(y)) > limit:
+        return False
+    previous = list(range(len(y) + 1))
+    for i, cx in enumerate(x, 1):
+        current = [i]
+        for j, cy in enumerate(y, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (cx != cy)))
+        if min(current) > limit:
+            return False
+        previous = current
+    return previous[-1] <= limit
+
+
+def _words_alike(x: str, y: str) -> bool:
+    """One title word written two ways: a Hebrew prefix letter ("הנוסטלגיה" / "נוסטלגיה"), one letter in five
+    ("סוויסה" / "סויסה"), or one name in two scripts ("asael" / "אסאל", _spell_alike)."""
+    if x == y:
+        return True
+    short, long_ = (x, y) if len(x) <= len(y) else (y, x)
+    if len(long_) == len(short) + 1 and long_[0] in _HEBREW_PREFIXES and long_[1:] == short and len(short) >= 3:
+        return True
+    if len(short) >= 5 and _edits_within(x, y, len(long_) // 5):
+        return True
+    he, la = (x, y) if _HEBREW_WORD.match(x) else (y, x)
+    return bool(_HEBREW_WORD.match(he) and _LATIN_WORD.match(la)) and _spell_alike([he], [la])
 
 
 def title_numbers(title: str | None) -> frozenset[str]:
@@ -231,6 +266,10 @@ class Deduplicator:
         self._one_name_stop = {w.lower() for w in settings.one_name_stopwords} | {
             g.replace("_", " ") for genres in settings.kinds.values() for g in genres
         }
+        # The day's word weights (_day_weights), for the weighted titles and the poster rule.
+        self._idf: dict[str, float] = {}
+        self._venue_df: dict[tuple[str, str], int] = {}
+        self._generic_posters: frozenset[str] = frozenset()
 
     def _distinctive(self, core: frozenset[str]) -> bool:
         """Enough of a name to match on alone: "דרור קרן", not "techno"."""
@@ -297,6 +336,13 @@ class Deduplicator:
         """Name, date, hour, place and kind must all agree; in doubt two listings stay apart."""
         if self._contradict(a, b, kinds=False):
             return False
+        if self._by_rules(a, b, shared_urls):
+            return True
+        # Off by default (dedup.weighted_titles, dedup.poster_match): measured, then the owner decides.
+        return self._weighted_title_match(a, b) or self._poster_match(a, b)
+
+    def _by_rules(self, a: _Listing, b: _Listing, shared_urls: frozenset[str]) -> bool:
+        """same_event's rules (links, then titles), for two listings nothing contradicts."""
         if self._night_typo(a, b):
             return True
         # A page several listings share (a site's generic "central" page) is not one event's page.
@@ -350,6 +396,108 @@ class Deduplicator:
             and a.start is not None and b.start is not None
             and abs((a.start - b.start).total_seconds()) <= s.strong_max_start_gap_minutes * 60
         )  # fmt: skip
+
+    def _one_spot_and_hour(self, a: _Listing, b: _Listing) -> bool:
+        """One spot (max_distance_meters, or one venue by name whatever the pins say) and one hour: within
+        strong_max_start_gap_minutes, a party on two sites within party_max_start_gap_minutes."""
+        s = self.settings
+        if not (a.timed and b.timed and a.start is not None and b.start is not None) or a.place or b.place:
+            return False
+        party = a.source != b.source and "music" in a.kinds & b.kinds
+        window = s.party_max_start_gap_minutes if party else s.strong_max_start_gap_minutes
+        if abs((a.start - b.start).total_seconds()) > window * 60:
+            return False
+        if a.venue_slug and a.venue_slug == b.venue_slug:
+            return True
+        distance = _distance_m(a, b)
+        return distance is not None and distance <= s.max_distance_meters
+
+    def _weighted_title_match(self, a: _Listing, b: _Listing) -> bool:
+        """Two sites naming one show their own way, at one spot and hour (dedup.weighted_titles)."""
+        s = self.settings
+        if not s.weighted_titles or not (a.core and b.core) or self._site(a) == self._site(b):
+            return False  # one site's two pages at one hour are two events: "Module: BI Strategy" / "Module: Scrum"
+        if not self._one_spot_and_hour(a, b):
+            return False
+        dice, inside, rare = self.title_weights(a, b)
+        if rare < s.weighted_title_min_rare:
+            return False
+        # Other kinds part them as _contradict does (by the plain likeness): groups would not join anyway.
+        if self._other_kind(a, b):
+            return False
+        return dice >= s.weighted_title_similarity or inside >= s.weighted_title_containment
+
+    def _poster_match(self, a: _Listing, b: _Listing) -> bool:
+        """One flyer, one date, one city, one hour and half the name's weight shared (dedup.poster_match)."""
+        s = self.settings
+        if not s.poster_match or not (a.poster and b.poster) or a.place or b.place or self._site(a) == self._site(b):
+            return False
+        if a.poster in self._generic_posters or b.poster in self._generic_posters:
+            return False
+        if not (a.city and a.city == b.city and a.timed and b.timed and a.start is not None and b.start is not None):
+            return False
+        if abs((a.start - b.start).total_seconds()) > s.strong_max_start_gap_minutes * 60:
+            return False
+        if poster_distance(a.poster, b.poster) > s.poster_max_distance:
+            return False
+        dice, inside, rare = self.title_weights(a, b)
+        if rare < s.weighted_title_min_rare or max(dice, inside) < s.poster_min_title_similarity:
+            return False
+        return not self._other_kind(a, b)
+
+    def _day_weights(self, listings: list[_Listing]) -> None:
+        """The day's word weights: a word found at few of the day's places weighs much (IDF over places, a venue
+        or else a city: one show that ten sites copy, each naming it its own way, counts once), and less again
+        for each other hour at its venue whose name holds it ("תיאטרון הקאמרי", "מדובב", "קומדי בר"). And the
+        day's generic posters: one site's one picture on two of its listings under other names (a venue's stock
+        picture)."""
+        places: defaultdict[str, set[str]] = defaultdict(set)  # word -> places
+        hours: defaultdict[tuple[str, str], set[datetime | None]] = defaultdict(set)  # (venue, word) -> hours
+        for item in listings:
+            place = item.venue_slug or item.city or ""
+            for word in item.core:
+                places[word].add(place)
+                if item.venue_slug:
+                    hours[item.venue_slug, word].add(item.start)
+        total = len({item.venue_slug or item.city or "" for item in listings if item.core})
+        self._idf = {w: math.log(1 + total / len(p)) for w, p in places.items()}
+        self._venue_df = {key: len(h) for key, h in hours.items() if len(h) > 1}
+        names: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
+        for item in listings:
+            if item.poster and item.title_key:
+                names[self._site(item), item.poster].add(item.title_key)
+        self._generic_posters = frozenset(poster for (_, poster), titles in names.items() if len(titles) > 1)
+
+    def _weight(self, item: _Listing, word: str) -> float:
+        """A title word's weight for this listing: its day IDF, shared among its venue's names; its venue's own
+        name in the title ("אדום - תיאטרון תמונע" at "תיאטרון-תמונע") weighs a fifth."""
+        weight = self._idf.get(word, 1.0)
+        if item.venue_slug:
+            weight /= self._venue_df.get((item.venue_slug, word), 1)
+            if word in item.venue_slug.split("-"):
+                weight /= 5
+        return weight
+
+    def title_weights(self, a: _Listing, b: _Listing) -> tuple[float, float, float]:
+        """(weighted Dice, the lighter title's share found in the other, the heaviest shared word's weight) of
+        two titles' words without filler. Words match when equal, when one is the other with a Hebrew prefix
+        letter ("הנוסטלגיה" / "נוסטלגיה"), when 5+ letters long and one letter in five apart ("סוויסה" /
+        "סויסה"), or when one spells the other in the other script ("rose" / "רוז")."""
+        wa = {w: self._weight(a, w) for w in a.core}
+        wb = {w: self._weight(b, w) for w in b.core}
+        total_a, total_b = sum(wa.values()), sum(wb.values())
+        if not total_a or not total_b:
+            return 0.0, 0.0, 0.0
+        left = dict(wb)
+        shared, rare = 0.0, 0.0
+        for word, weight in sorted(wa.items(), key=lambda kv: -kv[1]):
+            other = word if word in left else next((w for w in left if _words_alike(word, w)), None)
+            if other is None:
+                continue
+            matched = min(weight, left.pop(other))
+            shared += matched
+            rare = max(rare, matched)
+        return 2 * shared / (total_a + total_b), shared / min(total_a, total_b), rare
 
     @staticmethod
     def _names_the_show(a: _Listing, b: _Listing) -> bool:
@@ -740,11 +888,12 @@ class Deduplicator:
                 select(EventRow.id, *(getattr(EventRow, c) for c in _GROUP_FIELDS)).execution_options(yield_per=5000)
             )
         }
-        return Snapshot(rows, _tier_counts(session), current, _closed(session))
+        posters = _posters(session, self._tz) if self.settings.poster_match else {}
+        return Snapshot(rows, _tier_counts(session), current, _closed(session), posters)
 
     def compute(self, snapshot: Snapshot) -> tuple[int, list[dict[str, Any]]]:
         """(merged groups, rows whose grouping changed) from ``read``'s snapshot; no database needed."""
-        merged, updates = self.group(snapshot.rows, snapshot.tier_counts, snapshot.closed)
+        merged, updates = self.group(snapshot.rows, snapshot.tier_counts, snapshot.closed, snapshot.posters)
         # Write only rows whose grouping changed: short writer lock, no churn, no deadlocks.
         changed = [
             u for u in updates
@@ -754,9 +903,14 @@ class Deduplicator:
         return merged, changed
 
     def group(
-        self, rows: Sequence[Any], tier_counts: dict[str, int], closed: frozenset[str] = frozenset()
+        self,
+        rows: Sequence[Any],
+        tier_counts: dict[str, int],
+        closed: frozenset[str] = frozenset(),
+        posters: dict[str, str] | None = None,
     ) -> tuple[int, list[dict[str, Any]]]:
-        """(merged groups, every row's grouping) of the rows ``read`` gives."""
+        """(merged groups, every row's grouping) of the rows ``read`` gives; ``posters``: listing id -> its
+        artwork's pHash (dedup.poster_match)."""
         by_day: dict[Any, list[_Listing]] = defaultdict(list)
         updates: list[dict[str, Any]] = []
         for r in rows:
@@ -780,6 +934,7 @@ class Deduplicator:
                 ),
                 named_link=named_link(_str(extra.get("purchase_url")), self._stopwords),
                 place=bool(extra.get(PLACE_LISTING)),
+                poster=posters.get(r.id) if posters else None,
             )  # fmt: skip
             self._club_words(listing, r.title, r.genres, r.venue_slug)
             # An unlisted row stands alone: as a group's primary it would hide its listed copies.
@@ -804,8 +959,11 @@ class Deduplicator:
         shared = frozenset(k for k, n in keys.items() if n > 1) | frozenset(k for (k, _), v in linkers.items() if len(v) > 1)
         self._morning_copies(by_day)
         merged = 0
+        weighted = self.settings.weighted_titles or self.settings.poster_match
         for listings in by_day.values():
             self._box_office_hours(listings)
+            if weighted:
+                self._day_weights(listings)
             parent = {item.id: item.id for item in listings}
             members_of = {item.id: [item] for item in listings}
 
@@ -847,6 +1005,7 @@ class Snapshot:
     tier_counts: dict[str, int]
     current: dict[str, tuple[Any, ...]]  # id -> the _GROUP_FIELDS values stored now
     closed: frozenset[str] = frozenset()  # listings with tiers, none on sale now (_closed)
+    posters: dict[str, str] = field(default_factory=dict)  # listing id -> its first picture's pHash (_posters)
 
 
 def _candidate_pairs(listings: list[_Listing], max_distance_m: float) -> Iterator[tuple[int, int]]:
@@ -932,6 +1091,28 @@ def _closed(session: Session) -> frozenset[str]:
         select(TicketRow.event_id).group_by(TicketRow.event_id).having(func.bool_or(open_now).is_(False))
     )
     return frozenset(r[0] for r in rows)
+
+
+def _posters(session: Session, tz: ZoneInfo) -> dict[str, str]:
+    """Each coming listing's first stored picture's pHash (event_images.poster_hash; "" = no fingerprint), as
+    the event page shows it (EventRow.image_url): downloaded, not a site's logo. Past days are grouped already
+    (undated listings are read)."""
+    since = datetime.now(tz).date() - timedelta(days=1)
+    rows = session.execute(
+        select(ImageRow.event_id, ImageRow.url, ImageRow.poster_hash)
+        .join(EventRow, EventRow.id == ImageRow.event_id)
+        .where(
+            or_(EventRow.local_date.is_(None), EventRow.local_date >= since), ImageRow.downloaded_at.is_not(None),
+            ImageRow.poster_hash.is_not(None), ImageRow.poster_hash != "",
+        )
+        .order_by(ImageRow.event_id, ImageRow.position)
+        .execution_options(yield_per=5000)
+    )  # fmt: skip
+    posters: dict[str, str] = {}
+    for event_id, url, value in rows:
+        if event_id not in posters and value and not is_site_logo(url):
+            posters[str(event_id)] = str(value)
+    return posters
 
 
 def _tier_counts(session: Session) -> dict[str, int]:

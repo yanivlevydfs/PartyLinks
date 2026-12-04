@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, time, timedelta
+import json
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import pytest
 from fastapi.testclient import TestClient
 
 from partylinks.api import create_app
@@ -823,6 +826,7 @@ def test_a_guides_free_is_not_the_price_while_a_seller_sells_it(tmp_path: Path) 
         )  # fmt: skip
         assert client.get("/events/ogo:c").json()["group_has_free_entry"] is True  # no seller: the guide's word stands
 
+
 def test_one_sites_copies_of_one_event_linking_one_seller_page_join_it(tmp_path: Path) -> None:
     """OGO's three "RISING DUST • TEL AVIV" pages at 22:30, each sending to Eventer's "events/yxs4f", which Eventer
     lists as "yxs4f" (29.11.2026): copies of one event, not a venue page, and one seller page."""
@@ -974,3 +978,190 @@ def test_a_venues_own_kindless_listing_joins_by_hall_and_number(tmp_path: Path) 
     ])  # fmt: skip
     assert groups["gagarin:26"][0] == groups["selector:26"][0]
     assert groups["gagarin:27"][0] != groups["selector:28"][0]
+
+
+# Weighted titles and the poster (dedup.weighted_titles, dedup.poster_match; off by default, docs/dedup.md). These run
+# Deduplicator.group on rows like the ones ``read`` gives, without a database.
+
+EVAL = Path(__file__).parent / "fixtures" / "dedup_eval"
+DAY = date(2026, 12, 18)
+NIGHT = datetime(2026, 12, 18, 19, 30, tzinfo=UTC)  # 21:30 in Israel
+
+
+def _row(
+    rid: str,
+    title: str,
+    start: datetime = NIGHT,
+    where: tuple[float, float] | None = MOON,
+    *,
+    venue: str | None = None,
+    city: str | None = "תל אביב",
+    genres: list[str] | None = None,
+    country: str | None = None,
+    purchase_url: str | None = None,
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        id=rid, source=rid.split(":")[0], title=title, local_date=DAY, start_at=start,
+        latitude=where[0] if where else None, longitude=where[1] if where else None, venue_slug=venue, city=city,
+        url=f"https://{rid.split(':')[0]}.example/{rid}", extra={"purchase_url": purchase_url} if purchase_url else {},
+        genres=genres or [], first_seen_at=NIGHT - timedelta(days=9), min_price=None, max_price=None,
+        entry_type="unknown", has_free_entry=False, free_entry_until=None, is_listed=True, is_sold_out=False,
+        time_known=True, country=country, address=None, text_link=None,
+    )  # fmt: skip
+
+
+def _background(common: list[str], places: int = 200) -> list[SimpleNamespace]:
+    """The rest of the day: shows at other places, so a word's weight is how rare it is. Each word of ``common``
+    is in a tenth of them ("סדנת", "closing reception"), as on a real day."""
+    rows = []
+    for n in range(places):
+        words = [w for i, w in enumerate(common) if (n + i) % 10 == 0]
+        where = (31.0 + n / 1000, 35.0)  # far from MOON, a place each
+        rows.append(
+            _row(f"bg:{n}", f"מופע{n} רקע{n} {' '.join(words)}", where=where, venue=f"place-{n}", city=f"עיר{n}")
+        )
+    return rows
+
+
+def _groups(rows: list[SimpleNamespace], posters: dict[str, str] | None = None, **switches: Any) -> dict[str, str]:
+    dedup = Deduplicator(Settings(scheduler={"enabled": False}).dedup.model_copy(update=switches))
+    _, updates = dedup.group(rows, {}, posters=posters)
+    return {u["id"]: u["group_id"] for u in updates}
+
+
+def test_weighted_titles_join_a_show_named_with_its_hall_only_when_switched_on() -> None:
+    """Makore's "אדום - תיאטרון תמונע" and Bonire's "אדום" at 19:30 (5.12.2026): whole-title likeness 0.36, and
+    "תמונע" is not filler. The hall's own name weighs little in its titles; "אדום" is rare that day. Another show
+    at the hall that evening stays apart."""
+    rows = [
+        _row("makore:a", "אדום - תיאטרון תמונע", venue="תיאטרון-תמונע", genres=["theatre"]),
+        _row("bonire:b", "אדום", where=(32.1004, 34.7746), venue="תיאטרון-תמונע", genres=["theatre"]),
+        _row("bonire:c", "Frau Marlene - תיאטרון תמונע", start=NIGHT + timedelta(minutes=10), venue="תיאטרון-תמונע",
+             genres=["theatre"]),
+        *_background(["תיאטרון"]),
+    ]  # fmt: skip
+    off = _groups(rows)
+    assert off["makore:a"] != off["bonire:b"]
+    on = _groups(rows, weighted_titles=True)
+    assert on["makore:a"] == on["bonire:b"] != on["bonire:c"]
+
+
+def test_weighted_titles_join_one_name_spelled_two_ways_at_one_minute_and_hall() -> None:
+    rows = [
+        _row("ogo:a", "נופר סוויסה במופע סטנד-אפ", venue="בית-ציוני-אמריקה", genres=["stand_up"]),
+        _row("cultureuniverse:b", "נופר סויסה במופע סטנד אפ | ערב צחוק", where=(32.1003, 34.7746),
+             venue="בית-ציוני-אמריקה", genres=["stand_up"]),
+        *_background(["במופע", "ערב"]),
+    ]  # fmt: skip
+    on = _groups(rows, weighted_titles=True)
+    assert on["ogo:a"] == on["cultureuniverse:b"]
+
+
+@pytest.mark.parametrize(("first", "second", "common"), [
+    # One studio's two courses at one hour (Funzing and OGO, 5.12.2026), and its workshops.
+    ("קורס רקיחת בשמים למתחילים - בואו ללמוד את אמנות הבישום", "קורס רקיחת בשמים למתקדמים - הסמכת Professional Perfumer",
+     ["קורס", "בואו", "ללמוד"]),
+    ("סדנת נגרות: סדנה ליצירת מדפי עץ הנתלים על חבל", "סדנת נגרות זוגית: יצירת שולחן קק״ל להורה וילד", ["סדנת", "סדנה", "ליצירת"]),
+    ("The Closing Reception of Mini Mosaics", "The Closing Reception of DC Art Now", ["closing", "reception", "of"]),
+    ("Beat The Clock Saturdays", "Beat The Clock: Happy Hour Edition", ["happy", "hour"]),
+])  # fmt: skip
+def test_weighted_titles_keep_one_places_other_events_apart_whatever_the_poster(
+    first: str, second: str, common: list[str]
+) -> None:
+    """A naive "same first words, same minute, same spot" rule merged ~40% of a sample of such pairs (4.12.2026). Two
+    sites, so no session rule parts them: only the words do. One studio's stock picture on both proves nothing."""
+    rows = [
+        _row("funzing:1", first, venue="the-scent-studio", genres=["workshops"]),
+        _row("ogo:2", second, venue="the-scent-studio", genres=["workshops"]),
+        *_background(common),
+    ]
+    stock = "c3e6f9f0071b2a4d"
+    on = _groups(rows, posters={"funzing:1": stock, "ogo:2": stock}, weighted_titles=True, poster_match=True)
+    assert on["funzing:1"] != on["ogo:2"]
+
+
+def test_weighted_titles_never_join_one_sites_two_pages() -> None:
+    """Eventbrite's course modules at one address and minute (6.12.2026): a rare shared name ("techrabota") and
+    most of the words, but one site lists each event once, so its two pages are two events. A spot-check of the
+    weighted rule on whole days merged them before it was kept to two sites."""
+    where = (52.0, 4.3)
+    rows = [
+        _row("eventbrite:1", "AI Education office Tech+Jobs Module: BI STRATEGY BY TECHRABOTA", where=where,
+             venue="1-delflandlaan", city="Amsterdam", genres=["workshops"]),
+        _row("eventbrite:2", "AI Education office Tech+Jobs Module: Data Visualization BY TECHRABOTA", where=where,
+             venue="1-delflandlaan", city="Amsterdam", genres=["workshops"]),
+        *_background(["education", "module"]),
+    ]  # fmt: skip
+    on = _groups(rows, {"eventbrite:1": "e990126ee47b8967", "eventbrite:2": "e990126ee47b8967"},
+                 weighted_titles=True, poster_match=True)  # fmt: skip
+    assert on["eventbrite:1"] != on["eventbrite:2"]
+
+
+def test_the_poster_joins_one_flyer_in_one_city_at_one_hour_whatever_the_pins() -> None:
+    """Bonire pinned Tmuna's "אדום" 4.7 km off under another hall name (5.12.2026): no spot rule holds, but the
+    flyer, the city, the minute and the name do. A site's one picture on two of its listings under other names
+    (a museum's stock photo) proves nothing."""
+    flyer, close = "e990126ee47b8967", "e990126ee47b8963"  # two bits apart: one flyer resized by another site
+    stock = "aa" * 8
+    rows = [
+        _row("makore:a", "אדום - תיאטרון תמונע", venue="תיאטרון-תמונע", genres=["theatre"]),
+        _row("bonire:b", "אדום", where=(32.0580, 34.7700), venue="שונצינו-8", genres=["theatre"]),
+        _row("smarticket:c", "סיור בתערוכה", where=(32.2, 34.9), venue="מוזיאון", city="רעננה", genres=["tours"]),
+        _row("smarticket:d", "סיור בתערוכת הקבע", where=(32.2, 34.9), venue="מוזיאון", city="רעננה", genres=["tours"]),
+        _row("bonire:e", "סיור בתערוכת הקבע במוזיאון", where=(32.21, 34.9), venue="מוזיאון-העיר", city="רעננה",
+             genres=["tours"]),
+        *_background(["תיאטרון", "סיור"]),
+    ]  # fmt: skip
+    posters = {"makore:a": flyer, "bonire:b": close, "smarticket:c": stock, "smarticket:d": stock, "bonire:e": stock}
+    weighted = _groups(rows, posters, weighted_titles=True)
+    assert weighted["makore:a"] != weighted["bonire:b"]  # the poster rule is off
+    on = _groups(rows, posters, weighted_titles=True, poster_match=True)
+    assert on["makore:a"] == on["bonire:b"]
+    assert on["bonire:e"] != on["smarticket:d"]
+
+
+def test_labelled_pairs_weighted_titles_add_true_merges_and_no_false_one() -> None:
+    """tests/fixtures/dedup_eval: 301 pairs of listings at one spot within 90 minutes, 5-11.12, 18.12.2026 and
+    8.1.2027, labelled by hand (docs/dedup.md, "Measuring"), with each day's word weights. Each pair is grouped
+    alone: the new rules may only add true merges."""
+    days = json.loads((EVAL / "day_words.json").read_text(encoding="utf-8"))
+    pairs = [json.loads(line) for line in (EVAL / "pairs.jsonl").read_text(encoding="utf-8").splitlines()]
+
+    def joined(switches: dict[str, Any]) -> set[int]:
+        dedup = Deduplicator(Settings(scheduler={"enabled": False}).dedup.model_copy(update=switches))
+        out = set()
+        for pair in pairs:
+            words = days[pair["a"]["local_date"]]
+            dedup._day_weights = lambda _listings, w=words: _set_weights(dedup, w)  # type: ignore[method-assign]
+            rows = [_fixture_row(pair["a"]), _fixture_row(pair["b"])]
+            posters = {x["id"]: x["poster_hash"] for x in (pair["a"], pair["b"]) if x["poster_hash"]}
+            _, updates = dedup.group(rows, {}, posters=posters)
+            if len({u["group_id"] for u in updates}) == 1:
+                out.add(pair["n"])
+        return out
+
+    same = {p["n"] for p in pairs if p["same_event"]}
+    now, weighted = joined({}), joined({"weighted_titles": True})
+    assert weighted >= now and len((weighted - now) & same) >= 30
+    assert not (weighted - now) - same  # no false merge added
+    both = joined({"weighted_titles": True, "poster_match": True})
+    assert both >= weighted and not (both - now) - same
+    assert len((joined({"poster_match": True}) - now) & same) >= 5 and not (joined({"poster_match": True}) - now) - same
+
+
+def _set_weights(dedup: Deduplicator, words: dict[str, Any]) -> None:
+    dedup._idf = dict(words["idf"])
+    dedup._venue_df = {(venue, w): n for venue, counts in words["venue_hours"].items() for w, n in counts.items()}
+    dedup._generic_posters = frozenset()
+
+
+def _fixture_row(item: dict[str, Any]) -> SimpleNamespace:
+    start = datetime.fromisoformat(item["start_at"]) if item["start_at"] else None
+    return SimpleNamespace(
+        id=item["id"], source=item["source"], title=item["title"], local_date=date.fromisoformat(item["local_date"]),
+        start_at=start, latitude=item["latitude"], longitude=item["longitude"], venue_slug=item["venue_slug"],
+        city=item["city"], url=item["url"], extra={"purchase_url": item["purchase_url"]} if item["purchase_url"] else {},
+        genres=item["genres"], first_seen_at=NIGHT, min_price=None, max_price=None, entry_type="unknown",
+        has_free_entry=False, free_entry_until=None, is_listed=True, is_sold_out=False, time_known=item["time_known"],
+        country=item["country"], address=None, text_link=None,
+    )  # fmt: skip
