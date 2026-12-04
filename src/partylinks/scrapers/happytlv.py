@@ -26,6 +26,12 @@ robots.txt allows everything but ``/_api/``. One sitemap lists every page; three
   upcoming only) one ``ChildrensEvent``; each becomes an event like a party, its seller's link kept. Hubs
   (genres, months, cities, venues, artists, ages) and the kids' activity places (``/פעילויות/``: museums,
   pools, no hours) are not read: a hub's events are the show pages' own, and ``event_page`` matches no hub.
+
+Every page's body is read too (``PageContent``, since 4.12.2026): most of what a page says is not in its JSON-LD (a
+place's blurb, tip and length of visit, its "about", an escape room's rooms, a restaurant's facts and press, a party's
+paragraphs and music, a kids' event's text). It becomes the description (paragraphs, lists, headings); the page's
+tags join ``amenities`` and a place's FAQ is kept as ``extra["faq"]``. A restaurant's dishes are left out (their
+words read as genres: "סלסה"), as are source notes, "report a mistake" lines and the nearby cards.
 """
 
 from __future__ import annotations
@@ -39,6 +45,7 @@ from typing import Any
 from urllib.parse import unquote, urlsplit, urlunsplit
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import (
@@ -224,6 +231,7 @@ def parse_event_page(page_html: str, url: str, timezone: str, category: str) -> 
             return []
         raise ParseError(f"{url}: no Event JSON-LD of its own")
     slug = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    content = PageContent(page_html)
     events = []
     for node in nodes:
         # The kids' pages write the wall clock with +03:00 all year ("08:30" on 25.12 read 07:30, the page's FAQ
@@ -237,9 +245,15 @@ def parse_event_page(page_html: str, url: str, timezone: str, category: str) -> 
             continue
         kinds = [k for t in schema_types(node) if (k := _EVENT_KINDS.get(t))]
         event.source_event_id = f"{slug}@{event.start_at:%Y%m%dT%H%M}" if event.start_at else slug
-        event.source_genres = list(dict.fromkeys([category, *kinds]))
+        event.source_genres = list(dict.fromkeys([category, *kinds, *_page_genres(content)]))
+        event.description = content.text or event.description
         events.append(event)
     return events
+
+
+def _page_genres(content: PageContent) -> list[str]:
+    """The page's own kind and music words: a kids' event's "סוג" ("סרטים"), a party's "מוזיקה" (its genre links)."""
+    return [w.strip() for label in ("סוג", "מוזיקה") for w in content.facts.get(label, "").split(",") if w.strip()]
 
 
 def parse_party(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
@@ -249,7 +263,13 @@ def parse_party(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
         if _OFF_CALENDAR in page_html:
             return None
         raise ParseError(f"{url}: no Event JSON-LD")
-    return _party_event(event, url, timezone)
+    party = _party_event(event, url, timezone)
+    if party is not None:
+        # The page's paragraphs (the JSON-LD runs them into one line), its music and producers.
+        content = PageContent(page_html)
+        party.description = content.text or party.description
+        party.source_genres = _page_genres(content)
+    return party
 
 
 def _party_event(event: dict[str, Any], url: str, timezone: str) -> ScrapedEvent | None:
@@ -286,6 +306,147 @@ def _party_event(event: dict[str, Any], url: str, timezone: str) -> ScrapedEvent
         tickets=[TicketTier(name="כרטיס", price=price, is_free=price == 0)] if price is not None else [],
         extra={"purchase_url": _without_query(clean_str(offer.get("url")))} if offer.get("url") else {},
     )
+
+
+# ----------------------------------------------------------------- the page's own words
+# Most of a page is in its HTML only: a place's JSON-LD has no description (the Bahai Gardens' blurb, tip and length
+# of visit, its "about", its tags were all lost: an empty event page, 4.12.2026), or Google's type ("בית קפה").
+# Paragraphs by class, and paragraphs without one inside these sections; the source notes ("לפי גוגל, נבדק ב-...")
+# and the "report a mistake" lines have classes of their own and are left out.
+_PROSE = {"desc", "special", "sdesc", "ap-lead", "dp-lead"}
+_PROSE_SECTIONS = {"aboutp", "dp-sec", "book", "pn-about"}
+# Facts the page lists that the event's own fields already show (when, where, phone, hours).
+_SHOWN_FACTS = {"מתי", "איפה", "כתובת", "טלפון", "שעות"}
+_FAQ_SECTIONS = {"vfaq", "efaq", "pfaq", "sabout", "dp-faq"}
+_MARKS = re.compile(r"^[^\w(\"'״]+")  # the emoji a tag opens with: "🧒מתאים לילדים"
+# Bidi isolates (U+2066-U+2069) and LRM / RLM around numbers ("150–300"), by code point: invisible in the source.
+_ISOLATES = re.compile("[" + "".join(map(chr, (0x2066, 0x2067, 0x2068, 0x2069, 0x200E, 0x200F))) + "]")
+_SPACES = re.compile(r"\s+")
+
+
+def _words(node: LexborNode | None) -> str:
+    return _SPACES.sub(" ", _ISOLATES.sub("", node.text() if node else "")).strip()
+
+
+def _classes(node: LexborNode) -> set[str]:
+    return set((node.attributes.get("class") or "").split())
+
+
+class PageContent:
+    """What a HappyTLV page says in its body: ``text`` (paragraphs, list lines and headings, as the event page lays
+    them out: partylinks.event_text), ``amenities`` (its tags: "מתאים לילדים", "יש שירותים"), ``faq`` ([question,
+    answer]) and ``facts`` (a fact list's label -> value: "מוזיקה" -> "מיינסטרים, היפ הופ")."""
+
+    def __init__(self, page_html: str) -> None:
+        self.lines: list[str] = []
+        self.amenities: list[str] = []
+        self.faq: list[list[str]] = []
+        self.facts: dict[str, str] = {}
+        self._heading: str | None = None  # a section's title, written once the section has something to say
+        main = LexborHTMLParser(page_html).css_first("main")
+        if main is not None:
+            self._walk(main, set())
+
+    @property
+    def text(self) -> str | None:
+        out: list[str] = []
+        for line in self.lines:
+            if not line or line not in out:  # a line the page says twice (a lead and its "about") once
+                out.append(line)
+        return "\n".join(out).strip() or None
+
+    def _add(self, lines: list[str]) -> None:
+        if lines:
+            self.lines += ["", *([f"**{self._heading}**"] if self._heading else []), *lines]
+            self._heading = None
+
+    def _para(self, text: str) -> None:
+        self._add([text] if text else [])
+
+    def _items(self, items: list[str]) -> None:
+        self._add([f"• {i}" for i in items if i])
+
+    def _walk(self, node: LexborNode, section: set[str]) -> None:
+        for child in node.iter():
+            tag, cls = child.tag, _classes(child)
+            if tag in ("nav", "aside", "header", "footer", "script", "style", "form") or cls & {"grid", "pgrid"}:
+                continue
+            if cls & {"en", "en-faq"}:  # the English edition of a page
+                continue
+            if tag == "section":
+                if cls & _FAQ_SECTIONS:
+                    self.faq += [
+                        [q, a]
+                        for d in child.css("details")
+                        if (q := _words(d.css_first("summary"))) and (a := _words(d.css_first("p")))
+                    ]
+                    continue
+                if cls & {"dp-src"}:  # how HappyTLV chose a restaurant, not about it
+                    continue
+                self._heading = None
+                self._walk(child, cls)
+                self._heading = None
+            elif tag == "p" and (cls & _PROSE or (not cls and section & _PROSE_SECTIONS)):
+                links = "".join(_words(a) for a in child.css("a"))
+                if _words(child).replace(" ", "") != links.replace(" ", ""):  # not a lone "book here ←" link
+                    self._para(_ISOLATES.sub("", html_to_text(child.html) or ""))  # its line breaks kept
+            elif tag == "h2" and section & {"dp-sec", "book"} and not _words(child).startswith("על "):
+                self._heading = _words(child)
+            elif tag == "div" and "rooms" in cls:
+                self._items([self._room(r) for r in child.css("div.room")])
+            elif tag == "ul" and "dp-dishes" in cls:
+                # Not text: dish words read as genres ("סלסה של לימון" made a restaurant salsa); the menu is a
+                # link of its own (extra["menu_url"]).
+                continue
+            elif tag == "ul" and "dp-press-l" in cls:  # reviews and articles about it, linked
+                self._items([self._press(a) for a in child.css("a[href^='http']")])
+            elif tag == "dl":
+                self._facts(child)
+            elif (tag == "ul" and cls & {"ap-tags", "etags"}) or (tag == "p" and "dp-amen" in cls):
+                self.amenities += [_MARKS.sub("", _words(t)) for t in child.css("li, span.chip")]
+            elif tag == "p" and "ap-meta" in cls:  # rating and price are fields of their own; parking, payment not
+                self.amenities += [_MARKS.sub("", w) for s in child.css("span") if not {"★", "₪"} & set(w := _words(s))]
+            else:
+                self._walk(child, section)
+
+    @staticmethod
+    def _room(room: LexborNode) -> str:
+        head = room.css_first("div.rhead")
+        name, theme = _words(head.css_first("b") if head else None), _words(room.css_first("span.rtheme"))
+        meta = [_words(s) for s in room.css("div.rmeta > span")]
+        notes = [_words(n) for n in room.css("p.rnote")]
+        return " · ".join(x for x in [f"{name} ({theme})" if theme else name, *meta, *notes] if x)
+
+    @staticmethod
+    def _press(a: LexborNode) -> str:
+        words = ": ".join(w for w in (_words(a.css_first(".pr-o")), _words(a.css_first(".pr-t"))) if w)
+        return f"[{words or _words(a)}]({a.attributes.get('href')})"
+
+    def _facts(self, dl: LexborNode) -> None:
+        lines = []
+        for dt in dl.css("dt"):
+            dd = dt.next
+            while dd is not None and dd.tag != "dd":
+                dd = dd.next
+            label = _words(dt)
+            links = [_words(a) for a in dd.css("a")] if dd is not None else []
+            value = ", ".join(links) if len(links) > 1 else _words(dd)  # "מוזיקה": one link per genre
+            if not label or not value:
+                continue
+            self.facts[label] = value
+            if label == "עוד":  # a kids' event's own text: "קהל: ילדים | מרכז תותים מזמין ..."
+                for part in value.split(" | "):
+                    self._para(part.strip())
+            elif label not in _SHOWN_FACTS:
+                lines.append(f"{label}: {value}")
+        self._add(lines)
+
+
+def _place_extra(place: dict[str, Any], page_html: str, content: PageContent) -> dict[str, Any]:
+    """A place's ``happytlv_details`` with the page body's tags added to its amenities, and its FAQ."""
+    found = happytlv_details(place, page_html)
+    amenities = list(dict.fromkeys([*found.get("amenities", []), *(a for a in content.amenities if a)]))
+    return found | ({"amenities": amenities} if amenities else {}) | ({"faq": content.faq} if content.faq else {})
 
 
 def price_level(place: dict[str, Any]) -> int | None:
@@ -339,13 +500,16 @@ def parse_happy_hours(page_html: str, url: str, timezone: str, today: date, days
     deal = clean_str(offer.get("description"))
     kosher = [KOSHER] if is_kosher(page_html) else []
     key = hashlib.sha1(url.encode()).hexdigest()[:10]
+    content = PageContent(page_html)
+    text = "\n\n".join(t for t in (deal, content.text) if t) or None
+    details = _place_extra(place, page_html, content)
     return [
         ScrapedEvent(
             source=HappyTlvScraper.name,
             source_event_id=f"hh-{key}-{start.date().isoformat()}-{start:%H%M}",
             url=url,
             title=clean_str(offer.get("name")) or f"האפי האוור ב{name}",
-            description=deal,
+            description=text,
             start_at=start,
             end_at=end,
             venue_name=name,
@@ -361,7 +525,7 @@ def parse_happy_hours(page_html: str, url: str, timezone: str, today: date, days
                 **({"deal": deal} if deal else {}),
                 **({"price_level": level} if (level := price_level(place)) else {}),
                 **({"phone": p} if (p := clean_str(place.get("telephone"))) else {}),
-                **happytlv_details(place, page_html),
+                **details,
             },
         )
         for start, end in _open_days(_list(service.get("hoursAvailable")), today, days, zone(timezone))
@@ -407,13 +571,16 @@ def parse_place(
     )
     website = next((u for u in _list(place.get("sameAs")) if isinstance(u, str) and u.startswith("http")), None)
     kosher = [KOSHER] if is_kosher(page_html) else []
+    content = PageContent(page_html)
+    details = _place_extra(place, page_html, content)
     return [
         ScrapedEvent(
             source=HappyTlvScraper.name,
             source_event_id=f"pl-{key}-{start.date().isoformat()}-{start:%H%M}",
             url=url,
             title=name,
-            description=html_to_text(place.get("description")),
+            # The page's own words; the JSON-LD's, when the page has none, is often Google's type ("בית קפה").
+            description=content.text or html_to_text(place.get("description")),
             start_at=start,
             end_at=end,
             venue_name=name,
@@ -429,7 +596,7 @@ def parse_place(
                 **({"phone": p} if (p := clean_str(place.get("telephone"))) else {}),
                 **({"website": website} if website else {}),
                 **({"price_level": level} if (level := price_level(place)) else {}),
-                **happytlv_details(place, page_html),
+                **details,
             },
         )
         for start, end in openings

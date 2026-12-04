@@ -13,6 +13,7 @@ import pytest
 
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
+from partylinks.event_text import description_layout
 from partylinks.parsing import ParseError
 from partylinks.scrapers import happytlv
 
@@ -243,3 +244,86 @@ def test_a_kids_event_taken_off_the_calendar_gives_no_event_and_no_error() -> No
     assert happytlv.parse_event_page(gone, f"{SITE}/tel-aviv-kids/x-2026-12-08", "Asia/Jerusalem", "ילדים") == []
     gone = "<title>הערב הזה לא בלוח שלנו</title><p>📅 הערב הזה כבר לא בלוח של HappyTLV: חמישי 3.12</p>"
     assert happytlv.parse_party(gone, f"{SITE}/tel-aviv-parties/x-2026-12-03", "Asia/Jerusalem") is None
+
+
+def test_an_activity_place_page_gives_all_of_its_content() -> None:
+    """The Bahai Gardens (/p-ylvyvt/, 4.12.2026): its JSON-LD has no description, the page's body has a blurb with a
+    tip and the length of a visit, an "about", its tags and an FAQ. The event page was empty of all of them."""
+    url = f"{SITE}/p-ylvyvt/%D7%94%D7%92%D7%A0%D7%99%D7%9D-%D7%94%D7%91%D7%94%D7%90%D7%99%D7%99%D7%9D"
+    events = happytlv.parse_place(
+        page("activity_place.html"), url, "Asia/Jerusalem", date(2026, 12, 4), 7, "attractions"
+    )
+    assert len(events) == 7  # open every day 09:00-17:00
+    first = events[0]
+    assert (first.title, first.address, first.extra["phone"]) == ("הגנים הבהאיים", "יפה נוף 61, חיפה", "04-831-3131")
+    assert first.description == (
+        "טרסות ירוקות, נוף לים ותצפית על חיפה. טיפ של מורן: לשלב סיבוב במושבה הגרמנית. (משך: כשעה)\n\n"
+        "הגנים הבהאיים (בית תפילה), יפה נוף 61, חיפה. לפי גוגל, המקום פתוח כל ימות השבוע, 9:00–17:00. "
+        "בגוגל הוא מדורג 4.7 מתוך 5 לפי 13,156 ביקורות."
+    )
+    assert first.extra["amenities"] == ["מתאים לילדים", "יש שירותים", "כניסה נגישה"]
+    assert [q for q, _ in first.extra["faq"]] == [
+        "מה שעות הפתיחה של הגנים הבהאיים?", "הגנים הבהאיים פתוח בשבת?",
+        "איפה הגנים הבהאיים נמצא?", "הגנים הבהאיים מתאים לילדים?",
+    ]  # fmt: skip
+    assert first.extra["faq"][1][1] == "כן, בשבת 9:00–17:00."
+    assert (first.extra["rating"], first.extra["hood"]) == (4.7, "חיפה, צפון")
+    assert not first.images  # the page has no picture of its own (og-home.jpg is the site's)
+    # Nothing on the page ("לפי הפרטים של המקום בגוגל, נבדק ב-...", "עדכנו אותנו", the nearby cards) leaks in.
+    assert "נבדק" not in first.description and "טיילת לואי" not in first.description
+    layout = description_layout(first.description, Settings().event_text)
+    assert layout is not None and [b.kind for b in layout.blocks] == ["p", "p"]
+    enriched = Enricher(Settings().enrichment, "Asia/Jerusalem").enrich(first)
+    assert enriched is not None and enriched.genres == ["attractions"]
+
+
+_BODY = """<html><body><main><article>
+<p class="desc">מתחם האימה של הרשת.</p>
+<h2 class="section-t">החדרים במתחם</h2>
+<div class="rooms"><div class="room"><div class="rhead"><b>אלם סטריט</b><span class="rtheme">אימה עם שחקן</span></div>
+<div class="rmeta"><span>👥 <span>2–10</span></span><span class="chip hot">😱 מפחיד</span></div>
+<p class="rnote">💡 לא מתחת לגיל 16</p></div></div>
+<section class="aboutp"><h2>על המתחם</h2><p>מתחם חדרי בריחה, <b>5</b> חדרים.</p><p class="esrc">לפי גוגל, נבדק ב-15.10.2026.</p>
+<ul class="etags"><li><span>💳</span>אשראי</li></ul></section>
+<section class="dp-sec"><h2>בקצרה</h2><dl class="dp-facts"><div><dt>שף</dt><dd>אסף דוקטור</dd></div>
+<div><dt>מחיר</dt><dd>\u2066150–300\u2069 ₪ לאדם</dd></div><div><dt>טלפון</dt><dd>03-609-8118</dd></div></dl></section>
+<section class="dp-sec dp-menu"><h2>התפריט</h2><ul class="dp-dishes"><li><b class="dn">טאקו</b><small>סלסה של לימון</small></li></ul></section>
+<section class="dp-sec"><h2>שעות פתיחה</h2><p class="dp-small">השעות לפי גוגל.</p></section>
+<section class="dp-sec wide dp-press"><h2>מה כתבו</h2><ul class="dp-press-l"><li><a href="https://www.ynet.co.il/a">
+<span class="pr-o">ynet · 2020</span><span class="pr-t">מסעדות הקיימות</span></a></li></ul></section>
+<section class="dp-sec dp-src"><h2>למה ברשימה</h2><p>לפי המחקר שלנו</p></section>
+<section class="book"><h2>הזמנת מקום</h2><p>אפשר להזמין אונליין.</p><p><a href="https://ontopo.co.il/x">להזמנה ←</a></p></section>
+<section class="vfaq"><details><summary>יש חניה?</summary><p>יש חניה חינם.</p></details></section>
+<section><div class="grid"><article class="vcard"><h3>מקום אחר</h3><p class="desc">לא שלנו</p></article></div></section>
+</article></main></body></html>"""
+
+
+def test_page_content_reads_the_body_and_leaves_the_page_furniture() -> None:
+    content = happytlv.PageContent(_BODY)
+    assert content.text == (
+        "מתחם האימה של הרשת.\n\n"
+        "• אלם סטריט (אימה עם שחקן) · 👥 2–10 · 😱 מפחיד · 💡 לא מתחת לגיל 16\n\n"
+        "מתחם חדרי בריחה, 5 חדרים.\n\n"
+        "**בקצרה**\nשף: אסף דוקטור\nמחיר: 150–300 ₪ לאדם\n\n"
+        "**מה כתבו**\n• [ynet · 2020: מסעדות הקיימות](https://www.ynet.co.il/a)\n\n"
+        "**הזמנת מקום**\nאפשר להזמין אונליין."
+    )  # no source note, phone, dishes, empty "hours" title, "why listed", lone booking link or nearby card
+    assert content.amenities == ["אשראי"]
+    assert content.faq == [["יש חניה?", "יש חניה חינם."]]
+
+
+def test_event_pages_take_their_paragraphs_facts_and_genres() -> None:
+    party = """<main><article class="pn"><dl class="pn-facts"><div><dt>מתי</dt><dd>שבת 5.12</dd></div>
+    <div><dt>מוזיקה</dt><dd>, <a href="/m">מיינסטרים</a><a href="/h">היפ הופ</a></dd></div></dl>
+    <section class="pn-about"><h2>על הערב</h2><p>מוכנים לזה?</p><p>די! נהנים באמת.</p>
+    <p class="pn-cut">…התיאור המלא <a href="https://www.go-out.co/e">ב-GO-OUT</a></p></section></article></main>"""
+    content = happytlv.PageContent(party)
+    assert content.text == "מוזיקה: מיינסטרים, היפ הופ\n\nמוכנים לזה?\n\nדי! נהנים באמת."
+    assert happytlv._page_genres(content) == ["מיינסטרים", "היפ הופ"]
+    kids = """<main><article class="ke"><dl class="ke-facts"><div><dt>סוג</dt><dd>סרטים</dd></div>
+    <div class="ke-wide"><dt>עוד</dt><dd>קהל: ילדים | מרכז תותים מזמין לשבת סרט!</dd></div></dl></article></main>"""
+    content = happytlv.PageContent(kids)
+    assert content.text == "קהל: ילדים\n\nמרכז תותים מזמין לשבת סרט!\n\nסוג: סרטים"  # its own words first
+    assert happytlv._page_genres(content) == ["סרטים"]
+    english = """<main><article class="en"><p class="en-answer">Shalvata has 1 party</p></article></main>"""
+    assert happytlv.PageContent(english).text is None
