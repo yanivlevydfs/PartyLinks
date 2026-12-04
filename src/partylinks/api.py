@@ -811,6 +811,11 @@ class ResponseCache:
             slot = self.gate.refresh()
         elif not self.bot_builds and CRAWLING.get() and not SEARCH_ENGINE.get():
             raise CacheBusy(f"bot: {key[0]}")
+        elif not self.bot_builds and CRAWLING.get():
+            # A search engine's JSON build never waits: a free slot with no visitor building, or a 503 at once.
+            # OAI-SearchBot waited the whole build_wait (8 s) for /events and got the 503 anyway, a thread held
+            # each time, in waves of 3-5 (production, 4.12.2026: every /events answer of 8 s was one).
+            slot = self.gate.crawler(0, search=True)
         else:
             slot = self.gate.crawler(wait, SEARCH_ENGINE.get()) if wait and CRAWLING.get() else self.gate.visitor(wait)
         try:

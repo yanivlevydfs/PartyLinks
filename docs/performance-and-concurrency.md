@@ -110,10 +110,12 @@ Slots (`api.*`):
   got the 503 anyway (200 in 9 minutes).
   **They build no JSON answer** (`api.bot_api_builds: false`, 4.12.2026): the API (`/events`, `/categories`...)
   gives them a cached copy or the 503, never a build; they get the server's pages for content. Search engines
-  still build JSON on their slot.
+  still build JSON on their slot, but never wait for it (4.12.2026): a free slot with no visitor building, or the
+  503 at once. Every /events answer of 8 s in production was OAI-SearchBot waiting the whole
+  `cache_build_wait_seconds` and getting the 503 anyway, a thread held each time, in waves of 3-5.
 - `search_build_slots` 1: search engines (user agents in `api.search_agents`: `googlebot`,
   `google-inspectiontool`, `bingbot`, `applebot`, `oai-searchbot`, `claude-searchbot`, `perplexitybot`). They
-  wait up to 8 s for visitors' builds to end and for their own slot. Applebot and OAI-SearchBot were added after
+  wait up to 8 s for visitors' builds to end and for their own slot (server pages; the JSON API: no wait). Applebot and OAI-SearchBot were added after
   233 of an hour's 503s were theirs (30.11.2026).
 - `refresh_build_slots` 2: background refreshes. A refresh waits up to 10 s for visitors to be quiet, then
   builds anyway.

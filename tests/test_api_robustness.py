@@ -241,6 +241,46 @@ def test_a_bot_gets_the_api_only_from_the_cache() -> None:
     assert cache.get(("/events", "q=rock"), lambda: b"visitor") == (b"visitor", 200)  # a visitor builds
 
 
+
+
+def test_a_search_engine_never_waits_for_a_json_build() -> None:
+    """Production, 4.12.2026: every /events answer of 8 s was OAI-SearchBot waiting the whole build_wait for a slot
+    while visitors built, then a 503 anyway, a thread held each time. In the JSON API a search engine builds on a
+    free slot at once or gets the 503 at once; on a free slot it still builds."""
+    import threading
+    import time
+
+    import pytest
+
+    from partylinks.api import CRAWLING, SEARCH_ENGINE, BuildGate, CacheBusy, ResponseCache
+
+    gate = BuildGate()
+    cache = ResponseCache(build_wait=8, bot_builds=False, gate=gate)
+    building, release = threading.Event(), threading.Event()
+
+    def slow() -> bytes:
+        building.set()
+        release.wait(10)
+        return b"visitor"
+
+    visitor = threading.Thread(target=cache.get, args=(("/events", "q=rock"), slow))
+    visitor.start()
+    assert building.wait(5)
+    crawling, search = CRAWLING.set(True), SEARCH_ENGINE.set(True)
+    try:
+        started = time.monotonic()
+        with pytest.raises(CacheBusy):  # a visitor is building: no wait
+            cache.get(("/events", "q=jazz"), lambda: b"bot")
+        assert time.monotonic() - started < 1
+        release.set()
+        visitor.join(10)
+        assert cache.get(("/events", "q=jazz"), lambda: b"bot") == (b"bot", 200)  # free: it builds
+    finally:
+        SEARCH_ENGINE.reset(search)
+        CRAWLING.reset(crawling)
+        release.set()
+
+
 def test_a_full_cache_drops_the_least_recently_used_not_everything() -> None:
     from partylinks.api import ResponseCache
 
