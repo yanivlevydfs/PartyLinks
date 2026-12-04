@@ -12,7 +12,7 @@ from sqlalchemy import select, text, update
 from partylinks import search_index
 from partylinks.api import create_app
 from partylinks.db import EventRow
-from partylinks.search import NameIndex, SuggestIndex, correct_spelling
+from partylinks.search import NameIndex, SuggestIndex, correct_spelling, skeleton
 from partylinks.search_index import norm
 from tests.test_storage_api import event, seed, settings_for
 
@@ -159,3 +159,80 @@ def test_the_original_english_title_is_searched_and_older_vectors_get_it(tmp_pat
         assert conn.scalar(select(EventRow.id).where(search_index.matches("vivaldi"))) == "test:fever"
         mark = f"SELECT col_description('events'::regclass, attnum) FROM pg_attribute WHERE attname = '{column}' AND attrelid = 'events'::regclass"
         assert conn.scalar(text(mark)) == f"recipe {search_index.RECIPE}"
+
+
+
+def test_suggestions_prefilter_finds_what_scoring_every_name_found() -> None:
+    """find() scores only the names holding the longest typed word (or its sound): production's 70k names took
+    ~120 ms a keystroke (4.12.2026). The same answers as scoring every name, on names and typings of all kinds."""
+    from partylinks.search import _name_forms
+
+    values = [
+        "Santa", "Santa's Grotto", "Santa Clause", "Santana", "SANTA POLA - CAMELOT", "עומר אדם", "Omer Adam",
+        "Adam Ten", "Infected Mushroom", "בארבי", "Barby", "הבארבי", "Shlomo Artzi", "שלמה ארצי", "Bob Marley",
+        "Teder", "התדר", "לבונטין 7", "Levontin 7", "Zappa Herzliya", "זאפה הרצליה", "Café Noir", "Moonchild",
+    ]  # fmt: skip
+    lists = {"artists": [{"value": v, "events": i} for i, v in enumerate(values)]}
+    index = SuggestIndex(lists)
+
+    def every(q: str) -> list[str]:
+        text = norm(q)
+        if len(text) < 2:
+            return []
+        words, sound = text.split(), skeleton(q)
+        scored = [
+            (score, -int(x.get("events") or 0), x["value"])
+            for x in lists["artists"]
+            if (score := SuggestIndex._score(text, words, sound, *_name_forms(x["value"]))) is not None
+        ]
+        return [v for *_, v in sorted(scored)[:5]]
+
+    typed = ["sa", "san", "santa", "santa c", "omer", "adam", "omer adam", "עומר", "בבארבי", "בארבי", "barb", "ארצי",
+             "shlomo", "שלמה א", "infect mush", "mushroom", "levontin", "לבונטין", "zappa", "הרצליה", "cafe", "teder",
+             "התדר", "תדר", "omr adm", "moon", "x", "zzzz"]  # fmt: skip
+    for q in typed:
+        assert [x["value"] for x in index.find(q, 5)["artists"]] == every(q), q
+
+
+def test_the_name_index_from_distinct_names_and_tokens_is_the_rows_index() -> None:
+    """api._build_name_index gets each name and title token once from the database (91k + 132k instead of 260k
+    rows, production 4.12.2026): the same index as from the rows."""
+    rows = [
+        (["Infected Mushroom", "Omer Adam"], "Barby", "Omer Adam: LIVE!! @ Barby"),
+        (["Omer Adam"], "בארבי", "עומר אדם - הופעה (חדש)"),
+        (None, None, "SANTA//CLAUSE 2026"),
+        ([], "Zappa", "Jazz,  Blues & Soul"),
+    ]
+    names = {n for lineup, venue, _ in rows for n in (*(lineup or ()), venue) if n}
+    tokens = {t for *_, title in rows for t in title.split()}
+    a, b = NameIndex.of(rows), NameIndex.of_parts(names, tokens)
+    assert a.words == b.words
+    assert {k: sorted(v) for k, v in a.by_skeleton.items()} == {k: sorted(v) for k, v in b.by_skeleton.items()}
+
+
+
+def test_the_name_index_is_built_from_the_databases_distinct_values(tmp_path: Path) -> None:
+    """api._build_name_index's two queries (each lineup / venue name once, each title token once) give the index
+    the rows give."""
+    from types import SimpleNamespace
+
+    from sqlalchemy import select
+
+    from partylinks.api import _build_name_index
+    from partylinks.db import EventRow
+
+    soon = datetime.now(UTC) + timedelta(days=1)
+    db = seed(settings_for(tmp_path), [
+        event("a", soon, venue_name="Barby", lineup=["Omer Adam", "Infected Mushroom"], title="Omer Adam: LIVE!! @ Barby"),
+        event("b", soon, venue_name="בארבי", lineup=["Omer Adam"], title="עומר אדם - הופעה (חדש)"),
+        event("c", soon, title="SANTA//CLAUSE  2026"),
+    ])  # fmt: skip
+    with db.session(write=False) as session:
+        rows = session.execute(
+            select(EventRow.lineup, EventRow.venue_name, EventRow.title).where(EventRow.is_primary.is_(True))
+        ).all()
+    built, by_rows = _build_name_index(SimpleNamespace(db=db)), NameIndex.of(rows)
+    assert built.words == by_rows.words, (built.words ^ by_rows.words)
+    assert {"santa", "clause", "barby", "live"} <= built.words
+    a_sk, b_sk = ({k: sorted(v) for k, v in i.by_skeleton.items()} for i in (built, by_rows))
+    assert a_sk == b_sk, (a_sk, b_sk)

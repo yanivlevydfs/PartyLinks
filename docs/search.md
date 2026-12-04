@@ -96,8 +96,11 @@ regex for known names and words of up to `search.short_word_chars`, 3, letters).
 
 - **Sound-alike names** (`search.skeleton`): a name's consonants in one alphabet, so "אינפקטד מאשרום" and
   "Infected Mushroom" are both `npktdmsrm`. The index of every primary event's lineup and venue names by
-  skeleton (`NameIndex`) is rebuilt at most every `api.sound_index_ttl_seconds` (600 s), in a background thread
-  once built. A three-consonant skeleton counts only when few names share it.
+  skeleton (`NameIndex`) is built at startup (before the first search) and rebuilt at most every
+  `api.sound_index_ttl_seconds` (3600 s), in a background thread. The database gives each lineup / venue name
+  and each title token once (`api._build_name_index`, `NameIndex.of_parts`: 91k names and 132k tokens instead of
+  260k rows): it took ~6 s of the process's one core every 10 minutes, and every request in the process waited
+  meanwhile (searches at "96%", production 4.12.2026); now ~1.7 s an hour. A three-consonant skeleton counts only when few names share it.
 - **Typos of known names**: `typo_cutoff` 0.85 (step 7 above).
 - **Nothing found**:
   1. Spelling fix (`correct_spelling`): each word that no title or name has is replaced by the closest stored
@@ -137,7 +140,10 @@ marked; the total and the paging stay those of the plain list.
   (`SuggestIndex`) against the artist and venue lists of `/categories?anywhere=true` (taken from the JSON cache,
   rebuilt when that body changes): the name itself, its start, the start of each of its words (behind Hebrew
   prefixes too), anywhere inside, or for 4+ consonants the same sound in the other alphabet ("omer adam" →
-  עומר אדם). Busiest first within each kind of match. At least 2 normalised characters.
+  עומר אדם). Busiest first within each kind of match. At least 2 normalised characters. Only names holding the
+  longest typed word (or starting with its sound) are scored: a C-level `in` first (scoring all 70k names took
+  ~120 ms a keystroke, now 3-12 ms, production 4.12.2026). Each name's normalised form and sound are kept
+  between rebuilds (`search._name_forms`; a rebuild computed all 70k again, 1.1 s).
   `Cache-Control: public, max-age=60`.
 - The browser (`api.ts useSuggest`) asks 120 ms after typing stops, cancels an overtaken request, and keeps
   answers 5 minutes. The list (`Home.tsx Suggestions`) shows up to 2 genres (from the page's `/categories`),

@@ -36,7 +36,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
-from sqlalchemy import ColumnElement, Interval, String, and_, case, cast, func, literal, not_, null, or_, select
+from sqlalchemy import ColumnElement, Interval, String, and_, case, cast, func, literal, not_, null, or_, select, text
 from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, aliased, defer, load_only, selectinload, undefer
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -1132,13 +1132,26 @@ def _name_index(request: Request) -> NameIndex:
     return index
 
 
+_DISTINCT_NAMES = text(
+    "SELECT DISTINCT n FROM (SELECT jsonb_array_elements_text(lineup) AS n FROM events"
+    " WHERE is_primary AND jsonb_typeof(lineup) = 'array'"
+    " UNION ALL SELECT venue_name FROM events WHERE is_primary) t WHERE n <> ''"
+)
+_DISTINCT_TITLE_TOKENS = text(
+    r"SELECT DISTINCT tok FROM events, regexp_split_to_table(title, '\s+') AS tok WHERE is_primary AND tok <> ''"
+)
+
+
 def _build_name_index(state: Any) -> NameIndex:
+    """The database gives each name and title token once: 91k names and 132k tokens instead of 260k rows
+    indexed in Python, ~6 s holding the process's one core (the GIL) every 10 minutes, every visitor's request
+    and search waiting meanwhile ("96%", production 4.12.2026); now ~1.7 s of Python."""
     try:
         db: Database = state.db
         with db.session(write=False) as session:
-            names = select(EventRow.lineup, EventRow.venue_name, EventRow.title).where(EventRow.is_primary.is_(True))
-            rows = session.execute(names).all()
-        index = NameIndex.of(rows)
+            names = session.scalars(_DISTINCT_NAMES).all()
+            tokens = session.scalars(_DISTINCT_TITLE_TOKENS).all()
+        index = NameIndex.of_parts(names, tokens)
         state.sound_index = (time.monotonic(), index)
         return index
     finally:
@@ -1401,6 +1414,8 @@ def create_app(
         async def warm() -> None:
             """The busiest pages built once right after a deploy, so the first visitors don't wait for them."""
             await asyncio.sleep(1)  # let startup finish first
+            # The search's name index before the first search: built in that search's request, it waited 6 s.
+            await asyncio.to_thread(_build_name_index, app.state)
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as client:
                 # The JSON the first screens fetch, with the exact query the web app sends (the cache is keyed
                 # by it): the venues / artists index's first page and the map's pins (7-8 s cold after a deploy).

@@ -161,7 +161,7 @@ class ApiSettings(BaseModel):
     sponsored_results: int = Field(3, ge=0)
     max_sponsored: int = Field(40, ge=1, le=1000)  # most paid placements the admin can save at once
     # The "sounds like" index of every lineup name is rebuilt at most this often.
-    sound_index_ttl_seconds: float = Field(600, ge=0, le=86400)
+    sound_index_ttl_seconds: float = Field(3600, ge=0, le=86400)
     event_changes_limit: int = Field(20, ge=0, le=500)  # price/tier changes shown on an event page
     # Cached pages and listings: rebuilt after cache_ttl_seconds, or after a write, but never younger than
     # cache_min_fresh_seconds. The worker commits every few seconds; without that floor every visit rebuilt its

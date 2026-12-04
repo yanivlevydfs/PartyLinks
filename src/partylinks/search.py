@@ -390,10 +390,18 @@ class NameIndex:
     def of(cls, rows: Iterable[tuple[list[str] | None, str | None, str | None]]) -> NameIndex:
         """From (lineup, venue_name, title) rows."""
         names: set[str] = set()
-        words: set[str] = set()
+        tokens: set[str] = set()
         for lineup, venue, title in rows:
             names.update(n for n in (*(lineup or ()), venue) if n)
-            words.update(norm(title).split())
+            tokens.update((title or "").split())
+        return cls.of_parts(names, tokens)
+
+    @classmethod
+    def of_parts(cls, names: Iterable[str], title_tokens: Iterable[str]) -> NameIndex:
+        """From the distinct lineup / venue names and the titles' distinct whitespace-split tokens (the database
+        gives them: ``api._build_name_index``). The same index as ``of``: ``norm`` splits a token's punctuation."""
+        names = {n for n in names if n}
+        words = {w for token in title_tokens for w in norm(token).split()}
         for name in names:
             words.update(norm(name).split())
         return cls(by_skeleton(names), {w for w in words if len(w) >= 3 and not w.isdigit()})
@@ -408,6 +416,18 @@ def _starts(word: str, typed: str) -> bool:
     )
 
 
+_NAME_FORMS: dict[str, tuple[str, str]] = {}
+
+
+def _name_forms(value: str) -> tuple[str, str]:
+    """A suggestion name's normalised form and sound, kept between rebuilds of ``SuggestIndex``: the lists change
+    a little at each refresh, and computing all 70k again took 1.1 s while a visitor's keystroke waited."""
+    forms = _NAME_FORMS.get(value)
+    if forms is None:
+        forms = _NAME_FORMS[value] = (norm(value), skeleton(value))
+    return forms
+
+
 class SuggestIndex:
     """Artist and venue names (the /categories?anywhere=true lists) for the search box's suggestions while
     typing, matched in memory: the name itself, its start, the start of each of its words (behind Hebrew
@@ -415,9 +435,10 @@ class SuggestIndex:
     ("omer adam" suggests "עומר אדם"). Busiest names first within each kind of match."""
 
     def __init__(self, lists: dict[str, list[dict[str, Any]]]) -> None:
+        if len(_NAME_FORMS) > 500_000:  # names that left the lists over the months
+            _NAME_FORMS.clear()
         self.lists = {
-            kind: [(norm(x["value"]), skeleton(x["value"]), x) for x in items if x.get("value")]
-            for kind, items in lists.items()
+            kind: [(*_name_forms(x["value"]), x) for x in items if x.get("value")] for kind, items in lists.items()
         }
 
     @staticmethod
@@ -440,12 +461,19 @@ class SuggestIndex:
         if len(text) < 2:
             return {kind: [] for kind in self.lists}
         words, sound = text.split(), skeleton(q)
+        # Every match but the sound's holds the longest typed word in the name (behind a Hebrew prefix letter
+        # it typed: without it): a C-level ``in`` picks the few candidates, _score orders them. Scoring all
+        # 70k names took ~120 ms of the process's one core at every keystroke (production, 4.12.2026).
+        longest = max(words, key=len)
+        part = longest[1:] if longest[0] in "בלמהו" and len(longest) > 3 else longest
+        by_sound = len(sound) >= 4
         out = {}
         for kind, items in self.lists.items():
             scored = [
                 (score, -int(x.get("events") or 0), x["value"], x)
                 for name, name_sound, x in items
-                if (score := self._score(text, words, sound, name, name_sound)) is not None
+                if (part in name or (by_sound and name_sound.startswith(sound)))
+                and (score := self._score(text, words, sound, name, name_sound)) is not None
             ]
             out[kind] = [x for *_, x in sorted(scored, key=lambda s: s[:3])[:limit]]
         return out
