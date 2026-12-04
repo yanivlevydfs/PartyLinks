@@ -3,7 +3,8 @@ centre (המשכן לאומנויות), Beit HaPnai, the community centres (סב
 children's shows, film previews, Hanukkah workshops, folk dancing.
 
 The site is WordPress. Its custom post type ``show`` ("מופעים", ~120 posts) is the whole programme, in one
-wp-json listing (``list_path``, 100 a page, ``X-WP-Total``): title, link, text, ``genre`` ids, the featured
+wp-json listing (``list_path``, 100 a page, ``X-WP-Total``): title, link, text, the excerpt (the lead lines the
+show page puts under its title, "דרמה מפתיעה.", "מופע סטנד אפ": since 4.12.2026), ``genre`` ids, the featured
 image's id and an ACF block with the price range ("80-190", "149"), a subtitle ("גיל 3-10") and
 ``event_dates_list``: one row per performance with its Smarticket id, day ("20270215"), clock, hall ("היכל
 התרבות", "המשכן לאומנויות", "בית הפנאי"; "בחירת מיקום:" is the form's empty choice) and an ``expired`` flag.
@@ -49,7 +50,7 @@ class Hall(BaseModel):
 class TarbutNzSettings(SourceSettings):
     site_url: str = "https://tarbut-nz.co.il"
     list_path: str = "/wp-json/wp/v2/show"
-    list_fields: str = "id,link,title,content,genre,featured_media,acf"
+    list_fields: str = "id,link,title,content,excerpt,genre,featured_media,acf"
     per_page: int = 100
     max_pages: int = 50  # far above the ~2 pages the programme fills: no cap on the catalogue
     genre_path: str = "/wp-json/wp/v2/genre"
@@ -139,7 +140,8 @@ def parse_show(
     image = image if image and image.startswith(("http://", "https://")) else None
     subtitle = clean_str(acf.get("תת_כותרת"))
     body = html_to_text(str((show.get("content") or {}).get("rendered") or ""))
-    description = "\n\n".join(t for t in (subtitle, body) if t) or None
+    lead = _lead(show, subtitle, body)
+    description = "\n\n".join(t for t in (subtitle, lead, body) if t) or None
     events = []
     for row in dates:
         smart_id = clean_str(row.get("smart_id"))
@@ -175,6 +177,18 @@ def parse_show(
             )
         )
     return events
+
+
+def _lead(show: dict[str, Any], subtitle: str | None, body: str | None) -> str | None:
+    """The post's own excerpt: the lead lines the show page puts under its title ("דרמה מפתיעה.", "סרט דרמה-קומי
+    ישראלי"), those the text does not say already. WordPress's own excerpt (the text's start, cut with "[…]") is
+    no lead."""
+    excerpt = html_to_text(str((show.get("excerpt") or {}).get("rendered") or "")) or ""
+    if excerpt.rstrip().endswith(("[…]", "[&hellip;]", "[...]")):
+        return None
+    said = " ".join(f"{subtitle or ''} {body or ''}".split())
+    lines = [line for line in excerpt.splitlines() if line.strip() and " ".join(line.split()) not in said]
+    return "\n".join(lines) or None
 
 
 def apply_box_office(event: ScrapedEvent, page_html: str, s: TarbutNzSettings, timezone: str) -> ScrapedEvent:

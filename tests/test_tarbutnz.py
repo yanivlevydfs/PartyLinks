@@ -133,3 +133,29 @@ def test_box_office_zero_price_is_no_price() -> None:
 def test_show_without_title_or_dates() -> None:
     assert parse_show({"id": 1, "link": "https://x", "title": {"rendered": ""}, "acf": {}}, GENRES, CFG, TZ) == []
     assert parse_show(_show(event_dates_list=[]), GENRES, CFG, TZ) == []
+
+
+def test_the_posts_own_excerpt_leads_the_text() -> None:
+    """The lead lines the show page puts under its title come from the post's excerpt, not its content: "דרמה
+    מפתיעה." (השותפה) and "מופע סטנד אפ" (Eli Yatzpan, a stand-up show, not only a show) were lost (4.12.2026)."""
+    roommate = _show() | {
+        "title": {"rendered": "השותפה | הקאמרי"},
+        "content": {"rendered": "<p>מאת <strong>ג'ן סילברמן</strong></p>\n<p>דואט מצחיק, שנון ונוגע ללב שכבש את הקהל בברודווי.</p>\n"},
+        "excerpt": {"rendered": "<p>דרמה מפתיעה.<br />\nדואט מצחיק, שנון ונוגע ללב שכבש את הקהל בברודווי.</p>\n"},
+    }  # fmt: skip
+    text = parse_show(roommate, GENRES, CFG, TZ)[0].description
+    assert text == "דרמה מפתיעה.\n\nמאת ג'ן סילברמן\n\nדואט מצחיק, שנון ונוגע ללב שכבש את הקהל בברודווי."
+
+    yatzpan = _show() | {
+        "title": {"rendered": "אלי יצפאן &#8211; מופע חדש"},
+        "genre": [86],
+        "content": {"rendered": "<p>אלי יצפאן האיש שמצחיק מדינה שלמה חוזר לבמה במופע בידור חדש.</p>"},
+        "excerpt": {"rendered": "<p>מופע סטנד אפ</p>\n"},
+    }
+    event = parse_show(yatzpan, GENRES, CFG, TZ)[0]
+    assert (event.description or "").startswith("מופע סטנד אפ\n\n")
+    assert Enricher(Settings().enrichment, TZ)._detect_genres(event) == ["stand_up"]
+
+    # WordPress's own excerpt, the text's start cut with "[…]", is not repeated.
+    auto = _show() | {"excerpt": {"rendered": "<p>מסע מוזיקלי מקלאסיקה אל [&hellip;]</p>\n"}}
+    assert parse_show(auto, GENRES, CFG, TZ)[0].description == "מסע מוזיקלי מקלאסיקה אל ברזיל"
