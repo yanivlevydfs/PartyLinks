@@ -10,7 +10,9 @@ The sessions are not in the REST rows: each workshop's page (one request each) c
 script: ``a_partici_type`` ("can_join" / "both": open to anyone; "can_schedule": groups only),
 ``a_schedule.occurrences`` (date, start, end; ``canJoin``), ``a_location`` (the place as the host writes it:
 a centre, a studio, or only the town), ``a_price``, ``a_virtual`` (online). The page's schema.org
-``Service``/``Course`` gives the description, the category and the artwork; og:image as a fallback.
+``Service``/``Course`` gives the category and the artwork (og:image as a fallback), and the description only
+when the page lacks its "על הסדנה" part: the JSON-LD's is the text's first lines, cut ("[…]"); the page has the
+whole text, its notes and the host's words (4.12.2026).
 
 A session's place is ``a_location`` as venue and address (the enricher finds the town in it). When it is
 only a town, the event keeps the town and no venue: the site names no hall, and a town's centre is no pin.
@@ -28,6 +30,7 @@ from html import unescape
 from typing import Any
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent, TicketTier
@@ -156,7 +159,8 @@ def parse_workshop(
     genres = [s.every_session_genre, *(g for i in row.get("kind") or [] if (g := kinds.get(i)))]
     if category := clean_str(service.get("category")):
         genres.append(category)
-    description = html_to_text(str(service.get("description") or "")) or None
+    # The page's "על הסדנה" text; the JSON-LD's is its first lines, cut ("[…]").
+    description = about_text(page_html) or html_to_text(str(service.get("description") or "")) or None
     provider = service.get("provider") if isinstance(service.get("provider"), dict) else {}
     tz = zone(timezone)
     events: dict[str, ScrapedEvent] = {}
@@ -190,6 +194,36 @@ def parse_workshop(
             ),
         )
     return list(events.values())
+
+
+# The widgets of the "על הסדנה" part that hold its words: the post's text, the host's lines, their titles.
+_TEXT_WIDGETS = {"theme-post-content.default", "text-editor.default", "heading.default"}
+
+
+def about_text(page_html: str) -> str | None:
+    """The page's "על הסדנה" part, up to "מיקום הסדנה": the workshop's whole text, the notes under it (group size,
+    private dates) and its host ("בהנחיית ...", with the host's words), a title over each part that has text.
+    Left out: the "updated on" line, the video and the pictures. None when the page has no such part."""
+    blocks: list[str] = []
+    heading: str | None = None
+    started = False
+    for widget in LexborHTMLParser(page_html).css(".elementor-widget"):
+        kind = widget.attributes.get("data-widget_type") or ""
+        if kind not in _TEXT_WIDGETS:
+            continue
+        words = " ".join(widget.text().split())
+        if kind == "heading.default":
+            if words == "על הסדנה":
+                started = True
+            elif started and words.startswith("מיקום"):
+                break
+            elif started:
+                heading = words or None
+            continue
+        if started and (text := html_to_text(widget.html)):
+            blocks.append(f"**{heading}**\n{text}" if heading else text)
+            heading = None
+    return "\n\n".join(blocks) or None
 
 
 def _times(slot: dict[str, Any], tz: Any) -> tuple[datetime | None, datetime | None]:

@@ -15,7 +15,7 @@ from partylinks.config import Settings
 from partylinks.enrichment import Enricher
 from partylinks.models import ScrapedEvent
 from partylinks.scrapers import build_scraper
-from partylinks.scrapers.kolsadna import KolSadnaScraper, KolSadnaSettings, page_var, parse_workshop
+from partylinks.scrapers.kolsadna import KolSadnaScraper, KolSadnaSettings, about_text, page_var, parse_workshop
 
 TZ = "Asia/Jerusalem"
 IL = ZoneInfo(TZ)
@@ -23,7 +23,7 @@ IL = ZoneInfo(TZ)
 PAGE = (Path(__file__).parent / "fixtures" / "kolsadna" / "workshop.html").read_text(encoding="utf-8")
 SETTINGS = KolSadnaSettings(cron="33 10,22 * * *", towns=["פרדס חנה"])
 ROW = {"id": 37353, "link": "https://kolsadna.co.il/סדנה/vipassana/", "kind": [33, 29]}
-KINDS = {33: "סדנאות העצמה והתפתחות אישית", 29: "סדנאות מדיטציה"}
+KINDS: dict[int, str | None] = {33: "סדנאות העצמה והתפתחות אישית", 29: "סדנאות מדיטציה"}
 SCHEDULE = '"occurrences":[{"date":"2026-12-18","start":"09:30","end":"16:30"}]'
 
 
@@ -118,7 +118,7 @@ def test_a_street_only_place_takes_the_workshops_one_town() -> None:
     settings = KolSadnaSettings(
         cron="33 10,22 * * *", regions=["מרכז", "איזור השרון"], town_aliases={"כרכור": "פרדס חנה-כרכור"}
     )
-    areas = {11: "מרכז", 338: "איזור השרון", 403: "כפר סבא", 51: "תל אביב"}
+    areas: dict[int, str | None] = {11: "מרכז", 338: "איזור השרון", 403: "כפר סבא", 51: "תל אביב"}
     street = with_page(a_location=json.dumps("13 ויתקין"))
     [event] = parse_workshop({**ROW, "location": [11, 338, 403]}, street, KINDS, settings, TZ, areas)
     assert (event.venue_name, event.address, event.city) == ("13 ויתקין", "13 ויתקין, כפר סבא", "כפר סבא")
@@ -132,3 +132,16 @@ def test_a_street_only_place_takes_the_workshops_one_town() -> None:
     karkur = with_page(a_location=json.dumps("הרופא, כרכור"))
     [event] = parse_workshop({**ROW, "location": [51]}, karkur, KINDS, settings, TZ, areas)
     assert (event.venue_name, event.city) == ("הרופא, כרכור", "פרדס חנה-כרכור")
+
+
+def test_the_description_is_the_pages_whole_about_text() -> None:
+    """שיבורי (4.12.2026): the JSON-LD's text is the first two paragraphs, cut ("[…]"); the page has the whole text
+    (what you get, the length, the group size) and its host's words."""
+    page = (Path(__file__).parent / "fixtures" / "kolsadna" / "shibori.html").read_text(encoding="utf-8")
+    text = about_text(page)
+    assert text is not None and text.startswith("הצטרפו למסע יצירתי בסטודיו מעוצב במרכז תל אביב")
+    assert "מה מקבלים בסדנה?" in text and "הסדנה נמשכת כ-3 שעות" in text and "עד 12 משתתפים" in text
+    assert "**בהנחיית חיה מיכלסון סמולרצ'יק**\nנעים מאוד, אני חיה, מעצבת אופנה פעילה" in text
+    assert "[…]" not in text and "&hellip;" not in text
+    assert "עודכן לאחרונה" not in text and "מיקום הסדנה" not in text and "גורדון 45" not in text
+    assert about_text("<html><body><p>no about</p></body></html>") is None
