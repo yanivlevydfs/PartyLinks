@@ -11,7 +11,8 @@ categories its page links, the configured allevents vocabulary and every tag an 
 the last new one. A happeningnext city page is a few sliders (27 of ~140 in Tel Aviv), so every
 category is read for every city. Only events in Israel (``addressCountry`` IL) are kept.
 
-Each event's page adds the time and zone, the description, the organiser, its tags (category slugs)
+Each event's page adds the time and zone, the description (the page's own text: the JSON-LD's stops at
+~300 characters, 4.12.2026), the organiser, its tags (category slugs)
 and, on stayhappening, the seller link (base64 in the "Find tickets" button: bandsintown, eventbrite,
 the box office). happeningnext's button opens the allevents app: no seller link there.
 """
@@ -27,6 +28,7 @@ from urllib.parse import quote, unquote
 
 import httpx
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent
@@ -207,6 +209,41 @@ def seller_link(html: str, s: HappeningSettings) -> str | None:
     return None
 
 
+_INLINE = frozenset({"a", "b", "strong", "i", "em", "u", "span", "font"})
+_TEXT_END = frozenset({"h1", "h2", "h3", "h4"})
+
+
+def _tag_line(line: str) -> bool:
+    """A Facebook tag line: "@עוקבים", "@followers", or only hashtags ("#סיורחנוכיות #בניברק")."""
+    words = line.split()
+    return line.startswith("@") or (bool(words) and all(w.startswith("#") for w in words))
+
+
+def page_text(html: str) -> str | None:
+    """The event's text as its page shows it, a line per ``<br>``: happeningnext's ``.ep-desc``, stayhappening's
+    article text before its first heading ("Event venue"; ads and the banner left out). The JSON-LD's description
+    stops at ~300 characters (4.12.2026: every stored description 280-300). Facebook tag lines are left out."""
+    tree = LexborHTMLParser(html)
+    parts: list[str] = []
+    if (box := tree.css_first(".ep-desc")) is not None:
+        nodes = box.iter(include_text=True)
+    elif (article := tree.css_first("article.sh-ev-article")) is not None:
+        nodes = article.iter(include_text=True)
+    else:
+        return None
+    for node in nodes:
+        if node.tag in _TEXT_END:
+            break
+        if node.tag == "br":
+            parts.append("\n")
+        elif node.tag == "-text" or node.tag in _INLINE:
+            parts.append(node.text(deep=True) or "")
+        elif node.tag in ("p", "div") and box is not None:
+            parts.append("\n" + node.text(deep=True, separator="\n") + "\n")
+    lines = [" ".join(line.split()) for line in "".join(parts).split("\n")]
+    return clean_str("\n".join(line for line in lines if not _tag_line(line)))
+
+
 def parse_event_page(
     html: str,
     row: dict[str, Any],
@@ -260,7 +297,7 @@ def parse_event_page(
         source_event_id=event_id,
         url=url,
         title=title,
-        description=clean_str(html_to_text(clean_str(node.get("description")))),
+        description=page_text(html) or clean_str(html_to_text(clean_str(node.get("description")))),
         start_at=start,
         end_at=end,
         time_known=timed,

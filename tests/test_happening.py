@@ -15,6 +15,7 @@ from partylinks.scrapers.happening import (
     country_of,
     listing_rows,
     page_tags,
+    page_text,
     parse_event_page,
     seller_link,
     slug,
@@ -102,3 +103,46 @@ def test_enrichment_gives_site_genres() -> None:
     assert event is not None
     enriched = Enricher(Settings().enrichment, TZ).enrich(event)
     assert enriched is not None and enriched.genres
+
+
+SH_TEXT_URL = "https://stayhappening.com/e/סיור-חנוכיות-למבוגרים-בבני-ברק-אורות-ונרות-E2IT05NCMLM"
+HN_TEXT_URL = "https://happeningnext.com/event/campus-open-evening-at-the-hebrew-university-of-jerusalem-eid3a0ecuvgam"
+
+
+def test_stayhappening_description_is_the_page_text() -> None:
+    """The JSON-LD's description stops at 300 characters; the article has the whole text (4.12.2026), without
+    its ads, its venue section or the Facebook tag lines."""
+    page = _page("sh_event_text.html")
+    row = {"url": SH_TEXT_URL, "name": "x", "startDate": "2026-12-07"}
+    event = parse_event_page(page, row, set(), SH, "stayhappening", TZ, StayHappeningScraper.tag_pattern)
+    assert event is not None and event.description is not None
+    text = event.description
+    assert text.startswith('"אורות ונרות" – סיור חנוכיות בבני ברק')
+    assert "\nמתי?\nסיור למבוגרים בלבד" in text  # a line per <br>
+    assert "במרכז החוויה: טקס הדלקת הנרות" in text
+    assert text.endswith('להתראות בבני ברק! טל"ח.')
+    for noise in ("Advertisement", "Event venue", "@עוקבים", "@followers", "#סיורחנוכיות"):
+        assert noise not in text
+    assert len(text) > 1500
+
+
+def test_happeningnext_description_is_the_page_text() -> None:
+    page = _page("hn_event_text.html")
+    row = {"url": HN_TEXT_URL, "name": "x", "startDate": "2026-12-23"}
+    event = parse_event_page(page, row, set(), HN, "happeningnext", TZ, HappeningNextScraper.tag_pattern)
+    assert event is not None and event.description is not None
+    assert event.description.startswith("Recently made Aliyah?")
+    assert (
+        "📍 Hebrew University’s Mount Scopus campus, Jerusalem\n17:00–18:00 | Welcome & refreshments"
+        in event.description
+    )
+    assert event.description.endswith("Save your spot >> https://tinyurl.com/24gbaj4r")
+    assert "Advertisement" not in event.description
+
+
+def test_page_text_falls_back_to_the_json_ld() -> None:
+    assert page_text("<html><body><p>nothing</p></body></html>") is None
+    event = parse_event_page(
+        _page("hn_event.html"), _row(HN_URL), set(), HN, "happeningnext", TZ, HappeningNextScraper.tag_pattern
+    )
+    assert event is not None and event.description
