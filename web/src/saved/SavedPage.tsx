@@ -44,7 +44,8 @@ export default function SavedPage() {
     <>
       <Hero title={t.title} />
       <main className="wrap">
-        {!me.data && on && (
+        {/* Only once /api/me answered: not shown to a signed-in visitor for a moment above the loader (useMe pending). */}
+        {!me.data && !me.isLoading && on && (
           <div className="saved-note">
             <p>{t.device}</p>
             <SignInButton next="/saved" />
