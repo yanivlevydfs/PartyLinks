@@ -122,3 +122,17 @@ def test_the_description_is_the_plans_own_text_in_hebrew() -> None:
     enriched = Enricher(get_settings().enrichment, TZ).enrich(events[0])
     assert enriched is not None and enriched.genres == ["classical_opera", "live_show"]
     assert plan_description(page.replace('id="serverapp-state"', 'id="other"'), "588812") is None
+
+
+def test_the_title_is_the_plans_hebrew_name_and_the_english_one_is_kept() -> None:
+    """The same page's base-language plan (/m/588812, 4.12.2026): the JSON-LD names it only in English."""
+    page = (Path(__file__).parent / "fixtures" / "fever" / "plan_588812.html").read_text(encoding="utf-8")
+    url = "https://feverup.com/m/588812/en"
+    events = parse_plan(page, "588812", url, TZ)
+    assert {e.title for e in events} == {"Candlelight: ארבע העונות של ויואלדי"}
+    assert {e.extra["title_en"] for e in events} == {"Candlelight: Vivaldi's Four Seasons"}
+    assert events[0].source_genres == ["candlelight", "classical"]  # still read from the English name
+    # A base-language name with no Hebrew in it ("Candlelight: Ed Sheeran & Coldplay"): the English title stays.
+    latin = page.replace('"name":"Candlelight: ארבע העונות של ויואלדי"', '"name":"Candlelight: Four Seasons"')
+    [first, *_] = parse_plan(latin, "588812", url, TZ)
+    assert first.title == "Candlelight: Vivaldi's Four Seasons" and "title_en" not in first.extra

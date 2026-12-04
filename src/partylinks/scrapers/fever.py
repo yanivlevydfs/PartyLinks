@@ -17,7 +17,9 @@ The description is the plan's own (the page's ``serverapp-state``: ``immersive-p
 plan in its base language, Hebrew in Israel, else the page's language): its intro, the general info (venue,
 duration, doors, age, seating), the tentative programme and the performers, as HTML; the JSON-LD's is only the
 English "about" paragraph (4.12.2026: Vivaldi's Four Seasons lost its programme, quartet and age rule). The
-JSON-LD's stays the fallback.
+JSON-LD's stays the fallback. The title likewise: the base-language plan's name when it has Hebrew in it
+("Candlelight: ארבע העונות של ויואלדי"), the JSON-LD's English one kept in ``extra["title_en"]``; a base name
+without Hebrew ("Candlelight: Ed Sheeran & Coldplay") leaves the English title. Same page, no extra request.
 ~6 city + ~45 category + ~85 plan requests a run. robots.txt allows /m/ pages.
 """
 
@@ -130,7 +132,10 @@ def parse_plan(
         }
         if event is None or not sessions:
             return []
-    event.description = plan_description(page_html, plan_id) or event.description
+    details = plan_details(page_html, plan_id)
+    event.description = _description(details) or event.description
+    if (title := _hebrew_title(details)) and title != event.title:
+        event.extra["title_en"], event.title = event.title, title
     if not sessions:  # no ticket selector: the JSON-LD's next session alone
         return [event]
     return [
@@ -157,22 +162,39 @@ _SEAT_MAP = re.compile(
 )
 
 
-def plan_description(page_html: str, plan_id: str) -> str | None:
-    """The plan's own description from the page's state: the plan in its base language (``__base__``: Hebrew
-    in Israel) first, else in the page's language; None when the page has none."""
+def plan_details(page_html: str, plan_id: str) -> list[dict[str, Any]]:
+    """The plan's details from the page's state (``immersive-plan-detail:<id>:<locale>:...``), the one in its
+    base language (``__base__``: Hebrew in Israel) first, then the page's language; [] when the page has none."""
     found = _STATE.search(page_html)
     try:
         state = json.loads(found.group(1)) if found else {}
     except ValueError:
-        return None
+        return []
     prefix = f"immersive-plan-detail:{plan_id}:"
     keys = [k for k in (state if isinstance(state, dict) else {}) if k.startswith(prefix)]
-    for key in sorted(keys, key=lambda k: not k.startswith(f"{prefix}__base__:")):
-        detail = state[key]
-        description = _SEAT_MAP.sub("", str(detail.get("description") or "")) if isinstance(detail, dict) else ""
-        if text := html_to_text(description):
+    keys.sort(key=lambda k: not k.startswith(f"{prefix}__base__:"))
+    return [state[k] for k in keys if isinstance(state[k], dict)]
+
+
+def plan_description(page_html: str, plan_id: str) -> str | None:
+    """The plan's own description from the page's state, in its base language first; None when none."""
+    return _description(plan_details(page_html, plan_id))
+
+
+def _description(details: list[dict[str, Any]]) -> str | None:
+    for detail in details:
+        if text := html_to_text(_SEAT_MAP.sub("", str(detail.get("description") or ""))):
             return text
     return None
+
+
+_HEBREW = re.compile(r"[א-ת]")
+
+
+def _hebrew_title(details: list[dict[str, Any]]) -> str | None:
+    """The plan's name in Hebrew (its base language in Israel) when it has one; None otherwise."""
+    names = (clean_str(d.get("name")) for d in details if str(d.get("baseLocale") or "").startswith("he"))
+    return next((name for name in names if name and _HEBREW.search(name)), None)
 
 
 def parse_sessions(page_html: str, timezone: str) -> dict[Any, tuple[Any, list[TicketTier], bool]]:
