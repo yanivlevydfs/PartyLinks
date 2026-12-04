@@ -50,7 +50,6 @@ def phash_file(path: Path) -> str | None:
     """The file's pHash; None when it is missing or no picture."""
     try:
         with Image.open(path) as im:
-            im.draft("L", (_SIZE * 4, _SIZE * 4))  # a JPEG decodes at a fraction of its size
             if getattr(im, "is_animated", False):
                 im.seek(0)
             return phash(im)
@@ -62,7 +61,6 @@ def phash_bytes(data: bytes) -> str:
     """The picture's pHash from its bytes (database storage); "" when they are no picture."""
     try:
         with Image.open(io.BytesIO(data)) as im:
-            im.draft("L", (_SIZE * 4, _SIZE * 4))
             return phash(im)
     except Exception:  # noqa: BLE001 - not a picture: no fingerprint
         return ""

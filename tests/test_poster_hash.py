@@ -117,3 +117,31 @@ def test_the_dedup_reads_each_coming_events_first_real_picture(tmp_path: Path) -
     with db.session(write=False) as s:
         on = Deduplicator(settings.dedup.model_copy(update={"poster_match": True})).read(s)
     assert on.posters == {"src:1": "3" * 16}
+
+
+def test_a_jpegs_hash_is_imagehash_phash_of_the_whole_picture() -> None:
+    """No reduced JPEG decode: the bytes' hash is imagehash.phash of the picture as decoded."""
+    imagehash = pytest.importorskip("imagehash")
+    for seed in range(6):
+        out = io.BytesIO()
+        _poster(seed, (1200 - 90 * seed, 1600)).save(out, "JPEG", quality=85)
+        with Image.open(io.BytesIO(out.getvalue())) as im:
+            assert phash_bytes(out.getvalue()) == str(imagehash.phash(im))
+
+
+def test_a_picture_queued_to_download_again_loses_its_hash(tmp_path: Path) -> None:
+    """MediaStore._refetch clears the stored file's row; its old fingerprint goes with it."""
+    settings = Settings(scheduler={"enabled": False}, media={"directory": str(tmp_path)})
+    db = Database(settings.database.url)
+    db.create_schema()
+    store = MediaStore(settings.media, db)
+    start = datetime.now(UTC).replace(microsecond=0) + timedelta(days=2)
+    event = ScrapedEvent(source="src", source_event_id="1", url="https://src.example/1", title="אדום", start_at=start)
+    with db.session() as s:
+        upsert_events(s, [event])
+        s.add(ImageRow(event_id="src:1", position=0, url="https://src.example/a.png", local_path="src/a.png",
+                       downloaded_at=datetime.now(UTC), poster_hash="e990126ee47b8967"))  # fmt: skip
+    store._refetch(["src/a.png"])
+    with db.session(write=False) as s:
+        row = s.scalars(select(ImageRow)).one()
+        assert row.downloaded_at is None and row.poster_hash is None

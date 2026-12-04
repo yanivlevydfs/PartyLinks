@@ -532,7 +532,7 @@ class MediaStore:
             session.execute(
                 update(ImageRow)
                 .where(ImageRow.local_path.in_(relatives))
-                .values(downloaded_at=None, local_path=None, error=None, error_at=None)
+                .values(downloaded_at=None, local_path=None, error=None, error_at=None, poster_hash=None)
             )
         for relative in relatives:
             self.path_for(relative).unlink(missing_ok=True)
