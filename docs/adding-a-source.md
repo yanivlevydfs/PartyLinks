@@ -154,7 +154,7 @@ class MySiteScraper(BaseScraper[MySiteSettings]):
 | --- | --- | --- |
 | `source`, `source_event_id` | yes | A stable id from the site (not the slug if the slug can change) |
 | `url` | yes | The public event page |
-| `title` | yes | Hebrew when the site writes it in Hebrew; else the site's language |
+| `title` | yes | Hebrew when the site writes it in Hebrew; else the site's language. HTML entities are read on `ScrapedEvent` (`parsing.unescape_title`: `&amp;` is `&`, twice-escaped too) |
 | `start_at` | yes | Aware datetime in `zone(self.timezone)` (or the venue's zone abroad) |
 | `end_at` | when known | Drop the site's placeholder ends ("23:55", "11:55 pm") |
 | `time_known` | yes | `False` only when the site gives a date without a time |

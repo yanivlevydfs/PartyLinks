@@ -73,3 +73,10 @@ def test_read_clock() -> None:
         "21:00:00", "20:30:00", "20:50:00", "00:15:00", "19:30:00", "00:30:00",
     ]  # fmt: skip
     assert read_clock("") is None and read_clock("TBA") is None and read_clock("2026-11-06") is None
+def test_a_title_reads_its_html_entities() -> None:
+    """4.12.2026: "Olim Herzliya - Parent &amp; Child" on a card; some sources escape twice."""
+    from partylinks.models import ScrapedEvent
+
+    title = "Parent &amp; Child &amp;amp; &#39;Kids&#39; AT&T R&B"
+    event = ScrapedEvent(source="t", source_event_id="1", url="https://example.com", title=title)  # pyright: ignore[reportArgumentType]
+    assert event.title == "Parent & Child & 'Kids' AT&T R&B"

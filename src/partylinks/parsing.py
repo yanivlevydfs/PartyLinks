@@ -184,6 +184,23 @@ def tidy_text(value: str | None, markup: bool = True) -> str | None:
 TidyText = Annotated[str | None, AfterValidator(tidy_text)]
 
 
+_ENTITY = re.compile(r"&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+\d*);")
+
+
+def unescape_title(value: str) -> str:
+    """A title with its HTML entities read: "Parent &amp; Child" is "Parent & Child" (a source that escaped it,
+    some twice: "&amp;amp;"; 4.12.2026, the Herzliya library's card). Only the entities: a title is not
+    tidied further."""
+    for _ in range(3):
+        if not _ENTITY.search(value):
+            break
+        value = html.unescape(value)
+    return value
+
+
+TitleText = Annotated[str, AfterValidator(unescape_title)]
+
+
 def to_decimal(value: Any) -> Decimal | None:
     if value is None or value == "":
         return None

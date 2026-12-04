@@ -18,7 +18,7 @@ from pydantic import (
 )
 
 from partylinks.artists import ArtistProfile
-from partylinks.parsing import TidyText, is_site_logo
+from partylinks.parsing import TidyText, TitleText, is_site_logo
 
 # The genre of an online-only event (Zoom, a webinar): no place to go out to, so never "open now", on the map
 # or in a weather row (enrichment.Enricher._is_online, settings enrichment.online_*).
@@ -141,7 +141,7 @@ class ScrapedEvent(BaseModel):
     source: str
     source_event_id: str
     url: HttpUrl
-    title: str
+    title: TitleText
     description: TidyText = None
     start_at: datetime | None = None
     end_at: datetime | None = None
