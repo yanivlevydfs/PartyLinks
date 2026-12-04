@@ -6,13 +6,21 @@ WordPress home page and schedule page (``/לוח-הצגות/``) link every booka
 ``b7t.smarticket.co.il/(iframe/)event/<id>`` (~40). Details: each performance's iframe page has a
 schema.org ``Event`` with name, start/end, hall, street address, one price, availability and the
 artwork; the page title adds the show's category ("תיאטרון בחירה").
+
+The iframe page says nothing about the show; the listing links each performance through its show page on the
+theatre's site (``/shows/<slug>/?event_link=...event/<id>``), which has it all: the subtitle and the producing
+theatre of a guest show ("תיאטרון הקאמרי"), the synopsis, the creators and the cast (an Elementor page). Each
+show page is read once (~10 a run) and its text is every performance's description (none was stored before,
+4.12.2026); its trailer, gallery and ticket list are left out.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import AsyncIterator
-from urllib.parse import quote
+from urllib.parse import quote, unquote
+
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
 from partylinks.parsing import (
@@ -29,6 +37,10 @@ from partylinks.scrapers.base import BaseScraper, SourceSettings
 
 _EVENT_ID = re.compile(r"smarticket\.co\.il/+(?:iframe/)?event/(\d+)")
 _TITLE = re.compile(r"<title>(.*?)</title>", re.DOTALL)
+# A performance's link on the listing: through its show page ("/shows/<slug>/?event_link=<the tenant's page>").
+_SHOW_LINK = re.compile(
+    r'href="(https?://[^"?#]+/shows/[^"?#]+/)\?event_link=[^"]*?smarticket\.co\.il/+(?:iframe/)?event/(\d+)'
+)
 VENUE = "תיאטרון באר שבע"
 
 
@@ -43,12 +55,21 @@ class BeerShevaTheatreScraper(BaseScraper[BeerShevaTheatreSettings]):
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         ids: dict[str, None] = {}
+        shows: dict[str, str] = {}  # performance id -> its show page
         for index, url in enumerate(self.settings.listing_urls):
             fetch = self.get_text(quote(url, safe=":/"))  # the first page must load
             page = await (self.optional(f"listing {url}", fetch) if index else fetch)
             ids.update(dict.fromkeys(performance_ids(page or "")))
-        self.log.debug("listed %d performances", len(ids))
+            for performance_id, show in show_pages(page or "").items():
+                shows.setdefault(performance_id, show)
+        self.log.debug("listed %d performances of %d shows", len(ids), len(set(shows.values())))
+        texts: dict[str, str | None] = {}
+        for show in dict.fromkeys(shows.values()):
+            page = await self.optional(f"show {show}", self.get_text(quote(show, safe=":/%")))
+            texts[show] = show_text(page) if page else None
         async for event in self.stream_isolated(list(ids), self._fetch, label=lambda i: i):
+            if (show := shows.get(event.source_event_id)) and (text := texts.get(show)):
+                event.description = text
             yield event
 
     async def _fetch(self, performance_id: str) -> ScrapedEvent | None:
@@ -59,6 +80,57 @@ class BeerShevaTheatreScraper(BaseScraper[BeerShevaTheatreSettings]):
 
 def performance_ids(page_html: str) -> list[str]:
     return list(dict.fromkeys(_EVENT_ID.findall(page_html)))
+
+
+def show_pages(page_html: str) -> dict[str, str]:
+    """Each performance's show page on the theatre's site, by performance id."""
+    return {performance_id: unquote(show) for show, performance_id in _SHOW_LINK.findall(page_html)}
+
+
+# The widgets of a show page that hold its text; not its title (the event's own), buttons, trailer, gallery or
+# ticket list.
+_TEXT_WIDGETS = {"heading.default", "theme-post-content.default", "text-editor.default"}
+
+
+def show_text(page_html: str) -> str | None:
+    """A show page's words, as the page lays them out: the subtitle lines (its kind, a guest show's theatre),
+    the synopsis, then each titled section ("יוצרים", "משתתפים") with its lines. A title nothing follows (the
+    trailer's, the gallery's, the ticket list's) is left out."""
+    root = LexborHTMLParser(page_html).css_first(".elementor-location-single")
+    if root is None:
+        return None
+    blocks: list[str] = []
+    heading: str | None = None
+    subtitles: list[str] = []
+    in_body = False  # past the synopsis: a heading is a section's title
+    credits = False  # the last block is a section's lines ("בימוי ...", "תפאורה ...", over a few widgets)
+    for widget in root.css(".elementor-widget"):
+        kind = widget.attributes.get("data-widget_type") or ""
+        if kind not in _TEXT_WIDGETS:
+            continue
+        if kind == "heading.default":
+            words = " ".join(widget.text().split())
+            if in_body:
+                heading = words or None
+            elif words:
+                subtitles.append(words)
+            continue
+        text = html_to_text(widget.html)
+        if not text:
+            continue
+        if not in_body:
+            in_body = True
+            if subtitles:
+                blocks.append("\n".join(subtitles))
+        if kind == "text-editor.default":  # one credit a line, one block per section
+            text = "\n".join(line for line in text.splitlines() if line)
+            if credits and not heading:
+                blocks[-1] += f"\n{text}"
+                continue
+        credits = kind == "text-editor.default"
+        blocks.append(f"**{heading}**\n{text}" if heading else text)
+        heading = None
+    return "\n\n".join(blocks) or None
 
 
 def parse_performance(page_html: str, performance_id: str, base: str, timezone: str) -> ScrapedEvent | None:
