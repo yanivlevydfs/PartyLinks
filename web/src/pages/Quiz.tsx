@@ -37,14 +37,20 @@ export function Quiz() {
   // The answers before this step: its options never shrink because of its own picks.
   const before = { ...DEFAULT_FILTERS, when: step > 0 ? d.when : "all",
     ...(step > 1 && { regions: d.regions, city: d.city }), ...(step > 2 && { genres: d.genres }) };
-  const cats = useCategories(query(before)).data;
+  const catsQuery = useCategories(query(before));
+  const cats = catsQuery.data;
   const dateCount = new Map((cats?.dates ?? []).map((f) => [f.value, f.events]));
-  // null: still loading (a tile shows the loader in its count, never a count that appears later or a "0").
-  const weekendTotal = useEvents(filterParams({ ...d, when: "weekend" })).data?.pages[0]?.total ?? null;
-  const dayCount = (v: string) => (cats ? dateCount.get(v) : null);
+  // null: still loading (a tile shows the loader in its count, never a count that appears later or a "0");
+  // undefined: the request failed (no count, the tile stays usable), not a loader forever.
+  const catsWait = catsQuery.isPending ? null : undefined;
+  const weekend = useEvents(filterParams({ ...d, when: "weekend" }));
+  const weekendTotal = weekend.isPending ? null : weekend.data?.pages[0]?.total;
+  const dayCount = (v: string) => (cats ? dateCount.get(v) : catsWait);
   // Same query as the result grid: the list is already loaded when the last answer opens it.
-  const results = useEvents(filterParams(d)).data?.pages[0];
-  const total = step > 0 ? results?.total ?? null : undefined; // null: the count's place holds the loader
+  const resultsQuery = useEvents(filterParams(d));
+  const results = resultsQuery.data?.pages[0];
+  // null: the count's place holds the loader; undefined: no count (step 0, or the request failed).
+  const total = step > 0 && resultsQuery.isPending ? null : step > 0 ? results?.total : undefined;
   // Unfiltered count, the home grid's own query: shows the answers narrowed the list, nothing went missing.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: d.sort })).data?.pages[0]?.total;
 
@@ -196,7 +202,7 @@ export function Quiz() {
       {step === 3 && (
         <div className="quiz-tiles">
           {slots.map((k) => (
-            <Tile key={k} icon={SLOT_ICONS[k] ?? "🕒"} title={label(t.slots, k)} n={cats ? slotCount.get(k) ?? 0 : null}
+            <Tile key={k} icon={SLOT_ICONS[k] ?? "🕒"} title={label(t.slots, k)} n={cats ? slotCount.get(k) ?? 0 : catsWait}
               on={d.slots.includes(k)} onClick={() => patch({ slots: toggle(d.slots, k) })} />
           ))}
         </div>

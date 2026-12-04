@@ -56,6 +56,7 @@ def test_item_kids_show_with_its_page() -> None:
         ("כרטיס נשים", Decimal("20.00")),
     ]
     enriched = Enricher(Settings().enrichment, TZ).enrich(show)
+    assert enriched is not None
     assert {"kids", "theatre"} <= set(enriched.genres)
     assert enriched.min_price == Decimal("20.00")
 
@@ -84,7 +85,8 @@ def test_women_series_without_page_data() -> None:
     assert (series.venue_name, series.city, series.source_genres) == ("בנייני האומה", "ירושלים", ["הופעות לנשים"])
     glatticket.apply_page(series, "<html><body>no map here</body></html>", str(series.url))
     assert (series.latitude, series.city, series.tickets) == (None, "ירושלים", [])
-    assert {"live_show", "women_only"} <= set(Enricher(Settings().enrichment, TZ).enrich(series).genres)
+    enriched = Enricher(Settings().enrichment, TZ).enrich(series)
+    assert enriched is not None and {"live_show", "women_only"} <= set(enriched.genres)
 
 
 def test_artwork_order_puts_screenshots_last() -> None:
@@ -194,3 +196,28 @@ def test_config_block() -> None:
     assert isinstance(scraper, glatticket.GlatticketScraper)
     assert scraper.settings.site_url == "https://home.glatticket.co.il"
     assert "ועד עובדי" in scraper.settings.skip_title_words  # a workers' committee's own evening is closed
+
+
+def test_the_page_text_is_what_the_event_page_shows() -> None:
+    """אפשר אחרת (/115952, 4.12.2026): the list's text (and the page's JSON-LD) is another show's ("הנס - המסע לאי
+    הניסים"); the page shows the musical's own text, and the doors open an hour before."""
+    page = (FIXTURES / "page_115952.html").read_text(encoding="utf-8")
+    event = ScrapedEvent(
+        source="glatticket", source_event_id="115952", url="https://glatticket.co.il/115952",
+        title="אפשר אחרת 2 חיפה - תפארת", description="הצטרפו אלינו לחוויה בלתי נשכחת בהיכל התרבות נהריה!",
+        start_at=datetime(2026, 12, 7, 21, tzinfo=ZoneInfo("Asia/Jerusalem")), source_genres=["הופעות"],
+    )  # fmt: skip
+    glatticket.apply_page(event, page, str(event.url))
+    text = event.description
+    assert text is not None and text.startswith("אפשר אחרת\n\nאי אפשר אחרת? תלוי מה רוצים לשנות")
+    assert "10 נשים. אי אחד. ואפס סיכוי שהכול ילך לפי התוכנית!" in text and "מחזמר מרהיב עם מיכל לויטין" in text
+    assert text.endswith("\n\nפתיחת שערים 20:00") and "נהריה" not in text
+    assert event.address == "מחניים, 7, חיפה"
+    enriched = Enricher(Settings().enrichment, "Asia/Jerusalem").enrich(event)
+    assert enriched is not None and enriched.genres == ["live_show", "musicals"]
+
+
+def test_a_series_live_page_keeps_the_list_text() -> None:
+    """A LIVE page (/117906) has no date line; its text box is the site's own blurb ("גלאטיקט, מופעים ברוח ההלכה")."""
+    page = (FIXTURES / "page_117906.html").read_text(encoding="utf-8")
+    assert "מופעים ברוח ההלכה" in page and glatticket.page_text(page) is None

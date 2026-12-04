@@ -11,8 +11,10 @@ Items without a date (a membership club, a WhatsApp community, a holiday package
 
 Each event's own page (glatticket.co.il/<eid>, one request each, ~70) adds what the list lacks: the map
 pin and address (its Google Maps link: ``q=<lat>,<lng> (<street>, <no.>, <town>)``), the ticket tiers
-(JSON-LD offers, seller_page) and the organiser. A women's / men's show series redirects to a Tickchak
-LIVE page with neither: those keep the list's data. robots.txt allows everything.
+(JSON-LD offers, seller_page), the organiser and its own text (its text boxes: the show's text, the hall's
+rules, and the doors' time), which replaces the list's (a hub card's blurb, sometimes another show's: 4.12.2026).
+A women's / men's show series redirects to a Tickchak LIVE page with neither: those keep the list's data.
+robots.txt allows everything.
 
 Overlap: OGO, the Jerusalem municipality, Tickchak LIVE and makore list most of these (48 of 55, Nov
 2026), linking to this glatticket.co.il/<eid> page: dedup merges them through it.
@@ -26,10 +28,11 @@ from typing import Any
 from urllib.parse import unquote_plus, urlsplit
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent
-from partylinks.parsing import clean_str, from_unix, jsonld_nodes, schema_types, to_float, zone
+from partylinks.parsing import clean_str, from_unix, html_to_text, jsonld_nodes, schema_types, to_float, zone
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 from partylinks.scrapers.seller_page import seller_tiers
@@ -210,8 +213,27 @@ def _town(address: str | None) -> str | None:
     return last if last and not last.isdigit() else None
 
 
+_DOORS = re.compile(r"פתיחת שערים\s*(\d{1,2}:\d{2})")
+
+
+def page_text(page_html: str) -> str | None:
+    """The event page's own text: its text boxes (``.details2-textbox``: the kind, the title, the show's text,
+    the hall's rules) and the doors' time of its date line. None for a page without the event's date line
+    (``section-brief``): a show series' LIVE page, whose box is the site's own blurb."""
+    tree = LexborHTMLParser(page_html)
+    brief = tree.css_first(".section-brief")
+    if brief is None:
+        return None
+    boxes = [text for box in tree.css("[class$='-textbox']") if (text := html_to_text(box.html))]
+    doors = _DOORS.search(brief.text())
+    lines = [*boxes, *([f"פתיחת שערים {doors.group(1)}"] if doors else [])]
+    return "\n\n".join(lines) if boxes else None
+
+
 def apply_page(event: ScrapedEvent, page_html: str, url: str) -> None:
-    """Fill the event from its page: pin, address and town, tiers, organiser."""
+    """Fill the event from its page: its text, pin, address and town, tiers, organiser."""
+    # What the page shows; the list's text is the hub card's, sometimes another show's (115952, 4.12.2026).
+    event.description = page_text(page_html) or event.description
     if pin := read_pin(page_html):
         event.latitude, event.longitude, event.address = pin
         event.city = _town(event.address) or event.city
