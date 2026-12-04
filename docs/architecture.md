@@ -107,7 +107,8 @@ It runs after scraping and never affects how a site is fetched. It adds:
 
 - canonical genres and event types (party, concert, theatre, cinema, tech...)
 - the lineup (DJs and performers), using the artist dictionary in `artistdb.py` (tables `artists`,
-  `artist_profiles` in the main database)
+  `artist_profiles` in the main database); names written together in capitals ("MOSKOMILLEROADARU") are split on
+  known artists, never an English word (`lineup.glued_word_zipf`: "CROSSOVER" is not CROS + SOVER, 4.12.2026)
 - local date, weekday, time slot and weekend flag (Asia/Jerusalem; an event abroad in its venue's own
   time zone, `time_zone`). A source that gives a date without a time sets `time_known = false`: the day
   is kept, there is no time slot, and the site, the calendar entry (all day) and the JSON-LD show the
