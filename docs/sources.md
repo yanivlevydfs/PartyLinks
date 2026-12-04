@@ -311,6 +311,7 @@ Which sections and menus each source reads: the `# sections:` comment in its blo
 | `coing` | A linked page redirects with an `x-redirect` header and no `Location` (its answer to our XHR header); a short link to an ended event leads to its community | Followed up to 3 hops; an ended event is gone, not a failure (529190d, 53e983a) |
 | `luma` | A members-only calendar answers 401 / 403 | Skipped quietly (44720d3) |
 | `hotcinema`, `movieland`, `tomix` (BiggerPicture) | 400 "TicketGroupNotActiveInVenueSec" (not on sale online) or "QueueAdmissionRequired" (a busy sale's virtual queue) | No prices now, not a failure (2a150c3, 6db6177) |
+| `hotcinema` | 403 on one screening's order page (`/order?theaterId=&eventId=`), the request that finds the branch's shop: every show of the branch lost its prices (branch 8, 1,100 shows, 4.12.2026) | The branch's next screenings are asked, up to `order_tries` (5) |
 | `bonire` | ~17,000 dates | Pass 3 reads a chunk of pages at a time, each chunk saved; resume skips pages read (f1376c4) |
 | `gototlv` | Artwork page fetches timed out together when counted from the run's start | The timeout counts from each fetch (9e33203) |
 | `haderamuni` | A post in WordPress's plain template (no event block, date or place) | Skipped as undated, not a failure (4febfbb) |

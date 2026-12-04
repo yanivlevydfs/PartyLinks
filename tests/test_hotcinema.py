@@ -110,6 +110,56 @@ def test_scrape_prices_from_the_shop(monkeypatch) -> None:
     assert f"{SETTINGS.tickets_api}/cus/event/code/1116-156853/min" in calls
 
 
+def test_a_refused_order_page_tries_the_branch_s_next_screening(monkeypatch) -> None:
+    """4.12.2026: one screening's order page at branch 8 answered 403 and its 1,100 shows lost their prices with
+    it. The next screening of the branch finds the shop."""
+    import asyncio
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    import httpx
+
+    from partylinks.config import HttpSettings
+    from partylinks.scrapers import hotcinema
+
+    shop = json.loads((FIXTURES.parent / "biggerpicture/event_min_vip_1197-159071.json").read_text("utf-8"))
+    scraper = hotcinema.HotCinemaScraper(SETTINGS.model_copy(update={"days_ahead": 1}), HttpSettings(), TZ)
+    asked: dict[str, list[str]] = {}
+
+    async def get_json(url: str, **kwargs: object) -> object:
+        return DAY if url.endswith("/TheaterEvents") else shop
+
+    async def get_text(url: str, **kwargs: object) -> str:
+        return (FIXTURES / "home.html").read_text("utf-8")
+
+    async def request(method: str, url: str, **kwargs: object) -> httpx.Response:
+        params = httpx.URL(url).params
+        theater, tried = params["theaterId"], asked.setdefault(params["theaterId"], [])
+        tried.append(params["eventId"])
+        if len(tried) == 1:  # every branch's first screening refuses
+            response = httpx.Response(403, request=httpx.Request("GET", url))
+            raise httpx.HTTPStatusError("403 Forbidden", request=response.request, response=response)
+        return httpx.Response(200, request=httpx.Request("GET", f"https://tickets.hotcinema.co.il/site/11{theater}"))
+
+    async def post_json(url: str, *, json: dict[str, object], **kwargs: object) -> object:
+        return {"token": "t"}
+
+    scraper.get_json, scraper.get_text = get_json, get_text  # type: ignore[method-assign]
+    scraper.request, scraper.post_json = request, post_json  # type: ignore[method-assign]
+    morning = datetime(2026, 10, 22, 8, tzinfo=ZoneInfo(TZ))
+    monkeypatch.setattr(hotcinema, "datetime", type("D", (datetime,), {"now": staticmethod(lambda tz=None: morning)}))
+
+    async def collect() -> list[ScrapedEvent]:
+        async with scraper:
+            return [e async for e in scraper.scrape()]
+
+    events = asyncio.run(collect())
+    priced = [e for e in events if e.min_price == 84]
+    one_screening = {b for b, tried in asked.items() if len(tried) == 1}  # nothing else to ask there
+    assert priced and all(len(set(tried)) == len(tried) for tried in asked.values())  # each screening once
+    assert len(priced) == len([e for e in events if str(e.extra["branch_id"]) not in one_screening])
+
+
 def test_days_are_priced_soonest_first() -> None:
     def show(i: str, day: int | None) -> ScrapedEvent:
         start = datetime(2026, 11, day, 20, tzinfo=zone(TZ)) if day else None

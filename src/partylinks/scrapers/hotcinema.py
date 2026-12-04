@@ -27,6 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
+import httpx
 from pydantic import BaseModel, ConfigDict, Field
 from selectolax.lexbor import LexborHTMLParser
 
@@ -59,6 +60,7 @@ class HotCinemaSettings(SourceSettings):
     chain_name: str = "הוט סינמה"
     # The order button: redirects to the BiggerPicture shop page of the branch's site.
     order_path: str = "/order?theaterId={theater}&eventId={event}"
+    order_tries: int = 5  # screenings asked for a branch's shop before its prices are given up
     tickets_api: str = "https://pub-api-use1.biggerpicture.ai/ecomAPI/public/api"
     sale_channel: str = "WEB"
     tickets_language: str = "he_IL"
@@ -93,11 +95,29 @@ class HotCinemaScraper(BaseScraper[HotCinemaSettings]):
         shop = BiggerPicture(self, s.tickets_api, s.sale_channel, s.tickets_language)
         sites: dict[int, asyncio.Task[int]] = {}
 
-        async def site_id(branch_id: int, event_id: str) -> int:
-            url = s.site_url + s.order_path.format(theater=branch_id, event=event_id)
-            if not (found := _SITE.search((await self.request("GET", url)).url.path)):
-                raise ParseError(f"branch {branch_id}: order page without a shop site")
-            return int(found.group(1))
+        # A branch's screenings, soonest first: its shop is found through any of them.
+        screenings: dict[int, list[str]] = defaultdict(list)
+        for event in events:
+            for sc in event.extra["screenings"]:
+                if sc["event_id"] and sc["event_id"] not in screenings[event.extra["branch_id"]]:
+                    screenings[event.extra["branch_id"]].append(sc["event_id"])
+
+        async def site_id(branch_id: int) -> int:
+            """The branch's shop site, from the redirect of one of its screenings' order pages. One screening's page
+            may refuse (403 for one at branch 8 on 4.12.2026, and its 1,100 shows lost their prices with it): the
+            next one is asked, up to ``order_tries``."""
+            error: Exception = ParseError(f"branch {branch_id}: no screening to find its shop by")
+            for event_id in screenings[branch_id][: s.order_tries]:
+                url = s.site_url + s.order_path.format(theater=branch_id, event=event_id)
+                try:
+                    found = _SITE.search((await self.request("GET", url)).url.path)
+                except httpx.HTTPStatusError as exc:
+                    error = exc
+                    continue
+                if found:
+                    return int(found.group(1))
+                error = ParseError(f"branch {branch_id}: order page without a shop site")
+            raise error
 
         async def shop_tiers(branch_id: int, event_id: str) -> list[TicketTier]:
             return await shop.tiers(await asyncio.shield(sites[branch_id]), event_id)
@@ -108,7 +128,7 @@ class HotCinemaScraper(BaseScraper[HotCinemaSettings]):
                 kinds.setdefault(tuple(sc["formats"]), sc["event_id"])
             branch_id = event.extra["branch_id"]
             if branch_id not in sites:  # one lookup per branch, shared by the concurrent events
-                sites[branch_id] = asyncio.ensure_future(site_id(branch_id, next(iter(kinds.values()))))
+                sites[branch_id] = asyncio.ensure_future(site_id(branch_id))
             tiers = []
             for event_id in kinds.values():
                 call = shop_tiers(branch_id, event_id)
