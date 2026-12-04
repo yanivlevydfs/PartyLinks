@@ -1811,8 +1811,9 @@ def _jsonld_tag(data: dict[str, Any]) -> str:
 HOME_RAILS_URL = "/events/rails?compact=true"  # what web/src/api.ts useRails asks for
 
 
-def render(template: str, page: Page, cfg: Settings, alt: Page | None = None) -> str:
-    """``alt``: the same page in the other language; a pasted link's preview (og/twitter) shows both."""
+def render(template: str, page: Page, cfg: Settings, alt: Page | None = None, site: dict[str, Any] | None = None) -> str:
+    """``alt``: the same page in the other language; a pasted link's preview (og/twitter) shows both. ``site``: GET
+    /site's answer, put in the page so the app's first paint has it (web/src/main.tsx seeds its cache with it)."""
     canonical = _url(cfg, page.path, page.lang if page.lang in page.langs else page.langs[0])
     image = page.image or f"{cfg.site.base_url}/og-default.png?v=spotx2"
     t = TEXT[page.lang]
@@ -1856,11 +1857,12 @@ def render(template: str, page: Page, cfg: Settings, alt: Page | None = None) ->
         f'<link rel="alternate" type="application/rss+xml" title="{escape(cfg.site.name)}" href="/blog/rss.xml" />',
         *(_jsonld_tag(d) for d in page.jsonld),
     ]
-    if page.path == "/" and cfg.site.hero_titles:
-        # The headline's rules in the page itself (web/src/pages/Home.tsx heroTitle reads them before the first paint):
-        # from GET /site alone, "לאן יוצאים?" showed first and turned into the hour's headline a moment later.
-        rules = json.dumps([t.model_dump() for t in cfg.site.hero_titles], ensure_ascii=False).replace("<", "\\u003c")
-        head.append(f'<script id="hero-titles" type="application/json">{rules}</script>')
+    if site is not None:
+        # One version from the first paint (the owner, 4.12.2026): from GET /site alone, the home headline showed
+        # "לאן יוצאים?" and turned into the hour's headline a moment later; the sign-in button and the cards'
+        # settings came late too.
+        data = json.dumps(site, ensure_ascii=False, default=str).replace("<", "\\u003c")
+        head.append(f'<script id="site-data" type="application/json">{data}</script>')
     html = template.replace("<!--seo-->", "\n    ".join(head), 1)
     html = _strip_title(html, keep=head[0])
     html = html.replace('<html lang="he" dir="rtl">', f'<html lang="{page.lang}" dir="{"rtl" if page.lang == "he" else "ltr"}">', 1)
@@ -2103,7 +2105,7 @@ def register(app: FastAPI, site_dir: Path) -> None:
     # Rendered pages are the same for every visitor; building one runs several whole-table queries
     # (~1.5 s for the home page at prod size, ~12 s for /artists). Served from the same kind of cache
     # as the API (stale entries are rebuilt in the background), so a visitor waits only on a first visit.
-    from partylinks.api import CacheBusy, ResponseCache, Uncached  # local: api imports this module
+    from partylinks.api import CacheBusy, ResponseCache, Uncached, site_payload  # local: api imports this module
 
     api_cfg = app.state.settings.api
     rendered = ResponseCache(  # scrapes write all day
@@ -2134,14 +2136,14 @@ def register(app: FastAPI, site_dir: Path) -> None:
                 raise _Missing(request.url.path)
             if result is None:
                 return missing_page()
-            return render(index.read_text(encoding="utf-8"), result, settings, alt).encode(), result.status
+            return render(index.read_text(encoding="utf-8"), result, settings, alt, site_payload(request.app)).encode(), result.status
 
         def missing_page() -> tuple[bytes, int]:
             t = TEXT[lang]
             # An event's address says the party is over (what its page shows), never "page not found".
             result = Page(t[gone], t["site_desc"], request.url.path, lang, noindex=True, status=missing,
                           body=f"<h1>{t[gone]}</h1>")  # fmt: skip
-            return render(index.read_text(encoding="utf-8"), result, settings, None).encode(), result.status
+            return render(index.read_text(encoding="utf-8"), result, settings, None, site_payload(request.app)).encode(), result.status
 
         try:
             body, code = rendered.get(html_key(request.url.path, request.url.query), make)
