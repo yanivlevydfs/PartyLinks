@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { SignInSheet } from "../accounts/SignInSheet";
 import { useAccountsOn, useMe } from "../accounts/useMe";
-import { sourceName } from "../ui";
+import { Loader, sourceName } from "../ui";
 import { useCouponText, type CouponText } from "./i18n";
 import { CouponError, useCouponActions, useEventCoupons, type Coupon, type CouponStore } from "./useCoupons";
 import "./coupons.css";
@@ -18,9 +18,11 @@ export function EventCoupons({ eventId }: { eventId: string }) {
   const t = useCouponText();
   const accounts = useAccountsOn();
   const me = useMe();
-  const { data } = useEventCoupons(eventId);
+  const { data, isPending } = useEventCoupons(eventId);
   const [adding, setAdding] = useState(false);
   const [ask, setAsk] = useState(false);
+  // Until the codes answer, the loader holds the section's place: it does not pop in above the page's body.
+  if (isPending) return <section className="coupons coupons-wait" aria-busy="true"><Loader small /></section>;
   if (!data) return null; // coupons off, or the event is gone
   const signedIn = !!me.data;
   const needSignIn = () => { if (!signedIn && accounts) { setAsk(true); return true; } return !signedIn; };

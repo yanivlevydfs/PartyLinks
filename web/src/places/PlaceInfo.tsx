@@ -2,7 +2,7 @@
 // hours by weekday, rating, booking, links, amenities. PlaceLine is the same on a card, one line.
 // One request for the page.
 import { useQuery } from "@tanstack/react-query";
-import { useT } from "../ui";
+import { Loader, useT } from "../ui";
 import { outbound } from "../utm";
 import type { EventSummary } from "../types";
 import "./placeinfo.css";
@@ -75,7 +75,7 @@ function Week({ title, hours, days, closed }: { title: string; hours: Record<str
 export function PlaceInfo({ id }: { id: string }) {
   const { lang } = useT();
   const p = TEXT[lang];
-  const { data: d } = useQuery({
+  const { data: d, isPending } = useQuery({
     queryKey: ["places", "info", id, lang],
     queryFn: async () => {
       const res = await fetch(`/places/info/${encodeURIComponent(id)}?lang=${lang}`);
@@ -84,6 +84,8 @@ export function PlaceInfo({ id }: { id: string }) {
     },
     staleTime: 600_000,
   });
+  // Until the place's details answer, the loader holds their place: they do not pop in above the line-up and tickets.
+  if (isPending) return <section className="place-info place-info-wait" aria-busy="true"><Loader small /></section>;
   if (!d) return null;
   const word = (w: string) => (lang === "en" && ENGLISH[w]) || w;
   const chips = [...(d.cuisine ?? []), ...(d.tags ?? []), ...(d.amenities ?? [])];

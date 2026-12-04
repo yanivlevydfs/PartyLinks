@@ -81,3 +81,8 @@
   .coupons { padding: 12px; }
   .coupon-own { margin-inline-start: 0; }
 }
+
+/* Until the codes answer (EventCoupons): the loader in the section's place, at its height with no codes yet
+   (measured: 161px, a phone 157px), so the page's body under it does not move down. */
+.coupons.coupons-wait { display: grid; place-items: center; min-height: 161px; box-sizing: border-box; }
+@media (max-width: 760px) { .coupons.coupons-wait { min-height: 157px; } }

@@ -677,6 +677,9 @@ select option { background: var(--panel-solid); color: var(--text); }
 .meta.free-until { color: var(--green); }
 .flag .was { opacity: .7; margin-inline-end: .35em; font-weight: 400; }
 /* Plan the evening (web/src/evening): a step's nearby places as compact links. */
+/* Until the plan answers (EveningPlan): the loader at the folded plan's height (53px, a phone 71px). */
+.evening.evening-wait { display: grid; place-items: center; min-height: 53px; margin-top: 26px; } /* the folded toggle's own margin */
+@media (max-width: 760px) { .evening.evening-wait { min-height: 71px; } }
 .evening ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .evening h5 { margin: 14px 0 8px; font-size: 15px; color: var(--muted); }
 .evening li a { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); text-decoration: none; }

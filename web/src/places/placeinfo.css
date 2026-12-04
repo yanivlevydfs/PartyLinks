@@ -13,3 +13,6 @@
 .pi-week th, .pi-week td { padding: 3px 0; padding-inline-end: 16px; font-weight: 400; text-align: start; }
 .pi-week .today { font-weight: 700; }
 .pi-week .today th { font-weight: 700; }
+
+/* Until the place's details answer (PlaceInfo): the loader in their place, at a rating line and its buttons' height (94px). */
+.place-info.place-info-wait { place-items: center; min-height: 94px; }

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import type { EventSummary } from "../types";
-import { eventPath, Img, isOn, sized, useT, when } from "../ui";
+import { eventPath, Img, isOn, Loader, sized, useT, when } from "../ui";
 import type { Lang } from "../i18n";
 
 interface Evening {
@@ -68,7 +68,7 @@ export function EveningPlan({ eventId }: { eventId: string }) {
   const p = TEXT[lang];
   const [budget, setBudget] = useState(false);
   const [open, setOpen] = useState(false);
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["evening", eventId, budget],
     queryFn: async () => {
       const res = await fetch(`/events/${encodeURIComponent(eventId)}/evening${budget ? "?budget=true" : ""}`);
@@ -78,6 +78,8 @@ export function EveningPlan({ eventId }: { eventId: string }) {
     staleTime: 60_000,
     placeholderData: (prev) => prev, // the toggle keeps the plan on screen while the other one loads
   });
+  // Until the plan answers, the loader holds its place (it does not pop in above the questions under it).
+  if (isPending) return <section className="evening evening-wait" aria-busy="true"><Loader small /></section>;
   if (!data || (!data.steps.length && !data.venue.length && !budget)) return null;
   // Off, the toggle is offered only when a stop costs more than the cap: otherwise it would change nothing.
   const pricey = data.steps.some((s) => s.stops.some((x) => (x.event.price_level ?? 0) > data.budget_max_level));
