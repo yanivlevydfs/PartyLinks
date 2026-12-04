@@ -774,7 +774,10 @@ select option { background: var(--panel-solid); color: var(--text); }
   box-shadow: 0 30px 80px -20px rgb(255 46 147 / .55), 0 0 0 1px rgb(157 77 255 / .25);
   animation: rise .6s both;
 }
-.e-img { width: 100%; display: block; aspect-ratio: auto; object-fit: cover; }
+/* A fixed box from the first paint (square: a portrait poster and a landscape banner both fit with narrow bands):
+   with aspect-ratio auto the poster's column grew when the picture arrived and pushed the page's body down on a
+   desktop (phones have their own 4:3 box below). */
+.e-img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain; background: rgb(0 0 0 / .35); }
 .e-poster .noimg { aspect-ratio: 1; }
 .e-info h1 {
   margin: 12px 0 18px; font: 900 clamp(30px, 5vw, 58px)/1.02 var(--display); letter-spacing: -1px;
