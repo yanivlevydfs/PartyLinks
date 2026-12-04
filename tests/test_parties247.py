@@ -127,3 +127,15 @@ def test_run_labels_parties_by_their_lists_and_fills_a_missing_city() -> None:
         events["goat-1"].source_genres == ["hip hop music", "techno music"] and events["goat-1"].city == "Tel Aviv-Yafo"
     )
     assert events["street-2"].city == "תל אביב-יפו"  # from the city list it is on
+
+
+def test_entry_age_from_the_page() -> None:
+    """The page's "גיל כניסה 18+" (4.12.2026: no age was stored); its text is the JSON-LD's, the site's own cut."""
+    from pathlib import Path
+
+    page = (Path(__file__).parent / "fixtures" / "parties247" / "event.html").read_text(encoding="utf-8")
+    event = parse_event(page, SITE + "/event/saturday-jimmywho-x-mainstream-december-2026", ["mainstream"])
+    assert event is not None and event.min_age == 18
+    assert (event.description or "").startswith("?JIMMY WHOXHANUKKAH SATURDAY NIGHT")
+    assert "כרטיסים החל מ-" not in (event.description or "")  # the generated summary line stays out
+    assert parse_event(_page(), SITE + "/event/x", []).min_age is None  # type: ignore[union-attr]

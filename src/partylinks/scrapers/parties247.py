@@ -13,6 +13,10 @@ almost always Go-Out's (``extra["purchase_url"]``, its ``ref`` affiliate code dr
 with the ``goout`` listing). The location is one text, "<venue>, <street>, <city>, ישראל"; some give
 only a street address. Categories: the genre lists an event appears on (``/genre/techno-music`` ->
 "techno music"), and the audience lists ("24plus parties", "teenage parties").
+
+The page's body adds the entry age ("גיל כניסה 18+", also in its meta description): ``min_age`` (since 4.12.2026;
+none was stored). Its text is the JSON-LD's, cut short by the site itself ("..."): the rest is on the seller's page.
+Its generated summary line ("... מוזיקת טכנו, גיל כניסה 18+. כרטיסים החל מ-...") and "similar parties" are left out.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 
 _EVENT_LINK = re.compile(r'href="(/event/[^"#?]+)"')
+_AGE = re.compile(r"גיל כניסה\s*(\d{1,2})\s*\+")
 _COUNTRY = {"ישראל", "israel", "israël"}
 _NOT_VENUES = {
     "מחוז הצפון",
@@ -186,6 +191,7 @@ def parse_event(page_html: str, url: str, categories: list[str], towns: set[str]
     images = node.get("image")
     images = [images] if isinstance(images, str) else images if isinstance(images, list) else []
     seller = _seller(offer.get("url"))
+    age = _AGE.search(page_html)
     return ScrapedEvent(
         source=Parties247Scraper.name,
         source_event_id=url.rstrip("/").rsplit("/event/", 1)[-1],
@@ -201,5 +207,6 @@ def parse_event(page_html: str, url: str, categories: list[str], towns: set[str]
         min_price=price,
         max_price=price,
         is_sold_out="SoldOut" in str(offer.get("availability") or ""),
+        min_age=int(age.group(1)) if age else None,
         extra={"purchase_url": seller} if seller else {},
     )
