@@ -1746,6 +1746,10 @@ enrichment:
   # Only the title read for genres: New Acropolis' page text (since 4.12.2026) holds a teacher's bio ("הורים וילדים"
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   title_genres_only: [newacropolis]
+  # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
+  # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
+  # JSON-LD's cut text gave before.
+  genre_text_chars: {tickettailor: 140}
   # Tel Aviv municipality's catch-all category: "אמנות", "מוזיקה", "קלאסית" in its name made every dance class
   # an exhibition, a concert and classical music too. Its events also carry the real category ("מחול").
   declared_ignore: ["מחול אמנות ומוזיקה"]

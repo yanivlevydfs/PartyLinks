@@ -478,6 +478,10 @@ class EnrichmentSettings(BaseModel):
     # Sources whose description is not read for genres, only their title: a page's whole text that is about more
     # than the event (New Acropolis: a teacher's bio "הורים וילדים" read as kids, its course's ad "קורס" as a workshop).
     title_genres_only: list[str] = Field(default_factory=list)
+    # Sources whose description is read for genres only up to this many characters: the whole page text names more
+    # than the event's kind (Ticket Tailor's English pages: "strictly no children" read as kids, "in-house" as house,
+    # "chill" as downtempo). Its start is what the JSON-LD's cut text (140) gave before the page was read.
+    genre_text_chars: dict[str, int] = Field(default_factory=dict)
     # A source's genres when nothing else names one (a box office that sells only concerts).
     source_default_genres: dict[str, list[str]] = Field(default_factory=dict)
     # Words read in title + description only when nothing else gave the event a genre.

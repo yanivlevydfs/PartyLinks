@@ -10,6 +10,10 @@ schema.org ``Event`` per date (a series page has several): start / end with the 
 ("venue | street, city, country") with its ISO country, artwork and offers (price, currency). Israel and
 abroad are both kept; an event abroad gets its country and the venue's zone. An empty offer list on a page
 titled "Sold out" / "Join Waiting List" is a sold-out date. Requests: one per organizer, one per event page.
+
+The JSON-LD's description stops at 140 characters; the page's description section (``.event-page-description``)
+has the whole text with its lines and lists (what happens, who it is for, the price note): the description since
+4.12.2026, the JSON-LD's only when the page has none.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ from datetime import time
 from typing import Any
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent, TicketTier
@@ -106,6 +111,11 @@ def parse_page(page_html: str, url: str, organizer: str, s: TicketTailorSettings
         ),
         None,
     )
+    section = LexborHTMLParser(page_html).css_first("section.event-page-description")
+    for paragraph in section.css("li p") if section is not None else []:  # "• Brie & tomato chutney" on one line
+        paragraph.unwrap()
+    # The source's own line breaks are only spacing ("<li>\nBrie & tomato chutney\n</li>"); <br> and blocks break lines.
+    page_text = html_to_text(re.sub(r"\s+", " ", section.html or "")) if section is not None else None
     events = []
     for node in nodes:
         if node.get("@type") != "Event":
@@ -141,7 +151,7 @@ def parse_page(page_html: str, url: str, organizer: str, s: TicketTailorSettings
                 source_event_id=occurrence.group(1) if occurrence else f"{url.rsplit('/', 1)[-1]}-{start.isoformat()}",
                 url=url,
                 title=name,
-                description=html_to_text(clean_str(node.get("description"))),
+                description=page_text or html_to_text(clean_str(node.get("description"))),
                 start_at=start,
                 end_at=end,
                 time_known=start.timetz().replace(tzinfo=None) != time(0, 0),

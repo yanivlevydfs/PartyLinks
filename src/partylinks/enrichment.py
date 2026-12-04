@@ -416,6 +416,9 @@ class Enricher:
         read_text = self.settings.detect_genres_from_text and event.source not in self.settings.declared_genres_only
         # title_genres_only: a page's whole text that is about more than the event (a teacher's bio, a course's ad).
         body = "" if event.source in self.settings.title_genres_only else event.description or ""
+        # genre_text_chars: only the text's start (a box office's whole page text: "strictly no children" as kids).
+        if (limit := self.settings.genre_text_chars.get(event.source)) is not None:
+            body = body[:limit]
         # A talk's description names its subject, not its kind: only its title is read, for the talk genres.
         text = (event.title if talk else f"{event.title}\n{body}").lower() if read_text else ""
         text = _LINKS.sub(" ", text).translate(_QUOTES)  # "info@bg-house.org" is not house music

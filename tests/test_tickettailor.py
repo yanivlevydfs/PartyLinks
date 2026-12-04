@@ -150,3 +150,26 @@ def test_links_in_texts_name_new_organizers() -> None:
         "https://buytickets.at/yehudi1/2543540",
     ]
     assert organizers(links, CFG) == ["gilliaptercomedy", "7uavesoires", "yehudi1"]
+
+
+def test_the_pages_whole_text_and_genres_from_its_start() -> None:
+    """The page's description section, not the JSON-LD's text cut at 140 characters (4.12.2026); genres read from
+    the text's first 140 characters only (genre_text_chars): "strictly no children" is no kids' show."""
+    from pathlib import Path
+
+    from partylinks.config import Settings
+    from partylinks.enrichment import Enricher
+
+    fixtures = Path(__file__).parent / "fixtures" / "tickettailor"
+    url = "https://www.tickettailor.com/events/gilliaptercomedy/2475703"
+    event = parse_page((fixtures / "comedy.html").read_text(encoding="utf-8"), url, "gilliaptercomedy", CFG, "UTC")[0]
+    text = event.description or ""
+    assert text.startswith("Gilli Apter is one of South Africa’s top comedians")
+    assert "\nSo get tickets, get off your phone" in text
+    assert text.endswith("• The show may include appearances from special guest comedians")
+    assert Enricher(Settings().enrichment, "Asia/Jerusalem")._detect_genres(event) == ["stand_up"]
+
+    url = "https://www.tickettailor.com/events/stubtonhallltd/2225454"
+    page = (fixtures / "afternoon_tea.html").read_text(encoding="utf-8")
+    text = parse_page(page, url, "stubtonhallltd", CFG, "UTC")[0].description or ""
+    assert "Sandwich Selection\n• Honey roast ham, wholegrain mustard & rocket\n• Brie & tomato chutney\n" in text
