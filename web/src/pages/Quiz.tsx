@@ -5,7 +5,7 @@ import { useAlertText } from "../alerts/i18n";
 import { useCategories, useEvents } from "../api";
 import { Calendar, filterParams, GenrePicker, MOBILE, toggle, useMedia, whenText } from "../Filters";
 import { DEFAULT_FILTERS, useStore, type Filters } from "../store";
-import { byName, eventPath, label, today, tomorrow, TZ, useT } from "../ui";
+import { byName, eventPath, label, Loader, today, tomorrow, TZ, useT } from "../ui";
 import { Weather } from "../Weather";
 import { locate as findMe } from "../filter_scope/NearMe";
 
@@ -39,10 +39,12 @@ export function Quiz() {
     ...(step > 1 && { regions: d.regions, city: d.city }), ...(step > 2 && { genres: d.genres }) };
   const cats = useCategories(query(before)).data;
   const dateCount = new Map((cats?.dates ?? []).map((f) => [f.value, f.events]));
-  const weekendTotal = useEvents(filterParams({ ...d, when: "weekend" })).data?.pages[0]?.total;
+  // null: still loading (a tile shows the loader in its count, never a count that appears later or a "0").
+  const weekendTotal = useEvents(filterParams({ ...d, when: "weekend" })).data?.pages[0]?.total ?? null;
+  const dayCount = (v: string) => (cats ? dateCount.get(v) : null);
   // Same query as the result grid: the list is already loaded when the last answer opens it.
   const results = useEvents(filterParams(d)).data?.pages[0];
-  const total = step > 0 ? results?.total : undefined;
+  const total = step > 0 ? results?.total ?? null : undefined; // null: the count's place holds the loader
   // Unfiltered count, the home grid's own query: shows the answers narrowed the list, nothing went missing.
   const all = useEvents(filterParams({ ...DEFAULT_FILTERS, sort: d.sort })).data?.pages[0]?.total;
 
@@ -118,14 +120,15 @@ export function Quiz() {
   const isPicked = d.when !== "all" && ![today(), tomorrow(), "tonight", "weekend"].includes(d.when);
   const regions = byName(cats?.regions, (v) => label(t.areas, v), lang); // א-ת / A-Z, as in the filters
   // Picked options stay visible even if the facets no longer list them.
-  const slots = Object.keys(t.slots).filter((k) => d.slots.includes(k) || cats?.time_slots.some((s) => s.value === k));
+  // Until the counts are here, every time of day with the loader in its count (not an empty step that fills later).
+  const slots = Object.keys(t.slots).filter((k) => !cats || d.slots.includes(k) || cats.time_slots.some((s) => s.value === k));
   const slotCount = new Map((cats?.time_slots ?? []).map((s) => [s.value, s.events]));
 
   const skipAll = () => finish({ ...DEFAULT_FILTERS, sort: d.sort });
   const whenTiles = (
     <>
-      <Tile icon="⚡" title={q.today} sub={day(today())} n={dateCount.get(today())} on={d.when === "tonight"} onClick={() => pickWhen("tonight")} wx={tileWeather(evening(today()))} />
-      <Tile icon="🌙" title={t.tomorrow} sub={day(tomorrow())} n={dateCount.get(tomorrow())} on={d.when === tomorrow()} onClick={() => pickWhen(tomorrow())} wx={tileWeather(evening(tomorrow()))} />
+      <Tile icon="⚡" title={q.today} sub={day(today())} n={dayCount(today())} on={d.when === "tonight"} onClick={() => pickWhen("tonight")} wx={tileWeather(evening(today()))} />
+      <Tile icon="🌙" title={t.tomorrow} sub={day(tomorrow())} n={dayCount(tomorrow())} on={d.when === tomorrow()} onClick={() => pickWhen(tomorrow())} wx={tileWeather(evening(tomorrow()))} />
       <Tile icon="🎉" title={t.weekend} n={weekendTotal} on={d.when === "weekend"} onClick={() => pickWhen("weekend")} wx={tileWeather(evening(friday(), 21))} />
       <Tile icon="📅" title={q.calendar} sub={isPicked ? (d.when.includes("~") ? whenText(t, d.when) : day(d.when)) : undefined} on={isPicked || calOpen}
         onClick={() => (mobile ? (setCalOpen(true), openSheet()) : setCalOpen(!calOpen))} />
@@ -148,6 +151,7 @@ export function Quiz() {
         <h2 key={step}>{q.steps[step]}</h2>
         <p>{q.hints[step]}</p>
       </div>
+      {total === null && <div className="quiz-count quiz-count-wait"><Loader small /></div>}
       {total != null && (
         <div className={"quiz-count" + (total ? "" : " zero")} aria-live="polite">
           <b key={total}>{total}</b>
@@ -192,7 +196,7 @@ export function Quiz() {
       {step === 3 && (
         <div className="quiz-tiles">
           {slots.map((k) => (
-            <Tile key={k} icon={SLOT_ICONS[k] ?? "🕒"} title={label(t.slots, k)} n={slotCount.get(k) ?? 0}
+            <Tile key={k} icon={SLOT_ICONS[k] ?? "🕒"} title={label(t.slots, k)} n={cats ? slotCount.get(k) ?? 0 : null}
               on={d.slots.includes(k)} onClick={() => patch({ slots: toggle(d.slots, k) })} />
           ))}
         </div>
@@ -276,13 +280,14 @@ const tileWeather = (start: string) => <Weather lat={TLV.lat} lng={TLV.lng} star
 const picked = (step: number, d: Filters) =>
   (step === 1 ? d.regions.length : step === 2 ? d.genres.length : step === 3 ? d.slots.length : d.price.length) > 0;
 
-function Tile({ icon, title, sub, n, on, onClick, wx }: { icon: string; title: string; sub?: string; n?: number; on: boolean; onClick: () => void; wx?: ReactNode }) {
+/** ``n``: the tile's count; null while it loads (the loader in its place), undefined for none. */
+function Tile({ icon, title, sub, n, on, onClick, wx }: { icon: string; title: string; sub?: string; n?: number | null; on: boolean; onClick: () => void; wx?: ReactNode }) {
   return (
     <button className={"quiz-tile" + (on ? " on" : "")} aria-pressed={on} onClick={onClick} disabled={n === 0 && !on}>
       <span className="quiz-icon" aria-hidden>{icon}</span>
       <b>{title}</b>
       {(sub || wx) && <span className="quiz-tile-foot">{sub && <small>{sub}</small>}{wx}</span>}
-      {n != null && <em>{n}</em>}
+      {n === null ? <em className="quiz-n-wait"><Loader small /></em> : n != null && <em>{n}</em>}
     </button>
   );
 }
