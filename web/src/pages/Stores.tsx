@@ -237,14 +237,16 @@ export default function StoresPage() {
     <>
       <Hero title={t.title}>
         <p className="landing-intro">{t.intro}</p>
-        {stores && (
+        {/* The stats line and the search box from the first paint (the loader in the numbers until /ticket-sites
+            answers), not a hero that grows two lines a moment later and pushes the page down. */}
+        {!failed && (
           <ul className="stores-stats">
-            <li><b>{num(total)}</b> {t.upcoming}</li>
-            <li><a href="#sites"><b>{num(rows.length)}</b> {t.sources}</a></li>
-            {offices.length > 0 && <li><a href="#offices"><b>{num(offices.length)}</b> {t.offices}</a></li>}
+            <li><b>{stores ? num(total) : <Loader small />}</b> {t.upcoming}</li>
+            <li><a href="#sites"><b>{stores ? num(rows.length) : <Loader small />}</b> {t.sources}</a></li>
+            {(!stores || offices.length > 0) && <li><a href="#offices"><b>{stores ? num(offices.length) : <Loader small />}</b> {t.offices}</a></li>}
           </ul>
         )}
-        {stores && (
+        {!failed && (
           <div className="facet-search">
             <svg viewBox="0 0 24 24" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
             <input className="search" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.search} aria-label={t.search} enterKeyHint="search" />
