@@ -148,7 +148,8 @@ export function Layout() {
   const { t, lang } = useT();
   const setLang = useStore((s) => s.setLang);
   const me = useMe().data;
-  const cats = useCategories().data;
+  const catsQuery = useCategories();
+  const cats = catsQuery.data;
   const web = useWeb();
   const openConsent = useConsent((s) => s.openSettings);
 
@@ -204,6 +205,9 @@ export function Layout() {
           <Link to="/tonight">{t.tonight}</Link>
           <Link to="/weekend">{t.weekend}</Link>
           <Link to="/blog">{t.nav.blog}</Link>
+          {/* The city and genre links come with /categories: the small loader in their place until then, never a
+              footer that grows a moment later (the owner, 4.12.2026). */}
+          {catsQuery.isPending && <Loader small />}
           {Object.entries(CITIES).filter(([, c]) => (cats?.cities.find((x) => x.value === c.he)?.events ?? 0) >= web.footer_min_events).map(([key, c]) => (
             <Link key={key} to={`/city/${key}`}>{c[lang]}</Link>
           ))}
