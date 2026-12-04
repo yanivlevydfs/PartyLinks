@@ -89,6 +89,13 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
   one after). On the labelled pairs (below) it changes nothing, every rule row the same before and after (current
   61 / 74 / 8 grouped alone, weighted 96 / 39 / 8): the sample holds pairs within 90 minutes only, so the
   2-2.5 hour doors gap is checked by the test, not the sample.
+- **One letter off in a club night's name** (4.12.2026, after the deploy of 6465cf79): on production's whole day
+  OMIKI still made two groups. Zygo, OGO, Popit and Bonire wrote "MIKI: CROSSOVER" at the party hour, and
+  "miki" (4 letters) was no "omiki" beside Muzi's doors-hour "OMIKI: CROSSOVER" (`_words_alike` forgives a letter
+  in 5+ letters only), so the two groups contradicted. `_same_name` now forgives one word of 4+ letters off by one
+  letter, beside an exact word of 5+ letters ("crossover"); a short name alone off by a letter ("OMIKI LIVE" /
+  "MIKI LIVE") stays another night. Production's 28.1.2027 (1,949 listings) regrouped in memory: OMIKI one group
+  of 25. Test: `test_a_club_nights_name_off_by_a_letter_beside_an_exact_long_word_is_one_night`.
 
 - **A party's morning-hour copy** (76f51ed, 30.11.2026): a music listing in Israel at 05:00-12:00
   (`morning_copy_hours`) beside the same party at night (`night_hours` 18:00-04:00, within

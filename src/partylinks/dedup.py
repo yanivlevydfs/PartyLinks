@@ -441,15 +441,20 @@ class Deduplicator:
         small, big = (a.core, b.core) if len(a.core) <= len(b.core) else (b.core, a.core)
         if len(small) < 2 or max(map(len, small)) < 5:
             return False
-        left = set(big)
+        left, typo, exact_long = set(big), None, False
         for word in sorted(small):
             other = word if word in left else next(
                 (w for w in sorted(left) if _words_alike(word, w) or _sounds_alike(word, w)), None
             )  # fmt: skip
+            if other is None and typo is None and len(word) >= 4:
+                # One short name off by a letter beside an exact long word: "MIKI: CROSSOVER" on Zygo and its copies
+                # for "OMIKI: CROSSOVER" (production, 4.12.2026). _words_alike wants 5+ letters for that alone.
+                typo = other = next((w for w in sorted(left) if len(w) >= 4 and _edits_within(word, w, 1)), None)
             if other is None:
                 return False
+            exact_long = exact_long or (word == other and len(word) >= 5)
             left.discard(other)
-        return True
+        return typo is None or exact_long
 
     def _dance_night(self, a: _Listing, b: _Listing, dance: bool) -> bool:
         """One club night on two listings up to party_doors_max_start_gap_minutes apart: one site gives the doors

@@ -1225,3 +1225,24 @@ def test_a_club_nights_doors_and_party_hours_wrong_halls_and_two_scripts_are_one
     assert len({groups[i] for i in ("eventer:other", "eventer:haifa", "barby:early", omiki[0])}) == 4
     assert groups["barby:early"] == groups["ogo:early"] != groups["barby:late"] == groups["ogo:late"]
     assert groups["barby:late"] != groups[omiki[0]]
+
+
+def test_a_club_nights_name_off_by_a_letter_beside_an_exact_long_word_is_one_night() -> None:
+    """Production's whole day (4.12.2026): after 6465cf79, OMIKI at Reading 3 stayed two groups. Zygo and the sites
+    copying it (OGO, Popit, Bonire) wrote "MIKI: CROSSOVER" at the party hour, and "miki" (4 letters) was not
+    "omiki" beside Muzi's doors-hour "OMIKI: CROSSOVER". One letter in a 4+ letter name is forgiven beside an
+    exact 5+ letter word; a short name alone off by a letter ("OMIKI LIVE" / "MIKI LIVE") is another night."""
+    party, doors = NIGHT.replace(hour=20, minute=30), NIGHT.replace(hour=18, minute=30)
+    hall = {"where": (32.1036, 34.7943), "venue": "רידינג", "genres": ["trance"]}
+    rows = [
+        _row("goout:party", "OMIKI: CROSSOVER • READING 3 TLV // 28.1", party, **hall),
+        _row("zygo:miki", "MIKI: CROSSOVER • READING 3 TLV // 28.1", party, **hall),
+        _row("popit:miki", "MIKI: CROSSOVER • READING 3 TLV // 28.1", party, **hall),
+        _row("muzi:doors", "OMIKI: CROSSOVER", doors, **hall),
+        # Another hall: a short name alone off by a letter.
+        _row("eventer:live", "OMIKI LIVE", party, where=MOON, venue="moonchild", genres=["trance"]),
+        _row("muzi:live", "MIKI LIVE", doors, where=MOON, venue="moonchild", genres=["trance"]),
+    ]
+    groups = _groups(rows)
+    assert len({groups[i] for i in ("goout:party", "zygo:miki", "popit:miki", "muzi:doors")}) == 1
+    assert groups["eventer:live"] != groups["muzi:live"]
