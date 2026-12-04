@@ -18,7 +18,9 @@ def _event(name: str, slug: str, genres: list[str] | None = None):
 
 
 def test_categories_tag_the_events_they_list() -> None:
-    pages = {p: (FIXTURES / f).read_text("utf-8") for p, f in [("/events", "events.html"), ("/events/nature", "nature.html")]}
+    pages = {
+        p: (FIXTURES / f).read_text("utf-8") for p, f in [("/events", "events.html"), ("/events/nature", "nature.html")]
+    }
     genres = category_genres(pages, {"/events": [], "/events/nature": ["nature party"]}, SITE)
     assert len(genres) >= 20 and all(url.startswith(f"{SITE}/event/") for url in genres)
     tagged = [url for url, words in genres.items() if words == ["nature party"]]
@@ -64,10 +66,23 @@ def test_koh_phangan_in_local_time_with_age() -> None:
 
 
 def test_event_pages_soonest_first_by_card_day() -> None:
-    pages = {p: (FIXTURES / f).read_text("utf-8") for p, f in [("/events", "events.html"), ("/events/nature", "nature.html")]}
+    pages = {
+        p: (FIXTURES / f).read_text("utf-8") for p, f in [("/events", "events.html"), ("/events/nature", "nature.html")]
+    }
     urls = list(category_genres(pages, {"/events": [], "/events/nature": []}, SITE))
     ordered = soonest_first([f"{SITE}/event/no-card", *reversed(urls)], pages, SITE, date(2026, 10, 28))
     assert ordered.index(f"{SITE}/event/thursday-night-haoman-17-05-11") < ordered.index(
         f"{SITE}/event/vortex-festival-12-13-nov-2026"
     )  # Thursday 5.11 before Thursday 12.11
     assert ordered[-2:] == [f"{SITE}/event/wtgl-off-script-10-12", f"{SITE}/event/no-card"]  # 10.12, then no day
+
+
+def test_text_without_channel_promo_and_with_the_price_answer() -> None:
+    """The site's "כל העדכונים, סרטונים והטבות •" button text opens the JSON-LD's text; the summary box's
+    "כמה עולה?" answer (free on sign-up, priced 0 in the JSON-LD) joins it (4.12.2026)."""
+    e = _event("pettra-channel-promo.html", "pettra-friday-tel-aviv-18-12", ["techno"])
+    text = e.description if e is not None else ""
+    assert text is not None and text.startswith("FRIDAY TEL AVIV") and "כל העדכונים" not in text
+    assert text.endswith("\n\nכמה עולה? כניסה חופשית בהרשמה מראש בקישור לכרטיסים.")
+    free = _event("rising-dust-free.html", "rising-dust-x-melodic-friday-open-air")
+    assert free is not None and (free.description or "").startswith("RISING DUST x MELODIC")

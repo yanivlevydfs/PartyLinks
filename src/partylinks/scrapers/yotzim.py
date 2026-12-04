@@ -8,6 +8,8 @@ Each page's "recently" rail (``היה לאחרונה``, events already over) is 
 never fetched and nothing about them is kept (no sitemap: it lists past events too).
 Details: each page's schema.org ``MusicEvent`` JSON-LD gives name, start/end with offset, place
 (a venue, or only the city), country, age range, poster, organizer and one ``Offer`` price.
+The text drops the site's channel promo it often opens with, and the page's summary box adds its "כמה עולה?"
+answer (``page_text``, since 4.12.2026: "כניסה חופשית בהרשמה מראש" is lost in a JSON-LD price of 0).
 """
 
 from __future__ import annotations
@@ -19,6 +21,8 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
+
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
 from partylinks.parsing import ParseError, clean_str, has_time, html_to_text, jsonld_nodes, schema_types, to_decimal
@@ -140,7 +144,7 @@ def parse_event(page_html: str, url: str, timezone: str, genres: list[str]) -> S
         source_event_id=urlsplit(url).path.removeprefix("/event/"),
         url=clean_str(event.get("url")) or url,
         title=title,
-        description=html_to_text(str(event.get("description") or "")),
+        description=page_text(page_html, event.get("description")),
         start_at=start,
         time_known=has_time(event.get("startDate")),
         end_at=_local(event.get("endDate"), zone, country),
@@ -160,3 +164,21 @@ def parse_event(page_html: str, url: str, timezone: str, genres: list[str]) -> S
         if price is not None
         else [],
     )
+
+
+# The site's WhatsApp-channel button ("all the updates, videos and perks") pasted ahead of many events' text.
+_CHANNEL_PROMO = re.compile(r"^\s*כל העדכונים, סרטונים והטבות\s*[•·|:-]?\s*")
+_PRICE_QUESTION = "כמה עולה?"
+
+
+def page_text(page_html: str, description: Any) -> str | None:
+    """The event's text without the site's channel promo it opens with ("כל העדכונים, סרטונים והטבות • ..."),
+    and the page's own answer to "כמה עולה?" from its summary box ("כניסה חופשית בהרשמה מראש בקישור לכרטיסים":
+    a free party the JSON-LD prices 0, which is no price). The box's other rows repeat the event's fields."""
+    text = _CHANNEL_PROMO.sub("", html_to_text(str(description or "")) or "").strip()
+    price = None
+    for row in LexborHTMLParser(page_html).css("dl.facts__list .facts__row"):
+        label, answer = row.css_first("dt"), row.css_first("dd")
+        if label is not None and answer is not None and label.text().strip() == _PRICE_QUESTION:
+            price = clean_str(answer.text())
+    return "\n\n".join(t for t in (text, f"{_PRICE_QUESTION} {price}" if price else None) if t) or None
