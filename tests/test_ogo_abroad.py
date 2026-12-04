@@ -179,3 +179,14 @@ def test_online_only_event_is_dropped() -> None:
     assert parse_event(page, url, "ogo_de", "Europe/Berlin") is None
     mixed = _read("event_date_only.html").replace("OfflineEventAttendanceMode", "MixedEventAttendanceMode")
     assert parse_event(mixed, url, "ogo_de", "Europe/Berlin") is not None
+
+
+def test_the_pages_price_range_not_only_the_json_ld_offer() -> None:
+    """Gennady Khazanov in Tampa (4.12.2026): the page shows "עלות $75-199", the JSON-LD one offer of $199."""
+    page = (Path(__file__).parent / "fixtures" / "ogo_abroad" / "price_range.html").read_text(encoding="utf-8")
+    url = f"{US}/tampa/2027/05/16/gennady-khazanov-on-waves-my-memory-in-tampa-rQMT7ZxZviuXt84Ghs4JzC"
+    event = parse_event(page, url, OgoUsScraper.name, "America/New_York")
+    assert event is not None and event.currency == "USD"
+    assert (event.min_price, event.max_price) == (75, 199)
+    assert (event.description or "").startswith("מופע של גנאדי חזאנוב, «על גלי זיכרוני»")
+    assert ogo_abroad.price_range(_read("event.html")) == []  # no range: the JSON-LD's price stands
