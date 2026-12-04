@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+from partylinks.config import Settings
+from partylinks.event_text import description_layout
 from partylinks.models import TicketKind, TierStatus
 from partylinks.scrapers.drop import _abroad, _api_tier, parse_event, upcoming_urls, with_api_tickets
 
@@ -95,3 +97,20 @@ def test_a_place_named_with_a_foreign_country_last_is_abroad() -> None:
     assert _abroad("Pushkar , rajastan , India") == "IN"
     assert _abroad("החרש 8, ישראל") is None
     assert _abroad("ירדן") is None  # one word: a place, not a country
+
+
+def test_api_description_keeps_the_producers_lines() -> None:
+    """HUKIBELFER (/events/fc5503b599d74c71, 4.12.2026): the JSON-LD runs the text into one line; the API has it as
+    the producer wrote it, one line per item."""
+    url = "https://tdrop.net/events/edb2b19a0dd34733"
+    page = parse_event((FIXTURES / "event_edb2b19a0dd34733.html").read_text("utf-8"), url, TZ)
+    assert page is not None
+    api = json.loads((FIXTURES / "api_fc5503b599d74c71.json").read_text("utf-8"))
+    e = with_api_tickets(page, api)
+    assert e.description is not None
+    assert e.description.startswith("🚨 HUKIBELFER IS COMING 🚨\n\nמי מוכן להרים את צור משה?! 🔥")
+    assert "🎧 DJ ומוזיקה מכל הסגנונות\n🔊 סאונד מטורף\n💡 תאורה ואווירת מסיבה" in e.description
+    assert "[HTMLDESC]" not in e.description and "<p" not in e.description
+    layout = description_layout(e.description, Settings().event_text)
+    assert layout is not None and len(layout.blocks) > 4
+    assert with_api_tickets(page, {}).description == page.description  # no API text: the JSON-LD's

@@ -11,8 +11,9 @@ party, as the API's ``eventStartTime`` and the texts say), so the clock is kept 
 Every offer's price reads "0" whatever the tier costs, so the tiers come from the JSON the page
 itself loads (``/api/event/general/<id>``: ``eventTicketTypes`` with price, discount and round
 status current / soon / soldout / expired); the JSON-LD offers stay as a fallback, price unknown.
-The API adds the minimum age and the site's categories (Techno / Mainstream / Trance; few events
-have one). Many raves name only a region ("מרכז הארץ", "השרון") until the location is sent to
+The API adds the minimum age, the site's categories (Techno / Mainstream / Trance; few events
+have one) and the description as the producer wrote it (HTML with its paragraphs and line-by-line lineups and
+rules; the JSON-LD runs it all into one line, 4.12.2026), which replaces the JSON-LD's. Many raves name only a region ("מרכז הארץ", "השרון") until the location is sent to
 ticket holders; the site has no city field, so the city comes from the place's name.
 """
 
@@ -161,13 +162,16 @@ _STATUS = {"soon": TierStatus.COMING_SOON, "soldout": TierStatus.SOLD_OUT, "expi
 
 
 def with_api_tickets(event: ScrapedEvent, data: dict[str, Any]) -> ScrapedEvent:
-    """``event`` with the event API's categories, minimum age and priced tiers (JSON-LD tiers if it lists none)."""
+    """``event`` with the event API's categories, minimum age, description (its lines kept) and priced tiers
+    (JSON-LD tiers if it lists none)."""
     update: dict[str, Any] = {
         "source_genres": [
             c["name"].lower() for c in _list(data.get("categories")) if isinstance(c, dict) and c.get("name")
         ],
         "min_age": to_int(data.get("minAge")),
     }
+    if description := html_to_text(_PREFIX.sub("", str(data.get("description") or ""))):
+        update["description"] = description
     tickets = [_api_tier(t) for t in _list(data.get("eventTicketTypes")) if isinstance(t, dict)]
     if tickets:
         update |= {"tickets": tickets, "is_sold_out": all(t.status is TierStatus.SOLD_OUT for t in tickets)}
