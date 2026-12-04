@@ -32,3 +32,20 @@ def test_performance() -> None:
 
 def test_page_without_event_is_skipped() -> None:
     assert parse("<html><title>x</title></html>", "307", S, "Asia/Jerusalem") is None
+
+
+def test_page_details_text_length_doors_and_price_range() -> None:
+    """The page's "פרטים נוספים" (cast, creators, synopsis), its length, door time and price range, not only the
+    JSON-LD's one line and cheapest price (4.12.2026); the hall's directions and access lines left out."""
+    page = (Path(__file__).parent / "fixtures/nikonitai/event_635.html").read_text("utf-8")
+    e = parse(page, "635", S, "Asia/Jerusalem")
+    assert e is not None and e.title == "המבול"
+    text = e.description or ""
+    assert text.startswith("סיפור על בגידה, חברות ומחיר הנאמנות\n\nמאת: מיכאל סבסטיאן")
+    assert "שחקנים: אבנר מדואל בן יהודה" in text
+    assert "במהלך עוד ערב שיגרתי בבר של סטרייטון,\nעימותים קטנים" in text  # its line breaks, no blank lines
+    assert text.endswith("משך: שעה ו-15 דקות\nפתיחת דלתות בשעה 20:00")
+    assert "הוראות הגעה" not in text and "לקויי שמיעה" not in text
+    assert (e.min_price, e.max_price) == (Decimal(45), Decimal(90))
+    settings = get_settings()
+    assert Enricher(settings.enrichment, settings.timezone)._detect_genres(e) == ["theatre"]
