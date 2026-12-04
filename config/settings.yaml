@@ -1439,7 +1439,6 @@ enrichment:
     melodic_techno: ["melodic", "מלודיק", "מלודי"]  # beatradar / getin's genre label; hypd's and beatradar's Hebrew tags
     electronic: ["música electrónica", "אלקטרו", "אלקטרוניקה", "דאנס"]  # iwant / beatradar tags (source audit, Nov 2026)
     happy_hour: ["happy hour", "happy-hour", "happyhour", "האפי האוור", "האפי אוור", "הפי האוור"]
-    nightclubs: ["nightlife/club"]  # partiq's category (its "Other" names nothing: the title and text do)
     # HappyTLV's place sections (see happytlv.places): one word each, declared by the scraper.
     escape_rooms: ["escape rooms", "מרחב בריחה", "מרחבי בריחה", "חדר בריחה", "חדרי בריחה"]
     attractions: ["attractions"]
@@ -1476,7 +1475,7 @@ enrichment:
     # Kosher bars and restaurants: HappyTLV's own FAQ answer on the place's page (happytlv.is_kosher),
     # declared with the place's category. Never read from text ("לא כשר" would match).
     kosher: ["kosher"]
-    nightclubs: ["nightclubs", "nightlife", "parties", "party", "מסיבה", "מסיבות", "מועדוני לילה", "חיי-לילה", "חיי לילה", "gala & ball", "discoteca & baile", "clubs en feesten", "pacha"]  # parties: Secret Tel Aviv's category; pacha: getin's Pacha club nights
+    nightclubs: ["nightclubs", "nightlife", "parties", "party", "מסיבה", "מסיבות", "מועדוני לילה", "חיי-לילה", "חיי לילה", "gala & ball", "discoteca & baile", "clubs en feesten", "pacha", "nightlife/club"]  # parties: Secret Tel Aviv's category; pacha: getin's Pacha club nights; nightlife/club: partiq's
     hi_tech: ["technology", "tech"]  # never as "tech house": see Enricher._detect_genres
     ai: ["ai"]
     cyber: ["security"]
