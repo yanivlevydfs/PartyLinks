@@ -8,7 +8,8 @@ community, priced offers), parsed with the generic schema.org parser shared with
 
 What the site lacks: no coordinates and often no venue (the dating tables say "revealed later": only the
 city is kept, geocoded in that city); some ends are a day after the start (dropped). Events are
-age-gated and by invitation (``extra.invite_only``).
+age-gated and by invitation (``extra.invite_only``). The page's ages ("למי") and its questions and answers
+follow the "על הערב" text in the description (the JSON-LD has neither, 4.12.2026).
 """
 
 from __future__ import annotations
@@ -17,10 +18,11 @@ from collections.abc import AsyncIterator
 from datetime import timedelta
 
 from pydantic import Field
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent
-from partylinks.parsing import ParseError, jsonld_nodes, schema_types
+from partylinks.parsing import ParseError, clean_str, jsonld_nodes, schema_types
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 from partylinks.scrapers.chillz import parse_page
@@ -83,9 +85,32 @@ def parse_event(page_html: str, url: str, settings: InpersonSettings, default_tz
         None,
     )
     data.update(
+        description="\n\n".join(t for t in (event.description, page_extras(page_html)) if t) or None,
         source=InpersonScraper.name,
         source_genres=[*settings.source_genres, *settings.community_genres.get(community or "", [])],
         artist_profiles=[{**p, "source": InpersonScraper.name} for p in data["artist_profiles"]],
         extra={**event.extra, "invite_only": True, "community": community},
     )
     return ScrapedEvent.model_validate(data)
+
+
+def page_extras(page_html: str) -> str | None:
+    """What the page says beside its "על הערב" text: the ages it is for ("למי: גילאי 27–40") and its questions
+    and answers, each question a title. Not the tickets' note: "מנויי הקהילה נכנסים חינם" (members only) read as
+    free entry."""
+    tree = LexborHTMLParser(page_html)
+    blocks: list[str] = []
+    for fact in tree.css(".facts .fact"):
+        label, value = fact.css_first("span"), fact.css_first("strong")
+        if label is not None and value is not None and clean_str(label.text()) == "למי":
+            blocks.append(f"למי: {' '.join(value.text().split())}")
+    faq = []
+    for item in tree.css("section#faq details"):
+        summary, answer = item.css_first("summary"), item.css_first(".a")
+        question = clean_str(" ".join(summary.text().split())) if summary is not None else None
+        reply = clean_str(answer.text()) if answer is not None else None
+        if question and reply:
+            faq.append(f"**{question}**\n{reply}")
+    if faq:
+        blocks += ["**שאלות ותשובות**", *faq]
+    return "\n\n".join(blocks) or None

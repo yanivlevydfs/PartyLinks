@@ -1,6 +1,9 @@
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 
+from partylinks.config import Settings
+from partylinks.enrichment import Enricher
 from partylinks.scrapers.inperson import InpersonSettings, parse_event, parse_listing
 
 
@@ -82,3 +85,35 @@ def test_community_names_the_category() -> None:
     event = parse_event(SIX, "https://inperson.social/events/six-16-11", settings, "Asia/Jerusalem")
     assert event.source_genres == ["פעילות חברתית", "דייטינג"]
     assert event.extra["community"] == "six"
+
+
+FIXTURES = Path(__file__).parent / "fixtures" / "inperson"
+
+
+def test_page_ages_and_questions_follow_the_text() -> None:
+    """נשף חנוכה (/events/neshef-twist, 4.12.2026): the page's ages ("למי") and its seven questions and answers were
+    lost; its tickets' note is left out."""
+    page = (FIXTURES / "neshef_twist.html").read_text("utf-8")
+    e = parse_event(
+        page, "https://inperson.social/events/neshef-twist", InpersonSettings(cron="0 0 * * *"), "Asia/Jerusalem"
+    )
+    assert e.description is not None and e.description.startswith("גילאי 28-38 · משלמים רק אחרי אישור")
+    assert (
+        "Less awkward dating. More unforgettable experiences ❤\n\nלמי: גילאי 27–40\n\n**שאלות ותשובות**"
+        in e.description
+    )
+    assert "**יהיה אוכל ושתייה?**\nכן! יין חופשי" in e.description
+    assert e.description.count("**") == 2 * 8  # the section's title and seven questions
+    assert "ביטול עד 6 שעות" not in e.description and "App Store" not in e.description
+
+
+def test_members_free_entry_note_is_no_free_entry() -> None:
+    """בורחים מתל אביב (/events/ai-6-12): "מנויי הקהילה נכנסים חינם" is the tickets' note (members only)."""
+    page = (FIXTURES / "ai_6_12.html").read_text("utf-8")
+    assert "מנויי הקהילה נכנסים חינם" in page
+    e = parse_event(
+        page, "https://inperson.social/events/ai-6-12", InpersonSettings(cron="0 0 * * *"), "Asia/Jerusalem"
+    )
+    assert e.description is not None and e.description.endswith("למי: נשים 28–37 · גברים 30–40")
+    enriched = Enricher(Settings().enrichment, "Asia/Jerusalem").enrich(e)
+    assert enriched is not None and not enriched.has_free_entry and enriched.genres == ["meetups"]
