@@ -50,3 +50,8 @@
 .cities-az li { break-inside: avoid; padding: 5px 0; }
 .cities-az a { color: var(--text); text-decoration: none; font-weight: 500; }
 .cities-az a:hover, .cities-az a:focus-visible { color: var(--pink); }
+
+/* Until /landing-info and the forecast answer, the loader holds the strip's place (CityBar): the filters and the
+   events under it never move down when it arrives. Heights measured: the strip 116px, the whole bar 214px (phone 216). */
+.city-wx-wait { display: grid; place-items: center; min-height: 116px; max-width: 560px; }
+.city-bar-wait { display: grid; place-items: center; min-height: 214px; }

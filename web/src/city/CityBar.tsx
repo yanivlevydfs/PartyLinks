@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
 import { useLandingInfo } from "../api";
 import { SiteShare } from "../share/SiteShare";
-import { useT } from "../ui";
+import { Loader, useT } from "../ui";
 import { iconFor, iconUrl, loadWeather, weatherKey, WX_WORDS, type Slot } from "../Weather";
 import "./city.css";
 
@@ -50,16 +50,21 @@ export function days(slots: Slot[], zone: string, n = DAYS): Day[] {
   return [...out.values()].slice(0, n).map(({ noon: _, ...d }) => d);
 }
 
+/** The forecast strip's place (its heading and five days), with the loader. */
+const ForecastWait = () => <div className="city-wx-wait"><Loader small /></div>;
+
 function Forecast({ center, zone, city }: { center: [number, number]; zone: string; city?: string }) {
   const { lang, t } = useT();
   const p = TEXT[lang];
   const cell = weatherKey(center[0], center[1])!;
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["weather", cell], // the same cell (and cache, and batched request) as the cards' forecast pills
     queryFn: () => loadWeather(cell),
     staleTime: 15 * 60e3,
     retry: false,
   });
+  // Until the forecast answers, the loader holds the strip's place: the filters and events under it do not move down.
+  if (isPending) return <ForecastWait />;
   const list = data ? days(data, zone) : [];
   if (!list.length) return null;
   const today = days([[new Date().toISOString(), "", null, null, 1]], zone)[0]?.date;
@@ -91,15 +96,20 @@ function Forecast({ center, zone, city }: { center: [number, number]; zone: stri
 export function CityBar() {
   const { lang } = useT();
   const { pathname } = useLocation();
-  const info = useLandingInfo(pathname, lang).data;
+  const query = useLandingInfo(pathname, lang);
+  const info = query.data;
   const root = cityRoot(pathname);
-  if (!root || !info?.title) return null;
+  if (!root) return null;
+  // /landing-info not here yet (in-app navigation): the bar's whole place, with the loader.
+  if (!info) return query.isPending ? <div className="city-bar"><div className="city-bar-wait"><Loader small /></div></div> : null;
+  if (!info.title) return null;
   // Its own pages: all events, tonight, this weekend, its genres (the server's related links, in order).
   const quick = info.links.filter((l) => (l.path === root || l.path.startsWith(root + "/")) && l.path !== pathname).slice(0, 8);
   const url = `${SITE}${pathname}${lang === "en" ? "?lang=en" : ""}`;
   return (
     <div className="city-bar">
-      {info.center && <Forecast center={info.center} zone={info.zone ?? "Asia/Jerusalem"} city={info.city?.[lang]} />}
+      {/* The server's page (the placeholder) has no centre yet: the strip's place is kept until /landing-info answers. */}
+      {query.isPlaceholderData ? <ForecastWait /> : info.center && <Forecast center={info.center} zone={info.zone ?? "Asia/Jerusalem"} city={info.city?.[lang]} />}
       {quick.length > 0 && (
         <nav className="city-quick" aria-label={TEXT[lang].explore}>
           {quick.map((l) => <Link key={l.path} className="chip" to={l.path}>{l.label}</Link>)}
