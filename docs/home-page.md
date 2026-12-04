@@ -222,6 +222,10 @@ workshops, classical_opera, jazz, karaoke; cinema is still excluded), dry and 18
   left in Hebrew), the admin's 📌 button, cards with the save heart.
 - **Stored copy:** the last response is kept in the browser (`q:rails2`) and drawn at once on the next
   visit, without the events that ended since.
+- **One version from the first paint** (4.12.2026, see [architecture](architecture.md)): the headline comes with
+  the page (`<script id="site-data">`, `GET /site`'s answer). With no stored copy (a first visit) the small loader
+  holds the theme chips' line and stands in the rows' count badges until `/events/rails` answers; the quiz's counts
+  (date tiles, "N waiting", the time-of-day tiles, enabled) show the loader until `/categories` answers.
 - **Row filter** (`web/src/row_filter`, 30.11.2026, while the quiz shows):
   - The row search finds rows by title, line, theme name and `themes[].words`, in Hebrew and English,
     forgiving of spelling (final letters, doubled ו / י, one letter off: "טכנוו", "tehcno").

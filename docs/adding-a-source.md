@@ -23,6 +23,7 @@ sources are never changed to make room for a new one.
 | **In the stores** | Add the display name to `web/src/sourceNames.json` and a line to `STORES` in `web/src/pages/Stores.tsx`. |
 | **WebP images** | Pass artwork URLs only. `media.py` downloads them and stores WebP copies (640 for cards, 960 for the event page). Never add a path that saves or serves another format. |
 | **Read what the page itself reads** | Use the site's own JSON API, `__NEXT_DATA__`, JSON-LD, sitemap or iCal feed before parsing HTML. Fewer requests is better: one listing call is best. |
+| **The page's own text, not only the JSON-LD's** | A JSON-LD (or API) `description` is often cut short (Ticket Tailor's 140 characters, StayHappening's ~300, WordPress's excerpt with "[…]"), one line run together (Drop), a card's blurb (Glatticket) or another language (Fever). Compare it with what the event page shows and read the page's body as well: its about text, ages, FAQ, lineup notes, door time, price range, entry age. Lay it out with `partylinks.event_text` (paragraphs, headings as titles, one item a line); leave out the site's boilerplate (promos, the hall's directions, "you may also like", auto-made FAQ). Keep the JSON-LD's text as the fallback. Then check the genres on several pages: a longer text can read wrong ones (see `title_genres_only`, `genre_text_chars`, `text_ignore` in [categories](categories.md)). |
 | **No scale limits** | Bandwidth and DB size are not limits. Scrape the whole catalogue, never cap by volume. |
 | **A 0 is not free** | Free only when the site says so (`isAccessibleForFree`, its own free flag, a tier named "חינם" / "free"); a bare 0 is `None`, a 0 tier named "10 £ ON THE DOOR" is that price at the door. A guide goes into `dedup.guide_sources`. After the first run, `scripts/audit_free_prices.py` (production, on stdin) shows `contra` 0. |
 | **Place cards are true that day** | "Open today" cards only with real hours, or for what never closes (parks, beaches); clubs only through their parties, kosher places not on Shabbat, never a party poster as a place picture. |
@@ -326,6 +327,7 @@ Other sessions commit to `master` at the same time:
 ## 9. Done checklist
 
 - [ ] Data read from the site's own API / feed / JSON-LD; `robots.txt` respected
+- [ ] The description is the page's whole text (compared with the event page), not a cut JSON-LD summary
 - [ ] Every slug read: sitemaps, the HTML site map, landing pages, subdomains, box-office lists, id scans (what each adds is in the config comment)
 - [ ] Own module with a docstring; settings model with no hard-coded constants
 - [ ] No past event fetched or yielded (`is_current`), no past-URL file; no start more than `retention.max_future_days` ahead (`check_source.py` prints `TOO FAR`: a broken date the site sends)

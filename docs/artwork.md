@@ -50,6 +50,12 @@ logos at `/venue-logos/`. A picture not stored yet, a failed download, or a site
   original. Old 1280 copies (made before 23.11.2026) are shrunk to 960.
 - Files are named by URL, so the same flyer for several events is stored once; writes are atomic (a temp file,
   then rename).
+- **Poster fingerprint** (4.12.2026, step 2 of the owner's dedup plan): `MediaStore._store` hashes the 640 copy as
+  it stores it into `event_images.poster_hash` (pHash, 64 bits; `""` when unreadable; `database` storage hashes the
+  bytes), so one flyer on two sites can tell their listings are one event. `partylinks.poster_hash` computes
+  `imagehash.phash`'s value without numpy / scipy (they would add ~100 MB to the image); `imagehash` is a dev
+  dependency for the tests only. Pictures stored before: `partylinks poster-hashes --batch 200 --limit N --pause 1`
+  (small batches, a pause between; not run on production on 4.12.2026). Nothing reads the hashes yet.
 
 ## 4. How the browser and others get them
 

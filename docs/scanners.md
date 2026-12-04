@@ -55,6 +55,10 @@ category and menu of the site, see [adding a source](adding-a-source.md)), then 
 - `optional()` wraps a secondary request (prices, artwork, a lookup): on failure the event is still saved with
   what it has.
 - `events()` drops titles holding a `skip_title_words` word (the source's classes, courses, rentals).
+- **The page's text beside its JSON-LD** (4.12.2026): a JSON-LD description is often cut (140 / ~300 characters,
+  an excerpt with "[…]") or a one-line summary, so most detail-page scrapers also read the page's body (its about
+  text, ages, FAQ, lineup notes, door time, price range) and lay it out with `partylinks.event_text`; the JSON-LD's
+  text stays the fallback. Per source: [sources](sources.md).
 
 ### Failed, partial, skipped
 
@@ -77,7 +81,8 @@ category and menu of the site, see [adding a source](adding-a-source.md)), then 
    - Arabic venue / address names become their Hebrew names (`hebrew_places`); the slug is made;
    - **genres** ([categories](categories.md)): the site's own categories (`source_genres`) and, with `detect_genres_from_text`, the title and
      text, matched against `enrichment.genres` keywords; `declared_genres_only` sources use their categories
-     only; `title_genres` are read from the title only; a holiday genre far from that holiday's dates is dropped
+     only, `title_genres_only` sources their title only, `genre_text_chars` reads only a source's text start;
+     `title_genres` are read from the title only; a holiday genre far from that holiday's dates is dropped
      (`holiday_genres`, `holiday_genre_days`); online events get the online genre;
    - **times:** a kids' / seniors' event "starting" at 01:00-05:59 is a 12-hour clock's afternoon and moves 12 h on
      (not abroad, not party genres);

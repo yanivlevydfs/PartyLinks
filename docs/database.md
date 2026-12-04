@@ -17,7 +17,7 @@ Measurements and index work: [postgres-performance.md](postgres-performance.md).
 | --- | --- |
 | `events` | One row per listing (`<source>:<source_event_id>`): title, text, times (`start_at` in UTC, `local_date`, `time_slot`, `time_known`, `time_zone`), venue, city, coordinates, country, genres, lineup, prices, entry type, `extra` (JSONB, per source). The duplicate-group columns (`group_id`, `is_primary`, `group_*`) are written by `dedup.regroup` only. `search_v1` is the search's full-text vector (`search_index.py`, GIN index) |
 | `ticket_tiers` | Every ticket tier of a listing: price, fee, status, sale end. Cascade-deleted with the event |
-| `event_images` | Artwork per listing: the URL, and the stored copy (`local_path` on disk in production, or `data`); `downloaded_at` once stored. Cascade-deleted with the event |
+| `event_images` | Artwork per listing: the URL, and the stored copy (`local_path` on disk in production, or `data`); `downloaded_at` once stored; `poster_hash` (nullable, since 4.12.2026): the stored picture's 64-bit perceptual hash (pHash, hex), `""` when it could not be read (see [artwork](artwork.md)). Cascade-deleted with the event |
 | `deal_changes` | Each change between two scans (`new`, `price_down`, `sold_out`, `delisted`...). Cascade-deleted with the event |
 | `scrape_runs` | One row per source run: trigger, status (`running`, `success`, `partial`, `failed`, `blocked`, `interrupted`), counts, failures |
 | `geo_cache` | One geocoder lookup (hit or miss), so an address is asked once |

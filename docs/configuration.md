@@ -62,7 +62,7 @@ the Resend key, the Telegram bot token and webhook secret) belong in variables o
 | `weekly_top` | This week's top (`/top`, `partylinks/weekly_top`): days, weights, rising genres |
 | `place_info` | Places' hours and booking links (`partylinks/placeinfo`): a daily worker pass over Ontopo's public sitemap, then the places' own JSON-LD |
 | `artist_links` | Artists' music / social links from MusicBrainz (`partylinks/artist_links`), a worker pass every `interval_minutes` (30) |
-| `weather` | Forecasts (`weather.py`, MET Norway's Locationforecast): timeouts, cache times, `max_fetches` (120) per `fetch_window_seconds` (600), browser cache |
+| `weather` | Forecasts (`weather.py`, MET Norway's Locationforecast): timeouts, cache times, `max_fetches` (120) per `fetch_window_seconds` (600), browser cache. No horizon: every slot MET gives is shown (~9.5 days: hourly, then 6-hour slots; an event past the hourly range takes the 6-hour slot holding its start). `max_days` was removed 4.12.2026; an old file's is ignored |
 | `search` | Text search: `synonyms` (genre keys -> the words that mean them), `region_aliases`, `source_aliases` |
 | `popularity` | Likes / views / watching now: `watching_minutes` (5), `min_watching` (2: the reader counts too), `keep_days` (365, view rows) |
 | `media` | Download artwork or not, store in the DB or on disk, size and type limits, WebP copies (`webp_quality`, default 78; `variant_threads`, default 2, 0 = no backfill of older files) |

@@ -212,6 +212,11 @@ Matching listings share a `group_id`, and one of them is primary:
 - `/events` shows one event per group.
 - `/events/{id}` lists the others as `alternatives`.
 
+The owner's dedup plan (4.12.2026), see [dedup](dedup.md): step 1, a hand-labelled evaluation set of 301 production
+pairs at one spot within 90 minutes (135 one event, 166 two; `tests/fixtures/dedup_eval/`: `pairs.jsonl` with
+what the grouping reads and the poster's pHash, `day_words.json` with the days' word weights); step 2, poster
+fingerprints (`event_images.poster_hash`, [artwork](artwork.md)).
+
 ## Deals over time
 
 Each scan replaces an event's ticket tiers and compares them with the previous state. Every
@@ -361,6 +366,41 @@ ticket watches, the opt-in weekly digest and a daily broadcast-channel post. Its
 `bot_usage` for the admin's bot tab (`GET /admin/api/bot`). Hook lines only: `api.py`
 installs the route, `config.py` adds `bot:`, `db.py` imports the tables, `scheduler.py` adds the job,
 `security.py` exempts the webhook, `utm.py` knows `tg`. Details: [bot](bot.md).
+
+## The website: one version from the first paint (`web/src/`)
+
+The owner's rule (4.12.2026): a page draws one version from its first paint. No default text that is swapped for
+the real one after a request answers, no empty line that fills in later, nothing that pushes the page down. While a
+request is on its way, the small loader (`<Loader small />`, `web/src/ui.tsx`) holds the place, at the height the
+answer will take; an empty answer keeps that place with a line that says so instead of collapsing.
+
+- **Site details:** `seo.render` puts `GET /site`'s answer (`api.site_payload`) in every page the server renders
+  (`<script id="site-data" type="application/json">`); `web/src/main.tsx` seeds the `["site"]` query with it
+  before the first render (the home headline, the account UI, the web parameters).
+- **Signed in:** while `/api/me` loads, `useSignedInGuess` (`accounts/useMe.ts`) answers with this browser's last
+  answer (`localStorage` `me:in`): the header's signed-in layout (bell, avatar, a phone's hidden language button)
+  from the first paint; who is signed in still comes only from `/api/me`. The saved hearts are filled from the
+  account's ids kept in this browser (`saved:account-ids`, `{id, ids}`, used only for that account, removed on
+  sign-out) until `/api/me/saved` answers; a click goes by what the heart shows. The saved page's "sign in" box
+  waits for `/api/me`.
+- **Where the loader stands in:** the home theme chips and row counts (until `/events/rails`, a first visit), the
+  quiz's counts, the stores page's three numbers, the map's genre-family counts (names and icons are the page's
+  own), the city bar's forecast strip ("התחזית לא זמינה כרגע" when there is none), the abroad country / city
+  filters and list (`filter_scope` `ScopedWait`, until `/landing-info`), the venue and artist headings (until
+  `/landing-info`, which carries `venue_logo`, `venue_links` and `artist_profile`; the pages no longer ask for
+  `/categories?anywhere=true`), the no-results "without X: N events" pills ("בלי X: 0 אירועים" when relaxing
+  finds nothing), the blog category's title and chips, and on the event page the forecast line ("אין תחזית"
+  past MET's last slot, at the chip's usual width), community coupons, the place's details and "plan the
+  evening" ("אין מקומות פתוחים בסביבה"). A blog post's live list holds as many skeleton cards as
+  `GET /posts/{slug}` says it shows (`shown` per list), none for 0.
+- **Event page poster** (desktop and tablet): a fixed square box from the first paint (`object-fit: contain` over
+  the blurred backdrop, dark bands for a banner or a tall poster); phones keep their 4:3 box.
+- **Fonts:** `web/index.html` preloads Rubik 900, Rubik 700 (Hebrew, section titles) and Heebo 400 (Hebrew and
+  Latin, body text), so text is less often drawn in the fallback font and re-wrapped (`font-display: swap`).
+
+Each such fix is checked locally with mocked data (requests held 1-2 s, nothing sent off localhost), measuring that
+nothing moves. Still collapsing (4.12.2026): the coupons section when `/api/coupons` fails, and the venue's "this
+week at the place" cards.
 
 ## Code layout
 

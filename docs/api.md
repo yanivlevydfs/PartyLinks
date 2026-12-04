@@ -32,8 +32,8 @@ FastAPI, served by the same process as the website.
 | PUT / DELETE | `/plans/{id}/decision` | "We're going to X": the creator sets `{"event_id": one of the plan's, "meet_time"?: "21:30", "meet_place"?}` or clears it |
 | PATCH | `/plans/{id}` | Rename the group (`{"name"}`), its creator only (signed in) |
 | POST | `/plans/{id}/votes` | Answer or change an answer: `{"voter": key, "name", "answer", "picks"?: [event ids of the plan], "ride"?: "drive" \| "need", "seats"?: 1–8, "note"?: up to 60 characters ("" clears it)}`. One answer per voter key, at most 60 per plan (409). Not coming: no picks, no ride. A plan is deleted with its own event; a compared event that is over just leaves the options. Code: `partylinks/plans/`, `web/src/plans/` |
-| GET | `/posts`, `/posts/{slug}` | Blog posts as JSON |
-| GET | `/site` | Site name, base URL, the contact, accessibility and privacy addresses (encoded; the site reveals them on a click), `accounts` (any sign-in configured) and `providers` (the sign-in buttons), `telegram` (the bot's name), `card_sources_shown`, `passkey_offer_days`, `web` (the site's tunable numbers), `hero_titles` (the home headline by hour, `site.hero_titles`) |
+| GET | `/posts`, `/posts/{slug}` | Blog posts as JSON; a post's live lists each say how many cards they show now (`shown`), so the page holds that many places |
+| GET | `/site` | Also embedded in every server-rendered page (`<script id="site-data">`), seeding the app's first paint. Site name, base URL, the contact, accessibility and privacy addresses (encoded; the site reveals them on a click), `accounts` (any sign-in configured) and `providers` (the sign-in buttons), `telegram` (the bot's name), `card_sources_shown`, `passkey_offer_days`, `web` (the site's tunable numbers), `hero_titles` (the home headline by hour, `site.hero_titles`) |
 | GET | `/auth/google/login?next=`, `/auth/google/callback` | Sign in with Google (server redirect). Only when sign-in is configured; 10 requests a minute per IP |
 | GET | `/auth/facebook/login`, `/auth/facebook/callback` | Sign in with Facebook (see [accounts](accounts.md)) |
 | POST | `/auth/facebook/deletion` | Meta's data-deletion callback |
@@ -43,12 +43,12 @@ FastAPI, served by the same process as the website.
 | GET | `/search/suggest?q=&limit=` | Artists and venues matching what was typed in the search box, busiest first (up to 10) |
 | GET | `/ticket-sites` | The ticket sites events come from, with how many upcoming events each sells (the /stores page) |
 | GET | `/locate?lat=&lng=` | Region and city of a point ("near me"); outside Israel `country` and `abroad_city` |
-| GET | `/cities-index`, `/landing-info?path=` | Every city with a page, by country; a landing page's title, intro and related links |
+| GET | `/cities-index`, `/landing-info?path=` | Every city with a page, by country; a landing page's title, intro and related links; a venue's `venue_logo` and `venue_links`, an artist's `artist_profile` (name, kind, genre, photo, ticket site's page) |
 | GET | `/top/list` | This week's top (`partylinks/weekly_top`, the /top page) |
 | GET | `/events/{id}/evening?budget=` | "Plan the evening": places near the event open before and after it (`partylinks/evening`) |
 | GET | `/artists/similar?name=`, `/artists/tags` | "If you liked X" (`partylinks/similar`); the artist filter's tags |
 | GET | `/facets/venues`, `/facets/artists` | The venue and artist indexes, paged and searchable |
-| GET | `/places/categories`, `/places/info/{id}` | The places hub's categories; a place's hours, booking and details |
+| GET | `/places/categories`, `/places/info/{id}` | The places hub's categories; a place's hours, booking and details (with the source's own FAQ, `faq`, when it has one: HappyTLV) |
 | GET | `/weather?lat=&lng=`, `/weather/many?p=` | Forecast slots (MET Norway) for one place or a page of cards |
 | GET | `/venue-logos/{key}.webp`, `/artist-photos/{key}.webp` | Venue logos (Eventer's venue profiles) and artist photos, stored here as WebP; never the source site's URL |
 | GET | `/e/{code}`, `/v/{code}`, `/a/{code}` | Server-rendered event, venue and artist pages by their 8-character codes (`shortlinks.py`, `page_codes.py`). `/event/{ref}`, `/venue/{name}`, `/artist/{name}` answer 301 to them |
