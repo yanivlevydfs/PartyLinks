@@ -1,7 +1,8 @@
 """Weather forecast for events: ``GET /weather?lat=..&lng=..``.
 
 Source: MET Norway's Locationforecast (api.met.no), free for any use with an identifying
-User-Agent: hourly for the next ~2.5 days, then every 6 hours up to ~10 days, cut at weather.max_days. Positions are
+User-Agent: hourly for the next ~2.5 days, then every 6 hours up to ~9.5 days; every slot it gives is shown (its
+forecast's own end is the horizon, no fixed day count). Positions are
 rounded to 0.1° (~10 km), so every event of a city shares one forecast. A forecast is kept at
 least an hour (longer if MET's ``Expires`` says so; MET updates about hourly), one fetch per
 place at a time, and saved to ``weather_cache.json`` beside the database so a deploy or restart
@@ -15,7 +16,7 @@ import json
 import logging
 import re
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -71,12 +72,22 @@ def _load(path: Path) -> None:
     try:
         rows = json.loads(path.read_text("utf-8"))
         now = time.time()
-        # Expired ones too (up to max_days): refetched on first use, still there to fall back on when MET is down.
-        keep = now - get_settings().weather.max_days * 86400
-        _cache.update({(lat, lng): (expires, slots) for lat, lng, expires, slots in rows if slots and expires > keep})
+        # Expired ones too, until their last slot has passed: refetched on first use, still there to fall
+        # back on when MET is down. MET's own data sets the window, not a fixed day count.
+        rows = [r for r in rows if r[3] and (r[2] > now or _ends(r[3]) > now)]
+        _cache.update({(lat, lng): (expires, slots) for lat, lng, expires, slots in rows})
     except (OSError, ValueError, TypeError) as exc:
         if path.exists():
             log.warning("weather cache %s unreadable: %s", path, exc)
+
+
+def _ends(slots: list[list[Any]]) -> float:
+    """When the forecast's last slot ends (epoch seconds): past it, the forecast holds nothing to show."""
+    try:
+        last = slots[-1]
+        return datetime.fromisoformat(last[0]).timestamp() + last[4] * 3600
+    except (IndexError, TypeError, ValueError):
+        return 0.0  # not MET's shape: nothing worth keeping
 
 
 def cached_slots(settings: Settings, lat: float, lng: float) -> list[list[Any]]:
@@ -112,8 +123,8 @@ async def _get_met(cell: tuple[float, float], user_agent: str, cfg: WeatherSetti
 
 def _save(path: Path) -> None:
     now = time.time()
-    for cell in [c for c, (expires, slots) in _cache.items() if not slots and expires < now]:
-        del _cache[cell]  # failures that have run out: nothing to fall back on, so nothing to keep
+    for cell in [c for c, (expires, slots) in _cache.items() if expires < now and (not slots or _ends(slots) <= now)]:
+        del _cache[cell]  # failures and forecasts that have run out: nothing to fall back on, so nothing to keep
     rows = [[lat, lng, expires, slots] for (lat, lng), (expires, slots) in _cache.items() if slots]
     tmp = path.with_suffix(".tmp")
     try:
@@ -142,10 +153,9 @@ def parse_forecast(payload: dict[str, Any]) -> list[list[Any]]:
 async def forecast(
     lat: float, lng: float, user_agent: str, path: Path, cfg: WeatherSettings | None = None
 ) -> list[list[Any]]:
-    """The cell's slots up to ``weather.max_days`` ahead (the site, emails and the bot all read these)."""
-    cfg = cfg or get_settings().weather
-    cutoff = datetime.now(UTC) + timedelta(days=cfg.max_days)
-    return [s for s in await _fetch(lat, lng, user_agent, path, cfg) if datetime.fromisoformat(s[0]) < cutoff]
+    """Every slot MET gives for the cell, as far as its forecast reaches (the site, emails and the bot all
+    read these): an event past the last slot gets none, never a guess."""
+    return await _fetch(lat, lng, user_agent, path, cfg or get_settings().weather)
 
 
 async def _fetch(lat: float, lng: float, user_agent: str, path: Path, cfg: WeatherSettings) -> list[list[Any]]:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, ClassVar, Self
@@ -12,14 +13,15 @@ import pytest
 from partylinks import weather
 from partylinks.config import Settings, WeatherSettings
 
+# Years ahead: a forecast whose last slot has passed is not kept across a restart.
 MET = {
     "properties": {
         "timeseries": [
-            {"time": "2026-10-26T18:00:00Z", "data": {"instant": {"details": {"air_temperature": 22.4}},
+            {"time": "2036-10-26T18:00:00Z", "data": {"instant": {"details": {"air_temperature": 22.4}},
              "next_1_hours": {"summary": {"symbol_code": "clearsky_night"}, "details": {"precipitation_amount": 0}}}},
-            {"time": "2026-10-29T00:00:00Z", "data": {"instant": {"details": {"air_temperature": 17.0}},
+            {"time": "2036-10-29T00:00:00Z", "data": {"instant": {"details": {"air_temperature": 17.0}},
              "next_6_hours": {"summary": {"symbol_code": "rainshowers_night"}, "details": {"precipitation_amount": 2.1}}}},
-            {"time": "2026-11-05T00:00:00Z", "data": {"instant": {"details": {"air_temperature": 15.0}}}},
+            {"time": "2036-11-05T00:00:00Z", "data": {"instant": {"details": {"air_temperature": 15.0}}}},
         ]
     }
 }  # fmt: skip
@@ -56,8 +58,8 @@ def calls(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
 def test_parse_forecast() -> None:
     assert weather.parse_forecast(MET) == [
-        ["2026-10-26T18:00:00Z", "clearsky_night", 22.4, 0, 1],
-        ["2026-10-29T00:00:00Z", "rainshowers_night", 17.0, 2.1, 6],
+        ["2036-10-26T18:00:00Z", "clearsky_night", 22.4, 0, 1],
+        ["2036-10-29T00:00:00Z", "rainshowers_night", 17.0, 2.1, 6],
     ]
 
 
@@ -137,16 +139,49 @@ def test_a_failed_place_lookup_backs_off(tmp_path: Path, monkeypatch: pytest.Mon
     assert tried == ["כפר נידח"] and "כפר נידח" not in weather._found  # asked again once the back-off is over
 
 
-def test_slots_past_max_days_are_dropped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_every_slot_met_gives_is_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No fixed horizon (weather.max_days cut 6-hour slots a week out: 11.12 22:00 showed nothing on 4.12):
+    MET's own end is the horizon, and an old settings file that still sets max_days loads."""
     now = datetime.now(UTC)
-    slots = [[(now + timedelta(days=d)).strftime("%Y-%m-%dT%H:00:00Z"), "clearsky_day", 20.0, 0, 6] for d in (1, 6, 8, 25)]
+    slots = [[(now + timedelta(days=d)).strftime("%Y-%m-%dT%H:00:00Z"), "clearsky_day", 20.0, 0, 6] for d in (1, 6, 8, 9.4)]
 
     async def fetch(*_: Any) -> list[list[Any]]:
         return slots
 
     monkeypatch.setattr(weather, "_fetch", fetch)
-    kept = asyncio.run(weather.forecast(32.0, 34.8, "test", tmp_path / "w.json", WeatherSettings(max_days=7)))
-    assert kept == slots[:2]
+    assert asyncio.run(weather.forecast(32.0, 34.8, "test", tmp_path / "w.json", WeatherSettings(max_days=7))) == slots
+    assert not hasattr(WeatherSettings(), "max_days")
+
+
+def test_far_event_takes_its_six_hour_slot() -> None:
+    """Past MET's hourly range the slots are 00/06/12/18 UTC, 6 hours each: 22:00 in Israel (20:00 UTC)
+    is inside 18:00's window, so it gets that one; past the last slot's end, nothing."""
+    from partylinks.bot.core.forecast import slot_at
+
+    now = datetime(2026, 12, 4, 13, tzinfo=UTC)
+    slots = weather.parse_forecast({"properties": {"timeseries": [
+        {"time": "2026-12-11T12:00:00Z", "data": {"instant": {"details": {"air_temperature": 19.0}},
+         "next_6_hours": {"summary": {"symbol_code": "cloudy"}, "details": {"precipitation_amount": 0}}}},
+        {"time": "2026-12-11T18:00:00Z", "data": {"instant": {"details": {"air_temperature": 15.0}},
+         "next_6_hours": {"summary": {"symbol_code": "rain"}, "details": {"precipitation_amount": 3.2}},
+         "next_12_hours": {"summary": {"symbol_code": "rain"}}}},
+        {"time": "2026-12-12T00:00:00Z", "data": {"instant": {"details": {"air_temperature": 13.0}}}},
+    ]}})  # fmt: skip
+    assert slot_at(slots, datetime(2026, 12, 11, 20, tzinfo=UTC), now) == ["2026-12-11T18:00:00Z", "rain", 15.0, 3.2, 6]
+    assert slot_at(slots, datetime(2026, 12, 12, 1, tzinfo=UTC), now) is None
+
+
+def test_cache_keeps_a_forecast_until_its_last_slot_passes(tmp_path: Path, calls: list[dict[str, Any]]) -> None:
+    """After a restart: an expired forecast with slots still ahead stays (MET down: the fallback); one whose
+    last slot has ended is dropped, whatever its age in days."""
+    now = datetime.now(UTC)
+    ahead = [[(now + timedelta(days=9)).strftime("%Y-%m-%dT%H:00:00Z"), "rain", 15.0, 3.2, 6]]
+    gone = [[(now - timedelta(hours=7)).strftime("%Y-%m-%dT%H:00:00Z"), "rain", 15.0, 3.2, 6]]
+    past = (now - timedelta(days=12)).timestamp()
+    path = tmp_path / "weather_cache.json"
+    path.write_text(json.dumps([[32.1, 34.8, past, ahead], [31.8, 35.2, past, gone]]), "utf-8")
+    weather._load(path)
+    assert weather._cache == {(32.1, 34.8): (past, ahead)}
 
 
 def test_many_places_in_one_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
