@@ -84,7 +84,10 @@ def _b64(part: str) -> bytes:
 
 
 def parse_signed_request(signed: str, secret: str) -> dict[str, Any] | None:
-    """Meta's ``signed_request``: base64url(HMAC-SHA256 of the payload).base64url(JSON). None if forged."""
+    """Meta's ``signed_request``: base64url(HMAC-SHA256 of the payload).base64url(JSON). None if forged.
+    A blank secret signs nothing: anyone could sign with it (security audit 5.12.2026)."""
+    if not secret.strip():
+        return None
     try:
         sig, payload = signed.split(".", 1)
         data = json.loads(_b64(payload))
