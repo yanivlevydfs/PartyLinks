@@ -982,6 +982,27 @@ def test_impersonating_transport_asks_again_when_curl_hands_over_103_early_hints
     assert calls == [None, CurlHttpVersion.V1_1]
 
 
+def test_impersonating_transport_leaves_cookies_to_curls_own_jar() -> None:
+    """Beit Berl, 2-5.12.2026: httpx's Cookie header (the F5 "TS..." cookies) beside curl_cffi's own jar made the
+    firewall cut every request after the first ("curl: (56) Connection closed abruptly")."""
+    from types import SimpleNamespace
+
+    from partylinks.scrapers.base import _ImpersonatingTransport
+
+    sent: list[dict[str, str]] = []
+
+    class FakeSession:
+        async def request(self, *args: Any, **kwargs: Any) -> Any:
+            sent.append(kwargs["headers"])
+            return SimpleNamespace(status_code=200, headers=httpx.Headers(), content=b"ok")
+
+    transport = _ImpersonatingTransport.__new__(_ImpersonatingTransport)
+    transport._session = FakeSession()  # type: ignore[assignment]
+    request = httpx.Request("GET", "https://www.beitberl.ac.il/event/x/", headers={"Cookie": "TS01=a", "Referer": "r"})
+    asyncio.run(transport.handle_async_request(request))
+    assert [{k.lower() for k in headers} for headers in sent] == [{"referer"}]
+
+
 def test_cloudflare_unable_to_reach_the_site_is_retried() -> None:
     """tarbut.events, Nov 2026: one 522 (Cloudflare timed out on the site's server) ended a run of 3,600 events."""
     calls: list[int] = []

@@ -99,7 +99,8 @@ Each source's requests go out on one route, chosen by its block (details: [deplo
 
 With `israel_vpn` set, every proxied source that is not `vpn: true` also ends its pool on the VPN, used when
 the proxies fail with a 500. `http.impersonate` (e.g. `chrome`, through curl_cffi) speaks as a browser at the
-TLS level for sites that refuse Python's handshake.
+TLS level for sites that refuse Python's handshake. Its cookies stay in curl_cffi's own jar: httpx's Cookie header is
+not passed on (the same cookies sent twice made Beit Berl's F5 firewall cut every request after the first, 5.12.2026).
 
 ## Enrichment (`enrichment.py`)
 

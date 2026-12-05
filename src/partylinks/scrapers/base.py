@@ -33,7 +33,7 @@ from typing import Any, ClassVar, Self, TypeVar, cast
 from urllib.parse import urlsplit
 
 import httpx
-from curl_cffi import CurlHttpVersion, CurlOpt
+from curl_cffi import CurlHttpVersion
 from curl_cffi import requests as curl_requests
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from socksio.exceptions import SOCKSError
@@ -410,10 +410,7 @@ class BaseScraper[S: SourceSettings](ABC):
         impersonate, connect = self.http.impersonate, min(self.http.connect_timeout_seconds, self.http.timeout_seconds)
         # On the municipal proxy a site that never answers gives way to the source's own route soon (ReadTimeout).
         read = self.http.timeout_seconds
-        # The paid municipal proxy cuts a connection used twice ("curl: (56) Connection closed abruptly" from the second
-        # page on; a new connection per page always answers: Beit Berl, 5.12.2026): one connection per request there.
-        fresh = proxy in self._municipal
-        if fresh:
+        if proxy in self._municipal:
             read = min(read, self.http.municipal_proxy_timeout_seconds)
         return httpx.AsyncClient(
             # A dead proxy fails on connect: give up on it in 10 s instead of the full timeout, so a
@@ -422,8 +419,7 @@ class BaseScraper[S: SourceSettings](ABC):
             follow_redirects=True,
             event_hooks={"response": [_one_location]},
             proxy=None if impersonate else proxy,
-            transport=_ImpersonatingTransport(impersonate, proxy, (connect, read), fresh=fresh) if impersonate else None,
-            limits=httpx.Limits(max_keepalive_connections=0) if fresh else httpx.Limits(),
+            transport=_ImpersonatingTransport(impersonate, proxy, (connect, read)) if impersonate else None,
             headers={
                 **({} if impersonate else {"User-Agent": self.http.user_agent}),
                 "Accept-Language": self.http.accept_language,
@@ -862,18 +858,15 @@ class _ImpersonatingTransport(httpx.AsyncBaseTransport):
     """httpx transport that sends through curl_cffi as a real browser (TLS fingerprint, HTTP/2,
     header order), so retries, proxy failover and parsing stay the same for every source."""
 
-    # curl_cffi sets the browser's own; the body arrives already decompressed.
-    _DROP_REQUEST = frozenset({"user-agent", "accept-encoding", "connection", "host", "content-length"})
+    # curl_cffi sets the browser's own; the body arrives already decompressed. "cookie": the session keeps its own jar
+    # (every Set-Cookie comes back through it), and httpx's copy of the same cookies sent beside it made an F5 firewall
+    # cut every request after the first ("curl: (56) Connection closed abruptly": Beit Berl, 2-5.12.2026).
+    _DROP_REQUEST = frozenset({"user-agent", "accept-encoding", "connection", "host", "content-length", "cookie"})
     _DROP_RESPONSE = frozenset({"content-encoding", "content-length", "transfer-encoding"})
 
-    def __init__(self, impersonate: str, proxy: str | None, timeout: tuple[float, float], *, fresh: bool = False) -> None:
-        # fresh: a new connection for every request (CURLOPT_FORBID_REUSE), for a proxy that cuts a reused one.
-        self.fresh = fresh
+    def __init__(self, impersonate: str, proxy: str | None, timeout: tuple[float, float]) -> None:
         self._session = curl_requests.AsyncSession(
-            impersonate=cast(curl_requests.BrowserTypeLiteral, impersonate),
-            proxy=proxy,
-            timeout=timeout,
-            curl_options={CurlOpt.FORBID_REUSE: 1} if fresh else None,
+            impersonate=cast(curl_requests.BrowserTypeLiteral, impersonate), proxy=proxy, timeout=timeout
         )
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
