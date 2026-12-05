@@ -5248,6 +5248,8 @@ sources:
     # add none); not read: tenant coupon/club pages and season_ subscriptions (the same performances),
     # courses, camps, gift cards.
     enabled: true
+    # Direct: through the source proxy b7t.co.il answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the pages (its Smarticket tenant answers both).
+    proxied: false
     cron: "53 6,18 * * *"
     listing_urls: ["https://b7t.co.il/", "https://b7t.co.il/לוח-הצגות/"]
     tenant_url: https://b7t.smarticket.co.il
