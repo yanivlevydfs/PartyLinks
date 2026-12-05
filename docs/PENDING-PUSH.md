@@ -1,10 +1,16 @@
 # PartyLinks: רשימת משימות
 
-עודכן: 4.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
+עודכן: 5.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
 
 ## ⏳ ממתין לדחיפה
 
-אין: הכול נדחף ב-4.12.2026 (עד `febccdbb`, דיפלוי 20:02). לבדוק: `git log --oneline origin/master..HEAD`.
+תיקוני ביקורת אבטחה (5.12.2026, skill security-audit של Cloudflare, פרופיל quick). לבדוק: `git log --oneline origin/master..HEAD`.
+
+- **תמונות: אין גישה לרשת הפנימית** (`87374c05`, [artwork.md](artwork.md)): כתובת תמונה מאתר מקור (או הפניה ממנה) לא מגיעה ל-loopback / רשת פרטית / `*.railway.internal`.
+- **IP מכותרת לא הופך בקשה ל"מקומית"** (`5915757e`, [deployment.md](deployment.md)): `127.0.0.1` / `localhost` ב-X-Real-IP או CF-Connecting-IP דילגו על חסימות והגבלות קצב.
+- **פייסבוק לא נשאר על חשבון שהופך לאדמין** (`b7bb5262`, [accounts.md](accounts.md)): שורה שפייסבוק יצר לפי כתובת האדמין, ואז גוגל הפך לאדמין; עכשיו פייסבוק מנותק וכל הסשנים הקודמים נגמרים.
+- **טוקן אדמין ריק = אין טוקן** (`19af64fb`, [admin.md](admin.md)).
+- **קישורי `javascript:` / `data:`** (`0413b665`, [ticket-links.md](ticket-links.md)): `outbound()` ודף המקום מעבירים רק http(s) (עד עכשיו רק ה-CSP עצר).
 
 ## ✅ נדחף ב-4.12.2026
 
