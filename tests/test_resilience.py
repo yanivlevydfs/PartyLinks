@@ -1040,3 +1040,20 @@ def test_cloudflare_unable_to_reach_the_site_is_retried() -> None:
         return httpx.Response(522) if len(calls) == 1 else httpx.Response(200, json={})
 
     assert asyncio.run(probe(handler).get_json("https://x.example/api")) == {} and len(calls) == 2
+
+
+def test_only_scrapers_that_read_linked_urls_get_them_loaded() -> None:
+    """Loading ``linked_urls`` reads every other source's upcoming ticket link (180k rows, the whole events table):
+    only the scanners that use them ask for it (happytlv timed out on it under a full queue, 5.12.2026)."""
+    import inspect
+
+    from partylinks.scrapers import SCRAPERS
+    from partylinks.scrapers.base import BaseScraper
+
+    for name, cls in SCRAPERS.items():
+        uses = any(
+            "linked_urls" in inspect.getsource(inspect.getmodule(k))  # type: ignore[arg-type]
+            for k in cls.__mro__
+            if isinstance(k, type) and issubclass(k, BaseScraper) and k is not BaseScraper
+        )
+        assert cls.reads_linked_urls == uses, name

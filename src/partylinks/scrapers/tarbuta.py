@@ -106,6 +106,7 @@ class PageFacts:
 
 
 class TarbutaScraper(BaseScraper[TarbutaSettings]):
+    reads_linked_urls = True
     name = "tarbuta"
     settings_model = TarbutaSettings
     link_hosts = ("tarbuta.com",)

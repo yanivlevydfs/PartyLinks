@@ -98,6 +98,7 @@ class PoshSettings(SourceSettings):
 
 
 class PoshScraper(BaseScraper[PoshSettings]):
+    reads_linked_urls = True
     name = "posh"
     settings_model = PoshSettings
 

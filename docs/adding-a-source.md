@@ -73,7 +73,8 @@ sources are never changed to make room for a new one.
    what each adds (toMix: `/sitemap/` named 132 products no category lists). Read every section the
    site has (menus, sub-menus, every category / tag page, footer, sitemap, calendar) and list them in the
    config comment (section → read / not read and why). A box office whose events can be link-only reads
-   `self.linked_urls` and sets `link_hosts` on the scraper class; a link nothing names goes in the
+   `self.linked_urls` and sets `reads_linked_urls = True` (and `link_hosts`) on the scraper class (a test fails
+   when a scraper reads them without the flag); a link nothing names goes in the
    source's config (eventbuzz `extra_slugs`).
 6. **Count the requests per run.** The site's own rate limits matter; set `http.concurrency` and
    `http.request_delay_seconds` to match.

@@ -125,6 +125,7 @@ class Listed:
 
 
 class DiceScraper(BaseScraper[DiceSettings]):
+    reads_linked_urls = True
     name = "dice"
     settings_model = DiceSettings
     abroad_only = True

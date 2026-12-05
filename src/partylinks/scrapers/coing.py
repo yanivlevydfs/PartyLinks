@@ -376,6 +376,7 @@ def parse_event_page(page_html: str, url: str, community: Community | None, s: C
 
 
 class CoingScraper(BaseScraper[CoingSettings]):
+    reads_linked_urls = True
     name = "coing"
     settings_model = CoingSettings
     link_hosts = ("coing.co", "events.kehilatayim.org.il", "community.ganeytikva.org.il")

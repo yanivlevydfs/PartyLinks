@@ -15,7 +15,7 @@ The service builds the source's scraper from its `sources.<name>` block and hand
 | Field | What it holds | Used for |
 | --- | --- | --- |
 | `known_images` | Stored artwork URLs per event | Skip a per-event artwork request; keep a picture a listing dropped |
-| `linked_urls` | Other sources' ticket links to this site, links to its hosts in their texts (`link_hosts`), and its own upcoming pages | Read events the site's lists hide (link-only parties, private pages) |
+| `linked_urls` | Other sources' ticket links to this site, links to its hosts in their texts (`link_hosts`), and its own upcoming pages; loaded only for a scraper with `reads_linked_urls = True` | Read events the site's lists hide (link-only parties, private pages) |
 | `own_pages` | This source's stored upcoming pages (`reads_own_pages`) | Read them again even when discovery fails |
 | `fresh_ids` | Events read since the interrupted run(s) this run follows (at most `scheduler.resume_skip_hours`, 48 h, back) | A source with one request per event may skip those pages; they count as found and still listed |
 | `known_artists` | Artist profiles this source saved | Fetch only new profiles |

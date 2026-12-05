@@ -81,6 +81,7 @@ class EventbuzzSettings(SourceSettings):
 
 
 class EventbuzzScraper(BaseScraper[EventbuzzSettings]):
+    reads_linked_urls = True
     name = "eventbuzz"
     settings_model = EventbuzzSettings
     link_hosts = ("eventbuzz.co.il",)

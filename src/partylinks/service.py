@@ -522,7 +522,8 @@ class ScrapeService:
                 self.enricher.learn_artists(known, blocked, featured=[p.name for p in profiles.values()])
                 scraper = build_scraper(source, self.settings)
                 scraper.known_images = await asyncio.to_thread(self._known_images, source)
-                scraper.linked_urls = await asyncio.to_thread(self._linked_urls, source, scraper.link_hosts)
+                if scraper.reads_linked_urls:
+                    scraper.linked_urls = await asyncio.to_thread(self._linked_urls, source, scraper.link_hosts)
                 if scraper.reads_own_pages:
                     scraper.own_pages = await asyncio.to_thread(self._own_pages, source)
                 resumed = await asyncio.to_thread(self.db.resumed_since, source, self.settings.scheduler.resume_skip_hours)

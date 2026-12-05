@@ -51,6 +51,7 @@ class ZygoSettings(SourceSettings):
 
 
 class ZygoScraper(BaseScraper[ZygoSettings]):
+    reads_linked_urls = True
     name = "zygo"
     settings_model = ZygoSettings
     link_hosts = ("zygo.co.il",)

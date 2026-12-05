@@ -76,6 +76,7 @@ class EasytixSettings(SourceSettings):
 
 
 class EasytixScraper(BaseScraper[EasytixSettings]):
+    reads_linked_urls = True
     name = "easytix"
     settings_model = EasytixSettings
     reads_own_pages = True

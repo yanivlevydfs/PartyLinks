@@ -173,6 +173,7 @@ def parse_page(page_html: str, url: str, organizer: str, s: TicketTailorSettings
 
 
 class TicketTailorScraper(BaseScraper[TicketTailorSettings]):
+    reads_linked_urls = True
     name = "tickettailor"
     settings_model = TicketTailorSettings
     link_hosts = ("tickettailor.com", "buytickets.at")

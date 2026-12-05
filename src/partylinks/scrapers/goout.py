@@ -57,6 +57,7 @@ class GoOutSettings(SourceSettings):
 
 
 class GoOutScraper(BaseScraper[GoOutSettings]):
+    reads_linked_urls = True
     name = "goout"
     settings_model = GoOutSettings
     link_hosts = ("go-out.co",)

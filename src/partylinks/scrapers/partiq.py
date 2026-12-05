@@ -68,6 +68,7 @@ class PartiqSettings(SourceSettings):
 
 
 class PartiqScraper(BaseScraper[PartiqSettings]):
+    reads_linked_urls = True
     name = "partiq"
     settings_model = PartiqSettings
     link_hosts = ("app.partiq.co", "partiq.co")

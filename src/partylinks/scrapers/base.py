@@ -282,6 +282,9 @@ class BaseScraper[S: SourceSettings](ABC):
     # Reads its own upcoming stored events again by id (``own_pages``): a site whose event page address can
     # change under the same event (easytix: an organiser renames the event's handler, Nov 2026).
     reads_own_pages: ClassVar[bool] = False
+    # Reads ``linked_urls``: only then does the service load them (other sources' upcoming ticket links, 180k rows
+    # read off the whole events table; on every run it timed out under a full queue: happytlv, 5.12.2026).
+    reads_linked_urls: ClassVar[bool] = False
 
     def __init__(self, settings: S, http: HttpSettings, timezone: str) -> None:
         self.settings = settings
@@ -349,7 +352,8 @@ class BaseScraper[S: SourceSettings](ABC):
         # so a source that needs an extra request per event for artwork can skip known events.
         self.known_images: dict[str, list[str]] = {}
         # Ticket links that other sources' upcoming events point to (extra.purchase_url; filled by the
-        # service), so a site whose list hides some events (private ones) can still read those pages.
+        # service when ``reads_linked_urls``), so a site whose list hides some events (private ones) can still read
+        # those pages.
         self.linked_urls: list[str] = []
         # This source's upcoming stored events, source_event_id -> stored url (filled by the service when
         # ``reads_own_pages``).

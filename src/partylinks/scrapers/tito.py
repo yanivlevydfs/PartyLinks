@@ -334,6 +334,7 @@ def build_events(
 
 
 class TitoScraper(BaseScraper[TitoSettings]):
+    reads_linked_urls = True
     name = "tito"
     settings_model = TitoSettings
     link_hosts = ("ti.to", "checkout.tito.io")

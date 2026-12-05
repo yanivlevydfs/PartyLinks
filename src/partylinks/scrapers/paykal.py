@@ -368,6 +368,7 @@ def build_event(product: Product, tab: EventTab, timezone: str) -> ScrapedEvent 
 
 
 class PaykalScraper(BaseScraper[PaykalSettings]):
+    reads_linked_urls = True
     name = "paykal"
     settings_model = PaykalSettings
     link_hosts = ("paykal.co.il",)
