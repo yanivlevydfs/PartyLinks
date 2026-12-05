@@ -30,7 +30,7 @@ WHAT = {
     "then the VPN.",
     "direct": "`proxied: false`: Railway's own IP, fastest. The USA proxy is kept in reserve for a run the site "
     "rations to the slowest pace (`http.pace.proxy_when_slowest`).",
-    "usa": "The default (`proxied: true`): the evomi pool (USA exits), our VPN as the last exit when the pool fails.",
+    "usa": "The default (`proxied: true`): the evomi pool (USA exits), our VPN as the last exit when the pool fails. A host's bot check on the pool's IP (`http.proxy_challenge_markers`, \"רק רגע, בבקשה…\") sends the run direct.",
 }
 
 

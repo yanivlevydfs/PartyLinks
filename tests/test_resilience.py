@@ -452,6 +452,53 @@ def test_refused_proxy_ip_moves_to_the_next_proxy() -> None:
     assert seen[:2] == ["http://a:1", "http://b:2"]
 
 
+CHECK_PAGE = "<!DOCTYPE html><html><head><title>רק רגע, בבקשה…</title></head><body><div class=spinner></div></body></html>"
+
+
+def test_a_bot_check_on_the_source_proxy_sends_the_run_direct() -> None:
+    """5.12.2026: a host answered the source proxy's IPs with "רק רגע, בבקשה…" (HTTP 200) on 20 sources at once."""
+    http = HttpSettings(source_proxy="http://a:1, http://b:2", backoff_seconds=0)
+    scraper = _Probe(SourceSettings(cron="0 * * * *"), http, "UTC")
+    seen: list[str | None] = []
+
+    def client(proxy: str | None) -> httpx.AsyncClient:
+        seen.append(proxy)
+        body = CHECK_PAGE if proxy and proxy.startswith("http://") else '{"ok": true}'
+        return httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=body)))
+
+    scraper._new_client = client  # type: ignore[method-assign]
+
+    async def run() -> tuple[str, str]:
+        async with scraper:
+            first = (await scraper.request("GET", "https://site.example/api")).text
+            second = (await scraper.request("GET", "https://site.example/api")).text  # stays direct
+            return first, second
+
+    assert asyncio.run(run()) == ('{"ok": true}', '{"ok": true}')
+    # Straight from the first proxy to our own IP: the pool's next proxy meets the same host.
+    assert seen == ["http://a:1", "direct"] and scraper.working_http.proxy is None
+
+
+def test_a_bot_check_page_direct_or_a_big_page_is_left_alone() -> None:
+    """Direct already, or a real page that happens to hold the words: the answer is the site's."""
+    direct = _Probe(SourceSettings(cron="0 * * * *", proxied=False), HttpSettings(source_proxy="http://a:1"), "UTC")
+    direct._new_client = lambda proxy: httpx.AsyncClient(  # type: ignore[method-assign]
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, text=CHECK_PAGE))
+    )
+    big = _Probe(SourceSettings(cron="0 * * * *"), HttpSettings(source_proxy="http://a:1"), "UTC")
+    page = CHECK_PAGE + "x" * 70_000
+    big._new_client = lambda proxy: httpx.AsyncClient(  # type: ignore[method-assign]
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, text=page))
+    )
+
+    async def run(scraper: _Probe) -> str:
+        async with scraper:
+            return (await scraper.request("GET", "https://site.example/")).text
+
+    assert asyncio.run(run(direct)) == CHECK_PAGE and direct._proxy is None
+    assert asyncio.run(run(big)) == page and big._proxy == "http://a:1"
+
+
 def test_artwork_in_the_database_moves_to_files_and_is_still_served(tmp_path: Path) -> None:
     settings, db = db_for(tmp_path)
     with db.session() as session:

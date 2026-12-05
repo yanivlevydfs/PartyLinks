@@ -326,6 +326,8 @@ class BaseScraper[S: SourceSettings](ABC):
         self._spare_proxies = pool[1:] if pool and "proxy" not in overrides else []
         # Direct by choice (proxied: false), with the proxy kept in reserve for when the site rations our IP.
         self._reserve = [] if own_route or alive or "proxy" in overrides else [p.strip() for p in (http.source_proxy or "").split(",") if p.strip()]
+        # The shared source proxy's URLs: a bot check met through one of them sends the run direct (_to_direct).
+        self._source_proxies = set(proxy_list(http.source_proxy))
         self._proxy = overrides.get("proxy") or (pool[0] if pool else None)  # the client's current proxy
         self._pool_size = 1 + len(self._spare_proxies)
         if pool:
@@ -485,6 +487,23 @@ class BaseScraper[S: SourceSettings](ABC):
         self._client, self._proxy = self._new_client(proxy), proxy
         self._pace = Pace(self.http.concurrency, self.http.request_delay_seconds, self.http.pace, self.log)
 
+    def _proxy_challenged(self, response: httpx.Response) -> bool:
+        """A host's bot check on the source proxy's IP (http.proxy_challenge_markers), in place of the page."""
+        if self._proxy not in self._source_proxies or len(response.content) > self.http.proxy_challenge_max_bytes:
+            return False
+        text = response.text
+        return any(marker in text for marker in self.http.proxy_challenge_markers)
+
+    def _to_direct(self, failed: httpx.AsyncClient) -> None:
+        """Leave the source proxy for our own IP for the rest of the run, with no way back to the proxy."""
+        if failed is not self._client:
+            return  # a parallel request already moved
+        self.log.warning("the site's host answers the source proxy with a bot check: going on direct")
+        self._retired_clients.append(failed)
+        self._client, self._proxy = self._new_client(DIRECT), DIRECT
+        self._spare_proxies, self._reserve = [], []
+        self._pace = Pace(self.http.concurrency, self.http.request_delay_seconds, self.http.pace, self.log)
+
     @property
     def working_http(self) -> HttpSettings:
         """``http`` on the proxy the run ended on. ``http.proxy`` stays the pool's first entry, which for an
@@ -639,6 +658,10 @@ class BaseScraper[S: SourceSettings](ABC):
                         raise httpx.ProxyError(f"SOCKS: {exc}") from exc
                 self._reached = True
                 self.progress()
+                if self._proxy_challenged(response):
+                    self._to_direct(client)
+                    switches[0] += 1
+                    raise _RefusedByProxyIP("a bot check via the source proxy")
                 if response.status_code in THROTTLED:
                     self._pace.throttled()
                     if self._reserve and self._pace.slowest and self.http.pace.proxy_when_slowest:

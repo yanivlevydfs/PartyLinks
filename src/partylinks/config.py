@@ -347,6 +347,11 @@ class HttpSettings(BaseModel):
     # Speak as this browser at the TLS/HTTP2 level (curl_cffi, e.g. "chrome"), for sites whose bot
     # check refuses Python's handshake. The browser's own User-Agent replaces `user_agent`.
     impersonate: str | None = None
+    # A page through `source_proxy` holding one of these is a host's bot check on the proxy's IP, not the site's answer
+    # ("רק רגע, בבקשה…", 12 KB, reloads itself: 5.12.2026, on 20 sources at once): the source goes on direct for
+    # the rest of the run (Railway's IP got every one of them). Only pages under proxy_challenge_max_bytes are looked at.
+    proxy_challenge_markers: list[str] = Field(default_factory=lambda: ["רק רגע, בבקשה"])
+    proxy_challenge_max_bytes: int = Field(65536, ge=0)
 
     @field_validator("headers", mode="before")
     @classmethod
