@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "social/video/src/video4.html"
+        ],
+        "createdAt": "2026-12-05T05:03:37.695Z",
+        "reason": "Claude: SPOTX brand gradient (logo pin, video3.html, social graphics) used deliberately in promo video"
+      }
+    ]
+  }
+}

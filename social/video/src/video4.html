@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>SPOTX promo – December 2026</title>
+<style>
+@font-face{font-family:Rubik;font-weight:900;src:url(../../graphics/src/fonts/rubik-hebrew-900-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:900;src:url(../../graphics/src/fonts/rubik-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Rubik;font-weight:700;src:url(../../graphics/src/fonts/rubik-hebrew-700-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:700;src:url(../../graphics/src/fonts/rubik-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Heebo;font-weight:700;src:url(../../graphics/src/fonts/heebo-hebrew-700-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:700;src:url(../../graphics/src/fonts/heebo-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Heebo;font-weight:500;src:url(../../graphics/src/fonts/heebo-hebrew-500-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:500;src:url(../../graphics/src/fonts/heebo-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06040b}
+body{font-family:Heebo,'Segoe UI Emoji','Noto Color Emoji',sans-serif;color:#f7f2ff;direction:rtl}
+#world{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:-60px}
+#slab{position:absolute;inset:0;opacity:0}
+.blob{position:absolute;border-radius:50%;filter:blur(130px)}
+.beam{position:absolute;top:-300px;width:170px;height:2600px;transform-origin:50% 0;filter:blur(18px);mix-blend-mode:screen}
+.p{position:absolute;border-radius:50%}
+.layer{position:absolute;left:60px;right:60px;top:60px;bottom:60px;display:none}
+.d{font-family:Rubik,'Segoe UI Emoji','Noto Color Emoji';font-weight:900;line-height:1;letter-spacing:-1.5px}
+.g{background:linear-gradient(100deg,#ff2e93,#9d4dff 50%,#19e3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c{position:absolute;left:0;right:0;text-align:center}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.sub{font-family:Heebo;font-weight:700;color:#d9cff2;line-height:1.45}
+.pk{color:#ff2e93}.cy{color:#19e3ff}.mu{color:#b3a6d4}.gr{color:#2bf5a0}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:18px 30px;border-radius:999px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);font-family:Rubik;font-weight:700;font-size:42px;margin:8px}
+.chip.on{background:rgba(255,46,147,.25);border-color:#ff2e93}
+.bub{position:absolute;max-width:640px;padding:22px 30px;border-radius:30px;font-size:44px;font-weight:700;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.bub .who{font-size:26px;font-weight:700;margin-bottom:6px}
+.bub.l{left:40px;background:#202c33;border-bottom-left-radius:8px}
+.bub.r{right:40px;background:#005c4b;border-bottom-right-radius:8px}
+.notif{position:absolute;left:30px;right:30px;padding:26px 30px;border-radius:36px;background:rgba(40,30,60,.9);border:1.5px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.5);display:flex;gap:24px;align-items:center}
+.notif .ic{width:90px;height:90px;border-radius:22px;background:#140d22;display:flex;align-items:center;justify-content:center;flex:none}
+.notif .tt{font-size:26px;color:#b3a6d4;display:flex;justify-content:space-between}
+.notif .bd{font-size:38px;font-weight:700;margin-top:6px;line-height:1.25}
+.notif .sm{font-size:30px;color:#d9cff2;margin-top:4px}
+.ans{display:flex;align-items:center;gap:22px;padding:20px 26px;margin-top:16px;border-radius:24px;background:rgba(255,255,255,.06);font-size:40px;font-weight:700}
+.ans .av{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Rubik;font-weight:900;font-size:36px;color:#06040b;flex:none}
+.ans .st{margin-inline-start:auto;font-size:34px;padding:8px 20px;border-radius:999px}
+.pin2{position:absolute;width:0;height:0}
+.pin2 .tag{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#06040b;font-family:Rubik;font-weight:900;font-size:30px;padding:10px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pin2 svg{position:absolute;left:-36px;bottom:-6px;width:72px;height:72px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#vign{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.72))}
+#noise{position:absolute;inset:0;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+</style></head><body>
+<div id="world"><div id="cam">
+<div id="bgl"></div><div id="parts"></div><div id="slab"></div>
+
+<!-- 0 hook: the group chat (bars 0-2) -->
+<div class="layer" id="L0">
+ <div class="c d" data-at="0" data-fx="slam" style="top:110px;font-size:120px">חמישי בערב.</div>
+ <div class="bub r" data-at="1" data-fx="pop" style="top:330px"><div class="who" style="color:#53bdeb">אני</div>מה עושים הערב? 🙏</div>
+ <div class="bub l" data-at="2" data-fx="pop" style="top:500px"><div class="who" style="color:#ff8fc8">נועה</div>אין לי מושג 🤷‍♀️</div>
+ <div class="bub l" data-at="2.75" data-fx="pop" style="top:670px"><div class="who" style="color:#7cf2c4">אבי</div>יש משהו בת״א?</div>
+ <div class="bub l" data-at="3.5" data-fx="pop" style="top:840px"><div class="who" style="color:#ffd36b">דנה</div>שלחו לינק למשהו 😩</div>
+ <div class="bub r" data-at="4.25" data-fx="pop" style="top:1010px"><div class="who" style="color:#53bdeb">אני</div>???</div>
+ <div class="c d pk" data-at="5.5" data-fx="stamp" style="top:1230px;font-size:132px">נמאס לחפש?</div>
+ <div class="c" data-at="6" data-fx="pop" style="top:1420px;font-size:130px">😮‍💨</div>
+</div>
+<!-- 1 drop: logo (bar 2) -->
+<div class="layer" id="L1">
+ <div class="c" data-at="0" data-fx="logo" style="top:460px;display:flex;justify-content:center;align-items:center;gap:22px;direction:ltr">
+   <svg viewBox="0 0 64 64" class="pin" style="width:210px;height:210px"></svg>
+   <span class="d" style="font-size:200px;letter-spacing:6px">SPOT<span class="pk" style="text-shadow:0 0 50px rgba(255,46,147,.9)">X</span></span></div>
+ <div class="c d" data-at="1.5" data-fx="slam" style="top:800px;font-size:110px">חיפוש אחד.</div>
+ <div class="c d g" data-at="2.5" data-fx="slam" style="top:950px;font-size:120px">כל האירועים.</div>
+</div>
+<!-- 2 numbers on colour slabs (bars 3-5): handled in render() -->
+<div class="layer" id="L2">
+ <div class="c d" id="nTop" style="top:200px;font-size:84px"></div>
+ <div class="c d" id="nBig" style="top:610px;font-size:215px"><span class="ltr" id="nNum"></span></div>
+ <div class="c d" id="nLbl" style="top:960px;font-size:130px"></div>
+</div>
+<!-- 3 word blitz (bars 5-7): handled in render() -->
+<div class="layer" id="L3">
+ <div class="c d" id="wTop" style="top:200px;font-size:90px">לא רק מסיבות 👀</div>
+ <div class="c" id="wEmo" style="top:470px;font-size:300px;line-height:1"></div>
+ <div class="c d" id="wWord" style="top:900px;font-size:210px"></div>
+</div>
+<!-- 4 map (bars 7-9) -->
+<div class="layer" id="L4">
+ <div class="c d" data-at="0" data-fx="slam" style="top:60px;font-size:116px">מה קורה לידי? 📍</div>
+ <div class="c" data-at="1" data-fx="pop" style="top:230px"><span class="chip on">⚡ הערב</span><span class="chip">🆓 חינם</span><span class="chip">🗺️ מפה</span></div>
+ <div id="map" style="position:absolute;left:0;right:0;top:400px;height:980px;border-radius:44px;overflow:hidden;border:3px solid rgba(160,120,255,.35);background:#0d0a18;box-shadow:0 40px 120px rgba(0,0,0,.6)">
+  <svg width="960" height="980" viewBox="0 0 960 980" style="position:absolute;inset:0">
+   <rect width="960" height="980" fill="#0f0b1d"/>
+   <path d="M0 0 L250 0 C210 220 170 420 190 620 C205 780 160 900 140 980 L0 980 Z" fill="#0a1a2e"/>
+   <g stroke="#2a2142" stroke-width="16" fill="none" stroke-linecap="round">
+    <path d="M200 120 L960 210"/><path d="M190 400 L960 360"/><path d="M180 700 L960 760"/>
+    <path d="M420 0 L470 980"/><path d="M700 0 L640 980"/><path d="M230 900 L960 560"/>
+   </g>
+   <g stroke="#1f1833" stroke-width="7" fill="none">
+    <path d="M300 0 L330 980"/><path d="M560 0 L560 980"/><path d="M820 0 L800 980"/>
+    <path d="M200 260 L960 290"/><path d="M190 550 L960 520"/><path d="M170 850 L960 900"/>
+   </g>
+   <path d="M420 0 L470 980" stroke="#3b2d5c" stroke-width="22" fill="none"/>
+  </svg>
+  <div id="radar" style="position:absolute;left:520px;top:520px;width:0;height:0"></div>
+ </div>
+ <div class="c sub" data-at="6.2" data-fx="up" style="top:1420px;font-size:60px">בעיר שלך, <span class="d g" style="font-size:74px">ממש עכשיו.</span></div>
+</div>
+<!-- 5 plans (bars 9-11) -->
+<div class="layer" id="L5">
+ <div class="c d" data-at="0" data-fx="slam" style="top:60px;font-size:124px">"מי בא איתי?" 👥</div>
+ <div class="c sub" data-at="0.8" data-fx="up" style="top:220px;font-size:52px">לינק אחד לקבוצה. כל אחד עונה בקליק.</div>
+ <div data-at="1.5" data-fx="up" style="position:absolute;left:30px;right:30px;top:360px;background:#1a1229;border:2px solid rgba(160,120,255,.3);border-radius:40px;padding:34px 36px 38px;box-shadow:0 40px 120px rgba(0,0,0,.6)">
+  <div style="display:flex;gap:26px;align-items:center">
+   <div style="width:150px;height:150px;border-radius:26px;flex:none;background:radial-gradient(circle at 70% 25%,#ffb13b,transparent 50%),radial-gradient(circle at 25% 80%,#ff2e93,transparent 55%),linear-gradient(135deg,#3a0d2a,#06040b)"></div>
+   <div><div class="d ltr" style="font-size:58px;letter-spacing:0">Sunset House</div><div style="font-size:34px;color:#b3a6d4;margin-top:12px">חמישי 21:30 · יפו · חינם</div></div>
+  </div>
+  <div class="ans" data-at="2.5" data-fx="pop"><div class="av" style="background:#ff8fc8">נ</div>נועה<span class="st" style="background:rgba(43,245,160,.18);color:#2bf5a0">✓ באה</span></div>
+  <div class="ans" data-at="3.25" data-fx="pop"><div class="av" style="background:#7cf2c4">א</div>אבי<span class="st" style="background:rgba(255,211,107,.18);color:#ffd36b">🤔 אולי</span></div>
+  <div class="ans" data-at="4" data-fx="pop"><div class="av" style="background:#ffd36b">ד</div>דנה<span class="st" style="background:rgba(43,245,160,.18);color:#2bf5a0">✓ באה · 🚗 2 מקומות</span></div>
+  <div class="ans" data-at="4.75" data-fx="pop"><div class="av" style="background:#b8a4ff">י</div>יוני<span class="st" style="background:rgba(43,245,160,.18);color:#2bf5a0">✓ בא · צריך טרמפ</span></div>
+ </div>
+ <div class="c" data-at="6" data-fx="stamp" style="top:1360px"><span class="d" style="display:inline-block;font-size:110px;color:#2bf5a0;border:8px solid #2bf5a0;border-radius:30px;padding:10px 44px;transform:rotate(-6deg);background:rgba(6,4,11,.7)">סגרנו ✅</span></div>
+</div>
+<!-- 6 push (bars 11-13) -->
+<div class="layer" id="L6">
+ <div class="c d" data-at="0" data-fx="slam" style="top:70px;font-size:120px">לא מפספסים 🔔</div>
+ <div class="c sub" data-at="0.8" data-fx="up" style="top:230px;font-size:56px">התראות ישר לטלפון.</div>
+ <div class="notif" data-at="1.5" data-fx="drop" style="top:400px"><div class="ic"><svg viewBox="0 0 64 64" class="pin" width="66"></svg></div><div style="flex:1"><div class="tt"><b>SPOTX</b><span>עכשיו</span></div><div class="bd">🔔 נמצא: טכנו בחיפה, שישי</div><div class="sm">בדיוק מה שחיפשת</div></div></div>
+ <div class="notif" data-at="2.75" data-fx="drop" style="top:640px"><div class="ic"><svg viewBox="0 0 64 64" class="pin" width="66"></svg></div><div style="flex:1"><div class="tt"><b>SPOTX</b><span>עכשיו</span></div><div class="bd">💸 המחיר ירד: Forest Trance</div><div class="sm">120 ₪ ← 95 ₪</div></div></div>
+ <div class="notif" data-at="4" data-fx="drop" style="top:880px"><div class="ic"><svg viewBox="0 0 64 64" class="pin" width="66"></svg></div><div style="flex:1"><div class="tt"><b>SPOTX</b><span>19:30</span></div><div class="bd">⏰ בעוד 2 שעות: Sunset House</div><div class="sm">חמישי 21:30 · יפו</div></div></div>
+ <div class="notif" data-at="5.25" data-fx="drop" style="top:1120px"><div class="ic"><svg viewBox="0 0 64 64" class="pin" width="66"></svg></div><div style="flex:1"><div class="tt"><b>SPOTX</b><span>עכשיו</span></div><div class="bd">👥 2 תשובות חדשות</div><div class="sm">נועה ✓ · אבי 🤔</div></div></div>
+ <div class="c d g" data-at="6.5" data-fx="slam" style="top:1400px;font-size:96px">אתם ראשונים לדעת.</div>
+</div>
+<!-- 7 abroad (bar 13) -->
+<div class="layer" id="L7">
+ <div id="plane" style="position:absolute;top:150px;font-size:160px">✈️</div>
+ <div class="c d" data-at="0" data-fx="slam" style="top:380px;font-size:150px">טסים?</div>
+ <div class="c d cy" data-at="1" data-fx="slam" style="top:560px;font-size:130px"><span class="ltr">90+</span> מדינות 🌍</div>
+ <div class="c" data-at="2" data-fx="pop" style="top:800px;padding:0 20px"><span class="chip">ברלין</span><span class="chip">לונדון</span><span class="chip">אמסטרדם</span><span class="chip">אתונה</span><span class="chip">ניו יורק</span></div>
+ <div class="c sub" data-at="3" data-fx="up" style="top:1060px;font-size:58px">והשעות? <span class="d g" style="font-size:70px">בשעון ישראל.</span></div>
+</div>
+<!-- 8 free (bar 14) -->
+<div class="layer" id="L8">
+ <div class="c d" data-at="0" data-fx="slam" style="top:260px;font-size:110px">כמה זה עולה?</div>
+ <div class="c d cy" data-at="1" data-fx="slam" style="top:440px;font-size:400px;text-shadow:0 0 80px rgba(25,227,255,.7)"><span class="ltr">₪0</span></div>
+ <div class="c d g" data-at="2.5" data-fx="slam" style="top:900px;font-size:130px">חינם. תמיד.</div>
+</div>
+<!-- 9 CTA (bars 15-17) -->
+<div class="layer" id="L9">
+ <div class="c" data-at="0" data-fx="logo" style="top:300px;display:flex;justify-content:center;align-items:center;gap:22px;direction:ltr">
+   <svg viewBox="0 0 64 64" class="pin" style="width:200px;height:200px"></svg>
+   <span class="d" style="font-size:190px;letter-spacing:6px">SPOT<span class="pk" style="text-shadow:0 0 50px rgba(255,46,147,.9)">X</span></span></div>
+ <div class="c d" data-at="1.5" data-fx="slam" style="top:620px;font-size:150px">יאללה, יוצאים.</div>
+ <div class="c" data-at="3" data-fx="slam" style="top:880px"><span style="display:inline-block;background:#fff;color:#06040b;font-family:Rubik;font-weight:900;font-size:96px;letter-spacing:4px;padding:28px 70px;border-radius:999px;direction:ltr;box-shadow:0 0 100px rgba(255,46,147,.7)">SPOT<span class="pk">X</span>.FUN</span></div>
+ <div class="c sub" data-at="4.5" data-fx="up" style="top:1120px;font-size:56px">כל האירועים בישראל ובחו״ל.<br><span class="d g" style="font-size:76px">במקום אחד.</span></div>
+</div>
+</div><div id="vign"></div><div id="flash"></div><div id="noise"></div></div>
+<script>
+const PIN=`__PIN__`;
+document.querySelectorAll('svg.pin').forEach((s,i)=>{s.innerHTML=PIN.replace(/id="(\w+)"/g,`id="$1${i}"`).replace(/url\(#(\w+)\)/g,`url(#$1${i})`)});
+const B=60/128, BAR=4*B;
+const SB=[0,2,3,5,7,9,11,13,14,15,17]; // scene starts in bars
+const S=SB.map(x=>x*BAR), DROP=2*BAR, END_GROOVE=16*BAR, FILL=8, TOTAL=17*BAR+1;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-clamp(x),3);
+const eback=x=>{x=clamp(x);const c=1.8;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const prog=(t,a,d)=>clamp((t-a)/d);
+const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+const LAYERS=[...document.querySelectorAll('.layer')];
+const ANIM=LAYERS.map(L=>[...L.querySelectorAll('[data-at]')]);
+
+const bgl=$('bgl');
+const BLOBS=[['#ff2e93',900],['#9d4dff',1000],['#19e3ff',700],['#9d4dff',800]].map(([c,w])=>{const d=document.createElement('div');d.className='blob';d.style.cssText=`width:${w}px;height:${w}px;background:${c}`;bgl.appendChild(d);return d});
+const BC=['#ff2e93','#19e3ff','#9d4dff','#ff2e93','#19e3ff','#9d4dff'];
+const BEAMS=BC.map((c,i)=>{const d=document.createElement('div');d.className='beam';d.style.left=(80+i*170)+'px';bgl.appendChild(d);return d});
+const PARTS=[...Array(46)].map((_,i)=>{const d=document.createElement('div');d.className='p';$('parts').appendChild(d);return d});
+
+// numbers: [top line, number, label, slab colour, text colour] - each 2 beats
+const NUMS=[['באתר אחד:',1000,'אתרים','#ff2e93','#06040b'],['',90000,'אירועים','#19e3ff','#06040b'],['',750,'ערים ויישובים','#9d4dff','#fff'],['ועוד',90,'מדינות בחו״ל','#2bf5a0','#06040b']];
+// word blitz: one per beat
+const WORDS=[['🪩','מסיבות','#ff2e93','#06040b'],['🎤','הופעות','#06040b','#fff'],['😂','סטנדאפ','#ffd36b','#06040b'],['🎭','הצגות','#06040b','#fff'],['🎪','פסטיבלים','#19e3ff','#06040b'],['🧸','לילדים','#06040b','#fff'],['🍷','טעימות','#9d4dff','#fff'],['✨','והכל.','#06040b','#fff']];
+// map pins: [x, y, label, beat]
+const PINS=[[300,330,'טכנו · 89 ₪',1.5],[640,250,'סטנדאפ · 60 ₪',2],[520,520,'Sunset · חינם',2.5],[760,600,'ג׳אז · 70 ₪',3],[330,720,'הצגה · 110 ₪',3.5],[680,860,'פסטיבל',4],[260,500,'האוס · חינם',4.5]];
+const map=$('map');
+const PEL=PINS.map(p=>{const d=document.createElement('div');d.className='pin2';d.style.left=p[0]+'px';d.style.top=p[1]+'px';d.innerHTML=`<div class="tag">${p[2]}</div><svg viewBox="0 0 64 64" class="pin"></svg>`;map.appendChild(d);return d});
+PEL.forEach((d,i)=>{d.querySelector('svg').innerHTML=PIN.replace(/id="(\w+)"/g,`id="$1m${i}"`).replace(/url\(#(\w+)\)/g,`url(#$1m${i})`)});
+
+function tf(el,o,x,y,s,r,b){el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r||0}deg)`;el.style.filter=b?`blur(${b}px)`:''}
+function fx(el,t0,t,pulse){
+  const at=t0+parseFloat(el.dataset.at)*B, kind=el.dataset.fx;
+  if(t<at){el.style.opacity=0;return}
+  if(kind==='slam'){const p=prog(t,at,.16);tf(el,clamp(p*2.5),0,0,1.55-.55*eo(p),0,16*(1-p))}
+  else if(kind==='up'){const p=prog(t,at,.35);tf(el,clamp(p*1.6),0,50*(1-eo(p)),1,0,8*(1-p))}
+  else if(kind==='pop'){const p=prog(t,at,.3);tf(el,clamp(p*2),0,0,.6+.4*eback(p),0,0)}
+  else if(kind==='drop'){const p=prog(t,at,.38);tf(el,clamp(p*2),0,-220*(1-eback(p)),1,0,0)}
+  else if(kind==='stamp'){const p=prog(t,at,.18);tf(el,clamp(p*3),0,0,2.2-1.2*eo(p),0,0)}
+  else if(kind==='logo'){const p=prog(t,at,.45);tf(el,clamp(p*2),0,-500*(1-eback(p)),1+pulse*.03,0,0)}
+}
+function chroma(el,a){el.style.textShadow=`${a}px 0 rgba(255,46,147,.8), ${-a}px 0 rgba(25,227,255,.8)`}
+
+function render(t){
+  const ph=((t%B)+B)%B/B, beatN=Math.floor(t/B), bar=Math.floor(t/BAR);
+  const groove=t>=DROP&&t<END_GROOVE&&!(bar===FILL&&t%BAR>=2*B);
+  const pulse=groove?Math.exp(-ph*5.5):0;
+  const sh=pulse*6; $('cam').style.transform=`translate(${(hash(beatN)-.5)*sh*2}px,${(hash(beatN+9)-.5)*sh*2}px) scale(${1+pulse*.012})`;
+  BLOBS.forEach((d,i)=>{const a=t*.3+i*1.7;d.style.left=(90+Math.cos(a)*300+(i%2?400:-250))+'px';d.style.top=(200+i*430+Math.sin(a*1.3)*220)+'px';d.style.opacity=(.34+pulse*.25)*clamp(t*2)});
+  BEAMS.forEach((d,i)=>{const ang=Math.sin(t*(groove?1.6:.6)+i*1.1)*28+(i-2.5)*6;d.style.transform=`rotate(${ang}deg)`;d.style.background=`linear-gradient(180deg,${BC[(i+bar)%6]},transparent 80%)`;d.style.opacity=(groove?.2+pulse*.3:.1+.05*Math.sin(t*3+i))*clamp(t/.6)});
+  PARTS.forEach((d,i)=>{const sp=60+hash(i)*160;const y=2120-((t*sp*(groove?1.7:1)+hash(i+3)*2200)%2300);const sz=3+hash(i+1)*7;d.style.cssText=`left:${hash(i+7)*1150}px;top:${y}px;width:${sz}px;height:${sz}px;opacity:${.25+.45*hash(i+5)+pulse*.3};background:${['#fff','#ff2e93','#19e3ff'][i%3]}`});
+  let fl=0;[[DROP,.9],[S[3],.45],[S[4],.5],[S[5],.4],[S[6],.4],[S[7],.4],[S[8],.5],[S[9],.6],[END_GROOVE,.35]].forEach(([a,s])=>{if(t>=a)fl=Math.max(fl,s*Math.exp(-(t-a)*9))});
+  if(t>=BAR&&t<DROP)fl=Math.max(fl,.06*Math.exp(-ph*10));
+  $('flash').style.opacity=fl;
+  const slab=$('slab'); slab.style.opacity=0;
+  const ca=3+pulse*10;
+  LAYERS.forEach((L,i)=>{const on=t>=S[i]&&t<S[i+1];L.style.display=on?'block':'none';if(!on)return;
+    ANIM[i].forEach(el=>fx(el,S[i],t,pulse));
+    const ex=prog(t,S[i+1]-.12,.12); L.style.opacity=i===LAYERS.length-1?1:1-ex; L.style.transform=`scale(${1+ex*.08})`;
+    L.querySelectorAll('.d').forEach(el=>{if(!el.classList.contains('g')&&!el.closest('.notif,.ans,#map,[data-fx=stamp],[data-fx=logo]')&&!el.dataset.noch)chroma(el,ca)});
+  });
+  // numbers on slabs
+  if(t>=S[2]&&t<S[3]){const lt=t-S[2],k=Math.min(3,Math.floor(lt/(2*B)));const[top,n,lbl,bg,fg]=NUMS[k];const k0=S[2]+k*2*B;
+    slab.style.opacity=1;slab.style.background=bg;
+    const p=prog(t,k0,.75*B);const v=Math.round(n*eo(p));$('nNum').textContent=v.toLocaleString('en-US')+'+';
+    [$('nTop'),$('nBig'),$('nLbl')].forEach(el=>{el.style.color=fg;el.style.textShadow='none';el.dataset.noch=1});
+    $('nTop').textContent=top;$('nLbl').textContent=lbl;
+    tf($('nBig'),1,0,0,1.35-.35*eo(prog(t,k0,.16))+pulse*.04,k%2?-3:3,0);
+    const pl=prog(t,k0+.5*B,.2);tf($('nLbl'),clamp(pl*3),0,40*(1-eo(pl)),1,0,0);tf($('nTop'),top?1:0,0,0,1,0,0)}
+  // word blitz
+  if(t>=S[3]&&t<S[4]){const lt=t-S[3],k=Math.min(7,Math.floor(lt/B));const[e,w,bg,fg]=WORDS[k];const k0=S[3]+k*B;
+    slab.style.opacity=bg==='#06040b'?0:1;slab.style.background=bg;
+    $('wEmo').textContent=e;$('wWord').textContent=w;[$('wWord'),$('wTop')].forEach(el=>{el.style.color=fg;el.style.textShadow='none';el.dataset.noch=1});
+    const p=prog(t,k0,.14);tf($('wWord'),1,0,0,1.4-.4*eo(p),k%2?2:-2,0);tf($('wEmo'),1,0,0,.5+.5*eback(prog(t,k0,.22)),k%2?-8:8,0)}
+  // map pins + radar
+  if(t>=S[4]&&t<S[5]){const t0=S[4];PEL.forEach((d,i)=>{const at=t0+PINS[i][3]*B,p=prog(t,at,.3);d.style.opacity=t<at?0:1;d.style.transform=`translateY(${-160*(1-eback(p))}px) scale(${t<at?0:.7+.3*eback(p)+(i===2?pulse*.06:0)})`});
+    const r=$('radar');const rp=((t-t0)%(2*B))/(2*B);r.style.cssText=`position:absolute;left:520px;top:520px;width:${rp*700}px;height:${rp*700}px;margin:${-rp*350}px 0 0 ${-rp*350}px;border-radius:50%;border:4px solid rgba(25,227,255,${.6*(1-rp)})`}
+  // abroad plane
+  if(t>=S[7]&&t<S[8]){const lt=t-S[7];const pl=$('plane');pl.style.left=(-250+lt*700)+'px';pl.style.transform=`translateY(${-lt*50}px) rotate(-8deg)`}
+  $('world').style.opacity=1-prog(t,TOTAL-.6,.6);
+}
+window.render=render;window.TOTAL=TOTAL;window.S=S;render(0);
+</script></body></html>

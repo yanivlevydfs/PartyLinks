@@ -4,6 +4,7 @@
 
 ## ⏳ ממתין לדחיפה
 
+- **סרטון פרומו חדש** (`social/video/SPOTX_2026_promo_*.mp4`, 9x16 / 4x5 / 1x1, ~33 שנ׳, פסקול חדש 128 BPM): מקור ב-`social/video/src/video4.html`, פירוט ב-[social/README.md](../social/README.md). לא נכנס לאימג' של Docker.
 - **כפילות: כותרת בעברית מול אנגלית** ([dedup.md](dedup.md)): מצעד הגאווה 2027 הופיע פעמיים (אפליקציית Secret Tel Aviv בעברית עם `title_en`, secrettelaviv.com באנגלית). רשומה עם `extra.title_en` נבדקת גם לפי הכותרת האנגלית.
 
 ## ✅ נדחף ב-5.12.2026
