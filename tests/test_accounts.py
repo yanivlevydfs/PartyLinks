@@ -192,6 +192,8 @@ def test_admin_users_actions(tmp_path: Path, fake: FakeGoogle) -> None:
         dana = user.get("/api/me").json()["id"]
         sign_in(admin, fake, email=ADMIN, sub="g-admin")
         assert admin.get("/admin/api/users", params={"q": "DANA@"}).json()["total"] == 1
+        # "%" / "_" are letters, not wildcards (security audit 5.12.2026): no address holds them.
+        assert [admin.get("/admin/api/users", params={"q": q}).json()["total"] for q in ("%", "_", "d%a")] == [0, 0, 0]
         detail = admin.get(f"/admin/api/users/{dana}").json()
         assert detail["sessions"] == 1 and not detail["blocked"]
         stats = admin.get("/admin/api/users/stats").json()
@@ -372,6 +374,15 @@ def test_parse_signed_request() -> None:
     assert parse_signed_request(_signed({"user_id": "1", "algorithm": "none"}), "fb-secret") is None
     for junk in ("", "abc", "a.b", "!!.!!"):
         assert parse_signed_request(junk, "fb-secret") is None
+    # A blank secret signs nothing: one signed with "" is refused (security audit 5.12.2026).
+    import base64
+    import hashlib
+    import hmac
+    import json
+
+    payload = base64.urlsafe_b64encode(json.dumps({"user_id": "1", "algorithm": "HMAC-SHA256"}).encode()).decode().rstrip("=")
+    sig = base64.urlsafe_b64encode(hmac.new(b"", payload.encode(), hashlib.sha256).digest()).decode().rstrip("=")
+    assert parse_signed_request(f"{sig}.{payload}", "") is None and parse_signed_request(f"{sig}.{payload}", "  ") is None
 
 
 def test_facebook_routes_only_when_configured(tmp_path: Path) -> None:

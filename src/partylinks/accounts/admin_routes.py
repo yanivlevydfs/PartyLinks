@@ -16,7 +16,7 @@ from partylinks.accounts import service
 from partylinks.accounts.models import SessionRow, UserRow
 from partylinks.accounts.sessions import revoke_all
 from partylinks.admin import AdminDep
-from partylinks.db import utcnow
+from partylinks.db import like_pattern, utcnow
 
 router = APIRouter(prefix="/admin/api", tags=["admin"], dependencies=[AdminDep], include_in_schema=False)
 # Per-user counts added by other packages (saved events, alerts): name -> (session, user ids) -> {id: n}.
@@ -57,7 +57,7 @@ def list_users(request: Request, q: str = "", page: int = Query(1, ge=1)) -> dic
     with request.app.state.db.session(write=False) as session:
         where = []
         if q.strip():
-            like = f"%{q.strip().lower()}%"
+            like = like_pattern(q.strip().lower())
             where.append(
                 or_(
                     UserRow.email.like(like), func.lower(UserRow.name).like(like), cast(UserRow.id, String) == q.strip()

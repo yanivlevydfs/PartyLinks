@@ -99,6 +99,12 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def like_pattern(value: str) -> str:
+    """A LIKE pattern "contains ``value``" with ``\\``, ``%`` and ``_`` taken as letters (PostgreSQL's default
+    LIKE escape is the backslash). Security audit 5.12.2026: "%" typed in a search matched every row."""
+    return "%" + value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
 class UTCDateTime(TypeDecorator[datetime]):
     """Stores UTC (``timestamp without time zone``), always returns timezone-aware datetimes."""
 

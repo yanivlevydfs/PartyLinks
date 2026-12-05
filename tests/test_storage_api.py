@@ -729,6 +729,9 @@ def test_umbrella_genre_includes_its_sub_genres(tmp_path: Path) -> None:
         assert ids("electronic") == {"test:techno", "test:house"}
         assert ids("techno") == {"test:techno"}  # a sub-genre stays narrow
         assert ids("israeli") == {"test:mizrahi"}
+        # A wildcard is a letter (security audit 5.12.2026): "%" matched every listing, "_" any one letter.
+        assert ids("%") == set() and ids("_") == set() and ids("hip%") == set()
+        assert ids("hip_hop") == {"test:hiphop"}  # a real "_" still matches itself
         counts = {g["value"]: g["events"] for g in client.get("/categories").json()["genres"]}
         assert counts["electronic"] == 2 and counts["israeli"] == 1
         # A family: its members and a member umbrella's sub-genres, each event counted once.
@@ -736,6 +739,17 @@ def test_umbrella_genre_includes_its_sub_genres(tmp_path: Path) -> None:
         groups = {g["value"]: g["events"] for g in client.get("/categories").json()["genre_groups"]}
         assert groups == {"g_parties": 3, "g_live": 1}
         assert client.get("/genre/g_parties").status_code == 200  # picking a family lands on its own page
+
+
+def test_a_search_matches_eight_free_words_at_most(tmp_path: Path) -> None:
+    """Security audit 5.12.2026: each free word is ~20 OR'd lexemes; 33 words of a 100-character q made one huge
+    tsquery. Words past the eighth are left out (real searches have 1-4)."""
+    settings = settings_for(tmp_path)
+    seed(settings, [event("house", datetime.now(UTC) + timedelta(days=2), title="Deep house sunset")])
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        found = lambda q: {e["id"] for e in client.get("/events", params={"q": q}).json()["items"]}
+        assert found("deep house zzqx") == set()  # every word counts
+        assert found(" ".join(["deep"] * 8 + ["zzqx"] * 5)) == {"test:house"}  # the ninth on: left out
 
 
 def test_every_genre_sits_in_a_filter_family() -> None:

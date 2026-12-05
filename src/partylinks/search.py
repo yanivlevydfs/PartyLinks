@@ -64,6 +64,10 @@ WEEKEND = {
     "סוף השבוע",
 }
 
+# The free words a search matches, at most: each Hebrew word is ~20 OR'd lexemes with its prefixes, so 33 words of a
+# 100-character q were ~1,000 lexemes in one tsquery (security audit 5.12.2026). Real searches have 1-4.
+MAX_FREE_WORDS = 8
+
 # Chat words that are not what an event's text holds ("בא לי", "find me"): left in, each would have to match and
 # find nothing. Dropped from the free words only, after known names and dates are taken.
 FILLER = {
@@ -722,7 +726,8 @@ def smart_filters(q: str, cfg: Settings, artists: Iterable[str] = ()) -> list[Co
                     filters.append(or_(*(text_match(n.casefold()) for n in city[1])))
                     break
     long_names = [n for n in vocab if len(n) >= 4 and " " not in n]
-    for w in (w for w in text.split() if len(w) >= 2 and w not in FILLER):
+    free = [w for w in text.split() if len(w) >= 2 and w not in FILLER]
+    for w in free[:MAX_FREE_WORDS]:
         # "ברומא" is "רומא" with "in": a Hebrew one-letter prefix may be dropped.
         match = or_(text_match(w), text_match(w[1:])) if len(w) > 3 and w[0] in "בלמהו" else text_match(w)
         # A typo of a known name ("טכנוו", "פסטבל") also finds what the name finds.

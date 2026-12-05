@@ -14,6 +14,12 @@ The search box sends `GET /events?q=<text>&sponsored=true&sort=start_at&...` plu
 (`Filters.tsx filterParams`). `q` is 2-100 characters (`MAX_TEXT_PARAM`); the box sends nothing for a single
 letter. Pages hold at most `api.max_page_size` (50 in settings.yaml), up to page `api.max_page` (40).
 
+**Injection-safe (security audit 5.12.2026):** `q` reaches PostgreSQL only as a bound parameter (`to_tsquery`'s
+string is bound; `norm()` strips its metacharacters first), and every LIKE takes `%`, `_` and `\` as letters
+(`db.like_pattern`, `api._contains`, `escape="\\"`): `?genre=%` no longer matches every listing, nor `%` in the
+admin's user or coupon search. At most 8 free words are matched (`search.MAX_FREE_WORDS`): a Hebrew word is ~20
+OR'd lexemes, and a 100-character `q` of 33 words made a ~1,000-lexeme tsquery.
+
 The same search code serves `/events/map`, `/categories` (the filters' counts), the Telegram bot
 (`bot/core/find.py`) and alerts (`alerts/matcher.py`), all through `api.build_event_filters`.
 

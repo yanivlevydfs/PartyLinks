@@ -29,7 +29,7 @@ from partylinks.coupons.rules import (
     is_hidden,
     shown_clause,
 )
-from partylinks.db import EventRow, upcoming_filter
+from partylinks.db import EventRow, like_pattern, upcoming_filter
 
 NO_STORE = {"Cache-Control": "private, no-store"}
 WRITE = [SameOrigin, limited("me", "me")]
@@ -396,7 +396,7 @@ def admin_list(
     cfg: CouponsSettings = request.app.state.settings.coupons
     where: list[ColumnElement[bool]] = []
     if q and q.strip():
-        like = f"%{q.strip().lower()}%"
+        like = like_pattern(q.strip().lower())
         where.append(
             or_(
                 CouponRow.code_key.like(like),

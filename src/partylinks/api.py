@@ -1770,8 +1770,9 @@ def hide_email(address: str) -> str:
 
 
 def _json_contains(column: Any, values: list[str]) -> ColumnElement[bool]:
-    """Any-of match on a JSON string array (its JSONB text holds each string quoted)."""
-    return or_(*(cast(column, String).ilike(f'%"{v}"%') for v in values))
+    """Any-of match on a JSON string array (its JSONB text holds each string quoted). The value is literal: "%" or
+    "_" from ?genre= matched every listing (security audit 5.12.2026)."""
+    return or_(*(cast(column, String).ilike(_contains(f'"{v}"'), escape="\\") for v in values))
 
 
 def _home_row_filters(

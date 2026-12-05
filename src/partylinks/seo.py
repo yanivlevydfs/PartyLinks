@@ -38,7 +38,7 @@ from partylinks.artist_links.models import links_for as artist_links_for
 from partylinks.artwork.service import urls as artwork_urls
 from partylinks.config import CitySettings, Settings, get_settings
 from partylinks.countries import country_name, is_country
-from partylinks.db import EventRow, lineup_has, open_now_filters, upcoming_filter
+from partylinks.db import EventRow, like_pattern, lineup_has, open_now_filters, upcoming_filter
 from partylinks.dedup import primary_listing
 from partylinks.event_hubs import answer as event_answer
 from partylinks.event_hubs import breadcrumbs as event_breadcrumbs
@@ -1089,7 +1089,9 @@ def price_pages(session: Session) -> dict[str, str]:
 
 def _genre_filter(genre: str, cfg: Settings) -> ColumnElement[bool]:
     # An umbrella genre ("electronic") also matches its sub-genres (techno, house...).
-    return or_(*(cast(EventRow.genres, String).like(f'%"{g}"%') for g in cfg.enrichment.expand_genres([genre])))
+    # The slug comes from the address: "%" / "_" in it are letters, not wildcards (security audit 5.12.2026).
+    genres = cfg.enrichment.expand_genres([genre])
+    return or_(*(cast(EventRow.genres, String).like(like_pattern(f'"{g}"'), escape="\\") for g in genres))
 
 
 def _when_where(when: str | None, cfg: Settings) -> list[ColumnElement[bool]]:
