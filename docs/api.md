@@ -11,7 +11,7 @@ FastAPI, served by the same process as the website.
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/events` | Events, one per duplicate group. Filters below; `sort`, `page` (at most `api.max_page`, 40), `page_size` (max 50) |
-| GET | `/events/sponsored` | The paid side rails (placement `rails` or `both`): `right` and `left`, each in the admin's order. Empty while the admin's sponsored switch is off |
+| GET | `/events/sponsored` | The paid side rails (placement `rails` or `both`): `right` and `left`, each in the admin's order. Empty while the admin's sponsored switch is off. `Cache-Control: no-cache`: an admin's change shows on the next request |
 | POST | `/events/sponsored/hit` | One `view` or `click` of a paid placement, `where` = `rails` (default) or `results`, for the advertiser report. Only placements on show count |
 | GET | `/events/rails` | Every home-page row (`home_rails.rows`, plus the smart rows and the coming holiday's row) in one cached response: `rails` (row key -> cards), `holiday` (the holiday the `holiday` row is about), `art` (row key -> its banner name, `web/public/holidays/<art>.webp`). `?compact=true` (what the site asks for, and what the home page's server-rendered `<head>` preloads, `seo.HOME_RAILS_URL`) sends each event once: `events` (id -> card), `rails` (row key -> ids), `pinned` (row key -> pinned ids), `holiday`, `art` |
 | GET | `/holidays/list` | The coming Israeli holidays (`partylinks/holiday_pages`), soonest first: `key`, `he`, `en`, `start` / `end` (local dates, eve to last day), `genre` (a season holiday: only that genre's events), `events`, `page` (enough events for `/holiday/<key>`) |

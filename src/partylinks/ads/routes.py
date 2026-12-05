@@ -45,10 +45,12 @@ class SponsoredHitIn(BaseModel):
 
 
 @router.get("/events/sponsored", response_model=SponsoredOut, tags=["events"])
-def sponsored(session: SessionDep) -> SponsoredOut:
+def sponsored(session: SessionDep, response: Response) -> SponsoredOut:
     """Paid placements (picked in the admin) that are still upcoming and within their campaign;
-    none at all while the admin's sponsored switch is off. Not in the response cache: an admin
-    change shows on the next request (the browser keeps its own copy)."""
+    none at all while the admin's sponsored switch is off. Not in the response cache, and the browser asks again
+    every time (no-cache): with the public API's max-age=30 + stale-while-revalidate=60 a pick the admin had just
+    removed stayed in the rail for up to 90 s, and the event page's 💰 sheet then had nothing to remove (5.12.2026)."""
+    response.headers["Cache-Control"] = "no-cache"
     ads = get_settings().ads
     rotate = {"right": ads.rotate_right_seconds, "left": ads.rotate_left_seconds}
     if not flag_on(session, "sponsored"):

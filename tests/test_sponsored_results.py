@@ -137,7 +137,11 @@ def test_one_event_sponsored_from_the_site(tmp_path: Path) -> None:
         assert [(i["event_id"], i["side"]) for i in items] == [("test:e0", "left"), ("test:e2", "left"), ("test:e1", "right")]
         assert client.delete(one + "e0").status_code == 204
         assert client.get(one + "e0").json()["pick"] is None
-        assert [x["source_event_id"] for x in client.get("/events/sponsored").json()["left"]] == []
+        gone = client.get("/events/sponsored")
+        assert [x["source_event_id"] for x in gone.json()["left"]] == []
+        # The browser asks again every time: a removed pick never lingers in its HTTP cache (5.12.2026: up to 90 s
+        # under the public API's max-age=30 + stale-while-revalidate=60, and the 💰 sheet had nothing left to remove).
+        assert gone.headers["cache-control"] == "no-cache"
 
 
 def test_events_know_whether_they_are_paid(tmp_path: Path) -> None:
