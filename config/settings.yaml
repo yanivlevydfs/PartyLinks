@@ -3709,6 +3709,8 @@ sources:
     # music and sport too); each product page's MusicEvent /
     # SportsEvent JSON-LD gives date, venue, city and country. Events abroad live in the /abroad section.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "27 4,16 * * *"
     site_url: https://www.tiktik-online.co.il
     products_path: /wp-json/wc/store/v1/products
@@ -3896,6 +3898,8 @@ sources:
     # the ticket link (toMix / Eventer...) and price. robots.txt: Crawl-Delay 20, so one request every 20 s.
     # Also read via eventer (users: hangar11) and arenas (hangar-11-tel-aviv); dedup merges them.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "20 9,21 * * *"
     site_url: https://hangar11.co.il
     venue_name: האנגר 11
@@ -6346,6 +6350,8 @@ sources:
     # "venue, city" text, artists, flyer and the seller's link (mostly Tickchak / Glatticket),
     # kept as purchase_url for dedup. robots.txt allows everything.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "43 4,16 * * *"
     site_url: https://hamenagen.net
     api_path: /wp-json/hm-app/v1/events
@@ -6364,6 +6370,8 @@ sources:
     # shows & music category (nearly the whole calendar). Each show page gives the seller link
     # (Eventer, Ticketmaster, Kupat...) as purchase_url, so dedup merges it with the seller's listing.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "7 5,17 * * *"
     site_url: https://www.hatarbut.co.il
     category: הופעות-ומוזיקה
@@ -6401,6 +6409,8 @@ sources:
     # חינם"): a price-0 tier; the weekly "שבת" placeholder ("אין הופעות") is dropped. No seller link and no
     # venue in the feed, so venue and address are set here. robots.txt allows everything.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "33 3,15 * * *"
     site_url: https://kikar-hamusica.com/shows/he
     venue_name: כיכר המוזיקה
@@ -6606,6 +6616,8 @@ sources:
     # 2020 editions): no dates; sitemap.xml (2019, 116 old directory pages, no event); the English
     # mirror bgalil.com (the same items by id, empty titles).
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "30 8,20 * * *"
     may_be_empty: true  # a monthly board: between seasons it can name no dated item
     skip_title_words: ["מבצע", "קורס", "חוג ", "חוגי", "סדנאות שבועיות", "אירועי חברה", "ימי כיף"]
@@ -7125,6 +7137,8 @@ sources:
     # type (venue write-ups, no events), /blog/ (21 articles), 25 "דף סליקה" checkout pages (Go-Out / Eventer iframes
     # of past parties, Purim 2025 to April 2026), about / contact / terms.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "43 8,20 * * *"
     skip_title_words: ["קורס", "סדנת", "אירוע פרטי", "אירוע סגור"]  # none of the 634 posts today (23.11)
     http:
@@ -8004,6 +8018,8 @@ sources:
     # performances come from the same id / slug on kupatbravo.co.il (robots allows /announce/; ~700 requests).
     # Overlaps `kupatbravo` (same seances): purchase_url is the seance's buy page, dedup merges. Answers direct.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "29 10,22 * * *"
     site_url: https://www.kzat-tarbut.com
     skip_categories: ["מגזין", "ביקורת הצגות", "לוח הופעות בכל הערים בישראל", "אולמות והיכלי תרבות בישראל - לוח הופעות והזמנת כרטיסים"]
@@ -8322,6 +8338,8 @@ sources:
     # and `israelshow` (same seances): purchase_url is the seance's buy page, dedup merges. Answers direct.
     # sections: read = the 14 show calendars in `pages` (the menu's לוח-הופעות 354 shows + 13 category calendars, 647 show ids, no paging; each show's every performance from kupatbravo, 23.11.2026). not read: the ~960 magazine articles of the sitemap (/theater, /shows, /children-shows, /dances, /opera, /stand-up, /exhibitions, /attractions...: 296 more ids, 10 current = 26 performances, all 26 already in prod under ticketsi), venue pages (היכל-התרבות-*, בית-החייל: subsets), הופעות-היום (links the white label's /list/today, robots-disallowed; subset), לוח-מסיבות / לוח-פסטיבלים (only 2018 articles, no current event), articles' go-out/eventer/eventim/leaan/zappa links (those platforms' own events), /blog, /reviews, /coupon, /birthday (services), /independence-day, /movies, /sport, /virtual-reality, /kaytana (articles).
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "14 8,20 * * *"
     site_url: https://www.ticketsi.co.il
     pages:                   # calendar page -> the site's category ("" = the general calendars)
@@ -8399,6 +8417,8 @@ sources:
     # page (past), about / contact / terms; left out: the secret-location Purim festival (post 5197, "ישראל", no place),
     # stored by goout from the same Go-Out link (and makore, hypd, airdrop).
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "24 9,21 * * *"
     site_url: https://cluberim.co.il
     may_be_empty: true       # a small guide: some days list nothing
@@ -8423,6 +8443,8 @@ sources:
     # categories הופעות 23 + הרצאות 15 + סטנדאפ 16, the menu's "רכישת כרטיסים" and the home page's shows; one date a
     # product); not read: /events/ (private-event hire, no shows), menu / about / terms, product tags (same products).
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "26 6,18 * * *"
     site_url: https://bar-giyora.co.il
     listing_path: /tickets/
@@ -8496,6 +8518,8 @@ sources:
     # (date without a year, door time, prices); each show's page adds artwork, genre, text and the
     # Cardcom ticket link.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "36 6,18 * * *"
     site_url: https://haezor.com
     listing_path: /%d7%9c%d7%95%d7%97-%d7%94%d7%95%d7%a4%d7%a2%d7%95%d7%aa/  # /לוח-הופעות/
@@ -8814,6 +8838,8 @@ sources:
     # כניסה לאתרים (admission tickets), חוגים (classes), חינוך (school programmes), השתלמויות, הפקות לחברות
     # (private), תערוכות (exhibitions, no dates), the shop and the books. Answers direct; robots.txt allows it.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "9 8,20 * * *"
     city: כפר סבא
     places:                 # the occurrence's place name -> venue, address, point
@@ -8845,6 +8871,8 @@ sources:
     # event), category pages (posts). Undated posts (recruitment, "לפי הזמנה" group bookings, "ראשון - חמישי") and
     # course series ("ימי שלישי | 6.10 | 13.10") are skipped quietly. Answers direct; robots.txt allows all.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "27 9,21 * * *"
     run_priority: mid
     venue_name: מוזיאון העמק
@@ -8908,6 +8936,8 @@ sources:
     # No start time, meeting point or price on the site (by phone on sign-up): date-only, city only, no pin.
     # Overlap: none (git grep buki / בוקי). Answers direct; robots.txt allows /wp-json.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "11 7,19 * * *"
     site_url: https://buki.co.il
     skip_title_words: ["קורס"]
