@@ -8,7 +8,9 @@ The repo ships the files Railway uses:
 
 - **`Dockerfile`:** builds the website (Node 22), then a Python 3.12 image that runs `python -m partylinks serve`
   as a non-root user. `serve` starts the web process, which starts the worker process (see
-  [architecture](architecture.md), "Processes"). JSON logs, `TRUSTED_PROXIES ["*"]`, `MALLOC_ARENA_MAX=2`.
+  [architecture](architecture.md), "Processes"). JSON logs, `TRUSTED_PROXIES ["*"]` (the visitor is
+  X-Real-IP / CF-Connecting-IP; a loopback or non-address value there is ignored, so no header makes a request
+  local and skip bans and limits: security audit 5.12.2026), `MALLOC_ARENA_MAX=2`.
 - **`railway.json`:** Dockerfile build, `/health` check (120 s), one replica, restart on failure (5 tries),
   overlap 0 s, draining 30 s. Railway reads it on every deploy. **Keep it:** Railway calls this "Config as
   Code" deprecated, but a deploy without it (28.10.2026) was built with Railpack instead of the Dockerfile and

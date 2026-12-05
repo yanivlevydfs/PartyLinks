@@ -118,6 +118,16 @@ def _from_cloudflare(ip: str) -> bool:
     return any(addr in net for net in CLOUDFLARE)
 
 
+def _visitor_ip(value: str) -> str:
+    """A header's address, or "" when it is no address or one of ours: a header never makes a request
+    local (loopback skips bans and limits) nor names a visitor "localhost" (security audit 5.12.2026)."""
+    try:
+        addr = ipaddress.ip_address(value)
+    except ValueError:
+        return ""
+    return "" if addr.is_loopback or addr.is_unspecified else value
+
+
 def _forwarded_client(scope: dict[str, Any], cfg: SecuritySettings) -> None:
     """With ``trusted_proxies: ["*"]`` uvicorn takes the FIRST X-Forwarded-For entry, which the
     visitor writes. The LAST one is the address our own proxy saw: use it, for every layer below."""
@@ -126,14 +136,14 @@ def _forwarded_client(scope: dict[str, Any], cfg: SecuritySettings) -> None:
     # Railway's edge puts the visitor in X-Real-IP (overwriting any sent); its own hop (152.233.x)
     # is last in X-Forwarded-For, so without this every visitor shares a few addresses and bans.
     headers = dict(scope["headers"])
-    real = headers.get(b"x-real-ip", b"").decode("latin-1").strip()
+    real = _visitor_ip(headers.get(b"x-real-ip", b"").decode("latin-1").strip())
     if real and _from_cloudflare(real):
-        real = headers.get(b"cf-connecting-ip", b"").decode("latin-1").strip() or real
+        real = _visitor_ip(headers.get(b"cf-connecting-ip", b"").decode("latin-1").strip()) or real
     if real:
         scope["client"] = (real, 0)
         return
     values = [v.decode("latin-1") for k, v in scope["headers"] if k == b"x-forwarded-for"]
-    last = ",".join(values).rsplit(",", 1)[-1].strip()
+    last = _visitor_ip(",".join(values).rsplit(",", 1)[-1].strip())
     if last:
         scope["client"] = (last, 0)
 

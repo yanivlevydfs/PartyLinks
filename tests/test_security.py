@@ -142,6 +142,27 @@ def test_cloudflare_visitors_are_told_apart(tmp_path: Path) -> None:
         assert railway.get("/health", headers=direct | {"cf-connecting-ip": "198.51.100.33"}).status_code == 429
 
 
+def test_a_header_never_makes_a_request_local(tmp_path: Path) -> None:
+    """Security audit 5.12.2026: a loopback or made-up address in X-Real-IP / CF-Connecting-IP (or the last
+    X-Forwarded-For) is no visitor; loopback would skip every ban and limit. The sender's own address counts."""
+    settings = settings_for(tmp_path)
+    settings.security.trusted_proxies = ["*"]
+    settings.security.rate_limit_per_minute = 1
+    app = create_app(settings, start_scheduler=False)
+    edge = {"x-real-ip": "172.70.1.1"}
+    for fake in (
+        {"x-real-ip": "127.0.0.1"},
+        {"x-real-ip": "localhost"},
+        edge | {"cf-connecting-ip": "127.0.0.1"},
+        {"x-forwarded-for": "198.51.100.9, ::1"},
+    ):
+        with TestClient(create_app(settings, start_scheduler=False), client=("10.0.0.2", 1)) as railway:
+            assert [railway.get("/health", headers=fake).status_code for _ in range(2)] == [200, 429], fake
+    with TestClient(app, client=("10.0.0.2", 1)) as railway:  # a real address still counts on its own
+        assert railway.get("/health", headers={"x-real-ip": "198.51.100.40"}).status_code == 200
+        assert railway.get("/health", headers={"x-real-ip": "198.51.100.41"}).status_code == 200
+
+
 def test_internals_are_admin_only(tmp_path: Path) -> None:
     settings = settings_for(tmp_path)
     settings.admin.token = SecretStr("s3cret")
