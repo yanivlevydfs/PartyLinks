@@ -4,7 +4,11 @@
 
 ## ⏳ ממתין לדחיפה
 
-תיקוני ביקורת אבטחה (5.12.2026, skill security-audit של Cloudflare, פרופיל quick). לבדוק: `git log --oneline origin/master..HEAD`.
+- **airdrop ישירות, בלי פרוקסי** (`proxied: false`, 5.12.2026): מכתובות evomi האתר מחזיר דף של 12KB בלי אף כרטיס אירוע, והריצה נכשלה ("listing has no event cards"); ישירות מ-Railway הרשימה המלאה (333 כרטיסים, נבדק בייצור).
+
+## ✅ נדחף ב-5.12.2026 (06:21, `b4441907`)
+
+תיקוני ביקורת אבטחה (5.12.2026, skill security-audit של Cloudflare, פרופיל quick).
 
 - **תמונות: אין גישה לרשת הפנימית** (`87374c05`, [artwork.md](artwork.md)): כתובת תמונה מאתר מקור (או הפניה ממנה) לא מגיעה ל-loopback / רשת פרטית / `*.railway.internal`.
 - **IP מכותרת לא הופך בקשה ל"מקומית"** (`5915757e`, [deployment.md](deployment.md)): `127.0.0.1` / `localhost` ב-X-Real-IP או CF-Connecting-IP דילגו על חסימות והגבלות קצב.

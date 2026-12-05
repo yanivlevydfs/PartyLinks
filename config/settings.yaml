@@ -4769,6 +4769,9 @@ sources:
     max_link_rounds: 10        # loop guard only: the rounds stop when one finds no new page
     # /clubs (~16 NightClub pages: address, pin, picture) -> venue profiles, read first so club nights get
     # the club's pin; /artists (ItemList) -> artist pages (picture, genre, Spotify, Instagram).
+    # Direct, not through http.source_proxy: from 5.12.2026 the evomi IPs get a 12 KB page with no event card (the
+    # run failed: "listing has no event cards and the sitemap no pages"); Railway's own IP gets the full listing.
+    proxied: false
     clubs_path: /clubs
     artists_path: /artists
     skip_title_words: ["קורס", "סדנה", "סדנת", "אירוע סגור", "אירוע פרטי"]  # none of the 114 parties today (23.11)
