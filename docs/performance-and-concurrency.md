@@ -93,7 +93,7 @@ page (a WhatsApp preview timed out on 26.10.2026 before this). A cache hit never
 | Search suggestions (`SuggestIndex`) | `api.py suggest_index` | rebuilt when the cached `/categories?anywhere=true` body changes |
 | "For you" per user | `alerts/routes.py` | `TTLCache` 10,000 users, 600 s; cleared for a user when their alerts change |
 | Verified crawler IPs | `page_guard` | `TTLCache` 20,000, one day |
-| Weather forecasts | `weather.py` | per 0.1° cell, at least `weather.min_ttl_seconds` 3600 s, failures 300 s; saved to `data/weather_cache.json`, reloaded after a restart while unexpired or its last slot has not ended |
+| Weather forecasts | `weather.py` | per 0.1° cell, at least `weather.min_ttl_seconds` 3600 s, failures 300 s; saved to `data/weather_cache.json` (through a temporary file of its own per process: web and worker save at once), reloaded after a restart while unexpired or its last slot has not ended |
 | Artist links | `artist_links` | `artist_links.cache_seconds` 600 s |
 
 ### BuildGate: one gate for every cache, visitors first

@@ -210,3 +210,19 @@ def test_many_places_in_one_request(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         }
         assert sorted(asked) == [(31.8, 35.2), (32.1, 34.8), (33.5, 35.5)]  # one forecast per distinct place
         assert client.get("/weather/many", params={"p": [f"32.{i},34.8" for i in range(61)]}).status_code == 422
+
+
+def test_the_cache_is_saved_through_this_process_own_temp_file(tmp_path, monkeypatch) -> None:
+    """The web process and the worker save at once: a ``.tmp`` another process already moved is never ours
+    (ENOENT in production, 5.12.2026)."""
+    import os
+    import time as _time
+
+    path = tmp_path / "weather_cache.json"
+    other = path.with_suffix(".tmp")  # the shared name the other process used to write and move away
+    monkeypatch.setattr(weather, "_cache", {(32.1, 34.8): (_time.time() + 60, [["t", "sun", 20, 0, 1]])})
+    moved: list[str] = []
+    replace = Path.replace
+    monkeypatch.setattr(Path, "replace", lambda self, target: (moved.append(self.name), replace(self, target))[1])
+    weather._save(path)
+    assert moved == [f"weather_cache.{os.getpid()}.tmp"] and path.exists() and not other.exists()

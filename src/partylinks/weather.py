@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
 import time
 from datetime import datetime
@@ -126,7 +127,9 @@ def _save(path: Path) -> None:
     for cell in [c for c, (expires, slots) in _cache.items() if expires < now and (not slots or _ends(slots) <= now)]:
         del _cache[cell]  # failures and forecasts that have run out: nothing to fall back on, so nothing to keep
     rows = [[lat, lng, expires, slots] for (lat, lng), (expires, slots) in _cache.items() if slots]
-    tmp = path.with_suffix(".tmp")
+    # Its own temporary file: the web process and the worker save at the same moment, and with one shared
+    # ``.tmp`` the second replace found it already moved (ENOENT, 5.12.2026).
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp.write_text(json.dumps(rows, separators=(",", ":")), "utf-8")
