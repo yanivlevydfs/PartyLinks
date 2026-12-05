@@ -1540,7 +1540,7 @@ def create_app(
             }
             for e in exc.errors()
         ]
-        return JSONResponse({"detail": errors}, status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        return JSONResponse({"detail": errors}, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
 
     @app.exception_handler(CacheBusy)
     async def _busy(request: Request, exc: CacheBusy) -> Response:
