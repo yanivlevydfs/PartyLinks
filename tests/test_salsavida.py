@@ -80,6 +80,18 @@ def test_cards() -> None:
     assert (media["price"], media["currency"], media["offer_url"]) == ("0", "ILS", "https://linktr.ee/mngivatram")
 
 
+def test_a_card_in_the_december_2026_markup() -> None:
+    """Dec 2026 the cards moved their title to h4.event-title and the start to <meta itemprop="startDate">: every card
+    had no title and no start, so every run found 0 events (production, 5.12.2026: 42 cards on the guide)."""
+    cards = parse_cards((FIXTURES / "card_dec2026.html").read_text("utf-8"))
+    assert len(cards) == 1
+    card = cards[0]
+    assert card["title"] == "Salsa and Bachata Lessons and Socials at Baila Club Rehovot"
+    assert (card["start"], card["end"], card["city"]) == ("2026-12-05T20:00:00+02:00", "2026-12-05T23:00:00+02:00", "Rehovot")
+    event = parse_occurrence(card, {}, {}, SalsaVidaSettings(cron="0 * * * *"), TZ)
+    assert event is not None and event.start_at is not None and event.start_at.hour == 20
+
+
 def test_series_page() -> None:
     series = parse_series(SERIES)
     assert series["venue"] == "Country Dekel"

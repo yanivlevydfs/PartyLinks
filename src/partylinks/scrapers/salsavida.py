@@ -202,8 +202,9 @@ def parse_cards(fragment_html: str) -> list[dict[str, Any]]:
     cards = []
     for node in LexborHTMLParser(fragment_html).css("article.event-card[data-sv-source-event-id]"):
         link = node.css_first('a[itemprop="url"]')
-        title = node.css_first('h3[itemprop="name"]')  # the organizer block has an itemprop "name" of its own
-        start = node.css_first('time[itemprop="startDate"]')
+        # The card's heading, not the place's or organizer's itemprop "name": an h3 until Dec 2026, now h4.event-title.
+        title = node.css_first('h3[itemprop="name"], h4[itemprop="name"], .event-title[itemprop="name"]')
+        start = node.css_first('time[itemprop="startDate"]')  # until Dec 2026; now a <meta> (_meta below)
         place = node.css_first('[itemprop="location"]')
         offer = node.css_first('[itemprop="offers"]')
         organizer = node.css_first('[itemprop="organizer"]')
@@ -216,7 +217,7 @@ def parse_cards(fragment_html: str) -> list[dict[str, Any]]:
             "id": node.attributes.get("data-sv-source-event-id") or "",
             "url": (link.attributes.get("href") or "") if link else "",
             "title": clean_str(title.text()) if title else None,
-            "start": start.attributes.get("datetime") if start else None,
+            "start": (start.attributes.get("datetime") if start else None) or _meta(node, "startDate"),
             "end": _meta(node, "endDate"),
             "city": _meta(place, "name") if place else None,
             "address": _meta(place, "address") if place else None,
