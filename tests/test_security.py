@@ -281,6 +281,16 @@ def test_admin_without_token_is_this_machine_only(tmp_path: Path) -> None:
         assert outsider.get("/admin/api/logging").status_code == 403
 
 
+def test_an_empty_admin_token_is_no_token(tmp_path: Path) -> None:
+    """Security audit 5.12.2026: PARTYLINKS_ADMIN__TOKEN="" matched an empty Authorization header: admin for anyone."""
+    settings = settings_for(tmp_path)
+    settings.admin.token = SecretStr("")
+    app = create_app(settings, start_scheduler=False)
+    with TestClient(app, client=("198.51.100.22", 1)) as outsider:
+        assert outsider.get("/admin/api/logging").status_code == 403
+        assert outsider.get("/admin/api/logging", headers={"authorization": "Bearer "}).status_code == 403
+
+
 def test_admin_config_never_shows_secrets() -> None:
     secrets = ["hunter2", "evomi-pass", "il-pass", "feed-key", "partner-key", "s3cret"]
     settings = Settings(

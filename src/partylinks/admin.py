@@ -54,7 +54,8 @@ def require_admin(request: Request) -> None:
             same_origin(request)  # a cookie rides along on a cross-site request: changes only from our pages
         return
     token = request.app.state.settings.admin.token
-    if token is None:
+    # An empty PARTYLINKS_ADMIN__TOKEN is no token: an empty header would match it (security audit 5.12.2026).
+    if token is None or not token.get_secret_value().strip():
         # A reverse proxy makes every request look local, so forwarded requests never count.
         forwarded = any(h in request.headers for h in ("x-forwarded-for", "x-real-ip", "forwarded"))
         if forwarded or request.client is None or request.client.host not in LOOPBACK:
@@ -63,7 +64,7 @@ def require_admin(request: Request) -> None:
             )
         return
     given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
-    if not hmac.compare_digest(given.encode(), token.get_secret_value().encode()):
+    if not given or not hmac.compare_digest(given.encode(), token.get_secret_value().encode()):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid admin token", {"WWW-Authenticate": "Bearer"})
 
 

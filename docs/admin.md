@@ -9,7 +9,8 @@ With the Google session, every change (any method but GET and HEAD) must also ca
 `X-Requested-With: spotx` and, when the browser sends one, our own `Origin`: the cookie rides along on a
 cross-site request, so changes are taken only from our own pages (the console sends the header).
 `PARTYLINKS_ADMIN__TOKEN` still works as a fallback: the token is kept for the browser session only. With
-neither configured, the console works only from the same machine.
+neither configured, the console works only from the same machine. An empty token counts as none (an empty
+`Authorization` header matched it; security audit 5.12.2026).
 
 ## Tabs
 
