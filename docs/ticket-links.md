@@ -60,7 +60,9 @@ the link.
 
 Links to our own site, and to tools we only hand off to (maps, Waze, calendars, share buttons,
 WhatsApp, Telegram), are not tagged. A new external link to a content provider goes through
-`outbound()`.
+`outbound()`. A link whose scheme is not http(s), `mailto:` or `tel:` (a source's `javascript:` / `data:`)
+becomes `about:blank`; the place card's links are also kept to http(s) on the server
+(`placeinfo/details.py`, security audit 5.12.2026).
 
 ## Where the click came from (`?at=`)
 

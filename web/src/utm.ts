@@ -9,8 +9,13 @@ const MEDIUM = "referral";
 
 /** ``url`` with utm_source / utm_medium / utm_campaign (our page) / utm_content (which link). Any utm_* the
  * URL already carries is replaced; every other parameter is kept byte for byte, as on the server. Links
- * that are not http(s) or point back at our own site come back unchanged. */
+ * that are not http(s) or point back at our own site come back unchanged, except a script one: links come
+ * from other sites, and "javascript:" / "data:" there is never a link of ours (security audit 5.12.2026). */
 export function outbound(url: string, campaign: string, content?: string): string {
+  // As the browser reads it: tabs and newlines dropped anywhere, spaces and control characters at the start.
+  // eslint-disable-next-line no-control-regex
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url.replace(/[\t\n\r]/g, "").replace(/^[\u0000- ]+/, ""));
+  if (scheme && !/^(https?|mailto|tel)$/i.test(scheme[1])) return "about:blank";
   if (!/^https?:\/\//i.test(url)) return url;
   try {
     if (new URL(url).origin === window.location.origin) return url;

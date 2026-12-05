@@ -12,8 +12,14 @@ from partylinks.placeinfo.config import PlaceInfoSettings
 from partylinks.placeinfo.models import OntopoVenueRow, PlaceInfoRow
 
 
-def _https(site: str) -> str:
-    return site if "://" in site else f"https://{site}"
+def _https(site: str) -> str | None:
+    return _web(site if "://" in site else f"https://{site}")
+
+
+def _web(url: Any) -> str | None:
+    """A link for the page only when it is http(s): another site's "javascript:" / "data:" never becomes a
+    link of ours (security audit 5.12.2026)."""
+    return url if isinstance(url, str) and url.strip().lower().startswith(("http://", "https://")) else None
 
 
 def place_details(session: Session, row: EventRow, cfg: PlaceInfoSettings, lang: str) -> dict[str, Any]:
@@ -26,7 +32,7 @@ def place_details(session: Session, row: EventRow, cfg: PlaceInfoSettings, lang:
         ((h, name) for h, name in ((site.get("hours"), "site"), (extra.get("hours"), "happytlv"), (venue and venue.hours, "ontopo")) if h),
         (None, None),
     )
-    links = [*(extra.get("links") or []), *([extra["website"]] if extra.get("website") else [])]
+    links: list[str] = [u for u in (*(extra.get("links") or []), extra.get("website")) if isinstance(u, str) and _web(u)]
     own_site = next((u for u in links if not any(h in urlsplit(u).netloc for h in cfg.social_hosts)), None)
     found = {
         "hours": hours,
@@ -40,14 +46,14 @@ def place_details(session: Session, row: EventRow, cfg: PlaceInfoSettings, lang:
         "rating": extra.get("rating"),
         "reviews": extra.get("reviews"),
         "price_level": extra.get("price_level"),
-        "maps_url": extra.get("maps_url"),
-        "menu_url": extra.get("menu_url"),
+        "maps_url": _web(extra.get("maps_url")),
+        "menu_url": _web(extra.get("menu_url")),
         "hood": extra.get("hood"),
         "cuisine": extra.get("cuisine") or (venue and venue.tags),
         "amenities": extra.get("amenities"),
         "tags": [t for t in extra.get("tags") or [] if t in cfg.tags],
         "ontopo_url": cfg.ontopo_booking.format(lang=lang, slug=venue.slug) if venue else None,
-        "booking_url": extra.get("booking_url"),
+        "booking_url": _web(extra.get("booking_url")),
         "faq": extra.get("faq"),  # the source page's own questions and answers (HappyTLV)
     }
     return {k: v for k, v in found.items() if v}

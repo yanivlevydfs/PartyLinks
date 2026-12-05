@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from partylinks.api import create_app
 from partylinks.db import Database
+from partylinks.models import ScrapedEvent
 from partylinks.placeinfo.config import PlaceInfoSettings
 from partylinks.placeinfo.models import OntopoVenueRow, PlaceInfoRow
 from partylinks.placeinfo.pages import (
@@ -167,7 +168,7 @@ def test_own_sites_inside_our_network_are_refused() -> None:
     assert reader.get("http://127.0.0.1:9/") is None and reader.failures == 1
 
 
-def _place_row(when: datetime, **extra: object) -> object:
+def _place_row(when: datetime, **extra: object) -> ScrapedEvent:
     return event(
         "hh-1", when, title="האפי האוור ב-YAN", url=BAR, end_at=when + timedelta(hours=2), venue_name="YAN", address="בן גוריון 40",
         latitude=32.0842, longitude=34.7741, source_genres=["happy hour"],
@@ -227,9 +228,11 @@ def test_pass_reads_matches_and_keeps_going(tmp_path: Path, monkeypatch: object)
     cfg = CFG.model_copy(update={"delay_seconds": 0})
     run_pass(db, cfg, threading.Event())
     with db.session(write=False) as session:
-        assert session.get(OntopoVenueRow, "20214686").lastmod == "2026-01-01"
+        venue = session.get(OntopoVenueRow, "20214686")
+        assert venue is not None and venue.lastmod == "2026-01-01"
         assert session.get(OntopoVenueRow, "777") is None
         place = session.get(PlaceInfoRow, BAR)
+        assert place is not None
         assert (place.ontopo_slug, place.matched_by, place.site) == ("20214686", "link", {"phone": "03-1"})
         assert place.site_checked_at is not None
 
@@ -257,7 +260,34 @@ def test_page_ontopo_answers_with_500_is_not_asked_every_pass(tmp_path: Path, mo
     cfg = CFG.model_copy(update={"delay_seconds": 0})
     run_pass(db, cfg, threading.Event())
     with db.session(write=False) as session:
-        assert session.get(OntopoVenueRow, "12874624").lastmod == "2026-01-01"
+        venue = session.get(OntopoVenueRow, "12874624")
+        assert venue is not None and venue.lastmod == "2026-01-01"
     asked.clear()
     run_pass(db, cfg, threading.Event())
     assert broken not in asked
+
+
+def test_only_web_links_reach_the_place_card() -> None:
+    """Security audit 5.12.2026: a source's "javascript:" / "data:" link (menu, booking, its own site) never became
+    blocked on its way to the page; only the browser's CSP stopped it. Now only http(s) is passed on."""
+    from types import SimpleNamespace
+
+    from partylinks.placeinfo.details import place_details
+
+    class NoRows:
+        def get(self, *_: object) -> None:
+            return None
+
+    extra = {
+        "links": ["javascript:alert(1)", "https://www.instagram.com/bar", "https://bar.example"],
+        "website": "data:text/html,x",
+        "menu_url": " JavaScript:alert(1)",
+        "booking_url": "https://book.example/bar",
+        "maps_url": "vbscript:x",
+    }
+    row = SimpleNamespace(extra=extra, url="https://src.example/bar", address=None)
+    d = place_details(NoRows(), row, PlaceInfoSettings(), "he")  # type: ignore[arg-type]
+    assert d["website"] == "https://bar.example" and d["instagram"] == "https://www.instagram.com/bar"
+    assert d["booking_url"] == "https://book.example/bar"
+    assert "menu_url" not in d and "maps_url" not in d
+    assert not any("script" in str(v).lower() or "data:" in str(v) for v in d.values())
