@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+import threading
 import time
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -122,13 +123,21 @@ async def _get_met(cell: tuple[float, float], user_agent: str, cfg: WeatherSetti
     raise AssertionError("unreachable: the last try returns or raises")
 
 
+_save_lock = threading.Lock()  # the run queue's threads (one event loop each) save at once too
+
+
 def _save(path: Path) -> None:
+    with _save_lock:
+        _save_locked(path)
+
+
+def _save_locked(path: Path) -> None:
     now = time.time()
     for cell in [c for c, (expires, slots) in _cache.items() if expires < now and (not slots or _ends(slots) <= now)]:
         del _cache[cell]  # failures and forecasts that have run out: nothing to fall back on, so nothing to keep
     rows = [[lat, lng, expires, slots] for (lat, lng), (expires, slots) in _cache.items() if slots]
-    # Its own temporary file: the web process and the worker save at the same moment, and with one shared
-    # ``.tmp`` the second replace found it already moved (ENOENT, 5.12.2026).
+    # Its own temporary file per process (web, worker) and one save at a time within it (the lock): with one
+    # shared ``.tmp`` the second replace found it already moved (ENOENT, 5.12.2026).
     tmp = path.with_suffix(f".{os.getpid()}.tmp")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)

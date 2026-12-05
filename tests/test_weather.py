@@ -226,3 +226,17 @@ def test_the_cache_is_saved_through_this_process_own_temp_file(tmp_path, monkeyp
     monkeypatch.setattr(Path, "replace", lambda self, target: (moved.append(self.name), replace(self, target))[1])
     weather._save(path)
     assert moved == [f"weather_cache.{os.getpid()}.tmp"] and path.exists() and not other.exists()
+
+
+def test_threads_of_one_process_save_one_at_a_time(tmp_path, monkeypatch) -> None:
+    """The run queue's threads save the cache at the same moment: every save lands, none hits a moved .tmp."""
+    import time as _time
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "weather_cache.json"
+    monkeypatch.setattr(weather, "_cache", {(32.1, 34.8): (_time.time() + 60, [["t", "sun", 20, 0, 1]])})
+    warnings: list[str] = []
+    monkeypatch.setattr(weather.log, "warning", lambda msg, *a: warnings.append(msg % a))
+    with ThreadPoolExecutor(16) as pool:
+        list(pool.map(lambda _: weather._save(path), range(400)))
+    assert warnings == [] and json.loads(path.read_text("utf-8"))[0][:2] == [32.1, 34.8]

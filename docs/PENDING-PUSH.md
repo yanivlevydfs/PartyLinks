@@ -4,7 +4,7 @@
 
 ## ⏳ ממתין לדחיפה
 
-- **מטמון מזג האוויר נשמר גם כשהאתר והעובד שומרים יחד** ([performance-and-concurrency.md](performance-and-concurrency.md)): קובץ זמני לכל תהליך; ב-18:20 שתי שמירות נכשלו ב-ENOENT.
+- **מטמון מזג האוויר נשמר גם כשהאתר והעובד שומרים יחד** ([performance-and-concurrency.md](performance-and-concurrency.md)): קובץ זמני לכל תהליך ונעילה בין ה-threads של תור הריצות; ב-18:20 וב-20:40 שמירות נכשלו ב-ENOENT.
 - **ממומן שהוסר נעלם מיד** (`a6c59591`, [api.md](api.md)): `/events/sponsored` עם `Cache-Control: no-cache`; הדפדפן שמר את הפס עד 90 שנ׳.
 - **קישורים של מקורות אחרים נטענים רק לסורק שמשתמש בהם** (`reads_linked_urls`, [scanners.md](scanners.md)): כל ריצה קראה 180 אלף קישורים מכל טבלת האירועים; happytlv נכשל ב-20:12 על statement timeout כשהתור היה מלא. עכשיו רק 12 הסורקים שקוראים אותם.
 - **סרטון פרומו חדש** (`social/video/SPOTX_2026_promo_*.mp4`, 9x16 / 4x5 / 1x1, ~33 שנ׳, פסקול חדש 128 BPM): מקור ב-`social/video/src/video4.html`, פירוט ב-[social/README.md](../social/README.md). לא נכנס לאימג' של Docker.
