@@ -21,7 +21,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -99,6 +99,7 @@ class _Listing:
     morning_copy: bool = False  # its morning hour is another listing's night (Deduplicator._morning_copies)
     poster: str | None = None  # its artwork's pHash (poster_hash.py), when dedup.poster_match is on
     dance: bool = False  # electronic dance (dedup.dance_genres): a club night, whose sites give doors or party hour
+    other_title: str = ""  # title_key of its title in another language (extra.title_en), when it differs
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -371,8 +372,18 @@ class Deduplicator:
             return False
         if self._by_rules(a, b, shared_urls) or self._one_hall_night(a, b):
             return True
+        # One site's Hebrew title, another's English one, the first site keeping the English too (Secret Tel Aviv's
+        # app "מצעד הגאווה בתל אביב 2027", extra.title_en "Tel Aviv Pride 2027", and secrettelaviv.com's page; 5.12.2026).
+        if a.other_title and self._by_rules(self._titled(a), b, shared_urls):
+            return True
+        if b.other_title and self._by_rules(a, self._titled(b), shared_urls):
+            return True
         # Off by default (dedup.weighted_titles, dedup.poster_match): measured, then the owner decides.
         return self._weighted_title_match(a, b) or self._poster_match(a, b)
+
+    def _titled(self, item: _Listing) -> _Listing:
+        """The listing under its title in the other language (other_title)."""
+        return replace(item, title_key=item.other_title, core=frozenset(item.other_title.split()) - self._filler, other_title="")
 
     def _by_rules(self, a: _Listing, b: _Listing, shared_urls: frozenset[str]) -> bool:
         """same_event's rules (links, then titles), for two listings nothing contradicts."""
@@ -1026,6 +1037,7 @@ class Deduplicator:
             extra = r.extra if isinstance(r.extra, dict) else {}
             # Bars' happy hours share a title pattern and a street: only links can join them, never titles.
             title = "" if extra.get(PLACE_LISTING) else title_key(r.title, self._stopwords)
+            other = title_key(en, self._stopwords) if title and (en := _str(extra.get("title_en"))) else ""
             listing = _Listing(
                 id=r.id, source=r.source, title_key=title, start=r.start_at,
                 lat=r.latitude, lng=r.longitude, venue_slug=r.venue_slug, city=r.city, url_key=url_key(r.url),
@@ -1045,6 +1057,7 @@ class Deduplicator:
                 place=bool(extra.get(PLACE_LISTING)),
                 poster=posters.get(r.id) if posters else None,
                 dance=bool(self._dance_genres & set(r.genres or [])),
+                other_title="" if other == title else other,
             )  # fmt: skip
             self._club_words(listing, r.title, r.genres, r.venue_slug)
             # An unlisted row stands alone: as a group's primary it would hide its listed copies.

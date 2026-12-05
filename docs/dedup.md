@@ -89,6 +89,11 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
   one after). On the labelled pairs (below) it changes nothing, every rule row the same before and after (current
   61 / 74 / 8 grouped alone, weighted 96 / 39 / 8): the sample holds pairs within 90 minutes only, so the
   2-2.5 hour doors gap is checked by the test, not the sample.
+- **A Hebrew title that keeps its English one** (5.12.2026): Secret Tel Aviv's app lists "מצעד הגאווה בתל אביב
+  2027" with `extra.title_en` "Tel Aviv Pride 2027", secrettelaviv.com the English title: one promenade, one minute,
+  two cards. A listing with `extra.title_en` (the app, Fever, epgb) also tries the rules under that title
+  (`_Listing.other_title`, `same_event`); without it a Hebrew and an English title still stay apart. Test:
+  `test_a_hebrew_title_keeping_its_english_one_joins_the_english_listing`.
 - **One letter off in a club night's name** (4.12.2026, after the deploy of 6465cf79): on production's whole day
   OMIKI still made two groups. Zygo, OGO, Popit and Bonire wrote "MIKI: CROSSOVER" at the party hour, and
   "miki" (4 letters) was no "omiki" beside Muzi's doors-hour "OMIKI: CROSSOVER" (`_words_alike` forgives a letter

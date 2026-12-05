@@ -1246,3 +1246,22 @@ def test_a_club_nights_name_off_by_a_letter_beside_an_exact_long_word_is_one_nig
     groups = _groups(rows)
     assert len({groups[i] for i in ("goout:party", "zygo:miki", "popit:miki", "muzi:doors")}) == 1
     assert groups["eventer:live"] != groups["muzi:live"]
+
+
+def test_a_hebrew_title_keeping_its_english_one_joins_the_english_listing() -> None:
+    """Secret Tel Aviv's app "מצעד הגאווה בתל אביב 2027" (extra.title_en "Tel Aviv Pride 2027") and secrettelaviv.com's
+    "Tel Aviv Pride 2027", one promenade, one minute (production, 5.12.2026: two cards). Another English show there at
+    that minute stays apart, and so does the Hebrew listing without its English title."""
+    promenade = {"where": (32.0809, 34.7678), "venue": "tel-aviv-promenade"}
+    app = _row("secrettelavivapp:6b10", "מצעד הגאווה בתל אביב 2027", **promenade)
+    app.extra = {"title_en": "Tel Aviv Pride 2027"}
+    bare = _row("other:6b10", "מצעד הגאווה בתל אביב 2027", **promenade)
+    rows = [
+        app,
+        _row("secrettelaviv:tel-aviv-pride-2027", "Tel Aviv Pride 2027", **promenade),
+        _row("thirdsite:beach", "Sunset Beach Yoga", **promenade),
+    ]
+    groups = _groups(rows)
+    assert groups["secrettelavivapp:6b10"] == groups["secrettelaviv:tel-aviv-pride-2027"] != groups["thirdsite:beach"]
+    alone = _groups([bare, rows[1]])
+    assert alone["other:6b10"] != alone["secrettelaviv:tel-aviv-pride-2027"]
