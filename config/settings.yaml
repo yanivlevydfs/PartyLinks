@@ -8468,6 +8468,8 @@ sources:
     # sections: music (/show/), lecture, show (/הופעות-סטנדאפ/), theater (/הצגות/), kids, workshop, food (/סדנת-בישול/), body-mind (/גוף-ונפש/), tour, group (/מפגשים-חברתיים/) = 3,548 cards, the site's whole list ("3548 Results Found" for cat "", 23 Nov 2026); not read: /all-workshops/ and the region / city / sub-type pages (filters of these), the event_cat tags join-group / kosher / vision-board (every card already in the categories above, 0 more) and hide-dates / private / groups / at-home (by appointment, private, groups only, the customer's home), /product/gift-card/ (a voucher), /בלוג/ (articles)
     # Overlap: many of its shows are also sold by goshow / eventer / tickchak (pubs, Ozen bar): dedup merges them.
     enabled: true
+    # Direct: through the source proxy the host answers admin-ajax (the listings) with a bot check ("רק רגע, בבקשה…", 5.12.2026; the home page still passes); Railway's IP gets the cards. A throttled run still moves to the proxy (pace.proxy_when_slowest).
+    proxied: false
     cron: "37 3,15 * * *"
     site_url: https://basalon.co.il
     categories:
