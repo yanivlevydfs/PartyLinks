@@ -5309,6 +5309,8 @@ sources:
     #   ethos, htyavne, shows.org.il, Eventer and toMix (Anafaza), which read the same shows; bimot lists the
     #   Batsheva Ensemble too. No prices here (the box offices price them).
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "10 11,23 * * *"
     run_priority: mid
     skip_title_words: ["קורס", "קורסים", "אודישן", "סדנת רפרטואר"]
@@ -5599,6 +5601,8 @@ sources:
     # Prices: the flat table on /prices/, one request. `name` is sent as the site's `loc` and must match its
     # spelling exactly. robots.txt allows everything but /wp-admin.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "59 6,18 * * *"
     site_url: https://www.lev.co.il
     showtimes_path: /wp-content/themes/lev/ajax_data.php
@@ -9098,6 +9102,8 @@ sources:
     # HaHalutz 33: culture bar, Be'er Sheva Old City (+ a Sderot stage). WordPress REST lists every
     # upcoming show (posts); each post's page has the date and show time.
     enabled: true
+    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
+    proxied: false
     cron: "16 7,19 * * *"
     site_url: https://www.halutz.co.il
     venue_name: החלוץ 33
