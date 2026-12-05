@@ -495,13 +495,16 @@ class BaseScraper[S: SourceSettings](ABC):
         return any(marker in text for marker in self.http.proxy_challenge_markers)
 
     def _to_direct(self, failed: httpx.AsyncClient) -> None:
-        """Leave the source proxy for our own IP for the rest of the run, with no way back to the proxy."""
+        """Leave the source proxy for our own IP for the rest of the run, with no way back to the proxy. Our VPN stays
+        behind it, as it stood at the end of the pool: tiktik's Store API refuses the proxy and Railway's IP alike
+        (Cloudflare 403) and answers only the VPN (5.12.2026)."""
         if failed is not self._client:
             return  # a parallel request already moved
         self.log.warning("the site's host answers the source proxy with a bot check: going on direct")
         self._retired_clients.append(failed)
         self._client, self._proxy = self._new_client(DIRECT), DIRECT
-        self._spare_proxies, self._reserve = [], []
+        self._spare_proxies = [self._fallback_vpn] if self._fallback_vpn else []
+        self._reserve = []
         self._pace = Pace(self.http.concurrency, self.http.request_delay_seconds, self.http.pace, self.log)
 
     @property

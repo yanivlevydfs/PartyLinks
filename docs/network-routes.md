@@ -9,10 +9,10 @@ The routes, how they are set and the Railway variables behind them: [vpn.md](vpn
 | Route | Sources | How it works |
 |---|---:|---|
 | 🇮🇱 Israeli proxy (paid, static) | 3 | Tried first: `municipal_proxy: true`. The source's own route stays behind it (a direct source falls back to direct). Reaches the sites that answer home Israeli IPs only (Holon, Rishon LeZion, Beit Berl...). |
-| 🛡 VPN (our Israeli exit) | 29 | Only the VPN (`vpn: true`), no proxy pool: sites that refuse every proxy, even the free Israeli ones. |
+| 🛡 VPN (our Israeli exit) | 30 | Only the VPN (`vpn: true`), no proxy pool: sites that refuse every proxy, even the free Israeli ones. |
 | 🇮🇱 Israeli proxies (free) → 🇺🇸 USA proxy → VPN | 1 | `israel_proxy: true`: the free Israeli proxies first (refreshed every 30 min), then the USA pool, then the VPN. |
-| ➡️ Direct (Railway's IP) | 38 | `proxied: false`: Railway's own IP, fastest. The USA proxy is kept in reserve for a run the site rations to the slowest pace (`http.pace.proxy_when_slowest`). |
-| 🇺🇸 USA proxy (evomi) → VPN | 137 | The default (`proxied: true`): the evomi pool (USA exits), our VPN as the last exit when the pool fails. A host's bot check on the pool's IP (`http.proxy_challenge_markers`, "רק רגע, בבקשה…") sends the run direct. |
+| ➡️ Direct (Railway's IP) | 37 | `proxied: false`: Railway's own IP, fastest. The USA proxy is kept in reserve for a run the site rations to the slowest pace (`http.pace.proxy_when_slowest`). |
+| 🇺🇸 USA proxy (evomi) → VPN | 137 | The default (`proxied: true`): the evomi pool (USA exits), our VPN as the last exit when the pool fails. A host's bot check on the pool's IP (`http.proxy_challenge_markers`, "רק רגע, בבקשה…") sends the run direct, with our VPN still behind it. |
 
 Railway variables (`web` service, secrets never in git): USA proxy `PARTYLINKS_HTTP__SOURCE_PROXY`, free Israeli proxies `PARTYLINKS_HTTP__ISRAEL_PROXY` (+ `_FEED`), VPN `PARTYLINKS_HTTP__ISRAEL_VPN`, paid Israeli proxy `PARTYLINKS_HTTP__MUNICIPAL_PROXY` (one static IP, ~$3.6 a month, bought 30.11.2026: use it only where nothing else works).
 
@@ -20,17 +20,17 @@ Railway variables (`web` service, secrets never in git): USA proxy `PARTYLINKS_H
 
 `beitberl`, `holon`, `sharepointmuni`
 
-## 🛡 VPN (our Israeli exit) (29)
+## 🛡 VPN (our Israeli exit) (30)
 
-`beatradar`, `cinematheque_tlv`, `eventim`, `goout`, `gototlv`, `haderamuni`, `haifamuni`, `issta`, `jerusalemmuni`, `jerusalemtheatre`, `livevents`, `matnasnet`, `milgammuni`, `movieland`, `munievents`, `namaltlv`, `namalyafo`, `ogo`, `onecity`, `paykal`, `petahtikvamuni`, `pres`, `pres_il`, `radical`, `smarticket_il`, `telaviv`, `tiuli`, `yellowsubmarine`, `zappa`
+`beatradar`, `cinematheque_tlv`, `eventim`, `goout`, `gototlv`, `haderamuni`, `haifamuni`, `issta`, `jerusalemmuni`, `jerusalemtheatre`, `livevents`, `matnasnet`, `milgammuni`, `movieland`, `munievents`, `namaltlv`, `namalyafo`, `ogo`, `onecity`, `paykal`, `petahtikvamuni`, `pres`, `pres_il`, `radical`, `smarticket_il`, `telaviv`, `tiktik`, `tiuli`, `yellowsubmarine`, `zappa`
 
 ## 🇮🇱 Israeli proxies (free) → 🇺🇸 USA proxy → VPN (1)
 
 `barak`
 
-## ➡️ Direct (Railway's IP) (38)
+## ➡️ Direct (Railway's IP) (37)
 
-`agnonhouse`, `airdrop`, `bargiyora`, `basalon`, `batsheva`, `beershevatheatre`, `bgalil`, `buki`, `cluberim`, `efokulam`, `eventati`, `eventbrite`, `haezor`, `halutz`, `hamenagen`, `hangar11`, `hatarbut`, `hotcinema`, `intrance`, `itraveljerusalem`, `iwant`, `kfarsabamuseum`, `kikarhamusica`, `kzattarbut`, `lev`, `makore`, `ogo_de`, `ogo_us`, `parks`, `partiq`, `pioneers`, `posh`, `shotgun`, `tarbut`, `ticketingo`, `ticketsi`, `tiktik`, `ybz`
+`agnonhouse`, `airdrop`, `bargiyora`, `basalon`, `batsheva`, `beershevatheatre`, `bgalil`, `buki`, `cluberim`, `efokulam`, `eventati`, `eventbrite`, `haezor`, `halutz`, `hamenagen`, `hangar11`, `hatarbut`, `hotcinema`, `intrance`, `itraveljerusalem`, `iwant`, `kfarsabamuseum`, `kikarhamusica`, `kzattarbut`, `lev`, `makore`, `ogo_de`, `ogo_us`, `parks`, `partiq`, `pioneers`, `posh`, `shotgun`, `tarbut`, `ticketingo`, `ticketsi`, `ybz`
 
 ## 🇺🇸 USA proxy (evomi) → VPN (137)
 

@@ -3709,8 +3709,10 @@ sources:
     # music and sport too); each product page's MusicEvent /
     # SportsEvent JSON-LD gives date, venue, city and country. Events abroad live in the /abroad section.
     enabled: true
-    # Direct: through the source proxy the site's host answers a bot check ("רק רגע, בבקשה…", 5.12.2026); Railway's IP gets the data.
-    proxied: false
+    # Our VPN only: its Store API (wc/store/v1/products) answers Cloudflare 403 to the source proxy and to Railway's IP,
+    # 200 to the VPN (5.12.2026; the home page also met a bot check on the proxy). It reached the VPN before as the
+    # pool's last exit; 4ba0848a's proxied: false cut that and the run got 403.
+    vpn: true
     cron: "27 4,16 * * *"
     site_url: https://www.tiktik-online.co.il
     products_path: /wp-json/wc/store/v1/products

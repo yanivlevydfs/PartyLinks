@@ -479,6 +479,34 @@ def test_a_bot_check_on_the_source_proxy_sends_the_run_direct() -> None:
     assert seen == ["http://a:1", "direct"] and scraper.working_http.proxy is None
 
 
+def test_after_a_bot_check_our_vpn_still_stands_behind_the_direct_route() -> None:
+    """tiktik, 5.12.2026: the proxy met a bot check, Railway's IP a Cloudflare 403; only the VPN got the Store API."""
+    http = HttpSettings(source_proxy="http://a:1", israel_vpn="http://vpn:8888", backoff_seconds=0)
+    scraper = _Probe(SourceSettings(cron="0 * * * *"), http, "UTC")
+    seen: list[str | None] = []
+
+    def client(proxy: str | None) -> httpx.AsyncClient:
+        seen.append(proxy)
+
+        def answer(request: httpx.Request) -> httpx.Response:
+            if proxy == "http://a:1":
+                return httpx.Response(200, text=CHECK_PAGE)
+            if proxy == "direct":
+                return httpx.Response(403)
+            return httpx.Response(200, json={"ok": True})
+
+        return httpx.AsyncClient(transport=httpx.MockTransport(answer))
+
+    scraper._new_client = client  # type: ignore[method-assign]
+
+    async def run() -> int:
+        async with scraper:
+            return (await scraper.request("GET", "https://site.example/wp-json/x")).status_code
+
+    assert asyncio.run(run()) == 200
+    assert seen[:2] == ["http://a:1", "direct"] and seen[-1] is not None and "vpn:8888" in seen[-1]
+
+
 def test_a_bot_check_page_direct_or_a_big_page_is_left_alone() -> None:
     """Direct already, or a real page that happens to hold the words: the answer is the site's."""
     direct = _Probe(SourceSettings(cron="0 * * * *", proxied=False), HttpSettings(source_proxy="http://a:1"), "UTC")
