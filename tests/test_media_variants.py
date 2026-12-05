@@ -476,6 +476,42 @@ def test_an_image_the_proxy_fails_or_is_refused_is_tried_once_directly(tmp_path:
         raise AssertionError("a 404 is not retried")
 
 
+def test_a_picture_inside_our_network_is_never_fetched(tmp_path: Path) -> None:
+    """Security audit 5.12.2026: a scraped picture's address (or a redirect from it) never reaches loopback, the
+    private network or link-local; both the source's client and the direct retry check every hop."""
+    from partylinks.media import _public_host
+
+    _, _, media, _ = stored(tmp_path, picture((100, 100)))
+    jpeg = picture((120, 80))
+    asked: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        asked.append(str(request.url))
+        if request.url.host == "93.184.216.34" and request.url.path == "/hop":
+            return httpx.Response(302, headers={"location": "http://169.254.169.254/latest"}, request=request)
+        return httpx.Response(200, content=jpeg, request=request)
+
+    def fetch(url: str) -> tuple[bytes, str]:
+        async def run() -> tuple[bytes, str]:
+            hooks = {"request": [_public_host]}
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handle), event_hooks=hooks, follow_redirects=True) as c:
+                return await media._fetch_with(c, url)
+
+        return asyncio.run(run())
+
+    assert fetch("https://93.184.216.34/a.jpg")[0] == jpeg  # a public address: fetched
+    for url in ("http://127.0.0.1:8000/admin", "http://10.1.2.3/x", "http://[::1]/x", "https://93.184.216.34/hop"):
+        try:
+            fetch(url)
+        except httpx.RequestError as exc:
+            assert "not a public host" in str(exc)
+        else:
+            raise AssertionError(f"fetched {url}")
+    assert not any(h in u for u in asked for h in ("127.0.0.1", "10.1.2.3", "[::1]", "169.254"))
+    for client in (MediaStore.client(HttpSettings()), media._plain_client(httpx.Timeout(5))):
+        assert _public_host in client.event_hooks["request"]
+
+
 def test_the_orphan_sweep_runs_once_a_day_not_every_retention_pass(tmp_path: Path, monkeypatch: Any) -> None:
     """Retention is hourly and each pass swept: ~330k image rows read and the whole volume walked, 24 times a day
     (1.12.2026). The sweep runs on the first pass, then once a day."""

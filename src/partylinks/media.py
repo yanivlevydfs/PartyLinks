@@ -19,10 +19,12 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import ipaddress
 import logging
 import mimetypes
 import os
 import re
+import socket
 import threading
 import time
 from collections.abc import Callable, Iterable
@@ -40,6 +42,22 @@ from partylinks.community.models import CommunityUploadRow
 from partylinks.config import HttpSettings, MediaSettings, get_settings, project_path
 from partylinks.db import Database, EventRow, ImageRow, bulk_update_by_id, utcnow, with_db_retry
 from partylinks.poster_hash import phash_bytes, phash_file
+
+
+async def _public_host(request: httpx.Request) -> None:
+    """A picture's address comes from another site: never a host inside our network (loopback, the private
+    network, link-local, Railway's *.railway.internal), redirects included (every hop passes here). Security
+    audit 5.12.2026: a hostile source could make the worker GET internal services. An address that does not
+    resolve here is left to fail on its own (the source's proxy may still reach it); placeinfo/refresh.py
+    checks a website's address the same way."""
+    host = request.url.host
+    try:
+        infos = await asyncio.get_running_loop().getaddrinfo(host, request.url.port or 443, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, UnicodeError):
+        return
+    if not all(ipaddress.ip_address(str(i[4][0]).split("%")[0]).is_global for i in infos):
+        raise httpx.RequestError(f"not a public host: {host}", request=request)
+
 
 _BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 log = logging.getLogger(__name__)
@@ -351,7 +369,7 @@ class MediaStore:
         transport = _ImpersonatingTransport(speak_as, http.proxy, timeouts) if speak_as else None
         return httpx.AsyncClient(
             timeout=http.timeout_seconds, follow_redirects=True, proxy=None if speak_as else http.proxy, transport=transport,
-            headers={} if speak_as else {"User-Agent": http.user_agent},
+            headers={} if speak_as else {"User-Agent": http.user_agent}, event_hooks={"request": [_public_host]},
         )  # fmt: skip
 
     async def fetch(self, client: httpx.AsyncClient, url: str) -> tuple[bytes, str]:
@@ -592,7 +610,9 @@ class MediaStore:
 
     @staticmethod
     def _plain_client(timeout: httpx.Timeout) -> httpx.AsyncClient:
-        return httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers={"User-Agent": _BROWSER_UA})
+        return httpx.AsyncClient(
+            timeout=timeout, follow_redirects=True, headers={"User-Agent": _BROWSER_UA}, event_hooks={"request": [_public_host]}
+        )
 
     async def _fetch_with(self, client: httpx.AsyncClient, url: str) -> tuple[bytes, str]:
         async with client.stream("GET", url) as response:

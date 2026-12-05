@@ -32,6 +32,10 @@ logos at `/venue-logos/`. A picture not stored yet, a failed download, or a site
   Chrome (`http.impersonate`) fetches its pictures as Chrome too (Eventim Light's Akamai). A 403 / 407 / 502, a
   proxy error, or PRES's mislabelled "Content-Encoding: base64" is tried once more with a plain direct client
   (img.makore.app refused the proxy's addresses, 29.11.2026).
+- **Public hosts only:** both clients check every request, redirects included (`media._public_host`): an address
+  that resolves to loopback, the private network (Railway's `*.railway.internal`) or link-local is refused, so a
+  source's picture link cannot make the worker call our own services (security audit 5.12.2026). An address that
+  does not resolve here is left to the request (the proxy may still reach it).
 - **Checks:** at most `media.max_bytes` (15,000,000); the type is read from the bytes (JPEG, PNG, GIF, WebP magic),
   else the declared one, and must be in `media.allowed_content_types` (JPEG, PNG, WebP, GIF, AVIF, HEIC, HEIF;
   never SVG / HTML, which would run on our origin). An unreadable (cut-off) file is not stored.
