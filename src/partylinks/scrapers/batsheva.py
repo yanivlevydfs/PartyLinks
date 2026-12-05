@@ -31,7 +31,7 @@ from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from partylinks.config import get_settings
 from partylinks.models import ScrapedEvent, TicketTier
-from partylinks.parsing import clean_str, og_image, zone
+from partylinks.parsing import ParseError, clean_str, og_image, zone
 from partylinks.places import PlaceIndex, all_cities
 from partylinks.retention import RetentionSettings, is_current
 from partylinks.scrapers.abroad import country_code, local_zone
@@ -84,11 +84,10 @@ class BatshevaScraper(BaseScraper[BatshevaSettings]):
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
-        page = await self.get_text(s.site_url + s.schedule_path)
         today = datetime.now(zone(self.timezone)).date()
-        rows = schedule_rows(page, today)
-        if not rows and "table-events" not in page:
-            raise ValueError("batsheva: the schedule page has no performance table")
+        # Once more after the backoff when the page comes back without its table (5.12.2026, 07:07 Israel time:
+        # one such answer after a restart, the next fetch had it).
+        rows = await self.again_on_parse_error(lambda: self._schedule(today))
         shows: dict[str, dict[str, Any]] = {}
         for link in dict.fromkeys(r["info_url"] for r in rows if r.get("info_url")):
             shows[link] = await self.optional(f"show {link}", self._show(link)) or {}
@@ -103,6 +102,14 @@ class BatshevaScraper(BaseScraper[BatshevaSettings]):
                 event.start_at, event.end_at, RetentionSettings(), event.time_zone or self.timezone
             ):
                 yield event
+
+    async def _schedule(self, today: date) -> list[dict[str, Any]]:
+        s = self.settings
+        page = await self.get_text(s.site_url + s.schedule_path)
+        rows = schedule_rows(page, today)
+        if not rows and "table-events" not in page:
+            raise ParseError(f"batsheva: the schedule page has no performance table ({len(page)} characters)")
+        return rows
 
     async def _show(self, url: str) -> dict[str, Any]:
         return parse_show(await self.get_text(url))
