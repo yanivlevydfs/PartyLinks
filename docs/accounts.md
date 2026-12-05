@@ -101,6 +101,11 @@ The `users` table holds the Google `sub` and / or the app-scoped Facebook id, em
 email language, an optional gender answer (`male` / `female` / `none`, asked when joining a group; the
 site's wording follows it), role, block time, digest consent with its time, when the terms were accepted,
 and sign-in dates. No IP address or user agent is stored with an account.
+
+**Admin by address, Google only.** An address in `accounts.admin_emails` makes the account admin at its Google
+sign-in; Facebook never does, and never joins an existing admin by its address. When a Google sign-in makes admin
+an account that Facebook created or joined by that address, Facebook is unlinked from it and every earlier session
+ends: the address may not have been that Facebook account's (security audit 5.12.2026).
 Deleting an account (from `/account`, or from the admin) removes the user, and everything that belongs
 to it goes with it (`ON DELETE CASCADE`).
 

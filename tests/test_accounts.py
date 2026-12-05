@@ -403,6 +403,30 @@ def test_facebook_never_makes_or_joins_an_admin_by_email(tmp_path: Path, fake: F
         assert c.get("/api/me").status_code == 401 and "signin=" in refused.headers["location"]  # not joined
 
 
+def test_a_row_made_through_facebook_loses_facebook_when_it_becomes_admin(
+    tmp_path: Path, fake: FakeGoogle, monkeypatch: Any
+) -> None:
+    """Security audit 5.12.2026: a Facebook account with the admin's address made the row first; the admin's Google
+    sign-in then joined it and made it admin, while that Facebook account (and its session) still signed in to it."""
+    from partylinks.accounts import facebook
+
+    fb = FakeFacebook()
+    monkeypatch.setattr(facebook, "client", lambda request: fb)
+    app, db = _app(tmp_path, **FB)
+    with TestClient(app) as attacker, TestClient(app) as boss:
+        fb_sign_in(attacker, fb, {"id": "f-11", "name": "Not Boss", "email": ADMIN})
+        assert attacker.get("/api/me").json()["role"] != "admin"
+        sign_in(boss, fake, email=ADMIN, sub="g-boss")  # the real admin, by Google: the same row
+        assert boss.get("/api/me").json()["role"] == "admin"
+        assert attacker.get("/api/me").status_code == 401  # the Facebook session ended
+        attacker.cookies.clear()
+        refused = fb_sign_in(attacker, fb, {"id": "f-11", "name": "Not Boss", "email": ADMIN})
+        assert attacker.get("/api/me").status_code == 401 and "signin=" in refused.headers["location"]
+        assert boss.get("/api/me").json()["role"] == "admin"  # the admin's own session stays
+    with db.session() as s:
+        assert s.scalar(select(UserRow.facebook_id).where(UserRow.email == ADMIN)) is None
+
+
 def test_the_account_picture_is_served_from_our_address(tmp_path: Path, fake: FakeGoogle, monkeypatch: Any) -> None:
     """The header showed only an initial after 967917b (the provider's URL was no longer sent); the picture comes back
     as our own copy, the browser never asking Google for it (1.12.2026)."""

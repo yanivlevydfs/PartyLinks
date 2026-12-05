@@ -61,6 +61,12 @@ def sign_in(
     user.email, user.last_login_at = email, utcnow()
     user.picture = picture or user.picture
     if provider == "google" and email in {e.strip().lower() for e in admin_emails}:
+        if user.role != "admin" and user.facebook_id is not None:
+            # Security audit 5.12.2026: a row made (or joined) through Facebook by this address alone must not become
+            # an admin while that Facebook account still signs in to it: the address may not be theirs. Becoming
+            # admin unlinks Facebook and ends every earlier session; the admin signs in with Google (as at 1.12.2026).
+            user.facebook_id = None
+            revoke_all(session, user.id)
         user.role = "admin"  # Google only: its address is verified (email_verified); Facebook's is not explicitly
     session.flush()
     return user, is_new
