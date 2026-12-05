@@ -189,6 +189,25 @@ def test_reads_on_the_municipal_proxy_give_up_sooner() -> None:
     assert scraper._new_client(MUNI).timeout.connect == 10
 
 
+def test_on_the_municipal_proxy_every_request_gets_a_new_connection() -> None:
+    """The paid proxy cut a connection used twice (Beit Berl, 5.12.2026: page 1 answered, pages 2-5 "curl: (56)
+    Connection closed abruptly"; a new connection per page answered all five)."""
+    http = HttpSettings(municipal_proxy=MUNI, impersonate="chrome")
+    scraper = _Probe(SourceSettings(cron=CRON, municipal_proxy=True), http, "UTC")
+
+    def transport(proxy: str) -> Any:
+        return scraper._new_client(proxy)._transport
+
+    assert transport(MUNI).fresh and not transport("http://pool:1").fresh
+    plain = _Probe(SourceSettings(cron=CRON, municipal_proxy=True), HttpSettings(municipal_proxy=MUNI), "UTC")
+
+    def keepalive(proxy: str) -> int:
+        pool: Any = getattr(plain._new_client(proxy)._transport, "_pool")  # noqa: B009 - httpcore's private pool
+        return pool._max_keepalive_connections
+
+    assert keepalive(MUNI) == 0 and keepalive("http://pool:1") > 0
+
+
 # ------------------------------------------------------------------ the proxy itself down
 @pytest.mark.parametrize(
     "failure",

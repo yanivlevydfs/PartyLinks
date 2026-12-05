@@ -64,7 +64,8 @@ Some municipal sites refuse the VPN too (502). For them there is a paid static I
 munievents site with `municipal_proxy: true` goes through it first and keeps its own route behind it: for
 munievents that route is the VPN, so its 11 opted-in sites (rosh-haayin, ariel, nahariya, lod, oryehuda,
 arraba, gvanim-ariel, shomron, rng, mvhr, efrat) try the paid proxy, then the VPN. holon (not on the VPN) is
-read through it. The full rules, what it reaches and how it fails over: [deployment](deployment.md#the-municipal-proxy-httpmunicipal_proxy).
+read through it. Every request on it opens a new connection: the proxy cuts a reused one (Beit Berl, 5.12.2026:
+page 1 answered, the next four "Connection closed abruptly"). The full rules, what it reaches and how it fails over: [deployment](deployment.md#the-municipal-proxy-httpmunicipal_proxy).
 
 ## Sources and results (2026-11-01)
 
