@@ -57,6 +57,45 @@ genre's landing page (`/genre/christmas`, `/city/jerusalem/christmas`) gets the 
 same full `ItemList`, and a link to its holiday's page (`holiday_pages.pages.for_genre`). `/holidays` has an
 intro, an `ItemList` of the holiday pages, a FAQ (the next holiday, each one's dates) and the genres' pages.
 
+## Home page: search intent, site name and sitelinks
+
+The home page targets the generic searches people make before they know any site ("אירועים", "מסיבות",
+"לאן יוצאים הערב", "מה עושים בסופ״ש"), not the brand alone (6.12.2026).
+
+| Element | Hebrew | English | Where |
+| --- | --- | --- | --- |
+| `<title>` | אירועים ומסיבות בישראל: לאן יוצאים הערב? · SPOTX | Events and parties in Israel: what's on tonight? · SPOTX | `seo.TEXT["site_title"]`; the same string in `web/index.html` and `Home.tsx` (`document.title`), so the title never changes after load |
+| Meta description | כל האירועים והמסיבות בישראל במקום אחד: לאן לצאת לבלות הערב ובסופ״ש, הופעות, סטנדאפ, תיאטרון ומסיבות בכל עיר... | Every event, party and show in Israel in one place... | `seo.TEXT["site_desc"]` |
+
+**Site name** (`WebSite` and `Organization` in the home page's `@graph`): `name` is `SPOTX`; `alternateName` lists
+`site.alternate_names` and then the domain. Every name people may type is listed in Hebrew and in English
+(the owner, 6.12.2026):
+
+| Hebrew | English |
+| --- | --- |
+| ספוטאקס, ספוט אקס | Spot X, spotx.fun |
+| ספוקס | SPOX |
+
+Google picks the site name from `WebSite.name` / `alternateName`, the title and the headings
+([Site names](https://developers.google.com/search/docs/appearance/site-names)); a new name is shown only
+after the home page is crawled again. "spotx" on its own is shared with unrelated products (a Spotify patcher,
+an ad platform), so brand queries are won by mentions and links to spotx.fun (plan, L3 / L4), not by markup
+alone.
+
+**Sitelinks** are chosen by Google, never declared. They follow the links the home page gives most weight to:
+the first links of its server-rendered menu (`seo.SECTIONS`). The menu therefore opens with the intent pages
+and the main cities and genres, in this order: `/tonight`, `/weekend`, `/genre/g_parties`, `/genre/g_live`,
+`/genre/stand_up`, `/genre/theatre`, `/genre/g_kids`, `/city/tel-aviv`, `/city/jerusalem`, `/city/haifa`,
+`/city/beer-sheva`, `/city/eilat`, then venues, artists, map, abroad, cities, magazine and the info pages.
+Each link's text is the page's short name in the page's language. `tests/test_site_structure.py` checks that every
+menu link is in the Hebrew and the English page and leads to a page that exists (a genre by its configured key).
+Before adding a city or genre to the menu, check in production that its page answers 200 all year: a landing page
+with too few events answers 410, and a menu link to it would be a broken link.
+
+**Checking a change:** [Rich Results Test](https://search.google.com/test/rich-results) on `/` (WebSite,
+Organization, no errors), then URL Inspection > Request indexing in Search Console. Sitelinks and the site
+name follow within days to weeks; track them by searching "spotx.fun", "ספוטאקס" and "SPOX".
+
 **The home page's rows** are not in the HTML, but its `<head>` preloads them
 (`<link rel="preload" href="/events/rails?compact=true" as="fetch">`, `seo.HOME_RAILS_URL`): the download
 starts with the page, and the app's own fetch of the same URL takes that copy.
@@ -101,7 +140,7 @@ Each page has:
 
 | Page | Types |
 | --- | --- |
-| `/` | one `@graph`: `Organization`, `WebSite`, `WebPage`, its event list, `FAQPage` |
+| `/` | one `@graph`: `Organization` and `WebSite` (with `alternateName`, above), `WebPage`, its event list, `FAQPage` |
 | `/e/<code>` | the event's subtype (`MusicEvent`, `TheaterEvent`...) with `Offer`s, `Place`, `Person` performers, `Organization`; `BreadcrumbList`; `FAQPage` from its own fields. A place listing: the place's markup instead |
 | Landing pages | `ItemList` of the events, `BreadcrumbList`, `FAQPage`; a city also `City` (abroad: in its `Country`) |
 | `/holiday/<key>`, `/holidays` | `ItemList` of full events (date, place, offers, image), `FAQPage`, `BreadcrumbList` |

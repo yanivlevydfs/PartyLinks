@@ -896,6 +896,9 @@ class SiteSettings(BaseModel):
     email: str = ""
     # The site's own profiles elsewhere (its Telegram bot, social pages): Organization.sameAs in the home's JSON-LD.
     same_as: list[str] = Field(default_factory=list)
+    # Other names people search the site by: WebSite / Organization alternateName on the home page, before the
+    # domain (Google's site name). The owner, 6.12.2026: "SPOX" too, every name in Hebrew and in English.
+    alternate_names: list[str] = Field(default_factory=lambda: ["ספוטאקס", "ספוט אקס", "Spot X", "ספוקס", "SPOX"])
     accessibility: AccessibilitySettings = Field(default_factory=AccessibilitySettings)
     privacy: PrivacySettings = Field(default_factory=PrivacySettings)
     indexnow: IndexNowSettings = Field(default_factory=IndexNowSettings)

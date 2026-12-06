@@ -1,8 +1,12 @@
 # PartyLinks: רשימת משימות
 
-עודכן: 5.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
+עודכן: 6.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
 
 ## ⏳ ממתין לדחיפה
+
+- **SEO של דף הבית: שאילתות כלליות, sitelinks לערים ולסוגי אירועים, שם האתר בעברית ובאנגלית** ([seo-and-blog.md](seo-and-blog.md#home-page-search-intent-site-name-and-sitelinks), [seo-geo-aeo-plan.md](seo-geo-aeo-plan.md)): כותרת "אירועים ומסיבות בישראל: לאן יוצאים הערב? · SPOTX" ותיאור חדש (SSR, index.html ו-Home.tsx זהים); תפריט ה-SSR נפתח בהערב, סופ״ש, מסיבות, הופעות, סטנדאפ, תיאטרון, ילדים ו-5 ערים (כולם 200 בפרודקשן, 6.12); `alternateName`: ספוטאקס, ספוט אקס, Spot X, ספוקס, SPOX, spotx.fun (`site.alternate_names`). אחרי הדחיפה: Request indexing לדף הבית ב-Search Console.
+
+## ✅ נדחף ב-6.12.2026
 
 - **תמונה חלופית לכותרת עם אימוג'י חדש** ([artwork.md](artwork.md)): python-bidi נפל על U+1FADF (לא מוכר ב-Unicode של השרת) ואירוע ogo נשאר בלי תמונה; התו מושמט מהציור.
 - **Posh: אירוע בלי שם לא נספר ככשל** ([sources.md](sources.md)): מארגן פרסם תאריכים של bar crawl עם שם ריק (גם ב-Posh עצמו אין שם); הם לא נכנסים לאתר ולא נרשמים כ-ParseError.

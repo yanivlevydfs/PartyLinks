@@ -161,7 +161,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   useTitle(landing ? heading : undefined);
   // Back on "/" from a landing address (a filter dropped): the site's own title again, as the server sends it.
   useEffect(() => {
-    if (!landing) document.title = lang === "he" ? "SPOTX · כל האירועים בישראל" : "SPOTX · Every event in Israel";
+    if (!landing) document.title = lang === "he" ? "אירועים ומסיבות בישראל: לאן יוצאים הערב? · SPOTX" : "Events and parties in Israel: what's on tonight? · SPOTX";
   }, [landing, lang]);
 
   // Debounce the search box; the store keeps what was typed. A new search starts from a clean

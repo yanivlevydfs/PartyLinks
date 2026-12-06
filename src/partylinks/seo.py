@@ -73,8 +73,8 @@ CURRENCY_SYMBOLS = {"ILS": "₪", "EUR": "€", "USD": "$", "GBP": "£"}
 
 TEXT: dict[str, dict[str, str]] = {
     "he": {
-        "site_title": "SPOTX · כל האירועים בישראל",
-        "site_desc": "כל האירועים, המסיבות וההופעות בכל הארץ במקום אחד: תאריכים, ליינאפ, מחירי כרטיסים, כניסה חופשית, מקומות ומפה. מתעדכן כל הזמן.",
+        "site_title": "אירועים ומסיבות בישראל: לאן יוצאים הערב? · SPOTX",
+        "site_desc": "כל האירועים והמסיבות בישראל במקום אחד: לאן לצאת לבלות הערב ובסופ״ש, הופעות, סטנדאפ, תיאטרון ומסיבות בכל עיר, עם מחירים וכרטיסים. מתעדכן כל הזמן.",
         "upcoming": "אירועים קרובים בכל הארץ",
         "venues": "מקומות אירועים בכל הארץ",
         "artists": "אמנים ו־DJs בישראל",
@@ -94,7 +94,7 @@ TEXT: dict[str, dict[str, str]] = {
         "locale": "he_IL",
     },
     "en": {
-        "site_title": "SPOTX · Every event in Israel",
+        "site_title": "Events and parties in Israel: what's on tonight? · SPOTX",
         "site_desc": "Every event, party and show in Israel in one place: dates, lineups, ticket prices, free entry, venues and a map. Always up to date.",
         "upcoming": "Upcoming events in Israel",
         "venues": "Event venues in Israel",
@@ -537,7 +537,7 @@ def _website(cfg: Settings, lang: str) -> list[dict[str, Any]]:
         "@type": "Organization",
         "@id": base + "/#org",
         "name": cfg.site.name,
-        "alternateName": urlsplit(base).hostname,
+        "alternateName": [*cfg.site.alternate_names, urlsplit(base).hostname],
         "url": base + "/",
         "description": TEXT[lang]["site_desc"],
         "logo": {"@type": "ImageObject", "url": base + "/icon-512.png?v=spotx2", "width": 512, "height": 512},
@@ -552,8 +552,8 @@ def _website(cfg: Settings, lang: str) -> list[dict[str, Any]]:
         "@type": "WebSite",
         "@id": base + "/#website",
         "name": cfg.site.name,
-        # Google's site name: the domain as the last fallback name ("spotx.fun").
-        "alternateName": urlsplit(base).hostname,
+        # Google's site name: the other names people search it by (site.alternate_names), the domain last.
+        "alternateName": [*cfg.site.alternate_names, urlsplit(base).hostname],
         "url": base + "/",
         "description": TEXT[lang]["site_desc"],
         "inLanguage": ["he", "en"],
@@ -618,8 +618,16 @@ def _home_graph(cfg: Settings, lang: str, t: dict[str, str], rows: list[EventRow
 
 
 # The home page's own menu in the HTML Google reads first: its main sections, by name (Google's sitelinks
-# advice: a logical structure with important pages linked, short relevant anchor text).
+# advice: a logical structure with important pages linked, short relevant anchor text). What people search
+# for comes first (tonight, the weekend, parties, shows, the big cities): on "spotx.fun" Google showed a
+# place and two events already over as sitelinks (6.12.2026), with no city or event type in this menu.
 SECTIONS = [
+    ("/tonight", "מה עושים הערב", "Tonight"), ("/weekend", "סוף השבוע", "This weekend"),
+    ("/genre/g_parties", "מסיבות", "Parties"), ("/genre/g_live", "הופעות", "Live shows"),
+    ("/genre/stand_up", "סטנדאפ", "Stand-up"), ("/genre/theatre", "תיאטרון", "Theatre"),
+    ("/genre/g_kids", "ילדים ומשפחה", "Kids and family"),
+    ("/city/tel-aviv", "תל אביב", "Tel Aviv"), ("/city/jerusalem", "ירושלים", "Jerusalem"),
+    ("/city/haifa", "חיפה", "Haifa"), ("/city/beer-sheva", "באר שבע", "Beer Sheva"), ("/city/eilat", "אילת", "Eilat"),
     ("/venues", "מקומות", "Venues"), ("/artists", "אמנים", "Artists"), ("/map", "מפת אירועים", "Event map"),
     ("/abroad", "אירועים בחו״ל", "Events abroad"), ("/cities", "ערים", "Cities"), ("/blog", "מגזין", "Magazine"),
     ("/partners", "פרסום ושיתופי פעולה", "Advertise with us"), ("/about", "אודות", "About"),

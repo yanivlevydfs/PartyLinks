@@ -1,12 +1,12 @@
 # תוכנית SEO / GEO / AEO ל-SPOTX
 
-> נכתב 30.10.2026. סטטוס עודכן 1.12.2026 (שעון ישראל): מה שבוצע נמחק מהתוכנית ומתואר ב-[seo-and-blog.md](seo-and-blog.md).
+> נכתב 30.10.2026. סטטוס עודכן 6.12.2026 (שעון ישראל): מה שבוצע נמחק מהתוכנית ומתואר ב-[seo-and-blog.md](seo-and-blog.md).
 > כלל הבית: כל שינוי SEO נשען על התיעוד של Google (developers.google.com/search) ונבדק מולו (Rich Results Test, URL Inspection, Search Console) לפני ואחרי.
 > כל שינוי שעובר על כל הטבלה (sitemap, דפי נחיתה, llms.txt) נמדד בגודל של פרודקשן לפני push.
 
 מקרא: **מאמץ** S = עד חצי יום · M = יום עד שלושה · L = שבוע ומעלה. **השפעה** גבוהה / בינונית / נמוכה.
 
-## סטטוס (1.12.2026)
+## סטטוס (6.12.2026)
 
 **בוצע** (נבדק בקוד):
 
@@ -22,6 +22,7 @@
 | M4 (חלקי) | דף `/about`; בפוסטים: פסקת פתיחה שעונה, תאריך "עודכן", `speakable` | `7437a2d` |
 | L1 (חלקי) | כתובות קצרות לדפי מקום ואמן `/v/<code>`, `/a/<code>` עם 301 מהישנות | `a4a61bd` |
 | L2 (חלקי) | כל פוסט גם כ-Markdown ב-`/blog/<slug>.md`, מקושר מ-llms.txt | `7437a2d` |
+| דף הבית (6.12) | כותרת ותיאור לשאילתות כלליות ("אירועים ומסיבות בישראל: לאן יוצאים הערב?"); תפריט ה-SSR נפתח בהערב, סופ״ש, 5 סוגי אירועים ו-5 ערים, כדי ש-sitelinks יובילו לשם ולא לאירועים בודדים; `alternateName` בעברית ובאנגלית (ספוטאקס, ספוט אקס, Spot X, ספוקס, SPOX, הדומיין) | ראו [seo-and-blog.md](seo-and-blog.md#home-page-search-intent-site-name-and-sitelinks) |
 | הערת GEO | בוטי החיפוש של מנועי ה-AI (OAI-SearchBot, Claude-SearchBot, PerplexityBot, Applebot) נבנים על המשבצת של מנועי החיפוש ולא מקבלים 503 מהיר | `bb4c8eb`, `4cdc983` |
 
 **פתוח:** Q3 (שאר הסעיף), Q4, Q5, Q7 (Bing), M1 (שאר), M2 (שאר), M3, M5, M6, M7, M8, L1 (שאר), L2 (שאר), L3 עד L8. פירוט בהמשך.
@@ -49,8 +50,9 @@
 | G14 | פוסטים קצרים מדי (למשל `what-to-do-this-weekend`: wordCount 200, "1 דקות קריאה"), author = Organization ו-dateModified קבוע | דף בלוג חי | [Helpful content: E-E-A-T, "who/how/why"](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) |
 | G15 | `llms.txt` שוקל 405KB ו-2,543 שורות (400 אירועים). Google לא משתמש בו בכלל ("You don't need to create new machine readable files, AI text files"), והתקן של llmstxt.org מכוון לסיכום קצר | `/llms.txt` חי | [AI features](https://developers.google.com/search/docs/appearance/ai-features), [llmstxt.org](https://llmstxt.org) |
 | G16 | אין נתוני Core Web Vitals מתועדים (CrUX/RUM) ואין מעקב; דף הבית לא במטמון לקח 3.9 שנ׳ ל-TTFB; origin באמסטרדם (Railway ams1) | בדיקה חיה | [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals) |
-| G17 | דף 502 רגעי בזמן deploy (נמדד 2026-10-30 01:06 UTC). אם Googlebot פוגש 5xx לעתים קרובות, הוא מאט את הסריקה | בדיקה חיה | [HTTP status codes and Googlebot](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) |
-| G18 | אין אותות מחוץ לאתר: Wikidata, Google Business Profile (לא רלוונטי, ראו 4.4), כמעט אין backlinks, אין ערוצים חברתיים מקושרים | Organization ללא sameAs | [Organization](https://developers.google.com/search/docs/appearance/structured-data/organization) |
+| G17 | 5xx בזמן deploy: 502 רגעי (30.10.2026), ומאז כל deploy מביא 10–15 דקות של 503 (מטמון קר ו-~50 מקורות שעולים מחדש, 12.2026). אם Googlebot פוגש 5xx לעתים קרובות, הוא מאט את הסריקה. לבדוק ב-Search Console > Crawl stats > By response אם Googlebot עצמו קיבל 503 | בדיקה חיה | [HTTP status codes and Googlebot](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) |
+| G18 | אין אותות מחוץ לאתר: אין Wikidata, כמעט אין backlinks, אין ערוצים חברתיים מקושרים (Google Business Profile לא רלוונטי, ראו L3) | `site.same_as` = רק t.me/spotxilbot (6.12.2026) |
+| G19 | התוצאה לחיפוש "spotx" שייכת למוצרים אחרים (SpotX ל-Spotify, פלטפורמת פרסום SpotX); בחיפוש "spotx.fun" ה-sitelinks היו דף מקום ואירועים בודדים | חיפוש חי, 6.12.2026 | [Sitelinks](https://developers.google.com/search/docs/appearance/sitelinks), [Site names](https://developers.google.com/search/docs/appearance/site-names) | [Organization](https://developers.google.com/search/docs/appearance/structured-data/organization) |
 
 ---
 
@@ -97,7 +99,7 @@
   - את תיאור המוכר לקצר לתקציר עם "המשך במוכר", במקום 2,000 תווים מועתקים.
 - **למה:** [Helpful content: "provide original information… substantial value compared to other pages"](https://developers.google.com/search/docs/fundamentals/creating-helpful-content); [Links crawlable](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) לקישור פנימי.
 - **מאמץ:** M · **השפעה:** גבוהה (זה ההבדל בין אגרגטור דק לבין מקור)
-- **מדידה:** GSC Performance על `/event/` (impressions/clicks), Page indexing ("Crawled - currently not indexed" אמור לרדת), GA4 engagement ו-click-out ל-`/go/`.
+- **מדידה:** GSC Performance על `/e/` (impressions/clicks), Page indexing ("Crawled - currently not indexed" אמור לרדת), GA4 engagement ו-click-out ל-`/go/`.
 
 #### M2. דפי נחיתה חסרים לשאילתות עם כוונה ברורה
 מומלץ להוסיף (רק עם סף מינימום אירועים ו-intro ייחודי לכל דף, כדי לא להיחשב scaled content):
@@ -109,9 +111,8 @@
 | `/this-week`, `/genre/live/this-week` | "הופעות השבוע", "מה קורה השבוע" | |
 | `/free`, `/city/<c>/free` | "אירועים בחינם", "מה עושים בחינם בתל אביב" | יש פוסט, אין דף נחיתה חי |
 | `/city/tel-aviv/area/<florentin…>` | "מסיבות בפלורנטין", "ברים ביפו" | `area` כבר קיים ב-API |
-| `/kids`, `/city/<c>/kids` | "מה עושים עם ילדים בסופ״ש" | נפח חיפוש עונתי גבוה |
+| `/city/<c>/g_kids` בתפריטים | "מה עושים עם ילדים בסופ״ש" | `/genre/g_kids` קיים ומקושר מתפריט דף הבית (6.12.2026); נשאר לקשר את דפי העיר×ילדים |
 | `/month/<yyyy-mm>` | "אירועים בנובמבר 2026" | במקום פוסט חודשי ידני |
-| חגים: `/holiday/<hanukkah-2026>` | "מסיבות חנוכה", "מסיבות סילבסטר 2026" | הפוסטים קיימים; לחבר לדף נחיתה חי ולקשר ביניהם, כדי שלא יתחרו זה בזה על אותה שאילתה |
 
 - **למה:** [Helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content); [Spam policies: scaled content abuse](https://developers.google.com/search/docs/essentials/spam-policies), ולכן הסף והטקסט הייחודי. ניווט פנים (faceted) רק בדפים שהוגדרו, לא כל צירוף פילטרים ([Faceted navigation](https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation)).
 - **שינוי בכל המשטחים:** כל דף חדש מגיע גם לפילטר, לחידון, למפה, לבלוג, ל-i18n ול-llms.txt.
@@ -144,7 +145,7 @@
 #### M6. Core Web Vitals: למדוד ואז לתקן
 - **מה:**
   - שליחת [web-vitals](https://github.com/GoogleChrome/web-vitals) ל-GA4 (LCP/INP/CLS לפי סוג דף), כלומר נתוני RUM;
-  - דוח CWV ב-GSC ו-[PageSpeed Insights](https://pagespeed.web.dev/) לדפים `/`, `/event/`, `/tonight`, `/city/tel-aviv`;
+  - דוח CWV ב-GSC ו-[PageSpeed Insights](https://pagespeed.web.dev/) לדפים `/`, `/e/<code>`, `/tonight`, `/city/tel-aviv`;
   - בדיקת מסך ה-boot: הוא מכסה את התוכן עד שה-React מצייר. אם LCP נדחה בגללו, לקצר אותו או להציג את ה-SSR במקומו;
   - שקילת cache ב-Cloudflare לדפי HTML לכמה דקות (כרגע `cf-cache-status: DYNAMIC`, origin באמסטרדם) כדי לקצר את ה-TTFB לגולשים בישראל.
 - **למה:** [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals), [Page experience](https://developers.google.com/search/docs/appearance/page-experience). CWV הם חלק מאותות הדירוג, לא העיקר: לתקן רק אם הם "Poor/Needs improvement".
@@ -165,7 +166,7 @@
 ### תוך 90 יום
 
 #### L1. דפי מקום ואמן כישויות אמיתיות
-- **מה:** דף מקום עם כתובת מלאה, מפה, שעות (כשיש), "מה בדרך כלל יש פה" (ז׳אנרים, מחיר ממוצע, גיל), אירועים קרובים וקישור לאתר הרשמי (`sameAs`); `@type` מדויק (`NightClub`, `BarOrPub`, `MusicVenue`, `PerformingArtsTheater`). דף אמן עם `MusicGroup`/`Person`, ז׳אנר, `sameAs` ל-Spotify/Instagram (`artistdb.py` קיים) והופעות קרובות. URL-ים בסגנון slug (`/venue/barby`) ולא `Hameretz%202`, עם 301 מהישן.
+- **מה:** דף מקום עם כתובת מלאה, מפה, שעות (כשיש), "מה בדרך כלל יש פה" (ז׳אנרים, מחיר ממוצע, גיל), אירועים קרובים וקישור לאתר הרשמי (`sameAs`); `@type` מדויק (`NightClub`, `BarOrPub`, `MusicVenue`, `PerformingArtsTheater`). דף אמן עם `MusicGroup`/`Person`, ז׳אנר, `sameAs` ל-Spotify/Instagram (`artistdb.py` קיים) והופעות קרובות. (הכתובות הקצרות `/v/<code>`, `/a/<code>` עם 301 מהישנות כבר קיימות.)
 - **למה:** [Helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content); [URL structure](https://developers.google.com/search/docs/crawling-indexing/url-structure) ("simple, descriptive words"); [Redirects](https://developers.google.com/search/docs/crawling-indexing/301-redirects).
 - **מאמץ:** L · **השפעה:** גבוהה (שאילתות "<מועדון> אירועים", "<אמן> הופעות", שהן נפח חיפוש גדול בעברית)
 
@@ -178,17 +179,18 @@
 - **נתונים מקוריים:** דוח חודשי "מדד חיי הלילה" (כמה אירועים, מחיר ממוצע לכרטיס לפי ז׳אנר/עיר, ערים צומחות). זה גם חומר יחסי ציבור (L4).
 - **למה:** Google: "no special optimizations… SEO fundamentals apply; keep important content in text form" ([AI features](https://developers.google.com/search/docs/appearance/ai-features)). ChatGPT search נשען על OAI-SearchBot ועל אינדקס Bing ([OpenAI bots](https://platform.openai.com/docs/bots)), ו-Perplexity על PerplexityBot ([Perplexity bots](https://docs.perplexity.ai/guides/bots)). כולם פתוחים ב-robots, ובוטי החיפוש שלהם נבנים על המשבצת של מנועי החיפוש (`api.search_agents`).
 - **מאמץ:** M–L · **השפעה:** גבוהה
-- **מדידה:** סעיף 3.
+- **מדידה:** [מדידה: ציטוטים ב-AI](#מדידה-ציטוטים-ב-ai).
 
 #### L3. ישות מותג ו-Knowledge Panel
 - **מה:**
   1. ערך ב-**Wikidata** ל-SPOTX (אתר, מייסד, תאריך, תחום, פרופילים), ולקשר אותו ב-`sameAs`;
-  2. פרופילים עקביים באותו שם ולוגו בכל רשת;
-  3. אזכורים בתקשורת (L4), שהם מה שבונה ישות;
-  4. Knowledge Panel יופיע מעצמו כשיש מספיק אותות. אחרי שמופיע, אפשר לתבוע אותו (claim).
+  2. פרופילים עקביים באותו שם ולוגו בכל רשת, כל אחד ב-`site.same_as`;
+  3. **השם:** "spotx" לבד תפוס בגוגל (SpotX ל-Spotify, פלטפורמת פרסום). מטרה ריאלית: לזכות ב-"ספוטאקס", "SPOX", "spotx.fun" ו-"spotx אירועים". ה-`alternateName` כבר מכסה אותם (6.12.2026); את השאר בונים אזכורים עם השם והדומיין יחד ("SPOTX (spotx.fun)") בכל פרופיל, כתבה ושיתוף;
+  4. אזכורים בתקשורת (L4), שהם מה שבונה ישות;
+  5. Knowledge Panel יופיע מעצמו כשיש מספיק אותות. אחרי שמופיע, אפשר לתבוע אותו (claim).
 - **Google Business Profile: לא רלוונטי.** GBP מיועד לעסקים עם מגע פנים-אל-פנים עם לקוחות. עסק אונליין בלבד לא זכאי ([Business Profile guidelines](https://support.google.com/business/answer/3038177)), ופתיחה בכל זאת מסתכנת בהשעיה.
 - **מאמץ:** M (מתמשך) · **השפעה:** בינונית–גבוהה לטווח ארוך
-- **מדידה:** חיפושי מותג ב-GSC ("spotx", "ספוטאקס"); הופעת Knowledge Panel.
+- **מדידה:** חיפושי מותג ב-GSC ("spotx", "ספוטאקס", "spox"); שם האתר שגוגל מציג; הופעת Knowledge Panel.
 
 #### L4. קישורים נכנסים ויחסי ציבור (בלי לקנות קישורים)
 - **מה:**
@@ -227,11 +229,11 @@
 
 ---
 
-## 3. מדידה: ציטוטים ב-AI
+## מדידה: ציטוטים ב-AI
 
 | ערוץ | איך מודדים |
 | --- | --- |
-| Google AI Overviews / AI Mode | נכלל ב-GSC Performance > Web ([AI features](https://developers.google.com/search/docs/appearance/ai-features)); אין פילוח נפרד. מעקב ידני: 30 שאילתות קבועות (סעיף M3), פעם בשבוע, לרשום אם SPOTX מצוטט |
+| Google AI Overviews / AI Mode | נכלל ב-GSC Performance > Web ([AI features](https://developers.google.com/search/docs/appearance/ai-features)); אין פילוח נפרד. מעקב ידני: 30 שאילתות קבועות (M3), פעם בשבוע, לרשום אם SPOTX מצוטט |
 | Bing Copilot / AI summaries | Bing Webmaster Tools > **AI Performance** (ציטוטים לפי דף ולפי grounding query) |
 | ChatGPT | GA4: referral מ-`chatgpt.com` (ChatGPT מוסיף `utm_source=chatgpt.com`); לוגים: בקשות `OAI-SearchBot` ו-`ChatGPT-User` לכל דף |
 | Perplexity | GA4 referral `perplexity.ai`; לוגים `PerplexityBot` / `Perplexity-User` |
@@ -244,15 +246,17 @@
 
 ---
 
-## 4. KPI
+## KPI
 
-| KPI | מקור | בסיס (למלא עכשיו) | יעד 30 יום | יעד 90 יום |
+| KPI | מקור | בסיס | יעד 30 יום | יעד 90 יום |
 | --- | --- | --- | --- | --- |
 | קליקים אורגניים מ-Google (שבועי) | GSC Performance | | +20% | ×2 |
 | Impressions לשאילתות לא-מותג | GSC (סינון "spotx/ספוטאקס" החוצה) | | +30% | ×2.5 |
 | מספר שאילתות בטופ 10 | GSC | | +25% | ×2 |
-| חיפושי מותג (spotx / ספוטאקס) | GSC | | +20% | ×2 |
-| אחוז דפי `/event/` מאונדקסים מתוך ה-sitemap | GSC Sitemaps (אחרי Q5) | | +10 נק׳ | ≥70% |
+| חיפושי מותג (spotx / ספוטאקס / spox) | GSC | | +20% | ×2 |
+| Sitelinks בחיפוש "spotx.fun" שמובילים לערים / סוגי אירועים | חיפוש ידני, פעם בשבוע | 0 מתוך 4 (6.12.2026) | 2 מתוך 4 | 4 מתוך 4 |
+| מיקום ל-"אירועים", "מסיבות", "לאן יוצאים הערב" | GSC Performance (שאילתות) | | בסיס | טופ 20 |
+| אחוז דפי `/e/` מאונדקסים מתוך ה-sitemap | GSC Sitemaps (אחרי Q5) | | +10 נק׳ | ≥70% |
 | זמן מפרסום אירוע עד אינדוקס (חציון) | URL Inspection על מדגם של 20 | | ≤3 ימים | ≤24 שעות |
 | שגיאות Event ב-Enhancements | GSC | | 0 | 0 |
 | Manual actions | GSC | 0 | 0 | 0 |
@@ -269,7 +273,7 @@
 
 ## סדר ביצוע מוצע (מה שנשאר)
 
-1. **קודם:** Q7 (Bing Webmaster ומדידה) → Q3 (שאר ה-JSON-LD + ולידציה על כל האירועים) → Q5 (פיצול sitemap) → Q4 (lastmod).
+1. **קודם:** Q7 (Bing Webmaster ומדידה; ב-Search Console: URL Inspection > Request indexing לדף הבית אחרי שינוי 6.12) → Q3 (שאר ה-JSON-LD + ולידציה על כל האירועים) → Q5 (פיצול sitemap) → Q4 (lastmod).
 2. **אחר כך:** M3 (מחקר מילים) → M2 (שאר דפי הנחיתה) → M1 (שאר דף האירוע) → M5 / M8 (304, יציבות) → M6 (CWV) → M4 (בלוג) → M7.
 3. **מתמשך:** L4 + L5 + L6 במקביל (שיווק) · L1 (מקומות/אמנים) · L2 (GEO) · L3 (ישות) · L7 · L8.
 
@@ -291,7 +295,7 @@
 - Localized versions (hreflang): https://developers.google.com/search/docs/specialty/international/localized-versions
 - Helpful content: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
 - Spam policies: https://developers.google.com/search/docs/essentials/spam-policies
-- Organization / Site names: https://developers.google.com/search/docs/appearance/structured-data/organization · https://developers.google.com/search/docs/appearance/site-names
+- Organization / Site names / Sitelinks: https://developers.google.com/search/docs/appearance/structured-data/organization · https://developers.google.com/search/docs/appearance/site-names · https://developers.google.com/search/docs/appearance/sitelinks
 - Core Web Vitals: https://developers.google.com/search/docs/appearance/core-web-vitals
 - Search Central updates (FAQ deprecation): https://developers.google.com/search/updates
 - OpenAI crawlers: https://platform.openai.com/docs/bots · Perplexity: https://docs.perplexity.ai/guides/bots · llms.txt: https://llmstxt.org
