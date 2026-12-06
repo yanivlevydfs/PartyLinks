@@ -311,8 +311,12 @@ def parse_event(listed: dict[str, Any], text: str, url: str) -> ScrapedEvent | N
     """One event from its listing entry plus its page's payload (which may be empty)."""
     zone = clean_str(listed.get("timezone")) or "America/New_York"
     title, start = clean_str(listed.get("title")), parse_iso(listed.get("startDate"), zone)
-    if not title or not start:
-        raise ParseError(f"{listed.get('id')}: event without title or start")
+    if not title:
+        # The organizer left the name empty: Posh shows none either (its page title starts " | Levinson Group |
+        # ...": a bar crawl's dates, 6.12.2026). Nothing to list under it, and not a failure of ours.
+        return None
+    if not start:
+        raise ParseError(f"{listed.get('id')}: event without start")
     address = _field(text, "venueAddress")
     point = re.search(r'"location":\{"lat":(-?[\d.]+),"lng":(-?[\d.]+)\}', text)
     if point and not (to_float(point.group(1)) or to_float(point.group(2))):

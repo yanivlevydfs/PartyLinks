@@ -4,6 +4,7 @@
 
 ## ⏳ ממתין לדחיפה
 
+- **Posh: אירוע בלי שם לא נספר ככשל** ([sources.md](sources.md)): מארגן פרסם תאריכים של bar crawl עם שם ריק (גם ב-Posh עצמו אין שם); הם לא נכנסים לאתר ולא נרשמים כ-ParseError.
 - **מטמון מזג האוויר נשמר גם כשהאתר והעובד שומרים יחד** ([performance-and-concurrency.md](performance-and-concurrency.md)): קובץ זמני לכל תהליך ונעילה בין ה-threads של תור הריצות; ב-18:20 וב-20:40 שמירות נכשלו ב-ENOENT.
 - **ממומן שהוסר נעלם מיד** (`a6c59591`, [api.md](api.md)): `/events/sponsored` עם `Cache-Control: no-cache`; הדפדפן שמר את הפס עד 90 שנ׳.
 - **קישורים של מקורות אחרים נטענים רק לסורק שמשתמש בהם** (`reads_linked_urls`, [scanners.md](scanners.md)): כל ריצה קראה 180 אלף קישורים מכל טבלת האירועים; happytlv נכשל ב-20:12 על statement timeout כשהתור היה מלא. עכשיו רק 12 הסורקים שקוראים אותם.

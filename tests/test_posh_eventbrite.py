@@ -127,6 +127,19 @@ def test_posh_page_alone_gives_the_event():
     assert posh.page_listing(posh.rsc_text('self.__next_f.push([1,"{\\"notFound\\":1}"])')) is None  # deleted
 
 
+
+def test_posh_event_the_organizer_left_unnamed_is_left_out_quietly():
+    """Its page names it "" (Posh's own page title is " | Levinson Group | ..."): no event, no failure (6.12.2026)."""
+    page = (
+        'self.__next_f.push([1,"{\\"eventData\\":{\\"eventId\\":\\"6a9a\\",\\"url\\":\\"10-bar-crawl\\",\\"name\\":\\"\\",'
+        '\\"startUtc\\":\\"2026-12-20T05:00:00.000Z\\",\\"timezone\\":\\"America/Los_Angeles\\"}}"])'
+    )
+    text = posh.rsc_text(page)
+    listed = posh.page_listing(text)
+    assert listed is not None and listed["title"] == ""
+    assert posh.parse_event(listed, text, "https://posh.vip/e/10-bar-crawl") is None
+
+
 def test_posh_tickets_of_an_event_listed_without_a_price():
     # events.getEventTickets, Nov 2026: a paid show, an RSVP event, door prices in the names.
     def answer(*tickets):
