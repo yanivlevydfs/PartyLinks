@@ -147,3 +147,12 @@ def test_hebrew_brackets_are_mirrored() -> None:
     assert draw._visual("אירוע ערב (פרטי)") == "(יטרפ) ברע עוריא"
     assert draw._visual("אירוע (DJ set) ערב") == "ברע (DJ set) עוריא"
     assert draw._visual("DJ set (live)") == "DJ set (live)"
+
+
+def test_a_title_with_a_character_unknown_to_unicode_still_gets_its_picture() -> None:
+    """An emoji newer than this Python's Unicode (U+1FADF, no bidi class) made python-bidi assert and the event
+    went without a picture (ogo, 6.12.2026): it is left out of the drawing order."""
+    title = "\U0001fadf paint-night בתאריך 14.1.27 במרכז הקהילתי נווה עוז"
+    visual = draw._visual(title)
+    assert "\U0001fadf" not in visual and "paint-night" in visual and "זוע" in visual  # Hebrew in drawing order
+    assert draw.draw(event_id="ogo:x", title=title, sources=["ogo"], start_at=None, city=None).size[0] > 0

@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import re
+import unicodedata
 from datetime import datetime
 from functools import cache
 from pathlib import Path
@@ -57,8 +58,16 @@ def _font(size: int, weight: str) -> ImageFont.FreeTypeFont:
 
 
 def _visual(text: str) -> str:
-    """Hebrew in drawing order (Pillow here draws left to right, without a bidi engine)."""
-    return str(get_display(text)) if HEBREW.search(text) else text
+    """Hebrew in drawing order (Pillow here draws left to right, without a bidi engine). A character with no
+    bidi class (unassigned in this Python's Unicode: the emoji U+1FADF, 6.12.2026) failed python-bidi's
+    assertion and cost the event its picture: left out (the font has no glyph for it either)."""
+    if not HEBREW.search(text):
+        return text
+    known = "".join(ch for ch in text if unicodedata.bidirectional(ch))
+    try:
+        return str(get_display(known))
+    except AssertionError:  # another type the algorithm has no rule for: logical order beats no picture
+        return known
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, width: int, lines: int) -> list[str]:

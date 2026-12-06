@@ -149,7 +149,8 @@ pictures only (`seo._cover(..., drawn=False)`). `/artwork/` counts as static for
 ### Drawing
 
 `artwork/draw.py`: Pillow, the Heebo font (`artwork/fonts/Heebo.ttf`, OFL) and `python-bidi` for Hebrew
-(Pillow here has no bidi engine). Store names come from `web/src/sourceNames.json`, the same file the website
+(Pillow here has no bidi engine; a character with no bidi class, such as an emoji newer than the server's
+Unicode, is left out of the drawing, since python-bidi asserts on it). Store names come from `web/src/sourceNames.json`, the same file the website
 builds in (the Docker image copies it beside the code). A new source needs its name there.
 
 ## 8. Debugging a missing picture
