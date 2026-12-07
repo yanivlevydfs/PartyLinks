@@ -747,6 +747,7 @@ class ResponseCache:
         build_wait: float = 0,
         gate: BuildGate | None = None,
         bot_builds: bool = True,
+        visitor_wait: float | None = None,
     ) -> None:
         self.ttl, self.max_bytes, self.max_stale, self.follow_writes = ttl, max_bytes, max_stale, follow_writes
         # False: a crawler that is no search engine gets a cached copy or a quick 503, never a build (the JSON
@@ -758,6 +759,10 @@ class ResponseCache:
         # cold pages held all slots; every waiting request held a thread until uvicorn's 200 were full and the
         # whole site answered 503 (2026-11-12, twice).
         self.build_wait = build_wait
+        # A person waits this long for a build slot (None: build_wait): their search answered "couldn't load" (a
+        # 503) after build_wait's 8 s while the 4 visitors' slots built slow searches (7.12.2026). Crawlers never
+        # wait (BuildGate.crawler), so the threads a waiting person holds are few.
+        self.visitor_wait = build_wait if visitor_wait is None else visitor_wait
         self._items: dict[tuple[str, str], tuple[float, int, bytes, int]] = {}  # built at, changes, body, status
         self._builders: dict[tuple[str, str], Callable[[], bytes | tuple[bytes, int]]] = {}  # to refresh a peeked entry
         self._bytes = 0
@@ -817,7 +822,7 @@ class ResponseCache:
             # each time, in waves of 3-5 (production, 4.12.2026: every /events answer of 8 s was one).
             slot = self.gate.crawler(0, search=True)
         else:
-            slot = self.gate.crawler(wait, SEARCH_ENGINE.get()) if wait and CRAWLING.get() else self.gate.visitor(wait)
+            slot = self.gate.crawler(wait, SEARCH_ENGINE.get()) if wait and CRAWLING.get() else self.gate.visitor(self.visitor_wait if wait else 0)
         try:
             with slot:
                 changes, now = Database.changes, time.monotonic()  # read before building: a write during it wins
@@ -1550,7 +1555,7 @@ def create_app(
     app.state.response_cache = ResponseCache(
         ttl=settings.api.cache_ttl_seconds, min_fresh=settings.api.cache_min_fresh_seconds,
         build_wait=settings.api.cache_build_wait_seconds, max_stale=settings.api.json_max_stale_seconds,
-        gate=app.state.build_gate, bot_builds=settings.api.bot_api_builds,
+        gate=app.state.build_gate, bot_builds=settings.api.bot_api_builds, visitor_wait=settings.api.cache_visitor_wait_seconds,
     )  # fmt: skip
     app.state.home_rows = RowCache()  # each home row's cards (/events/rails), refreshed in turns
     sign_in_state(app, settings)  # innermost: only the Google sign-in routes read it

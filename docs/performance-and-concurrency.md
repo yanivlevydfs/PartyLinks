@@ -53,8 +53,10 @@ strings the web app sends.
   `follow_writes` is off).
 - **Stale** but younger than `max_stale`: served at once, rebuilt in the background (one refresh per key at a
   time, on the cache's 2 refresh threads).
-- **Older, or missing**: built in the request, on a build slot (see BuildGate). If no slot frees in
-  `api.cache_build_wait_seconds` (8 s) and an older copy exists, the old copy is served and refreshed behind;
+- **Older, or missing**: built in the request, on a build slot (see BuildGate). A person waits for a slot up to
+  `api.cache_visitor_wait_seconds` (60 s; a search behind 4 slow ones answered "couldn't load" after 8 s,
+  7.12.2026); a search engine up to `api.cache_build_wait_seconds` (8 s); other crawlers not at all. If no slot frees in
+  that time and an older copy exists, the old copy is served and refreshed behind;
   with no copy the answer is `503 {"detail": "busy, try again shortly"}` with `Retry-After: 30`.
 - Size: bodies up to `max_bytes`; least recently used entries go first (it used to clear everything at once,
   which emptied the home page during crawler walks).
@@ -285,6 +287,7 @@ they compute in Python between reads (`service.py _planning`).
 | Date | What happened | Rule / fix |
 |---|---|---|
 | 12.11.2026 (twice) | Crawlers opening cold pages held every build slot; waiting requests held threads until the server was full; the whole site answered 503. | A request waits at most `cache_build_wait_seconds` (8 s) for a build slot, then a 503 or an older copy. |
+| 7.12.2026, ~11:30 | A visitor's search ("Electro-Disco party") showed "couldn't load": 4 slow searches held the visitors' slots for over 8 s and the person got the 503 meant for crawlers. | A person waits up to `cache_visitor_wait_seconds` (60 s) for a slot and gets the answer; crawlers keep their quick 503. |
 | 22-24.11.2026 | Every deploy: empty cache plus restarted scans, 10-15+ min of 503; ~9 pushes in one evening cut 172 runs. | Snapshots and warm-up (above). Batch commits into one push; never several deploys in a row. |
 | 24.11.2026, ~01:00 | `POST /sources/{name}/run` was called in a loop for every source. That route runs the scan **in the web process** (`service.start_source` there, on the web's pool of 40), not in the worker. The pool ran out (QueuePool timeout), the site answered 500/503 until a restart. | Trigger at most 1-2 sources through the API, when the site is calm. Scheduled runs go through the worker. |
 | 24.11.2026 | Views written on the request's thread with a second connection deadlocked the pool. | Views on their own 2 threads (`ce7d696`). |

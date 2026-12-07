@@ -2144,6 +2144,7 @@ def register(app: FastAPI, site_dir: Path) -> None:
     rendered = ResponseCache(  # scrapes write all day
         ttl=app.state.settings.seo.html_ttl_seconds, max_bytes=api_cfg.html_cache_mb << 20, max_stale=api_cfg.html_max_stale_seconds,
         follow_writes=False, build_wait=api_cfg.cache_build_wait_seconds, gate=getattr(app.state, "build_gate", None),
+        visitor_wait=api_cfg.cache_visitor_wait_seconds,
     )  # fmt: skip
     app.state.html_cache = rendered  # api.CachedPages serves hits before routing
 

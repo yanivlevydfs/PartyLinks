@@ -171,6 +171,9 @@ class ApiSettings(BaseModel):
     # A page or listing that is not cached waits at most this long for a build slot, then a 503 (Retry-After):
     # crawlers opening cold pages must not hold every thread (the site went down twice on 2026-11-12). 0: no limit.
     cache_build_wait_seconds: float = Field(8, ge=0)
+    # A person (not a crawler) waits this long instead: a slow search behind 4 others answered "couldn't load"
+    # after 8 s (7.12.2026). Crawlers never wait for a slot, so few threads wait. 0: no limit.
+    cache_visitor_wait_seconds: float = Field(60, ge=0)
     # Crawlers other than search engines (api.search_agents) may build JSON answers (False: cached copies only).
     bot_api_builds: bool = False
     # Page builds of the whole process (api.BuildGate, one core for all): visitors' at once, crawlers', background

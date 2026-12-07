@@ -217,6 +217,41 @@ def test_a_cold_page_waits_a_bounded_time_for_a_build_slot() -> None:
     assert cache.get(("/cold", ""), lambda: b"y") == (b"y", 200)  # a slot free again: built as usual
 
 
+def test_a_person_waits_for_a_build_slot_and_gets_an_answer_not_a_503() -> None:
+    """Production, 7.12.2026: a search ("Electro-Disco party") answered "couldn't load": the 4 visitors' slots built
+    slow searches for longer than build_wait (8 s) and the person got a 503. A person now waits for a slot
+    (visitor_wait); a crawler still gets its quick 503."""
+    import threading
+
+    import pytest
+
+    from partylinks.api import CRAWLING, CacheBusy, ResponseCache
+
+    cache = ResponseCache(build_wait=0.2, visitor_wait=10, bot_builds=False)
+    release = threading.Event()
+
+    def slow() -> bytes:
+        release.wait(5)
+        return b"x"
+
+    busy = [threading.Thread(target=cache.get, args=((f"/p{i}", ""), slow)) for i in range(4)]
+    for t in busy:
+        t.start()
+    time.sleep(0.1)
+    token = CRAWLING.set(True)
+    try:
+        with pytest.raises(CacheBusy):  # a crawler: no slot, no wait
+            cache.get(("/bot", ""), lambda: b"bot")
+    finally:
+        CRAWLING.reset(token)
+    threading.Timer(0.5, release.set).start()  # the slots free after build_wait has long passed
+    started = time.monotonic()
+    assert cache.get(("/search", "q=electro"), lambda: b"found") == (b"found", 200)
+    assert time.monotonic() - started >= 0.3
+    for t in busy:
+        t.join()
+
+
 def test_a_bot_gets_the_api_only_from_the_cache() -> None:
     """4.12.2026: OpenAI's, Meta's and Baidu's calls to the JSON API built answers on the site's one core while
     visitors' searches waited at "96%". A crawler that is no search engine gets a cached copy or a quick 503."""

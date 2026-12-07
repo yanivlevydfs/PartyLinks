@@ -44,7 +44,7 @@ served from memory, stale copies at once while they are rebuilt behind; a build 
   `503` with `Retry-After`.
 - Background refreshes yield to visitors.
 
-A request that waits over `api.cache_build_wait_seconds` (8) gets `503` with `Retry-After` (`CacheBusy`). The
+A crawler's request that waits over `api.cache_build_wait_seconds` (8) gets `503` with `Retry-After` (`CacheBusy`); a person's waits up to `api.cache_visitor_wait_seconds` (60) and gets the page, not a 503 (7.12.2026). The
 hottest pages are written to `api.cache_snapshot_dir` on shutdown and read back at startup as stale copies, and
 `api.WARM_PATHS` are built at startup, so a deploy starts with less cold cache. Pages are also limited per IP
 (`page_guard/`, `security.page_rate_limit_per_minute` 30 / `_per_day` 500; verified search engines exempt).
