@@ -767,7 +767,8 @@ run_priority:
   # the priority the owner set it (makore / eventbrite / eventer are mid by the owner's 2.12 call), it only may
   # not take the last shared heavy slot. 0: off.
   max_running_heavy: 2
-  heavy_sources: [makore, eventbrite, eventer, eventimlight, ogo, ogo_us, tiktik, chillz, posh, shotgun, bonire]
+  heavy_sources: [makore, eventbrite, eventer, eventimlight, ogo, ogo_us, tiktik, chillz, posh, shotgun, bonire,
+                  tarbut, tickchak, smarticket, munievents, kzattarbut, coing, cinemacity, zygo, eventbuzz]
   # No slot kept empty for high: with GO-OUT idle, the kept slot sat unused while 68 scans waited (01.12.2026).
   # A waiting high source still takes the next free slot before any mid / low one.
   reserved_slots: {}
