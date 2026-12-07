@@ -3232,7 +3232,7 @@ sources:
   eventer:
     run_priority: mid  # the owner's call, 2.12.2026 (production override version 11)
     enabled: true
-    cron: "56 6,18 * * *"
+    cron: "56 2 * * *"  # once a night (~2 h a run): the 8 slots were 95% used (owner, 7.12.2026; override v12)
     base_url: https://www.eventer.co.il
     # Read on top of every category and slider found on the home page (discover).
     # sections: home /sliders/list.js: its 4 category tiles (tel_aviv_nights, parties, live_concerts,
@@ -4498,7 +4498,7 @@ sources:
     # Direct, no proxy: from Railway a page answers in ~0.1 s; through the proxy runs slowed to ~14k
     # events in 3 h (20k in 41 min before). 120 pages 4 at once, all 200 (2026-11-11).
     proxied: false
-    cron: "41 9,21 * * *"
+    cron: "41 21 * * *"  # once a night (~8 h a run): 136 scans waited 7 h for the 8 slots (owner, 7.12.2026; override v12)
     site_url: https://www.makore.co.il
     # Every category. Sport (open trainings, races, hikes; ~1 in 5 not in another category, 23.11.2026)
     # gets our "ספורט" word in the scraper: no genre keyword matches "פעילות-ספורטיבית".
