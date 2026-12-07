@@ -487,6 +487,14 @@ class ScrapeService:
                 events = list(batch.values())
                 batch.clear()
                 saved += await self._blocking(self._save, events, failures)
+                # Record the running totals on the run row now, not only at the end: a deploy's SIGKILL cut
+                # a 4.7 h eventbrite run before it could finish, so the row stayed at 0 found / 0 saved and
+                # read as wasted work though every batch was in the database (7.12.2026). A failure here
+                # never costs the batch that was just saved.
+                try:
+                    await self._blocking(_with_db_retry, "run progress", lambda: self._record_progress(run_id, found, saved))
+                except Exception:  # noqa: BLE001 - a bookkeeping write never costs the batch just saved
+                    log.debug("source %s: interim run progress not recorded", source)
                 # Each batch's images now, not only after the run: deploys every ~30 min cut long runs
                 # (munievents, 2026-11-11), so their pictures were never stored and the site logo stayed.
                 # In the background, never awaited here: makore's first batch waited 25 min on a backlog
@@ -839,6 +847,13 @@ class ScrapeService:
                     record_delisted(session, source, gone)
                 run.events_unlisted = len(gone)
                 log.debug("source %s: %d events no longer listed", source, len(gone))
+
+    def _record_progress(self, run_id: int, found: int, saved: int) -> None:
+        """The run's running totals so far, so an interrupted run's row shows what it saved, not 0."""
+        with self.db.session() as session:
+            run = session.get(ScrapeRunRow, run_id)
+            if run is not None:
+                run.events_found, run.events_saved = found, saved
 
     def _finish_run(self, result: RunResult, failures: list[str]) -> None:
         with self.db.session() as session:
