@@ -345,6 +345,14 @@ not the address. The source now speaks as Chrome (`http.impersonate: chrome`, cu
 through the usual proxy. If the checkpoint still answers, the run stops after two requests and is recorded
 as `blocked`. Pages saved by hand into `data/chillz_inbox/` are still imported on every run.
 
+**Run length (`recent_days` 120).** The sitemap is one flat `urlset` of ~3,370 `/en/<slug>` pages (about a
+year's worth), ~770 KB each, and the URL does not say which are events, organizers or venues. The run fetches
+only the pages modified in the last `recent_days` (120). Measured on 7.12.2026: all 95 live upcoming events had
+a sitemap lastmod within 59 days, and a random sample of 120 of the 2,161 pages older than 120 days held 0
+upcoming events (62 past events, 58 empty organizer/venue pages). A page not touched in four months has no new
+event, and an organizer adding one updates its page (recent lastmod, so still fetched), so this fetched ~1,210
+pages instead of ~3,371 — a run near 2.1 h cut by about two thirds — with no upcoming event lost.
+
 ## Beat Radar: Israeli connections only
 
 Beat Radar's Cloudflare admits Israeli connections only (Oct 2026): Railway and the Evomi proxy IPs (USA) get its

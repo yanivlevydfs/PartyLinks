@@ -3472,10 +3472,15 @@ sources:
   chillz:
     enabled: true
     # Its 429s came from the Vercel checkpoint, not the IP: speaking as Chrome passes it, so the
-    # usual proxy. Every sitemap page (~3,350, the oldest from April), ~770 KB each.
+    # usual proxy. Each sitemap page is ~770 KB. recent_days 120: the sitemap holds ~1 year of /en/ pages
+    # (3,371 on 7.12.2026), but only pages modified in the last 120 days are fetched. Every one of the 95
+    # live upcoming events had a lastmod within 59 days; a random sample of 120 of the 2,161 pages older
+    # than 120 days held 0 upcoming events (62 past events, 58 empty organizer/venue pages) -- a page not
+    # touched in four months has no new event, and an organizer adding one updates its page (recent lastmod,
+    # so kept). This fetches ~1,210 pages instead of ~3,371, a 2.1 h run cut by roughly two thirds.
     # sections: read = the home page /en (its 3 carousels: featured 2, LGBTQ+ Events 45, Get Tickets 76
-    # = 88 events, fetched first, soonest first), sitemap.xml = every /en/ event and organizer page (no
-    # cap: max_pages over the 3,365 URLs, recent_days 10 years), every organizer page's "org-upcoming"
+    # = 88 events, fetched first, soonest first), sitemap.xml = every /en/ event and organizer page modified
+    # in the last recent_days (max_pages caps the rest), every organizer page's "org-upcoming"
     # grid (the sitemap lacked mamanniversary, Mama Africa's April 2027 festival, Nov 2026), events
     # without a venue (no Event JSON-LD) read from the page; not read: /en/explore/* (tlv-tickets,
     # lgbt-tel-aviv, lgbt-events, tlv-weekend, tonight-tel-aviv, chillz-feat, home-chillz-il: the
@@ -3489,7 +3494,7 @@ sources:
     include_path_prefix: /en/
     exclude_path_prefixes: ["/en/explore/"]
     listing_paths: ["/en"]
-    recent_days: 3650
+    recent_days: 120   # pages not modified in this long are past events / dormant pages: measured, 0 upcoming (7.12.2026)
     max_pages: 20000
     checkpoint_markers: ["Vercel Security Checkpoint"]
     # A festival's lodging page ("... - לינה": rooms and tents, no entry) is no event.
