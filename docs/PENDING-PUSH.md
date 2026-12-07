@@ -4,10 +4,11 @@
 
 ## ⏳ ממתין לדחיפה
 
-- **SEO של דף הבית: שאילתות כלליות, sitelinks לערים ולסוגי אירועים, שם האתר בעברית ובאנגלית** ([seo-and-blog.md](seo-and-blog.md#home-page-search-intent-site-name-and-sitelinks), [seo-geo-aeo-plan.md](seo-geo-aeo-plan.md)): כותרת "אירועים ומסיבות בישראל: לאן יוצאים הערב? · SPOTX" ותיאור חדש (SSR, index.html ו-Home.tsx זהים); תפריט ה-SSR נפתח בהערב, סופ״ש, מסיבות, הופעות, סטנדאפ, תיאטרון, ילדים ו-5 ערים (כולם 200 בפרודקשן, 6.12); `alternateName`: ספוטאקס, ספוט אקס, Spot X, ספוקס, SPOX, spotx.fun (`site.alternate_names`). אחרי הדחיפה: Request indexing לדף הבית ב-Search Console.
+- **HappyTLV: הופעה שכבר התקיימה לא נספרת ככשל** ([sources.md](sources.md)): הדף נשאר ב-sitemap עם "ההופעה כבר התקיימה" ובלי JSON-LD (רובלוקס, נווה יוסף, 7.12); עכשיו כמו "כבר לא בלוח": אין אירוע ואין ParseError.
 
 ## ✅ נדחף ב-6.12.2026
 
+- **(`272b34fb`) SEO של דף הבית: שאילתות כלליות, sitelinks לערים ולסוגי אירועים, שם האתר בעברית ובאנגלית** ([seo-and-blog.md](seo-and-blog.md#home-page-search-intent-site-name-and-sitelinks), [seo-geo-aeo-plan.md](seo-geo-aeo-plan.md)): כותרת "אירועים ומסיבות בישראל: לאן יוצאים הערב? · SPOTX" ותיאור חדש (SSR, index.html ו-Home.tsx זהים); תפריט ה-SSR נפתח בהערב, סופ״ש, מסיבות, הופעות, סטנדאפ, תיאטרון, ילדים ו-5 ערים (כולם 200 בפרודקשן, 6.12); `alternateName`: ספוטאקס, ספוט אקס, Spot X, ספוקס, SPOX, spotx.fun (`site.alternate_names`). נבדק בפרודקשן אחרי הדיפלוי: הכותרת וה-alternateName החדשים.
 - **תמונה חלופית לכותרת עם אימוג'י חדש** ([artwork.md](artwork.md)): python-bidi נפל על U+1FADF (לא מוכר ב-Unicode של השרת) ואירוע ogo נשאר בלי תמונה; התו מושמט מהציור.
 - **Posh: אירוע בלי שם לא נספר ככשל** ([sources.md](sources.md)): מארגן פרסם תאריכים של bar crawl עם שם ריק (גם ב-Posh עצמו אין שם); הם לא נכנסים לאתר ולא נרשמים כ-ParseError.
 - **מטמון מזג האוויר נשמר גם כשהאתר והעובד שומרים יחד** ([performance-and-concurrency.md](performance-and-concurrency.md)): קובץ זמני לכל תהליך ונעילה בין ה-threads של תור הריצות; ב-18:20 וב-20:40 שמירות נכשלו ב-ENOENT.

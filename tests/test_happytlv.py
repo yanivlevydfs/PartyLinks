@@ -245,6 +245,8 @@ def test_a_kids_event_taken_off_the_calendar_gives_no_event_and_no_error() -> No
     assert happytlv.parse_event_page(gone, f"{SITE}/tel-aviv-kids/x-2026-12-08", "Asia/Jerusalem", "ילדים") == []
     gone = "<title>הערב הזה לא בלוח שלנו</title><p>📅 הערב הזה כבר לא בלוח של HappyTLV: חמישי 3.12</p>"
     assert happytlv.parse_party(gone, f"{SITE}/tel-aviv-parties/x-2026-12-03", "Asia/Jerusalem") is None
+    over = "<title>רובלוקס | אולם התרבות נווה יוסף: ההופעה כבר התקיימה</title><h1>רובלוקס</h1>"
+    assert happytlv.parse_event_page(over, f"{SITE}/shows/x-tickchak116850", "Asia/Jerusalem", "הופעות") == []
 
 
 def test_an_activity_place_page_gives_all_of_its_content() -> None:
