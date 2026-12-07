@@ -98,6 +98,12 @@ page (a WhatsApp preview timed out on 26.10.2026 before this). A cache hit never
 | Weather forecasts | `weather.py` | per 0.1° cell, at least `weather.min_ttl_seconds` 3600 s, failures 300 s; saved to `data/weather_cache.json` (through a temporary file of its own per process, one save at a time within it: web, worker and the run queue's threads save at once), reloaded after a restart while unexpired or its last slot has not ended |
 | Artist links | `artist_links` | `artist_links.cache_seconds` 600 s |
 
+The facet counts (`seo.py genre_counts`, `city_genre_counts`) are aggregated in the database with `GROUP BY`
+over the primary (shown) copy (`is_primary`), and the genre parents are expanded once per distinct genre
+combination, not per event. They used to stream every upcoming row to Python and count there (~160K rows a
+call, the transaction held open for seconds); the counts now match the list the page shows, so a thin genre or
+city page no longer rides on a hidden duplicate's copy.
+
 ### BuildGate: one gate for every cache, visitors first
 
 Since 28.11.2026 (`331a211`) the JSON, HTML and `llms` caches share one `api.BuildGate`

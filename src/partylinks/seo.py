@@ -1117,8 +1117,16 @@ def genre_counts(session: Session, cfg: Settings | None = None, when: str | None
     """Genres with enough upcoming events (tonight / this weekend) for a landing page, most events first."""
     counts: Counter[str] = Counter()
     where = _when_where(when, cfg) if cfg else []
-    for genres in session.scalars(select(EventRow.genres).where(upcoming_filter(), EventRow.country.is_(None), *where)):
-        counts.update(cfg.enrichment.with_parents(genres or []) if cfg else genres or [])
+    # Count in the database (GROUP BY the genres array), then expand parents once per distinct
+    # combination -- not once per event. Streaming every row to Python aggregated ~160K rows a
+    # call and held the transaction open for seconds; the SQL count is the displayed (is_primary)
+    # list, so thin pages no longer ride on a duplicate's copy.
+    rows = session.execute(select(EventRow.genres, func.count()).where(
+        upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), *where
+    ).group_by(EventRow.genres))
+    for genres, n in rows:
+        for genre in (cfg.enrichment.with_parents(genres or []) if cfg else genres or []):
+            counts[genre] += n
     least = get_settings().seo.genre_page_min
     return {g: n for g, n in counts.most_common() if n >= least}
 
@@ -1176,10 +1184,14 @@ def city_genre_counts(session: Session, cfg: Settings) -> dict[str, dict[str, in
 
     def build() -> dict[str, dict[str, int]]:
         counts: dict[str, Counter[str]] = {}
-        rows = session.execute(select(EventRow.city, EventRow.genres).where(upcoming_filter(), EventRow.country.is_(None), EventRow.city.is_not(None)))
-        for city, genres in rows:
+        rows = session.execute(select(EventRow.city, EventRow.genres, func.count()).where(
+            upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), EventRow.city.is_not(None)
+        ).group_by(EventRow.city, EventRow.genres))
+        for city, genres, n in rows:
             if city:
-                counts.setdefault(city, Counter()).update(cfg.enrichment.with_parents(genres or []))
+                cnt = counts.setdefault(city, Counter())
+                for genre in cfg.enrichment.with_parents(genres or []):
+                    cnt[genre] += n
         return {c: {g: n for g, n in cnt.most_common() if n >= cfg.seo.genre_page_min} for c, cnt in counts.items()}
 
     return _facet(("city_genre_counts", id(cfg)), build)
