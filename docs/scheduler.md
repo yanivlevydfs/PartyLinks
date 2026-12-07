@@ -74,6 +74,14 @@ behind it may take the slot instead. The cap counts by the run's own level, not 
 counts at its level **as it is now**: a source set low while it runs counts toward the low cap (fixed
 1.12.2026, 13ee0b2: six slow scans set low still counted as mid and held 6 of 8 slots).
 
+**Heavy cap** (`run_priority.max_running_heavy`, `heavy_sources`): at most `2` of the large aggregators /
+slow scans run at once, **across all levels** — independent of a source's level, so a heavy source keeps the
+priority the owner set it and only may not take the last shared heavy slot. The owner moved `makore`,
+`eventbrite` and `eventer` to `mid` (2.12.2026); with no cap on `mid`, those three plus `tiktik` and `chillz`
+(mid by default) held all 7 mid slots and ~95 scans waited ~6 h (7.12.2026). The cap keeps 5+ slots for the
+quick long tail whatever level the giants sit at. `heavy_sources`: `makore`, `eventbrite`, `eventer`,
+`eventimlight`, `ogo`, `ogo_us`, `tiktik`, `chillz`, `posh`, `shotgun`, `bonire`. `0`: off.
+
 **A waiting run takes its source's level as it is now** (c7907fa): an admin change applies to runs already in
 the queue ("tarbuta waiting: level mid -> high").
 
@@ -85,11 +93,12 @@ scans waited (1.12.2026, ec7c2d0). A waiting high source still takes the next fr
 | Level | Sources |
 | --- | --- |
 | high | `goout` (the main nightlife source) |
-| low | the 9 slow scans, 1.5-7 h a run: `eventbrite`, `bonire`, `eventimlight`, `eventer`, `makore`, `ogo`, `ogo_us`, `posh`, `shotgun` |
-| mid | every other source (`tarbuta` sets `mid` explicitly) |
+| low | the slow scans capped at 3: `bonire`, `eventimlight`, `ogo`, `ogo_us`, `posh`, `shotgun` |
+| mid | every other source; `makore`, `eventbrite`, `eventer` set `mid` by the owner (2.12.2026); `tiktik`, `chillz` are mid by default |
 
-On 1.12.2026 six of the slow scans held 6 of 8 slots and 169 scans waited up to 8.5 h; with the low cap of 3,
-the quick sources keep 5 slots.
+On 1.12.2026 six of the slow scans held 6 of 8 slots and 169 scans waited up to 8.5 h; the low cap of 3 keeps
+the quick sources 5 slots. The owner then moved `makore` / `eventbrite` / `eventer` to `mid`, where there is no
+level cap, so the heavy cap (above) is what now keeps slots for the quick sources.
 
 **Logs.** At start: `run queue: 8 slots, priority on, caps {'low': 3}, reserved {}, aging 60 min`. Each start:
 `starting <source> (level mid, trigger schedule) after N s in the queue; running {high: goout; mid: 5; low: 2},

@@ -144,6 +144,10 @@ class PriorityRunQueue:
         """Why this run may not take a free slot now (None: it may)."""
         if not policy.enabled:
             return None
+        if policy.max_running_heavy and item.source in policy.heavy_sources:
+            heavy = sum(name in policy.heavy_sources for names in self._running.values() for name in names)
+            if heavy >= policy.max_running_heavy:
+                return f"heavy cap {policy.max_running_heavy} reached"
         cap = policy.max_running.get(item.level)
         if cap is not None and self._count(item.level) >= cap:
             return f"level {item.level} cap {cap} reached"

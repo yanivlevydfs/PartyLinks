@@ -269,7 +269,12 @@ they compute in Python between reads (`service.py _planning`).
 ## Worker concurrency
 
 - **Run slots and levels**: at most `scheduler.max_parallel_runs` sources at once (6 by default, 8 in
-  production), with priority levels and a cap of 3 for `low`. See [scheduler](scheduler.md); not repeated here.
+  production), with priority levels, a cap of 3 for `low`, and a cap of 2 on the heavy sources (large
+  aggregators / slow scans) across all levels so the quick long tail is not starved. See
+  [scheduler](scheduler.md); not repeated here.
+- **An interrupted run's counts**: each saved batch writes the run's running found / saved totals onto its
+  `scrape_runs` row, so a run a deploy's SIGKILL cuts shows what it had saved, not 0 (its batches were in the
+  database all along; the final row update is skipped when the process is killed). See [scheduler](scheduler.md).
 - **Inside a run**: each run has its own thread (`partylinks-src-*`) and its own event loop (`asyncio.run`) and
   HTTP client. Requests in flight per source: `http.concurrency` (8), `request_delay_seconds` 0.5 apart; a
   source may set its own under its `http:` block.

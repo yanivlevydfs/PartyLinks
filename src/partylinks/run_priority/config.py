@@ -18,6 +18,12 @@ class RunPrioritySettings(BaseModel):
     default: Priority = Priority.MID
     # At most this many sources of a level run at once (a level not listed: no cap of its own).
     max_running: dict[Priority, Annotated[int, Field(ge=1)]] = Field(default_factory=dict)
+    # Large aggregators / slow scans that hold a slot for hours. At most ``max_running_heavy`` of them run at
+    # once, across all levels, so the ~190 quick sources are not all stuck behind them. This is independent of
+    # a source's level: a heavy source keeps its owner-set priority in the queue's order, it just may not take
+    # the last of the shared "heavy" slots. 0: no such cap (the level caps still apply).
+    heavy_sources: list[str] = Field(default_factory=list)
+    max_running_heavy: int = Field(0, ge=0)
     # Slots only that level (or a higher one) may take: a free slot is kept for it while lower levels wait.
     reserved_slots: dict[Priority, Annotated[int, Field(ge=0)]] = Field(default_factory=dict)
     # A waiting run goes up one level (in the queue's order only) for each this many minutes it waited; 0: never.

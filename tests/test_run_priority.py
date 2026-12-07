@@ -163,6 +163,27 @@ def test_a_cap_counts_a_running_source_at_its_level_now() -> None:
         q.shutdown()
 
 
+def test_a_heavy_cap_keeps_a_slot_for_quick_sources_across_levels() -> None:
+    """The giants (makore, eventbrite, eventer, tiktik, chillz: all mid) held every slot and the many quick
+    sources waited hours (7.12.2026). At most ``max_running_heavy`` of them run at once, whatever their level."""
+    levels = {"big1": M, "big2": M, "big3": M, "quick": M}
+    q, gate = _queue(3, levels, max_running_heavy=2, heavy_sources=["big1", "big2", "big3"]), _Gate()
+    try:
+        _submit(q, gate, "big1")
+        _submit(q, gate, "big2")
+        assert gate.wait_started(2) == ["big1", "big2"]
+        _submit(q, gate, "big3")  # a slot is free, but two heavy already run
+        _submit(q, gate, "quick")
+        assert gate.wait_started(3) == ["big1", "big2", "quick"]  # the quick one takes the free slot, big3 waits
+        assert [w["source"] for w in q.snapshot()["waiting"]] == ["big3"]
+        gate.finish("big1")  # a heavy slot frees
+        assert gate.wait_started(4)[-1] == "big3"
+    finally:
+        for name in levels:
+            gate.finish(name)
+        q.shutdown()
+
+
 def test_a_reserved_slot_waits_free_for_a_high_source() -> None:
     levels = {"mid1": M, "mid2": M, "high1": H}
     q, gate = _queue(2, levels, reserved_slots={H: 1}), _Gate()
