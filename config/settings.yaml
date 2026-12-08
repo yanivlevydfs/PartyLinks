@@ -4667,6 +4667,11 @@ sources:
     # ~110 requests a run (first run more: every artist page once). Producers sell here: the page is the seller.
     enabled: true
     cron: "42 7,19 * * *"
+    # The producer-page discovery (sitemap + ~53 producer pages) is a safety net for events the API leaves
+    # out; measured twice (Nov 2026 and 8.12.2026) it added 0 events over the ~35 the API returns, so it is
+    # off -- the sitemap + up to 53 page fetches a run were pure waste. If the API ever starts dropping
+    # events, turn it back on.
+    discover_producers: false
     skip_title_words: ["testing event", "test event", "stress test",  # the platform's own test listings
                        "birthday", "יום הולדת", "יומולדת"]  # private birthdays ("Yuval's birthday", Nov 2026)
     http:
