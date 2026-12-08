@@ -79,8 +79,13 @@ slow scans run at once, **across all levels** — independent of a source's leve
 priority the owner set it and only may not take the last shared heavy slot. The owner moved `makore`,
 `eventbrite` and `eventer` to `mid` (2.12.2026); with no cap on `mid`, those three plus `tiktik` and `chillz`
 (mid by default) held all 7 mid slots and ~95 scans waited ~6 h (7.12.2026). The cap keeps 5+ slots for the
-quick long tail whatever level the giants sit at. `heavy_sources`: `makore`, `eventbrite`, `eventer`,
-`eventimlight`, `ogo`, `ogo_us`, `tiktik`, `chillz`, `posh`, `shotgun`, `bonire`. `0`: off.
+quick long tail whatever level the giants sit at. Only **mid**-level heavy sources are listed: a `low` heavy
+source is already held by `max_running.low` (3), and being heavy too starved it — it ages only to `mid`
+(`aging_top`), so it never outranks the mid pool, and the heavy cap passed it over whenever 2 heavy ran. `posh`
+saved nothing 29.11–8.12.2026 this way (its run waited up to 16 h in the queue for a slot, `events_found` 0), so
+`posh`, `ogo`, `ogo_us`, `eventimlight`, `shotgun` and `bonire` were taken out (8.12.2026). `heavy_sources`:
+`makore`, `eventbrite`, `eventer`, `tiktik`, `chillz`, `tarbut`, `tickchak`, `smarticket`, `munievents`,
+`kzattarbut`, `coing`, `cinemacity`, `zygo`, `eventbuzz`. `0`: off.
 
 **A waiting run takes its source's level as it is now** (c7907fa): an admin change applies to runs already in
 the queue ("tarbuta waiting: level mid -> high").
