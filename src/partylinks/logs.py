@@ -168,9 +168,9 @@ def setup_logging(settings: LoggingSettings, verbose: bool = False) -> None:
     """Idempotent: replaces the handlers this function added before, keeps any others."""
     formatter: logging.Formatter = JsonFormatter() if settings.format == "json" else logging.Formatter(LOG_FORMAT)
     out = logging.StreamHandler(_utf8(sys.stdout))
-    out.addFilter(_Below(logging.WARNING))
+    out.addFilter(_Below(logging.ERROR))  # INFO and WARNING on stdout: Railway flags everything on stderr as "error"
     err = logging.StreamHandler(_utf8(sys.stderr))
-    err.setLevel(logging.WARNING)
+    err.setLevel(logging.ERROR)  # only ERROR and above on stderr (throttle / queue-wait WARNINGs are not errors)
     handlers: list[logging.Handler] = [out, err]
     if settings.file:
         path = project_path(settings.file)
