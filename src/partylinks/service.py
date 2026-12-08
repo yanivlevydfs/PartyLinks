@@ -390,7 +390,7 @@ class ScrapeService:
         the idle-in-transaction cut-off allows while many sources run (database.regroup_idle_timeout_ms)."""
         with self.db.session(write=False) as session:
             ms = self.settings.database.regroup_idle_timeout_ms
-            session.execute(text(f"SET LOCAL idle_in_transaction_session_timeout = {int(ms)}"))
+            session.execute(text(f"SET LOCAL idle_in_transaction_session_timeout = {ms}"))
             yield session
 
     def _regroup_once(self) -> int:

@@ -753,7 +753,7 @@ class Database:
         idle-in-transaction cut-offs are ``long_read_timeout_ms`` instead of the 2 / 5 minutes. Read-only: it
         holds no row locks, so a slow one blocks no writer."""
         with self.session(write=False) as session:
-            ms = int(self.options.long_read_timeout_ms)
+            ms = self.options.long_read_timeout_ms
             session.execute(text(f"SET LOCAL statement_timeout = {ms}"))
             session.execute(text(f"SET LOCAL idle_in_transaction_session_timeout = {ms}"))
             yield session
