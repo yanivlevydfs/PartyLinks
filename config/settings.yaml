@@ -4950,7 +4950,7 @@ sources:
       request_delay_seconds: 0.25
 
   posh:
-    run_priority: low   # a slow scan: at most 3 at once (run_priority.max_running)
+    run_priority: mid   # raised from low 8.12.2026: as low it was starved for 10 days -- the 3 low slots were held by the other slow low sources (ogo, eventimlight, ogo_us...), so posh never got a slot and saved nothing 29.11-8.12. mid lets it compete for the 8 slots.
     # Posh (posh.vip): party and nightlife ticketing, almost all in the US. The explore page's JSON
     # endpoint lists ~1,600 events of today; the event sitemaps of /sitemap-index.xml add the rest
     # (entries with a lastmod are upcoming), each event page's RSC payload gives address,
