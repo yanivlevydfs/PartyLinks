@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, cast
 
-from sqlalchemy import delete, exists, or_, select
+from sqlalchemy import delete, exists, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
@@ -70,6 +70,11 @@ def _has_picture() -> Any:
 
 def needing(session: Session) -> list[EventRow]:
     """Upcoming events (one per group, the primary listing) with no picture at all."""
+    # Serial plan only: the anti-join's parallel plan builds its hash in dynamic shared memory (/dev/shm, small
+    # in the managed Postgres container) and could not resize it ("DiskFull: No space left on device"); under a
+    # busy queue it also overran the 120 s statement_timeout (artwork pass failed, 8.12.2026). Serial, it spills
+    # to a temp file on disk (temp_file_limit is off) and the same query runs in ~1.6 s. SET LOCAL: this transaction only.
+    session.execute(text("SET LOCAL max_parallel_workers_per_gather = 0"))
     return list(session.scalars(
         select(EventRow).where(EventRow.is_primary.is_(True), upcoming_filter(), ~_has_picture())
     ))  # fmt: skip
