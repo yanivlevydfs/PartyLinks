@@ -3552,7 +3552,7 @@ sources:
     wayback_days: 120
     search_url: "https://html.duckduckgo.com/html/?q={q}&s={offset}"
     search_query: "site:eventbuzz.co.il/lp/event"
-    search_pages: 5
+    search_pages: 0  # DuckDuckGo answers 202 with no results from prod (measured 23.11.2026, see the note above): 5 wasted fetches a run. Set >0 if it starts answering.
     # Links seen before any index has them (new events shared on Instagram): their slugs.
     extra_slugs: [kinorai-burlesque-night, rainn26, dmrt66, flyday2711]  # rainn26 (28.11.2026), dmrt66 (26.11.2026), flyday2711 (27.11.2026, Friday-Flyday, Ha-Lapid 5 Petah Tikva): link-in-bio, in no index
     # Venues whose show pages link their dates to Eventbuzz (short links /<slug>), missing from /events;
