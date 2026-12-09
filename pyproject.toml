@@ -5,7 +5,7 @@ description = "Scheduled scraper + REST API for Tel Aviv party events across Isr
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "airportsdata==20260902",
+    "airportsdata==20261207",
     "geonamescache==3.0.2",
     "tzdata==2026.2",
     "apscheduler>=3.11,<4",
