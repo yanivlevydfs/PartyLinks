@@ -85,11 +85,23 @@ export default function EventPage() {
   // The other ticket site with the lowest price, when it beats the main listing's: badged "Cheapest".
   // One card per site (a party often has several promoter links on the same site): its cheapest priced one.
   // Second-hand marketplaces (viagogo, SwapTix...) apart from the box offices; "Cheapest" only among box offices.
+  // One card per seller; and one per shared inventory. Some sellers are white-labels of the same ticketing
+  // platform and resell the identical seat pool (israelshow / kzattarbut / ticketsi / kupatbravo all sell the
+  // same Kartisim seance), so within one event their id shares the source_event_id after the first ":". Keeping
+  // them all showed "sold out" beside "₪66" for the very same seats. ponytail: id suffix, not a purchase key.
+  const invKey = (a: Alternative) => a.id.slice(a.id.indexOf(":") + 1);
+  const priced = (a: Alternative) => a.min_price != null || a.has_free_entry;
   const perSite = [...(e.alternatives ?? [])]
     .filter((a) => a.source !== e.source)
     .sort((a, b) => Number(a.is_sold_out) - Number(b.is_sold_out) || (a.min_price ?? Infinity) - (b.min_price ?? Infinity))
-    .filter((a, i, all) => all.findIndex((b) => b.source === a.source) === i);
-  const firsthand = perSite.filter((a) => !a.resale);
+    .filter((a, i, all) => all.findIndex((b) => b.source === a.source) === i)
+    .filter((a, i, all) => all.findIndex((b) => invKey(b) === invKey(a)) === i);
+  // When the event is already available at a real price (on this listing or another seller), drop the sellers
+  // that would only read "sold out" or "price on site": such a badge beside a priced, in-stock one looks wrong.
+  const haveOffer =
+    (!e.is_sold_out && ((e.group_min_price ?? e.min_price) != null || (e.group_has_free_entry ?? e.has_free_entry))) ||
+    perSite.some((a) => !a.resale && !a.is_sold_out && priced(a));
+  const firsthand = perSite.filter((a) => !a.resale && (!haveOffer || (!a.is_sold_out && priced(a))));
   const secondhand = perSite.filter((a) => a.resale && !a.is_sold_out); // viagogo often has no seller at all
   const cheapest = firsthand.filter((a) => !a.is_sold_out && a.min_price != null && (e.min_price == null || a.min_price < e.min_price))
     .sort((a, b) => a.min_price! - b.min_price!)[0]?.id;
