@@ -12,7 +12,7 @@ import { useStore } from "../store";
 import { Loader } from "../ui";
 import { useAccountText } from "./i18n";
 import { SignInSheet } from "./SignInSheet";
-import { signInUrl, useAccountsOn, useMe, useProviders, useSignedInGuess, useSignOut } from "./useMe";
+import { signInUrl, useAccountsOn, useMe, useMeWaiting, useProviders, useSignedInGuess, useSignOut } from "./useMe";
 import { WelcomeSheet } from "./WelcomeSheet";
 import "./accounts.css";
 
@@ -132,14 +132,15 @@ const UserIcon = () => (
 export function AccountSlot() {
   const on = useAccountsOn();
   const me = useMe();
+  const waiting = useMeWaiting();
   const signedIn = useSignedInGuess();
   const t = useAccountText();
   const [choosing, setChoosing] = useState(false);
-  if (!on) return null;
+  if (!on && !waiting) return null;
   // Who is signed in is still coming: the small loader holds the button's place (no late jump of the header): the
   // avatar's round place if this browser was signed in last time, else the sign-in button's own width (its words
   // hidden behind the loader), so the language button beside it does not move when the answer comes.
-  if (me.isLoading) return signedIn ? <span className="sign-in sign-in-wait" aria-busy="true"><Loader small /></span> : (
+  if (waiting) return signedIn ? <span className="sign-in sign-in-wait" aria-busy="true"><Loader small /></span> : (
     <span className="sign-in sign-in-wait-wide" aria-busy="true">
       <span className="sign-in-ghost" aria-hidden><UserIcon /><span>{t.signIn}</span></span>
       <Loader small />

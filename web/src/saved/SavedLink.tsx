@@ -5,7 +5,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { send, useMe } from "../accounts/useMe";
+import { send, useMe, useSignedInGuess } from "../accounts/useMe";
 import { useSavedText } from "./i18n";
 import { SAVE_EVENT } from "./SaveButton";
 import { useMergeOnSignIn, useSaved } from "./useSaved";
@@ -43,7 +43,8 @@ export function SavedMenuItem({ onClick }: { onClick: () => void }) {
 
 export function SavedLink() {
   const t = useSavedText();
-  const me = useMe().data;
+  // While /api/me loads, this browser's last answer: a signed-in visitor's reload showed the guest pill until it came.
+  const signedIn = useSignedInGuess();
   const { count } = useSaved();
   useMergeOnSignIn();
   const [toast, setToast] = useState<boolean | null>(null);
@@ -55,7 +56,7 @@ export function SavedLink() {
   }, [toast]);
   return (
     <span className="saved-wrap">
-      {!me && count > 0 && <Link className="saved-link" to="/saved" aria-label={count ? `${t.title} (${count})` : t.title}>
+      {!signedIn && count > 0 && <Link className="saved-link" to="/saved" aria-label={count ? `${t.title} (${count})` : t.title}>
         <span>{t.nav}</span>
         {count > 0 && <b aria-hidden>{count > 99 ? "99+" : count}</b>}
       </Link>}

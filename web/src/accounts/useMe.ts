@@ -27,8 +27,10 @@ export async function send<T = unknown>(url: string, method: string, body?: unkn
 
 export type Provider = "google" | "facebook";
 
+const useSiteQuery = () => useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json()) });
+
 export function useSite() {
-  return useQuery({ queryKey: ["site"], queryFn: () => fetch("/site").then((r) => r.json()) }).data;
+  return useSiteQuery().data;
 }
 
 /** Google or Facebook sign-in is configured on the server (GET /site): otherwise no account UI at all. */
@@ -65,15 +67,24 @@ const SIGNED_HINT = "me:in";
 export function useSignedInGuess(): boolean {
   const on = useAccountsOn();
   const me = useMe();
+  const waiting = useMeWaiting();
   useEffect(() => {
     if (!me.isSuccess) return;
     try { localStorage.setItem(SIGNED_HINT, me.data ? "1" : "0"); } catch { /* blocked: no guess next time */ }
   }, [me.isSuccess, me.data]);
-  if (!on) return false;
-  if (me.isLoading) {
+  if (waiting) {
     try { return localStorage.getItem(SIGNED_HINT) === "1"; } catch { return false; }
   }
-  return !!me.data;
+  return on && !!me.data;
+}
+
+/** Who is signed in is not known yet: /site (accounts on?) or then /api/me is still on its way. /api/me waits for
+ *  /site (enabled: on), and until then useMe is not "loading": the header showed the signed-out layout (no bell or
+ *  account place, the guest's "Saved" pill) and then jumped. A failed /site or /api/me is an answer, not a wait. */
+export function useMeWaiting(): boolean {
+  const site = useSiteQuery();
+  const me = useMe();
+  return site.isPending || (site.data?.accounts === true && me.isPending);
 }
 
 /** Where "Continue with Google / Facebook" goes: back to this page afterwards. ``terms``: the visitor ticked

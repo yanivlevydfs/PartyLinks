@@ -384,7 +384,9 @@ answer will take; an empty answer keeps that place with a line that says so inst
   from the first paint; who is signed in still comes only from `/api/me`. The saved hearts are filled from the
   account's ids kept in this browser (`saved:account-ids`, `{id, ids}`, used only for that account, removed on
   sign-out) until `/api/me/saved` answers; a click goes by what the heart shows. The saved page's "sign in" box
-  waits for `/api/me`.
+  waits for `/api/me`. "Still waiting" is `useMeWaiting` (`/site` not answered yet, or accounts on and `/api/me` not
+  answered): the header's guest "Saved" pill and the plan page's "sign in to keep the group" box use the guess too,
+  so a signed-in reload no longer flashes them.
 - **Where the loader stands in:** the home theme chips and row counts (until `/events/rails`, a first visit), the
   quiz's counts, the stores page's three numbers, the map's genre-family counts (names and icons are the page's
   own), the city bar's forecast strip ("התחזית לא זמינה כרגע" when there is none), the abroad country / city

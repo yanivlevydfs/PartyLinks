@@ -73,7 +73,8 @@ function PlanView() {
   const news = useNewVotes(data?.votes);
   const mine = data?.votes.find((v) => v.mine);
   const accounts = useAccountsOn();
-  const me = useMe().data;
+  const meQuery = useMe();
+  const me = meQuery.data;
   const [name, setName] = useState(() => stored("plan-name", () => ""));
   // Signed in with no name yet: the account's first name, once (clearing the field leaves it clear).
   useEffect(() => { if (me) setName((n) => n || (me.name.split(" ")[0] ?? "")); }, [me]);
@@ -281,7 +282,7 @@ function PlanView() {
           ))}
         </div>
         {note && <p className="plan-note" role="status">{note}</p>}
-        {accounts && !me && (
+        {accounts && !me && !meQuery.isLoading && (
           <div className="plan-keep">
             <p>{p.keepGroup}</p>
             <SignInButton next={`/plan/${data.id}`} />
