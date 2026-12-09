@@ -136,7 +136,7 @@ Each step runs under the same stall watchdog; a failing step only makes the run 
 
 `runs/health.py`, after every scheduled run:
 
-- **Bad run:** `failed`, `blocked`, 0 events (unless `may_be_empty: true`), under 30% of the usual count, or over
+- **Bad run:** `failed`, `blocked`, 0 events (unless `may_be_empty: true`, where 0 is healthy), under 30% of the usual count, or over
   15% of its items failed. Retried after 15 min, 1 h and 3 h; still bad, the source is paused and the admins are
   emailed. See [admin](admin.md), "Run manager".
 - **Empty sites:** a multi-site source (munievents, matnasnet, smarticket tenants...) logs its sites with no

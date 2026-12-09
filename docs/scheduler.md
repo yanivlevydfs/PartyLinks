@@ -130,7 +130,8 @@ scrape -> enrich -> save (batches) -> artwork -> regroup duplicates -> record in
 
 ## Bad runs (`runs/health.py`)
 
-A run that failed, was blocked, found no events (unless the source sets `may_be_empty`), found under
+A run that failed, was blocked, found no events (unless the source sets `may_be_empty`: then 0 is healthy, not
+"under the usual count" either), found under
 `low_count_ratio` (0.3) of its usual count (the median of the last `usual_runs`, 5, good runs; only sources
 usually finding at least `low_count_min_usual`, 10), or had more than `max_failure_ratio` (0.15) of its items
 fail (at least `failure_min`, 5), is bad. It is run again after `retry_after_minutes` 15, 60 and 180; still bad

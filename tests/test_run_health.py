@@ -64,6 +64,19 @@ def test_bad_runs_retry_then_pause_and_a_healthy_run_unpauses(monkeypatch) -> No
     assert not h.paused("goout")
 
 
+def test_a_source_that_may_be_empty_is_healthy_with_no_events(monkeypatch) -> None:
+    retries: list = []
+    h = _health(monkeypatch, retries)
+    for _ in range(5):
+        h.after_run(_run(h.db, 100), "schedule")  # usual: 100 events (a festival on)
+    h.settings.sources["goout"] = {"may_be_empty": True}
+    assert h.problem(_run(h.db, 0)) is None  # the festival is over: not "only 0, usually 100"
+    assert "usually 100" in (h.problem(_run(h.db, 20)) or "")  # still some on but a drop: checked as before
+    for _ in range(4):
+        h.after_run(_run(h.db, 0), "retry")
+    assert retries == [] and not h.paused("goout")
+
+
 def test_runs_wait_for_a_free_slot(monkeypatch) -> None:
     from partylinks.service import ScrapeService
 

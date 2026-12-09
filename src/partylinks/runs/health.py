@@ -75,8 +75,11 @@ class RunHealth:
             return f"{result.status}: {result.error or 'no error text'}"
         own = self.settings.sources.get(result.source)
         empty_ok = isinstance(own, dict) and own.get("may_be_empty")
-        if result.events_found == 0 and not empty_ok:
-            return "no events found"
+        if result.events_found == 0:
+            # A source that may be empty (eshkolot between festivals) with nothing on is healthy: the low-count check
+            # below ("only 0, usually 115") retried it 3 times and then paused it, so it missed the next festival
+            # (eshkolot, 10.12.2026: Hanukkah's tour days were 7-9.12).
+            return None if empty_ok else "no events found"
         # Found but nothing kept (every date past or broken after a site change): as bad as none found (1.12.2026).
         if result.events_saved == 0 and result.events_found > 0 and not empty_ok:
             return f"{result.events_found} found, none saved"
