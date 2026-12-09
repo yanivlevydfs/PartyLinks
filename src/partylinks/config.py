@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 from datetime import date
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -569,6 +570,11 @@ class EnrichmentSettings(BaseModel):
     # Regions of the country, in priority order; an event outside the target city gets its region
     # key as area ("abroad" when its coordinates fall in no box, else "outside").
     regions: list[RegionSettings] = Field(default_factory=list)
+    # A "ticket" priced at or below this (in the listing's own currency) is effectively free entry: a ₪1 RSVP
+    # "ticket" is free for every practical purpose. The real price is kept (buy buttons / seller rows still show
+    # it), but the event counts as free — it surfaces in the free-entry filter and is badged "free". 0 = only a
+    # truly 0-price (or text-declared free) tier is free. Applies to a priced tier, never to pay-at-door.
+    free_price_max: Decimal = Field(default=Decimal(0), ge=0)
     free_entry_keywords: list[str] = Field(default_factory=list)
     pay_at_door_keywords: list[str] = Field(default_factory=list)
     # A discount code is on offer ("קוד הנחה"); a 0 price tier that says so is a code redemption, not free entry.

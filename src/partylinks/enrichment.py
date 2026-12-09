@@ -364,7 +364,7 @@ class Enricher:
         event.lineup = self._lineup(event)
         self._mark_free_tiers(event)
         free_for_some = _free_from_text(event)
-        event.entry_type = self._entry_type(event)
+        event.entry_type = self._entry_type(event, self.settings.free_price_max)
         if free_for_some and event.entry_type in (EntryType.FREE, EntryType.UNKNOWN):
             event.entry_type = EntryType.FREE_AND_PAID  # free for kids / residents only: the others pay
         # Free entry = a free ticket you can still get; a sold-out event offers none.
@@ -714,19 +714,26 @@ class Enricher:
             elif tier.price is not None and not tier.price and not says_free and self._coupon and self._coupon.search(text):
                 # "קוד למימוש מועדונים" at 0: redeems a club voucher, the price is not 0 for anyone else.
                 tier.price, tier.is_free = None, False
+        # A ₪1 "ticket" is effectively free (free_price_max): mark it free so entry type, the free filter and the
+        # badge all treat it as free. Its real price stays on the tier (buy buttons / seller rows keep showing it).
+        if (ceiling := self.settings.free_price_max) > 0:
+            for tier in event.tickets:
+                if not tier.pay_at_door and tier.price is not None and 0 < tier.price <= ceiling:
+                    tier.is_free = True
         priced = [t.price for t in event.tickets if t.price is not None and t.is_active]
         if priced:
             event.min_price, event.max_price = min(priced), max(priced)
 
     @staticmethod
-    def _entry_type(event: ScrapedEvent) -> EntryType:
+    def _entry_type(event: ScrapedEvent, free_price_max: Decimal = Decimal(0)) -> EntryType:
         # A sold-out / closed tier is no longer an offer: "free until 00:00 — sold out" + 99 ₪ is a paid event.
         # Fully sold-out events keep their type (the sold_out flag covers them).
         tiers = [t for t in event.tickets if t.is_active] or event.tickets
         kinds = {t.kind for t in tiers if t.kind is not TicketKind.UNKNOWN}
+        # Tierless listing (price only, no tier objects to mark free): a price at or below free_price_max is free.
         if not kinds and event.min_price is not None:
-            kinds.add(TicketKind.FREE if event.min_price == 0 else TicketKind.PAID)
-            if event.max_price is not None and event.max_price > 0:
+            kinds.add(TicketKind.FREE if event.min_price <= free_price_max else TicketKind.PAID)
+            if event.max_price is not None and event.max_price > free_price_max:
                 kinds.add(TicketKind.PAID)
         if kinds == {TicketKind.FREE}:
             return EntryType.FREE

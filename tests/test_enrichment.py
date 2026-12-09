@@ -288,6 +288,40 @@ def test_entry_type_from_price_range_without_tiers() -> None:
     assert event is not None and event.entry_type is EntryType.PAID
 
 
+def test_one_shekel_ticket_is_free_entry() -> None:
+    # A ₪1 "ticket" (free_price_max) is effectively free: free entry, but the real ₪1 stays on the tier.
+    event = ENRICHER.enrich(make(tickets=[TicketTier(name="כרטיס", price=Decimal(1))]))
+    assert event is not None
+    assert event.entry_type is EntryType.FREE and event.has_free_entry
+    assert event.tickets[0].is_free and event.min_price == Decimal(1)  # price kept for the buy button
+
+
+def test_one_shekel_beside_a_real_price_is_free_and_paid() -> None:
+    # The ₪1 standup marathon (spotx.fun/e/45kt5hxs): one seller at ₪1, another at ₪49.
+    tiers = [TicketTier(name="החל מ-1", price=Decimal(1)), TicketTier(name="FRIENDS", price=Decimal(49))]
+    event = ENRICHER.enrich(make(tickets=tiers))
+    assert event is not None
+    assert event.entry_type is EntryType.FREE_AND_PAID and event.has_free_entry
+    assert event.min_price == Decimal(1) and event.max_price == Decimal(49)
+
+
+def test_one_shekel_without_tiers_is_free_entry() -> None:
+    event = ENRICHER.enrich(make(min_price=Decimal(1)))
+    assert event is not None and event.entry_type is EntryType.FREE and event.has_free_entry
+
+
+def test_above_free_price_max_stays_paid() -> None:
+    event = ENRICHER.enrich(make(tickets=[TicketTier(name="כרטיס", price=Decimal(2))]))
+    assert event is not None and event.entry_type is EntryType.PAID and not event.has_free_entry
+
+
+def test_pay_at_door_at_one_shekel_is_not_free() -> None:
+    # A ₪1 registration paid in cash at the venue is not free entry.
+    tiers = [TicketTier(name="כרטיס", price=Decimal(1), pay_at_door=True)]
+    event = ENRICHER.enrich(make(tickets=tiers))
+    assert event is not None and not event.has_free_entry and not event.tickets[0].is_free
+
+
 def _online(**overrides: Any) -> bool:
     event = ENRICHER.enrich(make(**overrides))
     assert event is not None

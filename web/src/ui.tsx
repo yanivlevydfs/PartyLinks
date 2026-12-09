@@ -100,10 +100,12 @@ export function isOn(e: Pick<EventSummary, "start_at" | "end_at" | "time_known">
 }
 
 /** ``tickets``: the listing's tiers, when known, so "Free + paid" names the cheapest paid ticket ("Free · from 60 ₪"). */
-export function priceLabel(e: Pick<EventSummary, "entry_type" | "min_price" | "has_free_entry" | "currency">, t: Strings, tickets?: { price: number | null }[]) {
+export function priceLabel(e: Pick<EventSummary, "entry_type" | "min_price" | "has_free_entry" | "currency">, t: Strings, tickets?: { price: number | null; is_free?: boolean }[]) {
   // A 0 ₪ RSVP tier beside paid tickets makes min_price 0: still a paid event, not "Free".
   if (e.entry_type === "free_and_paid") {
-    const paid = Math.min(...(tickets ?? []).map((k) => k.price ?? 0).filter((p) => p > 0));
+    // The cheapest tier that actually costs something: an effectively-free ₪1 tier is is_free, so "free · from ₪49"
+    // never collapses to the contradictory "free · from ₪1".
+    const paid = Math.min(...(tickets ?? []).filter((k) => !k.is_free).map((k) => k.price ?? 0).filter((p) => p > 0));
     return Number.isFinite(paid) ? `${t.free} · ${t.from}${money(paid, e.currency, t.locale)}` : t.entry.free_and_paid;
   }
   if (e.entry_type === "free" || e.min_price === 0) return t.free;

@@ -197,7 +197,10 @@ last complete run did not find them), and an unlisted listing stands alone and i
   listing's price under `secondhand_price_min_ratio` (30%) of the lowest tiered price is a typo there (Makore's
   "13 ₪" for a show sold at 120).
 - **Entry type:** free, paid or both, from what can still be bought; free-entry "until" from the latest free hour,
-  not from a morning copy.
+  not from a morning copy. A "ticket" at or below `enrichment.free_price_max` (₪1) is effectively free — the
+  enricher marks that tier free, so a ₪1 event counts as free entry (it surfaces in the free filter and is badged
+  free) while the real ₪1 stays on the tier for the buy button and seller rows. A ₪1 seller beside a ₪49 one is a
+  free-and-paid group ("free · from ₪49"); pay-at-door is never made free.
 - **The card:** the primary's title and page, every member's ticket site (`api._group_sources`), and the group's
   picture when the primary has none stored (`api._group_covers`: a member's stored picture, else the drawn card;
   see [artwork](artwork.md)).

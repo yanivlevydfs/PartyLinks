@@ -2037,6 +2037,9 @@ enrichment:
   # at the venue: classified as paid, and an amount in its name becomes its price.
   pay_at_door_keywords: ["מזומן", "בכניסה", "בקופה", "תשלום באתר", "תשלום במקום",
                          "pay at the door", "pay at door", "cash", "at the door", "on site"]
+  # A ticket at or below this (₪) is effectively free: a ₪1 "ticket" counts as free entry (surfaces in the
+  # free filter, badged free). The real price stays on the tier for the buy button and seller rows.
+  free_price_max: 1
   free_entry_keywords: ["חינם", "free", "כניסה חופשית", "ללא עלות", "רשימה", "guest list", "guestlist"]
   coupon_keywords: ["קופון", "קוד הנחה", "קוד הטבה", "קוד למימוש", "מימוש קוד", "coupon", "promo code", "discount code"]
 
