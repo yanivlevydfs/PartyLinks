@@ -540,6 +540,9 @@ class EnrichmentSettings(BaseModel):
     # A source's category dropped when the same source also declares one of these genres and the title and
     # description never name it (Go-Out producers tick "דיסקו" beside "טכנו" for a techno / house night).
     declared_dropped_beside: dict[str, list[str]] = Field(default_factory=dict)
+    # A genre the description alone names (not the title, not the source's category) dropped when the source declares
+    # one of these: a stand-up comic who "fled the World Cup (מונדיאל) in Qatar" is no football match.
+    text_dropped_beside: dict[str, list[str]] = Field(default_factory=dict)
     # Genres read from the title only, never the description.
     title_genres: list[str] = Field(default_factory=list)
     # The holidays one by one: when an event's title names one of them, the others count only from the title.

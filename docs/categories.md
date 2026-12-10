@@ -24,6 +24,9 @@ stored events when the genre config changes (`ScrapeService.recompute_genres`, a
    name it (Go-Out producers tick "דיסקו" on techno nights, 27.11.2026).
 2. **Text** (title + description), when `detect_genres_from_text` is on and the source is not in
    `declared_genres_only` (sources whose own categories are precise: tzavta, funzing, ticketeams, tarbuta...).
+   `text_dropped_beside`: a genre only the description names (not the title, not the source's labels) is dropped
+   beside a declared show kind: `sports_matches` beside stand-up, theatre, lectures... ("גיא הוכמן במופע בידור"
+   was a sports match for "נמלט מהמונדיאל בקטאר" in its text, 10.12.2026; 142 such events in production then).
    `title_genres_only` sources (`newacropolis`: a teacher's bio, a course's ad) read only the title;
    `genre_text_chars` reads only a text's start for a source (`tickettailor: 140`, its whole English page names
    "strictly no children", "in-house", "chill").

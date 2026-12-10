@@ -1856,6 +1856,10 @@ enrichment:
   # producers tick "דיסקו" beside "טכנו" for techno / house nights (ROOM 48, 27.11.2026).
   declared_dropped_beside:
     disco_funk: [techno, house, trance, hardstyle]
+  # A genre only the description names (not the title or the source's category) dropped beside a declared show kind:
+  # "גיא הוכמן במופע בידור" (stand-up) was a sports match for "נמלט מהמונדיאל בקטאר" in its text (10.12.2026).
+  text_dropped_beside:
+    sports_matches: [stand_up, improv, theatre, musicals, drag_cabaret, circus_magic, classical_opera, cinema, lectures]
   # Genres read from the title only, never the description ("סדנאות יוגה" at a festival is no workshop).
   # Box-office small print names seniors ("הנחה לאזרחים ותיקים"), a hall a museum, a talk a marathon.
   # Russian / English: OGO translates its listings into Russian, a Hebrew tour is "also in English", a play has subtitles.
