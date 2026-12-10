@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import AsyncIterator, Iterable
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from urllib.parse import urljoin
@@ -47,7 +47,7 @@ _NOT_ARTWORK = re.compile(r"\.svg(?:\?|$)|/(?:afisha-og|og-default|og-image|defa
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _EVENT_LINK = re.compile(r"/event/[a-z0-9-]*?(" + _UUID + r")")
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
-_WALL_CLOCK = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:T(\d{1,2}):(\d{2}))?")
+_WALL_CLOCK = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:T(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?")
 
 
 class BonireSettings(SourceSettings):
@@ -340,19 +340,31 @@ def grid_events(
 
 
 def wall_clock(value: Any, timezone: str) -> tuple[datetime | None, bool]:
-    """A JSON-LD date as Israeli wall-clock time, and whether it has a time. Hour 24 is the next day's
-    hour 0 (the site writes "2026-11-27T24:20:00+26:00" for 00:20 on the 28th); the offset is ignored."""
+    """A JSON-LD date in ``timezone``, and whether it has a time. After midnight the site writes hour 24 on the
+    next day's date with 24 hours more offset: "2026-12-11T24:18:00+26:00" is 00:18 on the 11th (a screening
+    from 22:45 on the 10th), so the offset decides the moment. Read as the wall clock with the offset ignored,
+    207 of 207 such screenings (51 movie pages, 10.12.2026) came out a day late: 25-27 hour films still "on now"
+    the next day, or a start a day after the cinema's; by the offset all were 1.5-2.8 hours."""
     m = _WALL_CLOCK.match(str(value or "").strip())
     if not m:
         return None, False
-    year, month, day, hour, minute = m.groups()
+    year, month, day, hour, minute, offset = m.groups()
     try:
-        base = datetime(int(year), int(month), int(day), tzinfo=zone(timezone))
+        base = datetime(int(year), int(month), int(day))
     except ValueError:
         return None, False
     if hour is None:
-        return base, False
-    return base + timedelta(hours=int(hour), minutes=int(minute)), True
+        return base.replace(tzinfo=zone(timezone)), False
+    wall = base + timedelta(hours=int(hour), minutes=int(minute))
+    if not offset:
+        return wall.replace(tzinfo=zone(timezone)), True
+    if offset == "Z":
+        shift = timedelta(0)
+    else:
+        sign = -1 if offset[0] == "-" else 1
+        digits = offset[1:].replace(":", "")
+        shift = sign * timedelta(hours=int(digits[:2]), minutes=int(digits[2:]))
+    return (wall - shift).replace(tzinfo=UTC).astimezone(zone(timezone)), True
 
 
 def _offers(node: dict[str, Any]) -> list[dict[str, Any]]:

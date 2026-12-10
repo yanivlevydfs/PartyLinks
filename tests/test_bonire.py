@@ -4,6 +4,7 @@ real answers (26.11.2026)."""
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -96,9 +97,18 @@ def test_event_page() -> None:
     assert "מוזיקה" in event.source_genres
 
 
-def test_hour_24_and_a_broken_offset_are_the_next_day() -> None:
-    start, timed = wall_clock("2026-11-27T24:20:00+26:00", TZ)
-    assert timed and start is not None and start.isoformat() == "2026-11-28T00:20:00+02:00"
+def test_hour_24_is_read_by_its_offset() -> None:
+    # bonire.live, 10.12.2026: a screening 22:45 on the 10th to 00:18; then the next one at midnight (after 23:55).
+    start, timed = wall_clock("2026-12-10T22:45:00+02:00", TZ)
+    end, _ = wall_clock("2026-12-11T24:18:00+26:00", TZ)
+    assert timed and start is not None and end is not None
+    assert end.isoformat() == "2026-12-11T00:18:00+02:00" and end - start == timedelta(hours=1, minutes=33)
+    midnight, _ = wall_clock("2026-12-11T24:00:00+26:00", TZ)
+    assert midnight is not None and midnight.isoformat() == "2026-12-11T00:00:00+02:00"
+    plain, _ = wall_clock("2026-12-11T01:03:00+02:00", TZ)  # a normal offset is unchanged
+    assert plain is not None and plain.isoformat() == "2026-12-11T01:03:00+02:00"
+    no_offset, _ = wall_clock("2026-12-11T20:00", TZ)  # no offset: the wall clock in the zone
+    assert no_offset is not None and no_offset.isoformat() == "2026-12-11T20:00:00+02:00"
     day, timed = wall_clock("2026-12-01", TZ)
     assert not timed and day is not None and day.date().isoformat() == "2026-12-01"
     assert wall_clock("soon", TZ) == (None, False)
