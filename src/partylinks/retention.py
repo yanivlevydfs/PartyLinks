@@ -32,7 +32,9 @@ def retention_cutoff(settings: RetentionSettings, timezone: str, now: datetime |
 # (a morning show that ended at 10:00 is gone by the evening), or when it
 # started within the last `in_progress_max_hours` and its end is still ahead (a party
 # that began last night and is still going). An event with no end time ends
-# `assumed_duration_hours` after its start (nobody arrives three hours late); an all-day listing
+# `assumed_duration_hours` after its start (nobody arrives three hours late) and never after its own
+# calendar day: a 23:00 show with no end is gone at midnight, not at 02:00 (owner's rule, 10.12.2026: no
+# event without an end, a missing end is the same calendar day); an all-day listing
 # (no hour: `time_known` false, or a 00:00 start) ends at midnight. Everything else is over: never
 # imported, never shown, and purged. So is a start more than `max_future_days` ahead (a broken date). Used by import (service), display (db.upcoming_filter) and
 # purge (below) so the three can never disagree.
@@ -54,10 +56,10 @@ def is_current(
     today = start >= retention_cutoff(settings, timezone, now)
     if settings.keep_days_back > 0:
         return today or bool(end and _in_progress(start, end, settings, now))
-    if end is None:
+    if end is None:  # its own calendar day at most
         if _all_day(start, time_known, timezone):
             return today
-        return start + timedelta(hours=settings.assumed_duration_hours) > now
+        return today and start + timedelta(hours=settings.assumed_duration_hours) > now
     return (today and end > now) or _in_progress(start, end, settings, now)
 
 
@@ -92,12 +94,10 @@ def _current_until(settings: RetentionSettings, timezone: str, now: datetime) ->
     # ago needs telling apart, and there a 00:00 start is today's midnight itself (no time zone math in SQL).
     cutoff = retention_cutoff(settings, timezone, now)
     all_day = or_(EventRow.time_known.is_(False), EventRow.start_at == cutoff)
-    no_end = and_(
+    no_end = and_(  # its own calendar day at most, as in is_current
         EventRow.end_at.is_(None),
-        or_(
-            and_(all_day, today),
-            and_(not_(all_day), EventRow.start_at > now - timedelta(hours=settings.assumed_duration_hours)),
-        ),
+        today,
+        or_(all_day, EventRow.start_at > now - timedelta(hours=settings.assumed_duration_hours)),
     )
     with_end = and_(EventRow.end_at.is_not(None), today, EventRow.end_at > now)
     return or_(no_end, with_end, in_progress)

@@ -282,9 +282,13 @@ class EventSummaryOut(_Out):
     )
     weekly: str | None = None  # a weekly line's weekday, "thursday" (partylinks.lines)
 
+    end_known: bool = Field(True, exclude=True)  # False: end_at is our estimate (Enricher._fill_end)
+
     @model_validator(mode="after")
     def _go(self) -> EventSummaryOut:
         self.url = seo.go_path(self.id, self.code)
+        if not self.end_known:  # an estimated end is no hour to show and no "on now"
+            self.end_at = None
         return self
 
 
@@ -432,6 +436,8 @@ class MapEventOut(_Out):
     title: str
     start_at: datetime | None
     end_at: datetime | None = None  # "on now" pins (map/live)
+    end_known: bool = Field(True, exclude=True)  # False: end_at is our estimate, not shown
+
     time_known: bool = True
     time_zone: str | None = None
     local_date: date | None = None
@@ -440,6 +446,12 @@ class MapEventOut(_Out):
     longitude: float
     source: str
     sources: list[str] = []
+
+    @model_validator(mode="after")
+    def _shown_end(self) -> MapEventOut:
+        if not self.end_known:
+            self.end_at = None
+        return self
 
 
 class MapOut(BaseModel):
@@ -1651,7 +1663,7 @@ def map_columns(rows: Sequence[Any], unplaced: int, sources: dict[str, list[str]
     for r in rows:
         out.append([
             r.id, r.code, None if r.code else r.slug, r.title,
-            _utc_seconds(r.start_at), _utc_seconds(r.end_at), 0 if r.time_known is False else 1,
+            _utc_seconds(r.start_at), _utc_seconds(r.end_at if r.end_known is not False else None), 0 if r.time_known is False else 1,
             index("zones", r.time_zone), r.local_date.isoformat() if r.local_date else None, index("venues", r.venue_name),
             round(r.latitude, 5), round(r.longitude, 5), index("site_sets", tuple(sources.get(r.id) or [r.source])),
         ])  # fmt: skip
@@ -2181,7 +2193,7 @@ def _register_routes(app: FastAPI) -> None:
             rows = session.execute(
                 select(
                     EventRow.id, EventRow.slug, EventRow.code, EventRow.title, EventRow.start_at, EventRow.end_at, EventRow.time_known,
-                    EventRow.time_zone, EventRow.local_date, EventRow.venue_name,
+                    EventRow.end_known, EventRow.time_zone, EventRow.local_date, EventRow.venue_name,
                     EventRow.latitude, EventRow.longitude, EventRow.source, EventRow.group_id,
                 )
                 .where(*live, located, placecards.first_opening(live))  # a place: one pin

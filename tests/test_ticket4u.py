@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -59,7 +60,14 @@ def test_refused_pages_come_from_the_eventim_api_as_ticket4u_events() -> None:
     scraper.settings.skip_url_words = []  # the fixture's two live shows are at Zappa Haifa
     scraper.http.request_delay_seconds = 0
     scraper.http.backoff_seconds = 0
-    pages = [_t4u_url(p) for p in API["city"]["products"]]
+    # Gidi Gov played 4.12.2026: moved a month ahead so the test does not age out (it failed from 5.12)
+    api = copy.deepcopy(API)
+    ahead = (datetime.now(UTC) + timedelta(days=30)).replace(hour=12, minute=0, second=0, microsecond=0)
+    for answer in (api["seed"], api["city"]):
+        for product in answer["products"]:
+            if product["name"] == "גידי גוב":
+                product["typeAttributes"]["liveEntertainment"]["startDate"] = ahead.isoformat()
+    pages = [_t4u_url(p) for p in api["city"]["products"]]
     hosts: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -70,7 +78,7 @@ def test_refused_pages_come_from_the_eventim_api_as_ticket4u_events() -> None:
             return httpx.Response(200, text=f"<urlset>{locs}</urlset>", headers={"content-type": "application/xml"})
         if request.url.host == "public-api.eventim.com":
             assert request.url.params["webId"] == "web__eventim-co-il"
-            return httpx.Response(200, json=API["seed"] if request.url.params["city_names"] == "*" else API["city"])
+            return httpx.Response(200, json=api["seed"] if request.url.params["city_names"] == "*" else api["city"])
         return httpx.Response(200, text=CHALLENGE, headers={"content-type": "text/html; charset=utf-8"})  # Akamai
 
     async def go() -> list[ScrapedEvent]:

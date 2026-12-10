@@ -146,6 +146,7 @@ class EventRow(Base):
     description: Mapped[str | None] = mapped_column(Text)
     start_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     end_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    end_known: Mapped[bool] = mapped_column(Boolean, default=True)  # False: end_at is enrichment's estimate
     time_known: Mapped[bool] = mapped_column(Boolean, default=True)
     time_zone: Mapped[str | None] = mapped_column(String(48))
     venue_name: Mapped[str | None] = mapped_column(Text)
@@ -464,7 +465,8 @@ def open_now_filters(tz: tzinfo, now: datetime | None = None) -> list[ColumnElem
     now = now or datetime.now(UTC)
     midnight = datetime.combine(now.astimezone(tz).date(), dt_time(), tz)
     timed = EventRow.time_known.is_(True) & (EventRow.start_at != midnight)
-    return [EventRow.start_at <= now, EventRow.end_at.is_not(None) | timed, in_person()]
+    ends = EventRow.end_at.is_not(None) & EventRow.end_known.is_not(False)  # an estimated end is no hours
+    return [EventRow.start_at <= now, ends | timed, in_person()]
 
 
 def offers_hash(event: ScrapedEvent) -> str:
@@ -479,7 +481,8 @@ def offers_hash(event: ScrapedEvent) -> str:
 
 def content_hash(row: dict[str, Any]) -> str:
     """Fingerprint of an event's scraped values (``_EVENT_FIELDS``, its URL and its offers)."""
-    data = {k: row[k] for k in (*_EVENT_FIELDS, "url", "offers_hash")}
+    # end_known only when False: rows stored before it keep their hash (no mass rewrite)
+    data = {k: row[k] for k in (*_EVENT_FIELDS, "url", "offers_hash") if k != "end_known" or row[k] is False}
     return hashlib.sha1(json.dumps(data, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -781,7 +784,7 @@ class Database:
 
 # --------------------------------------------------------------------------- writes
 _EVENT_FIELDS = (
-    "source", "source_event_id", "slug", "venue_slug", "title", "description", "start_at", "end_at", "time_known", "time_zone", "venue_name", "address",
+    "source", "source_event_id", "slug", "venue_slug", "title", "description", "start_at", "end_at", "end_known", "time_known", "time_zone", "venue_name", "address",
     "city", "latitude", "longitude", "country", "in_target_city", "genres", "source_genres", "event_types", "artists",
     "lineup", "local_date", "day_of_week", "time_slot", "is_weekend", "area", "min_age", "organizer", "image_url",
     "currency", "min_price", "max_price", "has_free_entry", "entry_type", "is_sold_out", "free_sold_out", "extra",

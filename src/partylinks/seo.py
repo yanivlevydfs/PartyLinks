@@ -437,7 +437,8 @@ def _about(row: EventRow) -> str:
 
 def _end(row: EventRow, cfg: Settings) -> str | None:
     """The end the seller gives; without one, the event's own day (a date: no made-up hour)."""
-    return _iso(row.end_at, cfg, row) or (row.local_date.isoformat() if row.local_date else None)
+    end = row.end_at if row.end_known is not False else None  # our estimate is no seller's end
+    return _iso(end, cfg, row) or (row.local_date.isoformat() if row.local_date else None)
 
 
 def event_jsonld(

@@ -300,7 +300,7 @@ def test_no_end_time_ends_after_assumed_duration_all_day_at_midnight(tmp_path: P
         "tonight": (at(22), None, True, True),
         "allday": (at(0), None, True, True),  # a 00:00 start is an all-day listing: until midnight
         "untimed": (at(9), None, False, True),  # no hour given: until midnight
-        "lastnight": (yesterday(23), None, True, False),  # yesterday 23:00, no end: over at 02:00
+        "lastnight": (yesterday(23), None, True, False),  # yesterday 23:00, no end: over at midnight
         "ended": (at(8), at(10), True, False),
         "running": (at(18), at(23), True, True),
     }
@@ -311,8 +311,13 @@ def test_no_end_time_ends_after_assumed_duration_all_day_at_midnight(tmp_path: P
     with db.session() as session:
         shown = set(session.scalars(select(EventRow.id).where(current_clause(s, tz, now))))
     assert shown == {f"test:{k}" for k, (*_, current) in cases.items() if current}
-    # last night's 23:00 party with no end is still on at 01:59 (gone at 02:00)
-    assert is_current(yesterday(23), None, s, tz, at(1, 59), time_known=True)
+    # No end = its own calendar day at most (owner's rule, 10.12.2026): last night's 23:00 show is on at
+    # 23:59 and gone at 00:01, not kept until 02:00; the SQL filter agrees.
+    assert is_current(yesterday(23), None, s, tz, yesterday(23) + timedelta(minutes=59), time_known=True)
+    assert not is_current(yesterday(23), None, s, tz, at(0, 1), time_known=True)
+    with db.session() as session:
+        shown = set(session.scalars(select(EventRow.id).where(current_clause(s, tz, at(0, 1)))))
+    assert "test:lastnight" not in shown
 
 
 def test_artwork_run_with_successes_and_failures_persists_both(tmp_path: Path, monkeypatch: Any) -> None:

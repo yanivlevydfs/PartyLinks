@@ -235,9 +235,10 @@ def _strip_decor(line: str) -> str:
 
 
 class Enricher:
-    def __init__(self, settings: EnrichmentSettings, timezone: str) -> None:
+    def __init__(self, settings: EnrichmentSettings, timezone: str, assumed_hours: float = 3) -> None:
         self.settings = settings
         self.tz = ZoneInfo(timezone)
+        self.assumed = timedelta(hours=assumed_hours)  # retention.assumed_duration_hours: a missing end
         self._genres = {
             genre: pattern for genre, words in settings.genres.items() if (pattern := _genre_pattern(_unquoted(words)))
         }
@@ -380,6 +381,7 @@ class Enricher:
             for t in event.tickets
         ) or bool(self._coupon and self._coupon.search((event.description or "").lower()))
         self._categorize_time(event)
+        self._fill_end(event)
         if event.venue_name and len(event.venue_name) > self.settings.venue_name_max_chars:  # Makore's film synopsis
             event.venue_name = None
         event.city = self.canonical_city(event.city, event.address, event.venue_name)
@@ -765,6 +767,19 @@ class Enricher:
         slots = self.settings.time_slots if event.time_known else ()
         event.time_slot = next((s.name for s in slots if s.contains(local.hour)), None)
         event.is_weekend = event.day_of_week in self._weekend
+
+    def _fill_end(self, event: ScrapedEvent) -> None:
+        """No event without an end (owner's rule, 10.12.2026): a missing end is the assumed length (3 h) after
+        the start, never past the start's own calendar day (23:00 -> 23:59, gone at midnight). A listing with no
+        hour (or a 00:00 start) and a place without hours end at 23:59 of their day."""
+        if event.start_at is None or event.end_at is not None:
+            return
+        zone = ZoneInfo(event.time_zone) if event.time_zone else self.tz
+        local = event.start_at.astimezone(zone) if event.time_known else event.start_at
+        day_end = local.replace(hour=23, minute=59, second=0, microsecond=0)
+        all_day = not event.time_known or local.timetz().replace(tzinfo=None) == time() or event.extra.get("happy_hour")
+        event.end_at = day_end if all_day else min(event.start_at + self.assumed, day_end)
+        event.end_known = False  # an estimate: decides when it is over, never shown, never "on now"
 
     def _free_entry_until(self, event: ScrapedEvent, zone: ZoneInfo) -> datetime | None:
         return free_entry_until(event, zone, self.settings, self._free_until)

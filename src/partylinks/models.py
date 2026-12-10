@@ -150,6 +150,8 @@ class ScrapedEvent(BaseModel):
     description: TidyText = None
     start_at: datetime | None = None
     end_at: datetime | None = None
+    # False when the source gave no end and enrichment set one (Enricher._fill_end): never shown as an hour.
+    end_known: bool = True
     # False when the source gives a date without a time (start_at is then that day's midnight).
     time_known: bool = True
     venue_name: str | None = None
@@ -215,11 +217,14 @@ class ScrapedEvent(BaseModel):
 
     @model_validator(mode="after")
     def _end_after_start(self) -> ScrapedEvent:
-        """An end at or before the start is a time on the start's calendar day (Zygo): the next day's
-        when that keeps the event within a day, else unknown."""
+        """An end before the start is a time on the start's calendar day (Zygo, 22:00 to 02:00): the next day's
+        when that keeps the event under a day, else unknown. An end at the start is no end: unknown, never the
+        same hour a day later (10.12.2026: 845 listings ran exactly 24 hours, a Dudu Tassa concert, stand-up,
+        children's shows "on now" the next morning; HappyTLV writes endDate = startDate for every show). An unknown
+        end is never kept past the start's calendar day (retention.is_current: gone at midnight)."""
         if self.start_at and self.end_at and self.end_at <= self.start_at:
             next_day = self.end_at + timedelta(days=1)
-            self.end_at = next_day if self.start_at < next_day <= self.start_at + timedelta(days=1) else None
+            self.end_at = next_day if self.start_at < next_day < self.start_at + timedelta(days=1) else None
         return self
 
     @model_validator(mode="after")

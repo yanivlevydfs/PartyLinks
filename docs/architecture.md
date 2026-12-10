@@ -235,7 +235,10 @@ Only current events are kept. An hourly job purges events that are over, with th
 artwork and change history. An event of today whose end has passed is over too (a 08:00-10:00 show
 is not listed in the evening). A party that started last night and is still running stays until it
 ends (`in_progress_max_hours`). An event with no end time is over `assumed_duration_hours` (3) after it
-starts, by then nobody is still arriving; an all-day listing (no hour given, or a 00:00 start) stays until
+starts, by then nobody is still arriving, and never after its own calendar day (a 23:00 show with no end is
+gone at midnight; an end equal to the start counts as none). Enrichment stores that end on every event
+(`Enricher._fill_end`): no event is saved without an end. That estimate is flagged `end_known = false`: it
+decides when the event is over, but the API never shows it as an hour (`end_at: null`, no "on now"); an all-day listing (no hour given, or a 00:00 start) stays until
 midnight. The same rule decides import, display and purge. Run history older than `keep_runs_days` is deleted too; PostgreSQL's
 autovacuum reuses the freed space.
 

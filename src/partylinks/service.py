@@ -140,7 +140,7 @@ class ScrapeService:
         """``owns_runs``: this process runs the sources (false in the web process when a worker does)."""
         self.settings = settings
         self.db = db
-        self.enricher = Enricher(settings.enrichment, settings.timezone)
+        self.enricher = Enricher(settings.enrichment, settings.timezone, settings.retention.assumed_duration_hours)
         self.artists = ArtistBook(db)
         self.venues = VenueBook(db, settings.media.webp_quality)
         if not self.artists.load()[0]:  # first start: seed the dictionary from the lineups already stored
@@ -209,7 +209,7 @@ class ScrapeService:
             )
             if changed
         ]
-        enricher = Enricher(settings.enrichment, settings.timezone)
+        enricher = Enricher(settings.enrichment, settings.timezone, settings.retention.assumed_duration_hours)
         geocoder = Geocoder(
             settings.geocoding, enricher.areas, settings.enrichment.target_city.aliases, self.db,
             all_cities(settings.enrichment.cities, settings.enrichment.places_min_population),

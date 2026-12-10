@@ -555,8 +555,29 @@ def test_words_in_passing_are_no_genres() -> None:
 def test_end_before_start_is_the_next_day_or_unknown() -> None:
     start = datetime(2026, 10, 29, 20, 30, tzinfo=UTC)
     assert make(start_at=start, end_at=datetime(2026, 10, 29, 1, 0, tzinfo=UTC)).end_at == datetime(2026, 10, 30, 1, 0, tzinfo=UTC)
-    assert make(start_at=start, end_at=start).end_at == start.replace(day=30)  # Zygo: same clock time
+    assert make(start_at=start, end_at=start).end_at is None  # end = start (HappyTLV's endDate): no end, not 24 hours
     assert make(start_at=start, end_at=datetime(2026, 10, 20, tzinfo=UTC)).end_at is None  # days before: unknown
+
+
+def test_no_event_is_stored_without_an_end() -> None:
+    """Owner's rule (10.12.2026): a missing end is 3 hours after the start, never past the start's own day."""
+    from zoneinfo import ZoneInfo
+
+    il = ZoneInfo("Asia/Jerusalem")
+    def end(start: datetime, **kw: Any) -> datetime | None:
+        enriched = ENRICHER.enrich(make(start_at=start, **kw))
+        assert enriched is not None
+        return enriched.end_at
+
+    assert end(datetime(2026, 12, 20, 20, 0, tzinfo=il)) == datetime(2026, 12, 20, 23, 0, tzinfo=il)
+    assert end(datetime(2026, 12, 20, 22, 30, tzinfo=il)) == datetime(2026, 12, 20, 23, 59, tzinfo=il)  # not 01:30
+    start = datetime(2026, 12, 20, 21, 0, tzinfo=il)
+    assert end(start, end_at=start) == datetime(2026, 12, 21, 0, 0, tzinfo=il) - timedelta(minutes=1)  # HappyTLV end = start
+    assert end(datetime(2026, 12, 20, tzinfo=il), time_known=False) == datetime(2026, 12, 20, 23, 59, tzinfo=il)
+    assert end(start, end_at=datetime(2026, 12, 21, 2, 0, tzinfo=il)) == datetime(2026, 12, 21, 2, 0, tzinfo=il)  # a real end stays
+    ny = ZoneInfo("America/New_York")  # abroad: the venue's own calendar day, not Israel's
+    late = datetime(2026, 12, 20, 22, 30, tzinfo=ny)
+    assert end(late, city="New York", country="US") == datetime(2026, 12, 20, 23, 59, tzinfo=ny)
 
 
 def test_verbs_and_pop_ups_are_no_genres() -> None:
