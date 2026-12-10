@@ -57,6 +57,16 @@ export function EventList({ params, sort, onSort, filtersOn = 0, empty }: {
     return () => io.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, items.length]);
 
+  // The bar's filter button only once the filter panel above has scrolled away: never two of them on screen.
+  const [panelSeen, setPanelSeen] = useState(true);
+  useEffect(() => {
+    const panel = document.querySelector(".filters");
+    if (!panel || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([s]) => setPanelSeen(s.isIntersecting));
+    io.observe(panel);
+    return () => io.disconnect();
+  }, []);
+
   const openFilters = () => {
     // The filter panel sits above the list: the phone opens its sheet, a desktop scrolls back up to it.
     if (mobile) document.querySelector<HTMLButtonElement>(".filters .f-open")?.click();
@@ -69,7 +79,7 @@ export function EventList({ params, sort, onSort, filtersOn = 0, empty }: {
   const bar = (
     <div className="el-bar">
       <span className="el-count" aria-live="polite">{q.isPending ? <Loader small /> : t.results(total)}</span>
-      <button className="el-filters" onClick={openFilters}>
+      <button className={"el-filters" + (panelSeen ? " away" : "")} onClick={openFilters} tabIndex={panelSeen ? -1 : undefined} aria-hidden={panelSeen || undefined}>
         <svg viewBox="0 0 24 24" aria-hidden><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
         {l.filters}{filtersOn > 0 && <b>{filtersOn}</b>}
       </button>

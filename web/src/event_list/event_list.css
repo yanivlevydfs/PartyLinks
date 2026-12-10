@@ -10,6 +10,8 @@
   border: 1px solid var(--line); border-radius: 999px; background: var(--panel-solid); color: var(--text); font: inherit; cursor: pointer;
 }
 .el-filters:hover { border-color: var(--line-hot); }
+/* The filter panel is on screen: the bar keeps the button's place (nothing moves) but hides it. */
+.el-filters.away { visibility: hidden; }
 .el-filters svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .el-filters b {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;

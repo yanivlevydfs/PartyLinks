@@ -33,7 +33,8 @@ The plan for sections, context ordering and personalization (not built): [home-p
   sheet (`ce4b43e`). Its last step offers "🔔 Save as alert" ([alerts](alerts.md)). Finishing it, or any
   filter, turns the page into the filter bar and the full list ("✨" brings the quiz back).
 - **The full list** (`web/src/event_list/`, "show all", a search, a landing page): a bar that stays under the
-  header (the count, "סינון" — the phone's filter sheet, a desktop scrolls back to the filters —, the sort:
+  header (the count, "סינון" — shown once the filter panel has scrolled away; the phone's filter sheet, a
+  desktop scrolls back to the filters —, the sort:
   date / popular (`-group_size`) / price up / price down / recently added, and list / grid, kept on the
   device as `eventView`); by date, a header per day ("היום", "מחר", then the weekday); the list view is a
   line per event (hour, picture, title, venue · city · genre, price, heart), two columns on wide screens,
