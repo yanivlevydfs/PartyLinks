@@ -1,5 +1,5 @@
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from partylinks.config import HttpSettings
@@ -131,3 +131,24 @@ def test_container_pages_and_venue_pages_add_their_events() -> None:
     scraper.venue_events = ("barby1",)
     asked, _ = _run(scraper, pages, set())
     assert asked == ["barby1", "34s2f"]
+
+
+def test_a_page_the_site_hides_is_never_stored() -> None:
+    """Status 5: the details answer, the page is a 404 (138 copies of "Google Ads on Air", 10.12.2026)."""
+    scraper = _scraper(sitemap_path="")
+    asked: list[str] = []
+    start = (datetime.now(UTC) + timedelta(days=30)).strftime("%Y-%m-%d 19:00")
+
+    def details(status: int) -> dict[str, Any]:
+        return {"event": {"_id": "e1", "name": "Google Ads on Air", "status": status, "location": {"timezone": "Asia/Jerusalem"},
+                          "schedule": {"start": start}}}  # fmt: skip
+
+    async def get_json(url: str, **_: Any) -> Any:
+        asked.append(url)
+        return {} if url.startswith("https://x/t/") else details(int(url.rsplit("/", 1)[1]))
+
+    scraper.get_json = get_json  # type: ignore[method-assign]
+    assert asyncio.run(scraper._fetch_event("5")) is None
+    assert asked == ["https://x/e/5"]  # no ticket request either
+    event = asyncio.run(scraper._fetch_event("1"))
+    assert event is not None and event.title == "Google Ads on Air"

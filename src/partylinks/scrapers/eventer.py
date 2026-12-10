@@ -80,6 +80,11 @@ class EventerSettings(SourceSettings):
     # Event statuses whose ticket list is public: ticketTypes.js answers an empty 403 for every other one
     # (4, 5, 7: off sale), from any IP (Nov 2026) - and in production each such 403 moved the run to the next proxy.
     ticket_statuses: list[int] = Field(default_factory=lambda: [1])
+    # Event statuses of a page the site does not show: its explainNames.js answers, its page is a 404. Never stored.
+    # 5 (measured 10.12.2026 from production): all 154 listed events with it were a 404 on the site - 138 copies of
+    # "Google Ads on Air" by one producer (all 40 pages of the "popular" sort's top), a "בדיקת 3DS" test page,
+    # companies' in-house talks and parties; every status-1 page sampled opened (200).
+    hidden_statuses: list[int] = Field(default_factory=lambda: [5])
     # This many ticket requests refused (403) in a row -> the rest of the run skips them (events saved without tiers).
     tickets_refused_limit: int = Field(20, ge=1)
     # The site's artist catalog (one request) and each artist's profile (social links). Empty = skip.
@@ -207,6 +212,8 @@ class EventerScraper(BaseScraper[EventerSettings]):
         if not event_id:
             raise ParseError("event id missing")
         if is_over(event, self.timezone):  # most sitemap pages: dropped before their ticket request
+            return None
+        if event.get("status") in s.hidden_statuses:  # not on the site (a 404 page): nothing a visitor can open
             return None
         page_url = f"{s.base_url}/{link_name}"
         bare = parse_event(details, {}, page_url, self.timezone)
