@@ -31,8 +31,16 @@ The plan for sections, context ordering and personalization (not built): [home-p
   "🎲 תפתיעו אותי". On desktop a compact card (the question and its hint on one line, "show all" beside
   them, low tiles); on a phone the dates are a sticky row of chips under the header and the steps open as a
   sheet (`ce4b43e`). Its last step offers "🔔 Save as alert" ([alerts](alerts.md)). Finishing it, or any
-  filter, turns the page into the filter bar and the results grid ("✨" brings the quiz back).
-- **"For you"** (signed in, with alerts): under the quiz or the filters, never above them.
+  filter, turns the page into the filter bar and the full list ("✨" brings the quiz back).
+- **The full list** (`web/src/event_list/`, "show all", a search, a landing page): a bar that stays under the
+  header (the count, "סינון" — the phone's filter sheet, a desktop scrolls back to the filters —, the sort:
+  date / popular (`-group_size`) / price up / price down / recently added, and list / grid, kept on the
+  device as `eventView`); by date, a header per day ("היום", "מחר", then the weekday); the list view is a
+  line per event (hour, picture, title, venue · city · genre, price, heart), two columns on wide screens,
+  with the day over the hour when another sort drops the day headers. The next page loads as the end
+  comes near (the "load more" button stays); past the API's 40 pages a note asks to narrow the filters.
+  Paid cards stay cards, above the days. The sort lives in this bar, not in the filters (`Filters noSort`).
+- **"For you"** (signed in, with alerts): under the quiz only; the full list is the list alone (10.12.2026).
 
 ## The rows
 
@@ -237,8 +245,7 @@ workshops, classical_opera, jazz, karaoke; cinema is still excluded), dry and 18
     (`home_rails.themes.row_themes`); only themes that have rows are sent.
   - The jump list (an icon at the row search's end): the rows left, with their cards still to come; a pick
     scrolls the row to just under the sticky header.
-- **Search results:** typing in the site search replaces the rows with the results grid ("load more" at its
-  end); nothing found: a "did you mean" and the trending row.
+- **Search results:** typing in the site search replaces the rows with the full list (above); nothing found: a "did you mean" and the trending row.
 
 ## What the admin can change
 

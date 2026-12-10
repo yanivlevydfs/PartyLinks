@@ -4,10 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ForYouRow } from "../alerts/ForYouRow";
 import { holidayWhen, useCategories, useCitiesIndex, useEvents, useHolidays, useLandingInfo, useRails, useSuggest, type Holiday } from "../api";
-import { Filters, filterParams, MOBILE, Relax, useMedia } from "../Filters";
+import { Filters, filterParams, filtersOn, MOBILE, Relax, useMedia } from "../Filters";
+import { EventList } from "../event_list/EventList";
 import { CITIES, genreLabel } from "../i18n";
 import { DEFAULT_FILTERS, useStore, type Filters as FilterState } from "../store";
-import { artistPath, CardSkeletons, EventGrid, GridLoading, Hero, Loader, Related, TZ, useT, useTitle, venuePath } from "../ui";
+import { artistPath, CardSkeletons, GridLoading, Hero, Loader, Related, TZ, useT, useTitle, venuePath } from "../ui";
 import type { EventSummary } from "../types";
 import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
@@ -252,12 +253,12 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
             {landing && infoQuery.isPending ? <p className="landing-intro"><Loader small /></p>
               : landing && info?.intro && <p className="landing-intro">{info.intro}</p>}
             {landing === "city" && <CityBar />}
-            <Filters />
-            {/* A search keeps its results right under the filters. */}
-            {!f.q && <ForYouRow />}
+            <Filters noSort />
+            {/* The full list ("show all") is the list alone: no "for you" row between the filters and the events. */}
             {/* Nothing found: a close name to try, and what is hot meanwhile instead of an empty page. */}
             {cityPending ? <GridLoading />
-              : <EventGrid params={filterParams(f)} empty={(page) => <><Relax didYouMean={page?.did_you_mean} />{f.q && <Trending />}</>} />}
+              : <EventList params={filterParams(f)} sort={f.sort} onSort={(sort) => set({ sort })} filtersOn={filtersOn(f)}
+                  empty={(page) => <><Relax didYouMean={page?.did_you_mean} />{f.q && <Trending />}</>} />}
             {landing && <Related path={pathname} />}
           </>
         )}

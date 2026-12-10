@@ -1,0 +1,75 @@
+/* The full event list (EventList.tsx): a bar under the header, day headers, a dense list view beside the cards. */
+.el-bar {
+  position: sticky; z-index: 25; top: calc(var(--el-top, 69px) + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 10px; margin: 0 -16px 14px; padding: 8px 16px;
+  background: rgb(6 4 11 / .82); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--line);
+}
+.el-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.el-filters {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; margin-inline-start: auto;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel-solid); color: var(--text); font: inherit; cursor: pointer;
+}
+.el-filters:hover { border-color: var(--line-hot); }
+.el-filters svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.el-filters b {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  background: var(--pink); color: #fff; font-size: 12px;
+}
+.el-sort { min-width: 0; }
+.el-bar .view-toggle { margin-inline-start: 0; }
+
+.el-paid { margin-bottom: 22px; }
+.stale { opacity: .5; transition: opacity .2s .15s; }
+
+/* A day's header: across the grid, or between the list's lines. */
+.el-day {
+  grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; margin: 18px 0 2px; padding-bottom: 8px;
+  font: 600 17px/1.2 var(--display); border-bottom: 1px solid var(--line);
+}
+.grid > .el-day:first-child, .el-list > .el-day:first-child { margin-top: 0; }
+.el-day b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.el-day span { color: var(--text); }
+
+/* The dense list: a line per event. */
+.el-list { display: grid; gap: 2px; }
+/* Wide screens: two columns of lines, a day's header across both. */
+@media (min-width: 1000px) { .el-list { grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+.el-row-wrap { position: relative; display: flex; align-items: center; }
+.el-row {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: 64px 56px minmax(0, 1fr); align-items: center; gap: 12px;
+  padding: 8px 10px; padding-inline-end: 52px; border-radius: 12px; color: var(--text); transition: background .15s;
+}
+.el-row:hover { background: var(--panel-2); text-shadow: none; }
+.el-hour { display: grid; gap: 2px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); font-size: 15px; text-align: center; }
+.el-hour small { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.el-row .el-pic { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; display: block; }
+.el-row .el-pic.noimg { padding: 0; overflow: hidden; background: linear-gradient(135deg, #3a0f3a, #1a0f3a); font-size: 0; }
+.el-row .el-pic.noimg.text span { display: none; }
+/* Title over place and genre; the price at the line's end, across both. */
+.el-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 3px; align-items: center; min-width: 0; }
+.el-main b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-main small { grid-column: 1; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-main .el-price { grid-column: 2; grid-row: 1 / span 2; }
+.el-price {
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  background: rgb(255 255 255 / .08); color: var(--text);
+}
+.el-price.free { background: rgb(182 255 59 / .16); color: var(--lime); }
+.el-price.sold { background: rgb(255 77 109 / .16); color: var(--red); }
+.el-row-wrap > .save-btn { position: absolute; inset-inline-end: 10px; width: 32px; height: 32px; }
+
+.el-shown { display: block; margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .el-bar { --el-top: 57px; gap: 8px; padding: 8px 12px; }
+  .el-bar .sort-label { display: none; }
+  .el-filters { padding: 4px 10px; }
+  .el-bar .view-toggle button { width: 34px; height: 30px; }
+  .el-row { grid-template-columns: 48px 48px minmax(0, 1fr); gap: 10px; padding: 8px 4px; padding-inline-end: 46px; }
+  .el-row .el-pic { width: 48px; height: 48px; }
+  .el-hour { font-size: 13px; }
+  /* The price under the place on a phone: the title keeps the width. */
+  .el-main { grid-template-columns: minmax(0, 1fr); }
+  .el-main .el-price { grid-column: 1; grid-row: auto; justify-self: start; padding: 1px 8px; font-size: 12px; }
+  .el-row-wrap > .save-btn { inset-inline-end: 4px; }
+}

@@ -74,6 +74,12 @@ export function whenText(t: ReturnType<typeof useT>["t"], when: string) {
   return when.split("~").map(day).join(" – ");
 }
 
+/** How many filters are set, the date and free entry included (the list bar's filter button shows it). */
+export function filtersOn(f: FilterState): number {
+  return f.regions.length + f.areas.length + (f.city ? 1 : 0) + f.genres.length + f.shops.length + f.slots.length + (f.price ? 1 : 0)
+    + (f.hideSoldOut ? 1 : 0) + (f.discountOnly ? 1 : 0) + (f.couponOnly ? 1 : 0) + (f.freeOnly ? 1 : 0) + (f.when !== "all" ? 1 : 0);
+}
+
 export const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export const MOBILE = "(max-width: 760px)";
@@ -104,7 +110,8 @@ export function useMedia(query: string) {
 // drawer at a time, plus the main toggles and sort.
 // Phones: dates + a bar with "Filters (n)", free entry and sort; everything else in a bottom sheet.
 // Both: what is selected shows as removable pills, so nothing is set without being visible.
-export function Filters() {
+/** ``noSort``: the list under it has its own sort (event_list's bar). */
+export function Filters({ noSort }: { noSort?: boolean } = {}) {
   const { t, lang } = useT();
   const { f, set, base, local } = useFilters();
   const cats = useCategories(catsParams(base, local)).data;
@@ -155,7 +162,7 @@ export function Filters() {
       )}
     </>
   );
-  const sort = (
+  const sort = !noSort && (
     <div className="sort">
       <span className="sort-label">{t.sort}</span>
       <Select value={f.sort} onChange={(sort) => set({ sort })} label={t.sort}
