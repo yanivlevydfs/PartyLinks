@@ -88,8 +88,8 @@ def test_short_words_match_whole_words_only(tmp_path: Path) -> None:
     assert dotted == {"dot"} and wildcard == set()  # the word is text, never a pattern
 
 
-def test_events_without_a_price_sort_first_ascending_and_last_descending(tmp_path: Path) -> None:
-    """A missing price sorts as the smallest value (PostgreSQL's own default is the opposite)."""
+def test_events_without_a_price_sort_last_both_ways(tmp_path: Path) -> None:
+    """A missing price sorts last both ways: an unknown price is not the cheapest."""
     from fastapi.testclient import TestClient
 
     from partylinks.api import create_app
@@ -103,7 +103,7 @@ def test_events_without_a_price_sort_first_ascending_and_last_descending(tmp_pat
     ])  # fmt: skip
     with TestClient(create_app(settings, start_scheduler=False)) as client:
         order = {s: [e["id"] for e in client.get(f"/events?sort={s}").json()["items"]] for s in ("min_price", "-min_price")}
-    assert order["min_price"] == ["test:unknown", "test:cheap", "test:dear"]
+    assert order["min_price"] == ["test:cheap", "test:dear", "test:unknown"]
     assert order["-min_price"] == ["test:dear", "test:cheap", "test:unknown"]
 
 

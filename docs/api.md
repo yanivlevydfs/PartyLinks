@@ -10,7 +10,7 @@ FastAPI, served by the same process as the website.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/events` | Events, one per duplicate group. Filters below; `sort`, `page` (at most `api.max_page`, 40), `page_size` (max 50) |
+| GET | `/events` | Events, one per duplicate group. Filters below; `sort` (`start_at`, `-start_at`, `min_price`, `-min_price`, `-last_seen_at`, `-group_size`; no price is last both ways), `page` (at most `api.max_page`, 40), `page_size` (max 50) |
 | GET | `/events/sponsored` | The paid side rails (placement `rails` or `both`): `right` and `left`, each in the admin's order. Empty while the admin's sponsored switch is off. `Cache-Control: no-cache`: an admin's change shows on the next request |
 | POST | `/events/sponsored/hit` | One `view` or `click` of a paid placement, `where` = `rails` (default) or `results`, for the advertiser report. Only placements on show count |
 | GET | `/events/rails` | Every home-page row (`home_rails.rows`, plus the smart rows and the coming holiday's row) in one cached response: `rails` (row key -> cards), `holiday` (the holiday the `holiday` row is about), `art` (row key -> its banner name, `web/public/holidays/<art>.webp`). `?compact=true` (what the site asks for, and what the home page's server-rendered `<head>` preloads, `seo.HOME_RAILS_URL`) sends each event once: `events` (id -> card), `rails` (row key -> ids), `pinned` (row key -> pinned ids), `holiday`, `art` |

@@ -621,11 +621,13 @@ def _city_names(city: str, country: str | None) -> list[str]:
     return list(dict.fromkeys([city, *(found[1] if found else ())]))
 
 
-# Missing values (no date, no price) sort as the smallest: first ascending, last descending.
+# A missing date sorts as the smallest: first ascending, last descending. A missing price is last both ways: an
+# unknown price is not the cheapest (10.12.2026: "price: low to high" showed 960 events without a price, all 40
+# pages a visitor can scroll, before the first priced one).
 _SORT_COLUMNS = {
     EventSort.start_asc: EventRow.start_at.asc().nulls_first(),
     EventSort.start_desc: EventRow.start_at.desc().nulls_last(),
-    EventSort.price_asc: EventRow.group_min_price.asc().nulls_first(),
+    EventSort.price_asc: EventRow.group_min_price.asc().nulls_last(),
     EventSort.price_desc: EventRow.group_min_price.desc().nulls_last(),
     EventSort.seen_desc: EventRow.last_seen_at.desc().nulls_last(),
     EventSort.trending: EventRow.group_size.desc().nulls_last(),
