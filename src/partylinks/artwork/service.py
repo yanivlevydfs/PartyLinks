@@ -95,9 +95,13 @@ def plan(db: Database, per_pass: int = 1500) -> tuple[list[Job], int, int]:
     cards were removed (a real picture arrived, the event ended or is no longer its group's primary)."""
     from partylinks.api import _group_sources  # local: api imports this package's routes
 
-    with db.session() as session:
+    # A whole-table read (every upcoming event, ~15k without a picture): long_read, outside the write session, which
+    # holds the process's write lock (every source's save waited on it) and met the 2-minute statement_timeout under a
+    # full run queue (10.12.2026, 14:47 and 15:17; 2.7 s when quiet). The stale cards go in a short write of their own.
+    with db.long_read() as session:
         rows = needing(session)
-        wanted = {r.id for r in rows}
+    wanted = {r.id for r in rows}
+    with db.session() as session:
         stale = delete(EventArtworkRow).where(EventArtworkRow.event_id.not_in(wanted))
         removed = cast("CursorResult[Any]", session.execute(stale)).rowcount or 0
     with db.session(write=False) as session:

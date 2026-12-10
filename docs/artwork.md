@@ -125,8 +125,9 @@ chosen by the event's id, so an event always looks the same. Cards are 1280x960 
 
 A worker job, `artwork:draw`, two minutes after start and then every `artwork.interval_minutes` (15) (`artwork/jobs.py`):
 
-1. **Plan:** one short transaction finds the events that need a card (`service.needing`) and deletes the
-   cards no longer needed; the events to draw (new, or changed since their card was drawn: name, stores,
+1. **Plan:** a read-only `Database.long_read` finds the events that need a card (`service.needing`, a whole-table
+   anti-join, serial plan), outside the write lock; a short write then deletes the cards no longer needed (in
+   one write session the read held every source's save and met the 2-minute timeout under load, 10.12.2026); the events to draw (new, or changed since their card was drawn: name, stores,
    date, city) are copied into plain `Job` objects. At most `artwork.per_pass` (1,500) a pass (production had 4,284 events with no picture on 2026-10-29: three passes).
 2. **Draw, concurrently:** asyncio tasks, 4 at a time (`CONCURRENCY`, bounded by the CPUs), each in a thread.
    Pillow's blur, resize and WebP encoding run outside the GIL. No transaction is open while drawing.
