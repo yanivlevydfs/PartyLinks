@@ -2095,7 +2095,7 @@ dedup:
                   gototlv, happeningnext, happytlv, hypd, inperson, itraveljerusalem, kaspit, kolsadna, kzattarbut,
                   liveisrael, makore, meety, mugics, music80s, intrance, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty, ra,
                   salsavida, secrettelaviv, secrettelavivapp, secrettelavivplaces, stayhappening, tarbut, tickster,
-                  tiuli, yotzim]
+                  tiuli, tourgolan, yotzim]
   # Broad kinds of event: two listings whose genres share no kind (a kids' show and a lecture) are
   # different events unless their titles are near-identical (strong_title_similarity; genre tags are
   # noisy). Ambiguous tags (israeli, lgbt, culture...) belong to no kind.
@@ -3221,6 +3221,7 @@ search:
     beitberl: ["בית ברל", "beit berl", "beitberl"]
     bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
     ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
+    tourgolan: ["תיירות גולן", "tourgolan", "tour golan"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
@@ -9633,6 +9634,93 @@ sources:
       jerusalem: ירושלים
       הרצליה: הרצליה
     skip_title_words: ["קורס", "חוג ", "הכשרת מנחים"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.5
+  tourgolan:
+    # Tour Golan (tourgolan.org.il, "תיירות גולן"): the Golan tourism board's events calendar: shows and open stages in
+    # pubs, wine / chef evenings at wineries, lantern tours, workshops, talks, family days across the Golan. WordPress +
+    # Modern Events Calendar; REST API 401, iCal feed off. Read: the calendar's monthly view (admin-ajax
+    # mec_monthly_view_load_month, the page's own POST): each day's cards (time line, place line, page link) after their
+    # schema.org Event (text, offer link / price, end date); months from this one until two add no new event (~7
+    # requests), then the same call per MEC category for the months where events first show (~13 x 2). No event pages.
+    # sections (12.12.2026): read: /eventsgolan/ calendar (monthly view: every category; its category tabs הופעות,
+    #   מסיבות, הצגות, אירועי ספורט, הרצאות, סדנאות, פעילויות מיוחדות, סרטים, אירועי קונספט are the same events filtered),
+    #   the home page's carousels (the same events: 42 of 42 in the monthly view). Not read: mec-events sitemaps (1,692
+    #   event pages since 2020: every upcoming one is in the monthly view), holidays-sitemap (387 holiday activity
+    #   pages, undated attraction cards), listing / business / maps sitemaps (attractions, lodging, restaurants), posts
+    #   (articles), /en (fewer, translated), category archives (404, none public).
+    # Places: the site gives no address or point; the place line / title / text is matched to `places` (OSM, measured
+    #   12.12.2026; village points as geocoding.venues does for small villages; a place outside a village takes the
+    #   regional council). An event naming no known place is left out (12.12: SASHADA, MEET WINE & MEAT, ערב עיון,
+    #   Color Me Israel, Jane Bordeaux NYE, Umaya's tipi). Weekly bar deals ("1+1", chaser) and a lodging package skipped.
+    # Overlap (git grep + prod DB titles, 12.12.2026): basalon lists the Duga lantern tour (18.12) and the Natur farm
+    #   cooking workshop; makore the daily Jordan Park lantern tours (not this Independence Day one). The rest (~31 of
+    #   33 events) are in no source.
+    enabled: true
+    # Direct: Railway's IP gets every page (prod dry run, 12.12.2026).
+    proxied: false
+    cron: "34 11,23 * * *"
+    run_priority: mid
+    series_days: 60
+    # Weekly bar deals and opening-hours notices (1+1 beers, a chaser, cocktail / "twice as good" nights, a visitor
+    # centre "open on Thursday too"), a lodging package, and the "מיפ" card (no category, no text, no kind on its page).
+    skip_title_words: ["1+1", "צ'ייסר ב", "צ’ייסר ב", "ערב קוקטיילים", "פעמיים כי טוב", "פתוח גם", "חופשת", "מיפ :",
+                       "קורס", "חוג "]
+    categories:              # MEC category id -> the site's name (its filter, 12.12.2026)
+      "1046": אירוע מרכזי
+      "1238": אירוע עונתי
+      "1016": אירועי ספורט
+      "1014": אירועי קונספט
+      "653": הופעות
+      "33": הרצאות
+      "2209": מלחמת יום הכיפורים
+      "32": מסיבות
+      "34": סדנאות
+      "1228": סיורים
+      "768": סיורים ופעילויות
+      "655": פעילות מיוחדת
+      "748": תערוכות
+    labels:                  # the site's category -> the words our genres read
+      אירוע מרכזי: [festival]
+      אירוע עונתי: [festival]
+      אירועי ספורט: [sport]
+      אירועי קונספט: []        # wine dinners, a dance journey, NYE: no one kind
+      הופעות: [concert]
+      הרצאות: [lecture]
+      מלחמת יום הכיפורים: [lecture]
+      מסיבות: [party]
+      סדנאות: [workshop]
+      סיורים: [tour]
+      סיורים ופעילויות: [tour]
+      פעילות מיוחדת: []        # set on tours, workshops and bar nights alike: no kind
+      תערוכות: [exhibition]
+    title_labels:            # cards in no category (12.12.2026): their title / place line names the kind
+      במה פתוחה: [open mic]
+      שישי ישראלי: [israeli music]
+      משפחתי: [family]
+      גלריה: [exhibition]
+    places:                  # first match wins (place line, then title, then text)
+      - {match: ["הג'ובה הגדולה"], venue: "הג'ובה הגדולה, יער אודם", city: מועצה אזורית גולן, latitude: 33.206722, longitude: 35.733647}  # OSM sinkhole node, Golan council
+      - {match: ["יער אודם"], venue: יער אודם, city: מועצה אזורית גולן, latitude: 33.2282263, longitude: 35.7472637}  # OSM forest
+      - {match: ["החור השחור"], venue: החור השחור, city: כפר חרוב, latitude: 32.7654775, longitude: 35.6641528}  # OSM bar "Black Hole"
+      - {match: ["פארק הירדן"], venue: פארק הירדן, city: מועצה אזורית גולן, latitude: 32.9120856, longitude: 35.62819}  # OSM park, Golan council
+      - {match: ["עין תאנה"], venue: "בית המעיין, עין תאנה", city: מועצה אזורית גולן}  # by Givat Yoav (site); not in OSM
+      - {match: ["פול בר", "פולבר"], venue: פול בר, city: גבעת יואב, latitude: 32.7967624, longitude: 35.681303}  # OSM village point
+      - {match: ["בירה פס"], venue: בירה פס, city: גשור, latitude: 32.8191803, longitude: 35.716008}  # OSM village point
+      - {match: ["גשור"], city: גשור, latitude: 32.8191803, longitude: 35.716008}
+      - {match: ["תל שיפון"], venue: יקב תל שיפון, city: אורטל, latitude: 33.0852392, longitude: 35.7594308}  # the winery is in Kibbutz Ortal (ynet, weekend.co.il); OSM village point
+      - {match: ["אניעם"], city: אניעם, latitude: 32.9568708, longitude: 35.7397621}  # OSM village point (artists' village)
+      - {match: ["טלירון", "אבני איתן"], city: אבני איתן, latitude: 32.8246384, longitude: 35.7667337}  # OSM village point
+      - {match: ["עין זיוון"], city: עין זיוון, latitude: 33.0962822, longitude: 35.7961971}  # OSM village point
+      - {match: ["אפיק"], city: אפיק, latitude: 32.7788419, longitude: 35.7013296}  # OSM village point
+      - {match: ["נוב"], city: נוב, latitude: 32.832269, longitude: 35.7831891}  # OSM village point
+      - {match: ["נטור"], city: נטור, latitude: 32.8538055, longitude: 35.7514617}  # OSM village point
+      - {match: ["כנף"], city: כנף, latitude: 32.8700272, longitude: 35.6982707}  # OSM village point
+      - {match: ["שעל"], city: שעל, latitude: 33.1162357, longitude: 35.7148885}  # OSM village point
+      - {match: ["אליעד"], address: התאנה 11, city: אליעד, latitude: 32.8046915, longitude: 35.7341741}  # OSM "אלי עד" village point
+      - {match: ["דוגה"], venue: כפר נופש דוגה, city: מועצה אזורית גולן}  # Duga (OSM beach in the Golan council); the holiday village has no OSM point
+      - {match: ["אורטל"], city: אורטל, latitude: 33.0852392, longitude: 35.7594308}  # OSM village point
     http:
       concurrency: 1
       request_delay_seconds: 1.5

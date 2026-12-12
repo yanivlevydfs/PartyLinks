@@ -199,6 +199,7 @@ from partylinks.scrapers.tito import TitoScraper
 from partylinks.scrapers.tiuli import TiuliScraper
 from partylinks.scrapers.tlvjazzfest import TlvJazzFestScraper
 from partylinks.scrapers.tomix import TomixScraper
+from partylinks.scrapers.tourgolan import TourGolanScraper
 from partylinks.scrapers.towerofdavid import TowerOfDavidScraper
 from partylinks.scrapers.tribe import BabeBarScraper, GagarinScraper
 from partylinks.scrapers.tzavta import TzavtaScraper
@@ -434,6 +435,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         EilatCityScraper,
         BguScraper,
         EcstaticDanceScraper,
+        TourGolanScraper,
         RaScraper,
     )
 }
