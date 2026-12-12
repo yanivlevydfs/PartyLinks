@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import AsyncIterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from pydantic import Field
 
 from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent
+from partylinks.parsing import zone
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 from partylinks.scrapers.eventati import list_slugs, parse_event, sitemap_slugs
@@ -57,8 +58,8 @@ class MotsScraper(BaseScraper[MotsSettings]):
         s = self.settings
         listed = list_slugs(await self.get_text(s.site_url + s.list_path))
         sitemap = await self.optional("event sitemap", self.get_text(s.site_url + s.event_sitemap)) or ""
-        since = (datetime.now(UTC) - timedelta(days=s.sitemap_days)).date().isoformat()
-        today = datetime.now(UTC).date()
+        today = datetime.now(zone(self.timezone)).date()  # Israel's day, never UTC's (00:00-02:00 differ)
+        since = (today - timedelta(days=s.sitemap_days)).isoformat()
         changed = set(sitemap_slugs(sitemap, since))
         recent = [slug for slug in sitemap_slugs(sitemap, "") if _coming(slug, today, changed)]
         slugs = list(dict.fromkeys([*listed, *recent]))

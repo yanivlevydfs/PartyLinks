@@ -26,6 +26,42 @@
         ],
         "createdAt": "2026-12-05T05:06:17.982Z",
         "reason": "Claude: club-light glows and event-art placeholders in a nightlife promo video, same as video3.html"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ramathanadiv/listing.html"
+        ],
+        "createdAt": "2026-12-12T10:34:39.062Z",
+        "reason": "Claude: saved copy of the third-party site ramat-hanadiv.org.il used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ramathanadiv/listing.html"
+        ],
+        "createdAt": "2026-12-12T10:34:39.154Z",
+        "reason": "Claude: saved copy of the third-party site ramat-hanadiv.org.il used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ramathanadiv/forest-shower.html"
+        ],
+        "createdAt": "2026-12-12T10:34:39.255Z",
+        "reason": "Claude: saved copy of the third-party site ramat-hanadiv.org.il used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ramathanadiv/forest-shower.html"
+        ],
+        "createdAt": "2026-12-12T10:34:39.347Z",
+        "reason": "Claude: saved copy of the third-party site ramat-hanadiv.org.il used as a scraper test fixture, not our UI"
       }
     ]
   }
