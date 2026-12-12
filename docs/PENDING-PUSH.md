@@ -4,6 +4,7 @@
 
 ## ⏳ ממתין לדחיפה
 
+- **מקור חדש: עיריית יהוד-מונוסון (`yehudmuni`)** ([yehudmuni.py](../src/partylinks/scrapers/yehudmuni.py), [settings.yaml](../config/settings.yaml), [sources.md](sources.md), [test_yehudmuni.py](../tests/test_yehudmuni.py)): לוח האירועים של העירייה (WordPress REST, כל ~37 העמודים): מופעים, הרצאות וערבים במתנ"ס, הצגות ילדים בספרייה, "ליין חורף" בהיכל התרבות, אירועי התחל"ה, MakeLab, ותיקים ונוער. דילוג על קורסים, קבוצות שבועיות, אירועי בתי ספר, מילואימניקים ומתנדבים בלבד. Dry run בפרודקשן 13.12.2026: 138 אירועים, 0 כשלים, ז'אנר / עיר 100%, מפה 55% לפני geocoding (השאר עם כתובת רחוב). חפיפה (DB, כותרת + תאריך): 52 מתוך 227 כבר קיימים (סדנאות MakeLab דרך ogo / makore), 175 חדשים. cron 10:31 / 22:31, mid.
 ## ✅ נדחף ב-12–13.12.2026
 
 דחיפות ב-12.12: `0123fb1e` (shotgun), `54f6b821`, `5c87b51f` (18:33), `f77ccc3e` (23:37); ב-13.12 שאר ה-commits של הרשימה. נמדד בפרודקשן אחרי הריצות הראשונות: ramathanadiv, mots, hamiffal, ecstaticdance, bgu, tourgolan, ra עברו את ה-audit (bgu ו-ra עם סיבה מוצהרת למפה).
