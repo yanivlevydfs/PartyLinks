@@ -148,6 +148,8 @@ REASONS: dict[str, dict[str, Any]] = {
     "ironit": {"map": "neighbourhood parks named by street and quarter, which OSM does not place"},
     "matnasnet": {"map": "community-centre listings with the town only, trips and outdoor activities"},
     "onecity": {"map": "municipal listings with the town only"},
+    "bgu": {"map": "student nights at Be'er Sheva pubs the calendar names without an address (LUGER, JEM'S): "
+            "not in OSM, no address found on the web (12.12.2026); the city only, never its centre as a pin"},
     "matnaslehavim": {"map": "Lehavim halls the site gives no address for and OSM does not have (בית המייסדים, the main synagogue, the youth clubs, באזז at שבעת המינים 1), 29.11.2026"},
     "paykal": {"map": "council shops whose FooEvents tab names a hall (\"מיקום: אודיטוריום\") or no place, never a street address"},
     "eventpro": {"map": "community-centre listings with the town only (libraries, trips)"},
