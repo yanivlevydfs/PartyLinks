@@ -1652,6 +1652,7 @@ enrichment:
     hechtmuseum: [culture]  # concerts and talks in the auditorium; most posts carry a series term
     agnonhouse: [literature]  # Agnon's house: lectures and evenings on literature; no categories
     mots: [museums]  # Museum on the Seam: tours, gallery talks, concerts; Wix Events, no categories
+    ecstaticdance: [yoga_wellness]  # ecstatic dance nights only (its "אקסטטיק דאנס" label maps there too)
     hamiffal: [culture]  # HaMiffal art house: workshops, meetups, fairs, concerts; no categories
     rabincenter: [culture]  # Israeli-culture shows and artist meetings; no categories
     ybz: [lectures]  # Yad Ben-Zvi: lectures, book evenings and study days; the type tag maps the rest (labels)
@@ -1764,7 +1765,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots]  # mots: a tour's text names the fair -> markets (12.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3219,6 +3220,7 @@ search:
     ticketeams: ["טיקטימס"]
     beitberl: ["בית ברל", "beit berl", "beitberl"]
     bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
+    ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
@@ -9591,6 +9593,45 @@ sources:
       "קמפוס מרקוס": [31.2631254, 34.8022385]   # the university (Marcus Family campus)
       "ברחבי הקמפוס": [31.2631254, 34.8022385]
     skip_title_words: ["קורס", "חוג ", "מפגש מידע", "יום פתוח"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.5
+  ecstaticdance:
+    # Ecstatic Dance Israel (ecstaticdance.co.il, "אקסטטיק דאנס ישראל"): ecstatic dance nights (free dance to a DJ, no
+    # talking / alcohol / phones) at its centres: Tel Aviv (Suzanne Dellal), Pardes Hanna-Karkur (being Wellness), Haifa
+    # (Yutoni), Hod HaSharon (Silo Tarbut), Ma'ayan Tzvi (HaMa'ayan, Hof HaCarmel), Mikhmoret, Beit Lehem HaGlilit,
+    # Modi'in, Jerusalem, plus Herzliya and the network's productions (Made in Space, Soulful Sessions...). Next.js on
+    # Vercel over Supabase: each page's RSC payload holds its data. The listing pages give the coming event ids, then
+    # each event page once (nearest first): start and end (UTC -> Israel), place, the centre's own map point, the whole
+    # text, price (a dance's single ticket; a special event's tiers with places left), DJs, picture. No end on the site
+    # -> enrichment's end rule. Punch cards / package prices are not a date's price (left out). ~6 + ~20 requests a run.
+    # sections (12.12.2026): read: / (each centre's coming dances), /e ("אירועים וסשנים": every kind, every centre, all
+    #   dates: 18 events), /dances (weekly sessions, 14), /special-events (4), /djs (6), every /productions/<key> the
+    #   menu names (8: made-in-space, heartbeat, ecstasea, laniakea, dancina, soulful-sessions, ecstatic-love,
+    #   dance-temple). All ids of these pages are a subset of /e's 18. Not read: /tickets (punch cards), /auth, /events
+    #   and /dashboard (sign-in), /game, /privacy; /door, /door-price, /guide, /dj/join, /dj/me (robots.txt); no sitemap
+    #   (404). Site kinds (its "סוג אירוע" filter): regular_session "ריקוד קבוע", special_event "אירוע מיוחד",
+    #   workshop "סדנה", ceremony "טקס": all labelled, and every event is "אקסטטיק דאנס" (-> yoga_wellness).
+    # Overlap (git grep + prod DB, 12.12.2026): none of its pages is read by another source; makore lists 7 being
+    #   Wellness nights and makore / ogo the Silo Tarbut (Hod HaSharon) nights as copies (dedup merges by time and
+    #   place); the rest (Suzanne Dellal, Haifa, Mikhmoret, Hof HaCarmel, Beit Lehem HaGlilit) are in no source.
+    enabled: true
+    # Direct: Railway's IP gets every page (12.12.2026).
+    proxied: false
+    cron: "26 10,22 * * *"
+    run_priority: mid
+    cities:                  # the official locality of each centre (slug) / organizer with no centre (name)
+      tel-aviv: תל אביב
+      pardes-hanna: פרדס חנה-כרכור
+      haifa: חיפה
+      hasharon: הוד השרון
+      hof-hacarmel: מעיין צבי    # "א.ת מעיין צבי": the kibbutz's industrial zone
+      mikhmoret: מכמורת
+      beit-lehem-haglilit: בית לחם הגלילית
+      modi-in: מודיעין
+      jerusalem: ירושלים
+      הרצליה: הרצליה
+    skip_title_words: ["קורס", "חוג ", "הכשרת מנחים"]
     http:
       concurrency: 1
       request_delay_seconds: 1.5

@@ -28,7 +28,8 @@ stored events when the genre config changes (`ScrapeService.recompute_genres`, a
    beside a declared show kind: `sports_matches` beside stand-up, theatre, lectures... ("גיא הוכמן במופע בידור"
    was a sports match for "נמלט מהמונדיאל בקטאר" in its text, 10.12.2026; 142 such events in production then).
    `title_genres_only` sources (`newacropolis`: a teacher's bio, a course's ad; `ramathanadiv`: a page about more than
-   the activity; `mots`: a tour's text names the winter fair, 12.12.2026) read only the title;
+   the activity; `mots`: a tour's text names the winter fair, 12.12.2026; `ecstaticdance`: a dance night's text read "greek"
+   and "psytrance", 12.12.2026) read only the title;
    `genre_text_chars` reads only a text's start for a source (`tickettailor: 140`, its whole English page names
    "strictly no children", "in-house", "chill").
    Links and `text_ignore` phrases are removed first ("underground comedy", "open house", "pop art", "opera

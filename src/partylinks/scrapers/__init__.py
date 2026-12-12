@@ -41,6 +41,7 @@ from partylinks.scrapers.dice import DiceScraper
 from partylinks.scrapers.drop import DropScraper
 from partylinks.scrapers.dungeon import DungeonScraper
 from partylinks.scrapers.easytix import EasytixScraper
+from partylinks.scrapers.ecstaticdance import EcstaticDanceScraper
 from partylinks.scrapers.efokulam import EfoKulamScraper
 from partylinks.scrapers.eilatcity import EilatCityScraper
 from partylinks.scrapers.epgb import EpgbScraper
@@ -431,6 +432,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         LiveIsraelScraper,
         EilatCityScraper,
         BguScraper,
+        EcstaticDanceScraper,
     )
 }
 
