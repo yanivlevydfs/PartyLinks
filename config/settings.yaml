@@ -1758,7 +1758,9 @@ enrichment:
   declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta]  # tzavta: its own categories (its texts named sports for a comedian)
   # Only the title read for genres: New Acropolis' page text (since 4.12.2026) holds a teacher's bio ("הורים וילדים"
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
-  title_genres_only: [newacropolis]
+  # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
+  # and titles say what each activity is.
+  title_genres_only: [newacropolis, ramathanadiv]
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3017,6 +3019,7 @@ search:
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
     kfarsabamuseum: ["מוזאון כפר סבא", "מוזיאון כפר סבא", "kfar saba museum", "בית הבאר כפר סבא"]
     pioneers: ["מוזיאון העמק", "מוזאון העמק", "haemek museum", "pioneers.co.il"]
+    ramathanadiv: ["רמת הנדיב", "גני רמת הנדיב", "ramat hanadiv", "ramat-hanadiv"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
     motj: ["מוזיאון הסובלנות", "museum of tolerance"]
@@ -8933,6 +8936,52 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 0.5
+
+  ramathanadiv:
+    # Ramat Hanadiv (ramat-hanadiv.org.il, רמת הנדיב), the Rothschild memorial gardens and nature park by Zichron
+    # Ya'akov: nature, foraging and photography walks, forest therapy, workshops, the "הליכות תרבות" / "הליכות מדע"
+    # talk-walk series, family and Hanukkah days. WordPress + WooCommerce products (/event/<slug>/), booked in a
+    # HotelPlus iframe (activity.hotelplus.io: robots.txt "Disallow: /", not read); wp-json is closed (401). Each page's
+    # header gives the date field ("18.12, 29.01", "12.12, שבת") and time field ("09:00 - 12:00", "09:30; 12:00",
+    # "שעות משתנות" = each date's hour in the text); no year: dates in order from the page's dateModified. ~55
+    # requests a run. No other source lists it (git grep, 12.12.2026).
+    # sections: read: פעילויות ואירועים (the listing: 25 product pages) and all 27 product-category pages of
+    # product_cat-sitemap.xml (they add none, 12.12.2026; they give each page its categories; 14 categories are
+    # past seasons, empty: סוכות, פסח, קיץ, אוגוסט, מחול, קונצרטים, cinema-teva...). Two old conference pages
+    # the listing names only in a cache rule are not linked ("הפעילות הסתיימה", 26.3.2026). Not read:
+    # the HotelPlus iframe (robots), page / magazine / library / mehkarim / ganim / routs sitemaps (articles,
+    # gardens, trails: no dates), shop_product (the gallery shop), /en/ and /ar/ (no activities listing: 404 /
+    # none linked), group visits and school programmes (private bookings). Skipped on the page: weekly classes
+    # (date field a weekday: yoga, pilates, tai chi; "ימי חמישי החל מה-8.10"; the "חוגים לילדים" category),
+    # open-all-week activities with no date (escape game kit, trails, painting, booklet, the free Tuesday /
+    # Saturday garden tours), multi-meeting courses (title words), "הפעילות הסתיימה" pages.
+    enabled: true
+    # Direct: Railway's IP gets every page (12.12.2026).
+    proxied: false
+    cron: "33 8,20 * * *"
+    run_priority: mid
+    venue_name: רמת הנדיב
+    address: רמת הנדיב, זכרון יעקב
+    city: זכרון יעקב
+    # Nominatim "רמת הנדיב" (memorial, Zichron Ya'akov): the gardens and visitor centre.
+    latitude: 32.5544052
+    longitude: 34.946476
+    labels:                  # category -> the words our genres read ([]: a campaign page, no kind)
+      "אדם, טבע, רוח -הרצאות, סרטים וקורסים": [טבע]   # its "סרטים" read as cinema on a forest walk
+      "חוויות וטבע ברמת הנדיב": [טבע]
+      "קורסים וימי עיון": [עיון]
+      "חוגי WELLNESS": [וולנס]
+      "מתאים למשפחות": [משפחות]
+      "בשבת הקרובה": []
+      "כל השבוע": []
+      "רגע לפגוש אצטרובל- זמן לטבע בשבת": []
+      "זמן לפסק זמן": []
+    may_be_empty: true       # a seasonal programme: between seasons no dated activity
+    # "סודות הערוגה הביתית": a four-meeting course sold whole, its title names no course.
+    skip_title_words: ["קורס", "חוג", "סודות הערוגה הביתית"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
 
   ybz:
     # Yad Izhak Ben-Zvi (ybz.org.il, יד יצחק בן־צבי), Rehavia, Jerusalem: lectures, book evenings, conferences, study

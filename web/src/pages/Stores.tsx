@@ -64,6 +64,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   agnonhouse: ["https://agnonhouse.org.il/events/", "venue"],
   kfarsabamuseum: ["https://kfar-saba-museum.org/yoman-eruim/", "venue"],
   pioneers: ["https://pioneers.co.il/%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d-%d7%95%d7%a4%d7%a2%d7%99%d7%9c%d7%95%d7%99%d7%95%d7%aa/", "venue"],
+  ramathanadiv: ["https://www.ramat-hanadiv.org.il/%d7%9c%d7%92%d7%9c%d7%95%d7%aa-%d7%90%d7%aa-%d7%94%d7%9e%d7%a7%d7%95%d7%9d/%d7%a4%d7%a2%d7%99%d7%9c%d7%95%d7%99%d7%95%d7%aa-%d7%95%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d/", "venue"],
   shimur: ["https://shimur.org/events/", "venue"],
   mjc: ["https://mjc-jerusalem.com/events", "venue"],
   motj: ["https://motj.org.il/events/", "venue"],

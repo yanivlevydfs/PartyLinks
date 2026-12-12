@@ -154,6 +154,7 @@ from partylinks.scrapers.pres import PresIsraelScraper, PresScraper
 from partylinks.scrapers.rabincenter import RabinCenterScraper
 from partylinks.scrapers.radical import RadicalScraper
 from partylinks.scrapers.ramatganmuni import RamatGanMuniScraper
+from partylinks.scrapers.ramathanadiv import RamatHanadivScraper
 from partylinks.scrapers.reading3 import Reading3Scraper
 from partylinks.scrapers.salsavida import SalsaVidaScraper
 from partylinks.scrapers.secrettelaviv import SecretTelAvivScraper
@@ -409,6 +410,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         YbzScraper,
         KfarSabaMuseumScraper,
         PioneersScraper,
+        RamatHanadivScraper,
         ShimurScraper,
         MjcScraper,
         MotjScraper,
