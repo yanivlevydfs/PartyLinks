@@ -9862,7 +9862,7 @@ sources:
     tour_labels: [טיול]
     places:                  # first match in the meeting point, region, title, subtitle, then text; OSM ids measured 13.12.2026
       - {match: ["פארק הדיג"], venue_name: פארק הדיג מעיין צבי, city: מועצה אזורית חוף הכרמל, latitude: 32.5798943, longitude: 34.9213673}   # OSM way 337149909
-      - {match: ["פארק הצפרות", "פארק צפרות"], venue_name: פארק הצפרות מעגן מיכאל, city: מועצה אזורית חוף הכרמל}   # not in OSM (name, Nominatim + bounded search)
+      - {match: ["פארק הצפרות", "פארק צפרות"], venue_name: פארק הצפרות מעגן מיכאל, city: מועצה אזורית חוף הכרמל, latitude: 32.55871, longitude: 34.917816}   # not in OSM; the point of tiuli.com's own page for the park (TouristAttraction geo, points-of-interest/857, 13.12.2026)
       - {match: ["שמורת הדיפלה"], venue_name: שמורת הדיפלה, city: מועצה אזורית חוף הכרמל}   # not in OSM
       - {match: ["בית ספר שדה חוף הכרמל", "בית ספר שדה מעגן מיכאל"], venue_name: בית ספר שדה חוף הכרמל, city: מועצה אזורית חוף הכרמל, latitude: 32.5504160, longitude: 34.9151503}   # OSM node 8851379960
       - {match: ["טוף כרם מהר\"ל", "טוף מהר\"ל"], venue_name: "שמורת טוף כרם מהר\"ל", city: מועצה אזורית חוף הכרמל, latitude: 32.6507081, longitude: 34.9844088}   # OSM way 769902919

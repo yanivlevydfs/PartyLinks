@@ -113,14 +113,15 @@ def test_tickets_price_members_price_and_sold_out() -> None:
     assert parse_tickets("").tiers == []
 
 
-def test_bird_park_tour_has_its_name_and_council_but_no_pin() -> None:
+def test_bird_park_tour_has_its_name_council_and_pin() -> None:
     card, product = _card("carmel-zaparut-thirdage"), _product("carmel-zaparut-thirdage")
     event = build_event(card, product, product.dates[0], _tickets("thirdage_7"), SETTINGS)
     assert event.source_event_id == "836276:202612151000"
     assert event.start_at == datetime(2026, 12, 15, 10, 0, tzinfo=IL)
     assert event.end_at == datetime(2026, 12, 15, 12, 0, tzinfo=IL)
     assert (event.venue_name, event.city) == ("פארק הצפרות מעגן מיכאל", "מועצה אזורית חוף הכרמל")
-    assert event.latitude is None and event.longitude is None  # not in OSM: never the kibbutz centre
+    # tiuli's point for the park, never the kibbutz centre
+    assert (event.latitude, event.longitude) == (32.55871, 34.917816)
     assert (event.min_price, event.max_price) == (Decimal(25), Decimal(30))
     assert event.organizer == "החברה להגנת הטבע"
     assert event.description and "קהל יעד:" in event.description

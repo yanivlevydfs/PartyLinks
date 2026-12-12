@@ -148,7 +148,9 @@ REASONS: dict[str, dict[str, Any]] = {
     "ironit": {"map": "neighbourhood parks named by street and quarter, which OSM does not place"},
     "matnasnet": {"map": "community-centre listings with the town only, trips and outdoor activities"},
     "onecity": {"map": "municipal listings with the town only"},
-    "teva": {"map": "SPNI gives no address or map; its Ma'agan Michael bird park and the Difla reserve (most dates) are not in OSM (name, bounded Nominatim and Overpass searches, 13.12.2026): name + Hof HaCarmel council, never the kibbutz centre as a pin"},
+    "teva": {"map": "SPNI gives no address or map; the Difla reserve and a few meeting points are in no OSM / "
+             "Nominatim search (13.12.2026): name + council, never a kibbutz or town centre as a pin. The Ma'agan "
+             "Michael bird park (most dates) has tiuli.com's point"},
     "ra": {"map": "RA lists few Israeli events (4 on 13.12.2026), so one without a venue weighs a lot: the Tel Aviv "
            "Pride Parade 2027 has its venue as TBA on RA; the city only, never its centre as a pin"},
     "bgu": {"map": "student nights at Be'er Sheva pubs the calendar names without an address (LUGER, JEM'S): "
