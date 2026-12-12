@@ -122,3 +122,12 @@ def test_place_split_and_city_outside_eilat() -> None:
 def test_cancelled_card_is_skipped() -> None:
     html = _read("day_2026-12-25").replace(">טיול</span>", ">האירוע בוטל</span>", 1)
     assert "58031" not in {c.event_id for c in parse_day(html, SETTINGS)}
+
+
+def test_timna_park_without_a_waze_point_gets_its_pin_and_council() -> None:
+    html = _read("event_59681").replace("פארק כושר כיכר העוגן - דרך הרים | שחמון", "פארק תמנע - אילת")
+    html = html.replace("waze.com/ul?ll=29.5545546%2C34.9294746", "waze.com/ul?q=none")
+    event = parse_event(html, _card("59681", ["ספורט"], True), SETTINGS, TZ)
+    assert event is not None and event.venue_name == "פארק תמנע"
+    assert (event.latitude, event.longitude) == (29.7804083, 34.9801308)
+    assert event.city == "מועצה אזורית חבל אילות"  # the park is in the Eilot council, though the card says Eilat

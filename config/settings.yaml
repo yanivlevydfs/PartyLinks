@@ -9540,6 +9540,8 @@ sources:
     proxied: false
     cron: "17 9,21 * * *"
     run_priority: mid
+    places:  # no Waze point on these cards; OSM "Timna Park" (park office, דרך הנחושת), in the Eilot council, 12.12.2026
+      "פארק תמנע": [29.7804083, 34.9801308, "מועצה אזורית חבל אילות"]
     labels:                  # the site's category -> the words our genres read
       "ספורט": [sport]
       "יוגה": [yoga]
@@ -9555,6 +9557,9 @@ sources:
       "מחול": [dance]
       "הרקדה": [הרקדה]
       "פסטיבל": [festival]
+      "משפחתי": [kids]
+      "הפנינג": [festival]
+      "שחייה": [sport]
       "שונות": []
     skip_title_words: ["קורס", "חוג "]
     http:

@@ -58,6 +58,9 @@ class EilatCitySettings(SourceSettings):
     city_longitude: float = 34.952
     city_radius_km: float = 12.0
     region_city: str = "מועצה אזורית חבל אילות"
+    # Meeting points the site gives without a Waze point: venue -> [lat, lon, city] (OpenStreetMap, checked by hand).
+    # Timna Park is in the Eilot regional council, ~25 km north of the city, though its cards say "פארק תמנע - אילת".
+    places: dict[str, tuple[float, float, str]] = Field(default_factory=dict)
     # Days read per step, nearest first: their cards, then their event pages.
     days_per_chunk: int = 7
     # Card labels that are no category: registration, the free badge.
@@ -249,6 +252,9 @@ def parse_event(html: str, card: Card, s: EilatCitySettings, timezone: str) -> S
     lon = float(waze.group(2)) if waze else None
     if venue is None or (lat is not None and lon is not None and not (29.0 < lat < 33.6 and 34.0 < lon < 36.0)):
         lat = lon = None  # no meeting point named ("sent to registrants"): the pin is no place; or a blank pin
+    known = s.places.get(venue or "") if lat is None else None
+    if known is not None:
+        lat, lon = known[0], known[1]
     images = [
         u
         for img in tree.css("img.c-thumbnail-gallery__image")
@@ -270,7 +276,7 @@ def parse_event(html: str, card: Card, s: EilatCitySettings, timezone: str) -> S
         end_at=end,
         venue_name=venue,
         address=address,
-        city=city_of(lat, lon, place, s),
+        city=known[2] if known is not None else city_of(lat, lon, place, s),
         latitude=lat,
         longitude=lon,
         source_genres=declared(card.labels, s),
