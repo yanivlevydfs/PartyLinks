@@ -123,6 +123,7 @@ from partylinks.scrapers.mevalim import MevalimScraper
 from partylinks.scrapers.milgammuni import MilgamMuniScraper
 from partylinks.scrapers.mjc import MjcScraper
 from partylinks.scrapers.motj import MotjScraper
+from partylinks.scrapers.mots import MotsScraper
 from partylinks.scrapers.movieland import MovielandScraper
 from partylinks.scrapers.mugics import MugicsScraper
 from partylinks.scrapers.munievents import MuniEventsScraper
@@ -414,6 +415,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         ShimurScraper,
         MjcScraper,
         MotjScraper,
+        MotsScraper,
         FunzingScraper,
         EasytixScraper,
         TicketeamsScraper,
