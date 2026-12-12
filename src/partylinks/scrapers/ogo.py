@@ -25,13 +25,14 @@ import re
 from collections.abc import AsyncIterator
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from functools import cache
 from urllib.parse import urljoin
 
 import httpx
 from pydantic import Field
 from selectolax.lexbor import LexborHTMLParser
 
-from partylinks.config import RetentionSettings
+from partylinks.config import RetentionSettings, get_settings
 from partylinks.models import ScrapedEvent
 from partylinks.parsing import ParseError, clean_str, html_to_text, jsonld_nodes, schema_types, to_decimal, zone
 from partylinks.retention import is_current
@@ -183,6 +184,27 @@ def upcoming_event_urls(
     return sorted(found, key=lambda u: (max(found[u], first), found[u] < first))
 
 
+# A venue line that opens with its own town in capitals ("ASHDOD Corsar Bar, ...", "RISHON LEZION, Restobar
+# STATUS, ...", "BAT YAM, TIKI MOANA, ..."): Quiz Please files its games in Ashdod, Rishon LeZion, Netanya and
+# Bat Yam under OGO's /tel-aviv/ URL, so they were stored (and pinned) in Tel Aviv (12.12.2026).
+_TOWN_FIRST = re.compile(r"([A-Z][A-Z']+(?: [A-Z][A-Z']+)*)(?=,| [A-Z][a-z])")
+
+
+@cache
+def _known_towns() -> frozenset[str]:
+    """Every alias and English name of `enrichment.cities`, lower case: only a real town moves an event."""
+    cities = get_settings().enrichment.cities
+    return frozenset(a.lower() for c in cities for a in [c.en, *c.aliases])
+
+
+def _town_first(street: str | None, url_city: str | None) -> str | None:
+    """The town a venue line opens with in capitals, when it is a known town other than the URL's city (a
+    club's name in capitals, "BARBY, ...", is no town)."""
+    found = _TOWN_FIRST.match(street or "")
+    town = found.group(1).lower() if found else None
+    return town if town and town != (url_city or "") and town in _known_towns() else None
+
+
 def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | None:
     """The page's event; None when cancelled or abroad (the site lists Israeli teams' away games)."""
     match = _EVENT_URL.match(url)
@@ -215,6 +237,7 @@ def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | Non
     language = clean_str(node.get("inLanguage"))
     age_range = clean_str(node.get("typicalAgeRange"))  # "18+", "4+", or a kids' range "2-8"
     min_age = re.fullmatch(r"(\d+)\+", age_range or "")
+    url_city = None if match.group(3) == _NO_CITY else match.group(3).replace("-", " ")
     data = event.model_dump()
     # The JSON-LD flattens the text; the page shows it in paragraphs (the longest block in the reading font).
     texts = LexborHTMLParser(page_html).css(".font-reading")
@@ -225,7 +248,7 @@ def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | Non
         end_at=end,
         # streetAddress already ends with the city, in English ("(Nagler House) Ben-Zvi Yitzchak St 14, Haifa").
         address=clean_str(address.get("streetAddress")),
-        city=None if match.group(3) == _NO_CITY else match.group(3).replace("-", " "),
+        city=_town_first(address.get("streetAddress"), url_city) or url_city,
         # Performer links lead to OGO's own listing pages, not to the artist.
         artist_profiles=[],
         # og:image is a generated share card (/opengraph-image), not artwork.

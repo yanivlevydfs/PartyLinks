@@ -142,3 +142,18 @@ def test_the_pages_price_range_not_only_the_json_ld_offer() -> None:
     assert ogo.price_range(_read("event.html")) == []
     plain = parse_event(_read("event.html"), URL, "Asia/Jerusalem")
     assert plain is not None and [t.price for t in plain.tickets] == [Decimal(135)]
+
+
+def test_a_venue_line_opening_with_another_town_moves_the_event_there() -> None:
+    # Quiz Please files its Ashdod / Rishon LeZion / Netanya / Bat Yam games under /tel-aviv/ (12.12.2026).
+    page = _read("event.html")
+    old = "(גריי תל אביב) Shlomo Ibn Gabirol St 30, Tel Aviv-Yafo"
+    for street, city in [
+        ("ASHDOD Corsar Bar, QJWH+7Q Ашдод, Израиль, Israel", "ashdod"),
+        ("RISHON LEZION, Restobar STATUS, ХаМакабим 10, Ришон ЛеЦион, Israel", "rishon lezion"),
+        ("BAT YAM, TIKI MOANA, Бен Гурион 59, Бат Ям, Israel", "bat yam"),
+        ("BARBY, Tel Aviv", "tel aviv"),  # a club's name in capitals is no town
+        ("Desire Bar, Carlebach St 25", "tel aviv"),
+    ]:
+        event = parse_event(page.replace(old, street), URL, "Asia/Jerusalem")
+        assert event is not None and event.city == city, street
