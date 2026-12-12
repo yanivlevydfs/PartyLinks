@@ -370,6 +370,8 @@ and speaks as Chrome (`http.impersonate: chrome`); on 23.11.2026 it read all 43 
 
 | Site | Why |
 | --- | --- |
+| Shalvata | shalvata.co.il (Tel Aviv port club): its pages read a public Supabase project. Measured 12.12.2026: the `events` table holds no Shalvata night from today (the last on 28.11); `v2_events` is all `closed` but one stale October row; the 21 upcoming rows are club "Moon Child" (date only, no hour), and all 20 Eventer links they hold (the 2 `go.shalvata.co.il` links redirect to two of them) are already read by `eventer` (and goout / happytlv / ogo...). HappyTLV's 6 "Shalvata" rows are its daily club cards, not parties |
+| GayOut | gayout.com (worldwide LGBTQ guide; 135 Israeli URLs in its events sitemap, 12.12.2026): a Cloudflare JS challenge (403 "Just a moment...", `cf-mitigated: challenge`) on every HTML page for every route tried: a plain client and Chrome's TLS from Israel, Chrome's TLS from Railway's IP, and `israel_proxy` (no free Israeli proxy answered; the others 403). Only robots.txt and the sitemaps answer; they hold no time, venue or price |
 | T-TLV | No live site at t-tlv.com |
 | Ticketnet | ticketnet.co.il no longer answers (last working capture 2024) |
 | OnTour | ontour.co.il (Issta Music) sells the same ~16 packages that `issta` already lists |
