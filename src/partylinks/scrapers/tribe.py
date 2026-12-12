@@ -27,6 +27,7 @@ from selectolax.lexbor import LexborHTMLParser
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import ParseError, clean_str, html_to_text, jsonld_nodes, schema_types, to_decimal
 from partylinks.scrapers.base import BaseScraper, SourceSettings
+from partylinks.scrapers.text_prices import says_free
 
 _HREF = re.compile(r'href="(https?://[^"]+)"')
 
@@ -90,7 +91,12 @@ def parse_event(e: dict[str, Any], s: TribeSettings, source: str, timezone: str)
     description = str(e.get("description") or "")
     purchase = clean_str(str(e.get("website") or "")) or _ticket_link(description, s.ticket_hosts)
 
-    prices = sorted(p for v in (e.get("cost_details") or {}).get("values") or [] if (p := to_decimal(str(v))) is not None)
+    prices = sorted(
+        p for v in (e.get("cost_details") or {}).get("values") or [] if (p := to_decimal(str(v))) is not None
+    )
+    # A 0 is free only when the site says so (its cost text or the event text); else it is no price, not free.
+    free = says_free(html.unescape(str(e.get("cost") or ""))) or says_free(html_to_text(description))
+    prices = [p for p in prices if p or free]
     image = e.get("image") if isinstance(e.get("image"), dict) else {}
     return ScrapedEvent(
         source=source,
@@ -106,13 +112,16 @@ def parse_event(e: dict[str, Any], s: TribeSettings, source: str, timezone: str)
         latitude=s.latitude,
         longitude=s.longitude,
         event_types=[
-            name for c in e.get("categories") or []
-            if isinstance(c, dict) and (name := clean_str(html.unescape(str(c.get("name") or "")))) and name not in s.skip_categories
+            name
+            for c in e.get("categories") or []
+            if isinstance(c, dict)
+            and (name := clean_str(html.unescape(str(c.get("name") or ""))))
+            and name not in s.skip_categories
         ],
         images=[image["url"]] if image.get("url") else [],
         min_price=prices[0] if prices else None,
         max_price=prices[-1] if prices else None,
-        tickets=[TicketTier(name="כרטיס", price=p, is_free=p == 0) for p in prices],
+        tickets=[TicketTier(name="כרטיס", price=p, is_free=p == 0) for p in prices],  # a 0 only stays when free
         extra={"purchase_url": purchase},
     )
 
@@ -136,8 +145,11 @@ def seller_tickets(page_html: str) -> list[TicketTier]:
         (None, to_decimal(node.attributes.get("content") or ""))
         for node in LexborHTMLParser(page_html).css('[itemprop="price"][content]')
     ]
+    free = says_free(html_to_text(page_html))  # a 0 offer is free only when the page says so; else no price
     return [
-        TicketTier(name=name or "כרטיס", price=price, is_free=price == 0) for name, price in offers if price is not None
+        TicketTier(name=name or "כרטיס", price=price, is_free=price == 0)
+        for name, price in offers
+        if price is not None and (price or free)
     ]
 
 

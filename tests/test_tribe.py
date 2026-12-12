@@ -9,7 +9,10 @@ from pathlib import Path
 from partylinks.scrapers.tribe import TribeSettings, _on_hosts, parse_event, seller_tickets
 
 TZ = "Asia/Jerusalem"
-EVENTS = {e["id"]: e for e in json.loads((Path(__file__).parent / "fixtures/gagarin_events.json").read_text("utf-8"))["events"]}
+EVENTS = {
+    e["id"]: e
+    for e in json.loads((Path(__file__).parent / "fixtures/gagarin_events.json").read_text("utf-8"))["events"]
+}
 SETTINGS = TribeSettings(
     cron="46 8,20 * * *", site_url="https://gagarin.co.il", venue_name="גגרין | Gagarin Tel Aviv",
     address="קיבוץ גלויות 13, תל אביב-יפו", city="תל אביב-יפו",
@@ -34,7 +37,9 @@ def test_seller_link_in_description_becomes_purchase_url() -> None:
     party = parse_event(EVENTS[34158], SETTINGS, "gagarin", TZ)
     rock = parse_event(EVENTS[34479], SETTINGS, "gagarin", TZ)
     assert party is not None and party.extra["purchase_url"].startswith("https://go-out.co/event/1790460344734")
-    assert rock is not None and rock.extra["purchase_url"] == "https://eventbuzz.co.il/lp/event/alternativathelastsinparty"
+    assert (
+        rock is not None and rock.extra["purchase_url"] == "https://eventbuzz.co.il/lp/event/alternativathelastsinparty"
+    )
     assert rock.title == "ALTERNATIVA! ROCK & METAL PARTY"  # HTML entities decoded
     assert rock.tickets == []  # no price on the site
 
@@ -54,3 +59,10 @@ def test_seller_page_prices() -> None:
     hosts = SETTINGS.price_hosts
     assert _on_hosts("https://standupist.co.il/events/081126/", hosts)
     assert not _on_hosts("https://go-out.co/event/1", hosts)
+
+
+def test_a_bare_zero_is_no_price_not_free() -> None:
+    zero = '<script type="application/ld+json">{"@type": "Offer", "name": "כרטיס", "price": "0"}</script>'
+    assert seller_tickets(f"<html><body>{zero}</body></html>") == []
+    [tier] = seller_tickets(f"<html><body>{zero}<p>הכניסה חופשית</p></body></html>")
+    assert tier.price == 0 and tier.is_free
