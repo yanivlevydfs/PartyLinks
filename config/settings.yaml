@@ -4951,10 +4951,13 @@ sources:
     city_paths: ["/en/cities/tel-aviv", "/en/cities/jerusalem", "/en/cities/haifa", "/en/cities/eilat"]
     cities_sitemap_path: /api/sitemaps/cities/sitemap/0.xml
     # 4 at once with no pause: every run since 2026-11-09 ended "rate limited (429) after backoff" part
-    # way. 2 at once, a quarter second apart: ~13,000 requests in about an hour.
+    # way. 2 at once, a quarter second apart: every run 9-12.12.2026 ended "rate limited (429)" again
+    # (first 429 ~3 min in; the pace sped back up after 50 answers and was throttled every 3-4 min).
+    # Measured from production 12.12.2026: 1 at once, half a second apart, 539 city pages in 6 min, all
+    # 200, no 429. With concurrency 1 the pace never goes faster than this: ~13,000 requests in ~2.5 h.
     http:
-      concurrency: 2
-      request_delay_seconds: 0.25
+      concurrency: 1
+      request_delay_seconds: 0.5
 
   posh:
     run_priority: mid   # raised from low 8.12.2026: as low it was starved for 10 days -- the 3 low slots were held by the other slow low sources (ogo, eventimlight, ogo_us...), so posh never got a slot and saved nothing 29.11-8.12. mid lets it compete for the 8 slots.
