@@ -3222,6 +3222,7 @@ search:
     bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
     ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
     tourgolan: ["תיירות גולן", "tourgolan", "tour golan"]
+    desertable: ["שולחן במדבר", "desertable", "desert table"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
@@ -9775,3 +9776,51 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 2.0
+  desertable:
+    # Desert Table ("שולחן במדבר", desertable.co.il): the Pithat Nitzana culinary festival of the Ramat Negev council's
+    # community centre (24-26.12.2026): chef meals, farm tours and workshops, wine evenings, a producers' market, night
+    # tours of Shivta and Nitzana, music. One page holds the whole programme (article.day: day name + "DD.MM", per
+    # session its clock, title, text, notes, a ticket or map link); then each ticket page once (tic.li -> Tickchak,
+    # sold by "מתנס רמת הנגב"): its schema.org Event (start, end, year, tiers, artwork) and Google Maps link (point and
+    # place name). ~21 requests a run.
+    # sections (12.12.2026): read: the home page's programme (all three day tabs: 21 timed sessions, 20 with a ticket
+    #   page). Not read: /lodging/, /businesses/, /map/ (lodging and businesses, no events), the lounge and food trucks
+    #   (no clock: no sessions), the hero's Tickchak LIVE hub (the same 20 ticket pages). No sitemap of events.
+    # Overlap (prod DB titles, 12.12.2026): none of the sessions in any source; the Tickchak pages are on no Tickchak
+    #   LIVE page we read (city mitzpe-ramon, toursandattractions) nor in its event sitemap.
+    # Every place is outside a town in the Ramat Negev council: city = the council; the point and place name from
+    #   each ticket page's map link; the market (no ticket page) from the site's own map link (map_links, measured).
+    enabled: true
+    # Direct: the site and Tickchak answer plain requests.
+    proxied: false
+    cron: "28 9,21 * * *"
+    run_priority: mid
+    may_be_empty: true   # a yearly festival: no programme between editions
+    skip_title_words: ["קורס", "חוג "]
+    base_labels: [festival]
+    title_labels:            # title / notes words -> the words our genres read
+      סיור: [tour]
+      סדנה: [workshop]
+      שוק: [שוק]
+      מוזיקה: [concert]
+      יין: [wine tasting]
+      ארוח: [food]
+      בראנץ: [food]
+      אפריטיבו: [food]
+      אפרטיבו: [food]
+      שף: [food]
+      בשרים: [food]
+      טעמים: [food]
+      מטבח: [food]
+    text_labels:             # the session's text: a meal or a tour its title does not name
+      ארוחה: [food]
+      ארוחת: [food]
+      סיור: [tour]
+      סדנה: [workshop]
+    venue_names:             # a ticket page's map label in English -> its Hebrew name
+      Nitzana: ניצנה
+    map_links:               # the site's own map links of sessions with no ticket page (followed 12.12.2026)
+      "https://maps.app.goo.gl/Hs7qLiVkppvQcwrGA": {venue: כפר הנוער ניצנה, latitude: 30.885189, longitude: 34.422337}
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0

@@ -37,6 +37,7 @@ from partylinks.scrapers.concertevents import ConcertEventsScraper
 from partylinks.scrapers.cuckoo import CuckooScraper
 from partylinks.scrapers.cultureuniverse import CultureUniverseScraper
 from partylinks.scrapers.curated import CuratedScraper
+from partylinks.scrapers.desertable import DesertableScraper
 from partylinks.scrapers.dice import DiceScraper
 from partylinks.scrapers.drop import DropScraper
 from partylinks.scrapers.dungeon import DungeonScraper
@@ -436,6 +437,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BguScraper,
         EcstaticDanceScraper,
         TourGolanScraper,
+        DesertableScraper,
         RaScraper,
     )
 }

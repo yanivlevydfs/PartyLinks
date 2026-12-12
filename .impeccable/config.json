@@ -332,6 +332,33 @@
         ],
         "createdAt": "2026-12-12T16:31:52.998Z",
         "reason": "saved third-party page (ecstaticdance.co.il) used as a scraper fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/desertable/home.html"
+        ],
+        "createdAt": "2026-12-12T21:59:11.787Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/desertable/tickchak_OEKxlBg.html"
+        ],
+        "createdAt": "2026-12-12T21:59:11.975Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/desertable/tickchak_OX6ERGg.html"
+        ],
+        "createdAt": "2026-12-12T21:59:12.132Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
