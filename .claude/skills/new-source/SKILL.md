@@ -166,6 +166,11 @@ saving, enrichment, geocoding, dedup, pictures, run health), `docs/categories.md
    `railway ssh --service web -- "PYTHONIOENCODING=utf-8 python - <name> --show 10" < scripts/check_source.py`. The image has no `scripts/`, so the script goes in on stdin. `railway run` would run
    locally, not in Railway. Needs this machine's SSH key registered (`railway.cmd ssh keys add`)
    and ssh.railway.com in `~/.ssh/known_hosts`.
+   **A source not deployed yet** is not in the image (`KeyError: '<name>'`): build a bundle that carries the new
+   module(s) and settings block, then run it the same way:
+   `python scripts/predeploy_bundle.py <name> <module> > bundle.py` and
+   `railway ssh --service web -- "PYTHONIOENCODING=utf-8 python - <name> --show 10" < bundle.py`
+   (prints the run's counts: events, end given / missing, hour known, priced / free / none).
 3. Build in a new file only (`src/partylinks/scrapers/<name>.py` + `tests/test_<name>.py`);
    existing files get the hook lines of section 4 and nothing else. Never edit another source to
    make room.
@@ -185,5 +190,58 @@ saving, enrichment, geocoding, dedup, pictures, run health), `docs/categories.md
    `image/webp`, event page 200.
 6. Audit it (the mandatory step above): `scripts/audit_sources.py <name>` static before the commit,
    the production `--db` run after its first run. Fix every `FAIL` before calling it finished.
-7. Report to the user in Hebrew: counts from production (events, map, genres), what the site lacks,
+7. **After the first production run, measure it yourself (never wait to be asked):** the run's row
+   (`scrape_runs`: status, found / saved / failed), and per source from the DB (read-only, `is_listed` rows,
+   upcoming): events, **0 without a genre** and the genre spread (a stray genre = noise from the text: see
+   12.12 below), **map share and the venues without a pin**, cities, prices. Every `FAIL` and `WARN`
+   (`pins`, `cats`) fixed in a new commit, or a measured reason written down.
+8. Report to the user in Hebrew: counts from production (events, map, genres), what the site lacks,
    the audit line, commits. Tick every box of section 9; a source with an unticked box is not finished.
+
+## Every place a new source must appear (check each one; `audit_sources.py` covers the first six)
+
+1. `SCRAPERS` registry (`src/partylinks/scrapers/__init__.py`) and its `config/settings.yaml` block
+   (cron, `run_priority`, route, the sections comment, `labels` / categories for **every** site category).
+2. `web/src/sourceNames.json`: the Hebrew display name.
+3. `web/src/pages/Stores.tsx` `STORES`: shop URL + kind (it shows on `/stores` and in the source filter).
+4. `search.source_aliases` (never an everyday word).
+5. `docs/sources.md`: its row (with queue / route) **and the source count in the first line**.
+6. `tests/test_<name>.py` + `tests/fixtures/<name>/` (third-party keys blanked).
+7. `README.md`: the "N configured sources" count (it said 201 while there were 213, 12.12.2026).
+8. `docs/network-routes.md`: regenerate with `python scripts/routes_doc.py` (its counts went stale for days).
+9. `docs/categories.md`: when the source joins `title_genres_only`, `declared_genres_only` or
+   `declared_genres`, name it there.
+10. `docs/PENDING-PUSH.md`: a line under "ממתין לדחיפה".
+11. Saved site pages as fixtures trip the design hook (impeccable): suppress per file and rule with
+    `impeccable hooks ignore-value <rule> "*" --file tests/fixtures/<name>/<page>.html --reason "..."`,
+    never a folder-wide ignore without the owner.
+
+## Lessons of 12.12.2026 (each one broke or nearly broke a new source that day)
+
+- **Israel's date, never UTC's:** a "today" / sitemap cut-off / date window must be
+  `datetime.now(zone(self.timezone)).date()` (`partylinks.parsing.zone`). `datetime.now(UTC).date()` and
+  `date.today()` (the container is UTC) give yesterday between 00:00 and 02:00 Israel time (mots, eventati,
+  eventbrite, tarbuta fixed). Before the commit: `git grep -n -E "now\(UTC\)\.date\(\)|date\.today\(\)" -- <your files>`
+  must be empty.
+- **A pin for every venue with many events, and the official locality as its city:** eilat.city's 65 Timna Park
+  cards had no Waze point and city Eilat; the prod audit failed `pins`. The park lies in the Eilot regional
+  council (OSM, measured from production): a place outside a town takes its regional council, even when the
+  site writes "`<place> - <nearby city>`". Coordinates only from OSM / the site, measured from production; a venue
+  OSM does not know and the site gives no address for stays off the map (bgu's Be'er Sheva pubs), never guessed.
+- **Every site category mapped:** after the first run the prod audit's `cats` lists site categories that map to
+  nothing ('משפחתי', 'הפנינג', 'שחייה' on eilat.city): map each (the source's `labels` / declared genres).
+- **Genres from the text can be noise:** a tour's text that names the museum's winter fair gave it `markets`;
+  a concert's page gave `exhibitions`. Read the genre spread in production; when the body talks about more
+  than the event, put the source in `enrichment.title_genres_only` (and in docs/categories.md).
+- **A series package is not one date's price:** "40 ש״ח למפגש או 200 ש״ח לשישה מפגשים" showed ₪200 for one
+  meeting. Split a price line on "או" only when every side has its own price ("50 ₪ מה-17.12 או בדלת" stays
+  whole), and drop offers for several meetings / a subscription / a punch card (hamiffal `_PACKAGE`).
+- **A bare 0 is never free** (the 29.11 rule) also in old shared code: `is_free=price == 0` was still in
+  `tribe.py` (gagarin, babebar). Grep the modules you reuse: `git grep -n "is_free=.*== 0"`.
+- **No year on the site:** a year may come only from a full date written on the page, a weekday that must match,
+  or the dates' own order anchored on the page's `dateModified`; say so in the report (ramathanadiv). Prose like
+  "סודות פך השמן" with the year only in a URL is not a date.
+- **No end on the site:** the end rule (start + 3 h, capped 23:59) applies; count those events in the report.
+  When the page lists a programme past that end (a 12:30 session, end rule 11:30), say so as an open item.
+- **Duplicates check:** two rows of one source at one hour and place where one has `is_listed = false` are an
+  old copy the site dropped, not a dedup bug (dedup leaves unlisted rows alone; the site does not show them).

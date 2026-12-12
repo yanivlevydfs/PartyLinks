@@ -345,4 +345,9 @@ Other sessions commit to `master` at the same time:
 - [ ] Committed locally with only my hunks; pushed only on the owner's yes, deploy `SUCCESS`
 - [ ] Prod run `success`; events, coords, genres in the DB; `640.webp` is `image/webp`; event page 200
 - [ ] Its venues open under `/venue/<name>` and in `/venues` (one venue per building); an `/artist/` page when the site names artists
-- [ ] `python scripts/audit_sources.py <name>` all `PASS`, and after its first production run the read-only `--db --json` run (`railway ssh`, script on stdin) merged with `--prod prod.txt` shows no `FAIL` for it
+- [ ] `python scripts/audit_sources.py <name>` all `PASS`, and after its first production run the read-only `--db --json` run (`railway ssh`, script on stdin) merged with `--prod prod.txt` shows no `FAIL` for it; its `pins` and `cats` `WARN`s fixed or given a measured reason
+- [ ] Dry run before the deploy inside production: `python scripts/predeploy_bundle.py <name> <module> > bundle.py`, then `railway ssh ... < bundle.py` (a source not in the image gives `KeyError` with plain `check_source.py`)
+- [ ] Israel's date: no `datetime.now(UTC).date()` / `date.today()` in the module (`datetime.now(zone(self.timezone)).date()`)
+- [ ] After the first production run, measured from the DB: 0 events without a genre and a genre spread with no stray genre (else `title_genres_only`); map share and every venue without a pin; official locality as city (a park outside a town: its regional council)
+- [ ] Prices: a series package / subscription / punch card is not one date's price
+- [ ] `README.md` source count, `docs/network-routes.md` (`python scripts/routes_doc.py`), `docs/categories.md` when the source joins `title_genres_only` / declared genres, `docs/PENDING-PUSH.md`
