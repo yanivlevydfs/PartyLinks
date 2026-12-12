@@ -67,6 +67,7 @@ from partylinks.parsing import (
     schema_types,
     to_decimal,
     to_float,
+    zone,
 )
 from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceSettings
@@ -327,7 +328,7 @@ class EventbriteScraper(BaseScraper[EventbriteSettings]):
             if must_answer:
                 raise ParseError(f"{path}: no results after {s.empty_retries + 1} tries")
             return
-        today = datetime.now(UTC).date()
+        today = datetime.now(zone(self.timezone)).date()  # the source's own day, never UTC's
         days = (today - timedelta(days=1), today + timedelta(days=s.window_days))
         await self._window(path, first, events, keep, days)
 

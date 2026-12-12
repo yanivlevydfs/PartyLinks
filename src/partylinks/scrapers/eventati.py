@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
@@ -62,7 +62,7 @@ class EventatiScraper(BaseScraper[EventatiSettings]):
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
         listed = list_slugs(await self.get_text(s.site_url + s.list_path))
-        since = (datetime.now(UTC) - timedelta(days=s.sitemap_days)).date().isoformat()
+        since = (datetime.now(zone(self.timezone)).date() - timedelta(days=s.sitemap_days)).isoformat()  # Israel's day
         sitemap = await self.optional("event sitemap", self.get_text(s.site_url + s.event_sitemap)) or ""
         recent = sitemap_slugs(sitemap, since)
         organizers = await self.optional("organizer sitemap", self.get_text(s.site_url + s.organizer_sitemap)) or ""

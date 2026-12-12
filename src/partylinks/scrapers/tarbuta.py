@@ -400,7 +400,7 @@ def series_events(
         return [base] if base else []
     series = _MEETINGS.sub(" ", base.title).strip()
     tz = zone(timezone)
-    last = facts.day or date.today()  # build_event gave an event: the page has its day
+    last = facts.day or datetime.now(tz).date()  # build_event gave an event: the page has its day
     year = last.year
     total = base.min_price
     out: list[ScrapedEvent] = []
