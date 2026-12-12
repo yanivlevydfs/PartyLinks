@@ -1766,7 +1766,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -1819,7 +1819,7 @@ enrichment:
   # Nov 2026 genre audit: phrases whose words are no genre ("open house", "pop art", the evening prayer,
   # "the eastern gate", a Mediterranean menu). "לכנסים ותערוכות": Expo Tel Aviv's full name in a party's text
   # (Airdrop's SÜNNER New Year's Eve read as a conference, 4.12.2026).
-  text_ignore: ["לכנסים ותערוכות", "underground-szene", "underground szene", "underground comedy", "comedy underground", "goes underground", "pop art", "pop culture", "פופ ארט", "open house", "full house", "house down", "on the house", "opera house", "guest house", "coffee house", "in-house", "house of blues", "house of", "agnon house", "רוטב סלסה", "salsa verde", "hi-tech psy", "hitech psy", "מגדל האופרה", "opera tower", "soap opera", "תפילת ערבית", "מנחה וערבית", "מנחה ומעריב", "תפילת מנחה", "שירת הבארוק", "שירה בארוקית", "הבארוק העברית", "הכניסה המזרחית", "בכניסה המזרחית", "ירושלים המזרחית", "השער המזרחי", "החוף המזרחי", "מטבח ים תיכוני", "עיר גנים ים-תיכונית", "עיר גנים ים תיכונית", "המטבח הים תיכוני", "ארוחה ים תיכונית", "מסעדה ים תיכונית", "אוכל ים תיכוני",
+  text_ignore: ["בריכות הדגים", "בריכות דגים", "לכנסים ותערוכות", "underground-szene", "underground szene", "underground comedy", "comedy underground", "goes underground", "pop art", "pop culture", "פופ ארט", "open house", "full house", "house down", "on the house", "opera house", "guest house", "coffee house", "in-house", "house of blues", "house of", "agnon house", "רוטב סלסה", "salsa verde", "hi-tech psy", "hitech psy", "מגדל האופרה", "opera tower", "soap opera", "תפילת ערבית", "מנחה וערבית", "מנחה ומעריב", "תפילת מנחה", "שירת הבארוק", "שירה בארוקית", "הבארוק העברית", "הכניסה המזרחית", "בכניסה המזרחית", "ירושלים המזרחית", "השער המזרחי", "החוף המזרחי", "מטבח ים תיכוני", "עיר גנים ים-תיכונית", "עיר גנים ים תיכונית", "המטבח הים תיכוני", "ארוחה ים תיכונית", "מסעדה ים תיכונית", "אוכל ים תיכוני",
                 "הורים וילדים יוצרים", "כרטיס אלקטרוני", "כרטיסים אלקטרוניים", "הכרטיס האלקטרוני", "הכרטיסים האלקטרוניים",
                 "בכרטיס האלקטרוני", "דואר אלקטרוני", "בדואר אלקטרוני", "הדואר האלקטרוני", "בדואר האלקטרוני",
                 "כתובת דואר אלקטרוני", "תשלום אלקטרוני", "חתימה אלקטרונית", "ארנק אלקטרוני",
@@ -3224,6 +3224,7 @@ search:
     ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
     tourgolan: ["תיירות גולן", "tourgolan", "tour golan"]
     desertable: ["שולחן במדבר", "desertable", "desert table"]
+    teva: ["החברה להגנת הטבע", "teva.org.il", "spni"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
@@ -9823,6 +9824,61 @@ sources:
       Nitzana: ניצנה
     map_links:               # the site's own map links of sessions with no ticket page (followed 12.12.2026)
       "https://maps.app.goo.gl/Hs7qLiVkppvQcwrGA": {venue: כפר הנוער ניצנה, latitude: 30.885189, longitude: 34.422337}
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  teva:
+    # SPNI (teva.org.il, "החברה להגנת הטבע"): public guided tours, hikes, birdwatching walks, family workshops and holiday
+    # breaks at its field schools, nationwide. WordPress + WooCommerce. /activities lists every upcoming activity (~40
+    # cards, server-rendered, no paging); each activity's page (every date of its date picker, text, region, audience,
+    # meeting point, categories); then per date the page's own admin-ajax call (create_card_section: prices, members'
+    # price, places left). One event per date. ~40 pages + ~180 date calls a run. robots.txt allows all but the cart.
+    # sections (13.12.2026): read: /activities (40 cards: 28 public, 8 members-only "לחברים בלבד" skipped, 4 courses /
+    #   class series left out by title). Not read: the Store API (/wp-json/wc/store: 1,178 products incl. the shop and past
+    #   trips, no dates), the product sitemaps (10 recent products the listing lacks sampled 13.12: 9 have no date, 1 is a
+    #   4-month Eretz Ahavati pass), /field-school/* and /mmbirds pages (their trips are listing cards), /shop (maps,
+    #   gear), /summer-camps, /eretz-ahavati, /expedition, /national-service (programmes, not dated public events).
+    # Overlap (prod DB title + date, 13.12.2026): 25 of 179 dates already in (OGO / Makore carry each activity's first
+    #   date only); 154 new.
+    # No address or map on the site: places from the activity's meeting point / region / title / text -> `places` (OSM
+    #   points, measured 13.12.2026; the bird park, the Difla reserve and Monkey Beach are not in OSM: name + city, no pin).
+    enabled: true
+    proxied: false   # direct: the site answers plain requests
+    cron: "53 8,20 * * *"
+    run_priority: mid
+    skip_title_words: ["קורס", "חוג ", "סדרת מפגשי"]
+    category_labels:         # the product's category (breadcrumb) -> the words our genres read
+      "טיול רגיל": [טיול]
+      "מוצר טיול": [טיול]
+      "פארק הצפרות מעגן מיכאל": [טיול]
+      "נופשים": [טיול]
+    audience_labels:         # "קהל יעד" words -> labels
+      משפחות: [משפחות]
+      "ילד מגיל": [משפחות]
+    title_labels:
+      סדנ: [סדנה]
+    no_walk_phrases: ["אינה כוללת טיול"]   # the family workshops: "סדנא בחורשה ... ואינה כוללת טיול רגלי"
+    no_walk_labels: [סדנה]
+    tour_labels: [טיול]
+    places:                  # first match in the meeting point, region, title, subtitle, then text; OSM ids measured 13.12.2026
+      - {match: ["פארק הדיג"], venue_name: פארק הדיג מעיין צבי, city: מועצה אזורית חוף הכרמל, latitude: 32.5798943, longitude: 34.9213673}   # OSM way 337149909
+      - {match: ["פארק הצפרות", "פארק צפרות"], venue_name: פארק הצפרות מעגן מיכאל, city: מועצה אזורית חוף הכרמל}   # not in OSM (name, Nominatim + bounded search)
+      - {match: ["שמורת הדיפלה"], venue_name: שמורת הדיפלה, city: מועצה אזורית חוף הכרמל}   # not in OSM
+      - {match: ["בית ספר שדה חוף הכרמל", "בית ספר שדה מעגן מיכאל"], venue_name: בית ספר שדה חוף הכרמל, city: מועצה אזורית חוף הכרמל, latitude: 32.5504160, longitude: 34.9151503}   # OSM node 8851379960
+      - {match: ["טוף כרם מהר\"ל", "טוף מהר\"ל"], venue_name: "שמורת טוף כרם מהר\"ל", city: מועצה אזורית חוף הכרמל, latitude: 32.6507081, longitude: 34.9844088}   # OSM way 769902919
+      - {match: ["תל תנינים"], venue_name: תל תנינים, city: "ג'סר א-זרקא", latitude: 32.5388358, longitude: 34.9017836}   # OSM node 3644571093 (in Jisr az-Zarqa)
+      - {match: ["חניון דליות"], venue_name: חניון דליות, city: מועצה אזורית גולן, latitude: 32.8954477, longitude: 35.7712668}   # OSM node 2604848084
+      - {match: ["כתף שאול"], venue_name: כתף שאול, city: מועצה אזורית הגלבוע, latitude: 32.5281937, longitude: 35.3724834}   # OSM node 10744146395
+      - {match: ["חורבת חנות"], venue_name: חורבת חנות, city: מועצה אזורית מטה יהודה, latitude: 31.7116879, longitude: 35.0469663}   # OSM way 312955738
+      - {match: ["פארק בריטניה"], venue_name: פארק בריטניה, city: מועצה אזורית מטה יהודה, latitude: 31.6888919, longitude: 34.9279920}   # OSM node 4471274496
+      - {match: ["סטף"], venue_name: סטף, city: מועצה אזורית מטה יהודה, latitude: 31.7714913, longitude: 35.1274171}   # OSM node 8244013116
+      - {match: ["גשר החבלים", "הגשר התלוי"], venue_name: הגשר התלוי מעל נחל הבשור, city: מועצה אזורית אשכול, latitude: 31.2209115, longitude: 34.5226738}   # OSM way 204719210
+      - {match: ["בית ספר שדה אלון תבור"], venue_name: בית ספר שדה אלון תבור, city: מועצה אזורית הגליל התחתון, latitude: 32.7054778, longitude: 35.4033006}   # OSM node 685721358
+      - {match: ["בית ספר שדה הר הנגב", "בי\"ס שדה הר הנגב"], venue_name: בית ספר שדה הר הנגב, city: מצפה רמון, latitude: 30.6028361, longitude: 34.7905136}   # OSM way 822137188
+      - {match: ["נחל סעדיה"], venue_name: נחל סעדיה, city: חיפה}   # a stream (several OSM ways), no meeting point named
+      - {match: ["סובב כינרת", "מזרח הכנרת", "חוף הקופים"], city: מועצה אזורית עמק הירדן}   # Monkey Beach by HaOn: not in OSM
+      - {match: ["מזכרת בתיה"], city: מזכרת בתיה}   # starts in the colony's old centre: no named point
+      - {match: ["נצרת"], city: נצרת}   # the old city's alleys: no named point
     http:
       concurrency: 2
       request_delay_seconds: 1.0

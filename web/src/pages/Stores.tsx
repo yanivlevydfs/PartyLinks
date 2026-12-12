@@ -112,6 +112,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   ecstaticdance: ["https://ecstaticdance.co.il/e", "culture"],
   tourgolan: ["https://tourgolan.org.il/eventsgolan/", "guide"],
   desertable: ["https://desertable.co.il/", "culture"],
+  teva: ["https://www.teva.org.il/activities", "culture"],
   ra: ["https://ra.co/events/il/telaviv", "guide"],
   yehudmuni: ["https://yehud-monosson.muni.il/all-events/", "city"],
   ramatganmuni: ["https://www.ramat-gan.muni.il", "city"], petahtikvamuni: ["https://www.petah-tikva.muni.il", "city"], haderamuni: ["https://www.hadera.muni.il", "city"], ironit: ["https://www.ironit.org.il", "city"],jerusalemmuni: ["https://www.jerusalem.muni.il", "city"], sharepointmuni: ["https://www.rishonlezion.muni.il", "city"], holon: ["https://www.holon.muni.il", "city"],

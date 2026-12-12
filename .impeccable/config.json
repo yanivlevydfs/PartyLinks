@@ -359,6 +359,96 @@
         ],
         "createdAt": "2026-12-12T21:59:12.132Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/activities.html"
+        ],
+        "createdAt": "2026-12-12T22:50:14.648Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/carmel-park-zaparut-free.html"
+        ],
+        "createdAt": "2026-12-12T22:50:14.808Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/carmel-zaparut-thirdage.html"
+        ],
+        "createdAt": "2026-12-12T22:50:14.968Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/family-mud-carmel.html"
+        ],
+        "createdAt": "2026-12-12T22:50:15.137Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/friends-kavara.html"
+        ],
+        "createdAt": "2026-12-12T22:50:15.310Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/nofesh-alon-tavor-purim.html"
+        ],
+        "createdAt": "2026-12-12T22:50:15.500Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/tickets_free_5.html"
+        ],
+        "createdAt": "2026-12-12T22:50:15.675Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/tickets_purim_1.html"
+        ],
+        "createdAt": "2026-12-12T22:50:15.867Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/tickets_soldout.html"
+        ],
+        "createdAt": "2026-12-12T22:50:16.034Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/teva/tickets_thirdage_7.html"
+        ],
+        "createdAt": "2026-12-12T22:50:16.192Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
