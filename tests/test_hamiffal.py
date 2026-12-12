@@ -146,3 +146,11 @@ def test_run_reads_months_until_empty() -> None:
     assert all(
         e.start_at is not None and e.start_at >= datetime(2026, 12, 12, tzinfo=IL) for e in events
     )  # past dates never read
+
+
+def test_a_series_package_is_not_one_dates_price() -> None:
+    line = "<p>מחיר: 40 ש״ח למפגש או 200 ש״ח לשישה מפגשים</p>"
+    html = _html("singing").replace("<p><strong>שעות</strong>", line + "<p><strong>שעות</strong>", 1)
+    [event] = parse_page(html, _dates("2369"), CFG, TZ)
+    assert event.min_price == Decimal(40) and event.max_price == Decimal(40)
+    assert [t.price for t in event.tickets] == [Decimal(40)]

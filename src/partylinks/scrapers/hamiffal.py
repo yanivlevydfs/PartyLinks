@@ -38,6 +38,13 @@ _CLOCK = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 _RANGE = re.compile(r"([01]?\d|2[0-3]):([0-5]\d)\s*[–—-]\s*([01]?\d|2[0-3]):([0-5]\d)")
 _WEEKDAYS = ("שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון")  # Monday first (date.weekday())
 _PRICE_HEADS = ("מחיר", "כרטיסים", "כרטיס")
+# One price line holding two offers ("40 ש״ח למפגש או 200 ש״ח לשישה מפגשים").
+_OR = re.compile(r"\s+או\s+")
+# An offer for several meetings (a series package, a subscription, a punch card): not one date's price.
+_PACKAGE = re.compile(
+    r"ל-?\s*(?:\d+|שניים|שני|שלושה|שלוש|ארבעה|ארבע|חמישה|חמש|שישה|שש|שבעה|שבע|שמונה|תשעה|עשרה)\s+(?:מפגשים|הרצאות|סדנאות)"
+    r"|מנוי|כרטיסיי?ה|לכל הסדרה|לסדרה"
+)
 
 
 class HamiffalSettings(SourceSettings):
@@ -178,6 +185,14 @@ def _end(hours: list[str], o: Occurrence) -> time | None:
     return None
 
 
+def _offers(line: str) -> list[str]:
+    """A price line's offers: split on "או" only when every side has its own price ("50 ₪ מה-17.12 או בדלת" stays)."""
+    parts = [part.strip() for part in _OR.split(line) if part.strip()]
+    if len(parts) > 1 and all(text_prices(f"מחיר: {part}") for part in parts):
+        return parts
+    return [line]
+
+
 def parse_page(html: str, dates: list[Occurrence], s: HamiffalSettings, timezone: str) -> list[ScrapedEvent]:
     """One event page -> an event per calendar date of it."""
     tree = LexborHTMLParser(html)
@@ -201,7 +216,14 @@ def parse_page(html: str, dates: list[Occurrence], s: HamiffalSettings, timezone
         elif section in _PRICE_HEADS:
             price_lines += rest
     side_text = "\n".join(" ".join(lines) for lines in blocks)
-    tiers = [TicketTier(name=line, price=price) for line in price_lines for price in text_prices(f"מחיר: {line}")]
+    # "40 ש״ח למפגש או 200 ש״ח לשישה מפגשים": each date is one meeting, so a series package is not its price.
+    parts = [part for line in price_lines for part in _offers(line)]
+    tiers = [
+        TicketTier(name=part, price=price)
+        for part in parts
+        if not _PACKAGE.search(part)
+        for price in text_prices(f"מחיר: {part}")
+    ]
     if says_free(side_text):
         tiers.insert(0, TicketTier(name="הכניסה חופשית", price=Decimal(0), is_free=True))  # the site says so
     prices = [t.price for t in tiers if t.price is not None]
