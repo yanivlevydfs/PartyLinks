@@ -1,0 +1,645 @@
+{
+ "data": {
+  "eventListings": {
+   "totalResults": 11,
+   "data": [
+    {
+     "id": "12600132",
+     "listingDate": "2026-12-17T00:00:00.000",
+     "event": {
+      "id": "2600132",
+      "title": "NOMADS flight 003",
+      "date": "2026-12-17T00:00:00.000",
+      "startTime": "2026-12-17T21:00:00.000",
+      "endTime": "2026-12-18T05:00:00.000",
+      "content": " **NOMADS AIRLINES · FLIGHT 003**\n\nאחרי שתי טיסות שהעיפו אותנו גבוה, הקברניטיות של NOMADS חוזרות להייב ואנחנו מוכנות להמראה נוספת.\n\nלילה אחד, שתי רחבות, ליינאפ נשי ומסע מוזיקלי שחוצה גבולות, יבשות ותרבויות. ביטים מכל העולם, גרוב בלי גבולות ורחבה אחת גדולה של חופש.\n\nבלי דרכון, בלי ג׳ט לג, רק לבוא לעוף איתנו.\n\n**17.12 | HIVE TLV**\n21:00–01:00 | Roof\n23:00–04:00 | Amber\n\nREADY FOR TAKEOFF? \nPOWERED BY MITA\n\n•כניסה חינם עד 23:00",
+      "lineup": "**ROOF**\nSPARKA\n\n**CLUB**\nSAPiRiNHA\nLia\nNoa Brodezky\nNǓEL",
+      "cost": "50",
+      "minimumAge": 20,
+      "isTicketed": false,
+      "contentUrl": "/events/2600132",
+      "images": [
+       {
+        "filename": "https://images.ra.co/d0d3711e8e5b6fc52900575fec8ecb35816c1667.png",
+        "type": "FLYERFRONT"
+       }
+      ],
+      "venue": {
+       "id": "179053",
+       "name": "Hive",
+       "address": "Rothschild 33 Tel Aviv, Israel",
+       "contentUrl": "/clubs/179053",
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 32.063855,
+        "longitude": 34.773505
+       }
+      },
+      "genres": [
+       {
+        "id": "5",
+        "name": "Techno"
+       },
+       {
+        "id": "6",
+        "name": "House"
+       }
+      ],
+      "artists": [],
+      "promoters": []
+     }
+    },
+    {
+     "id": "12333087",
+     "listingDate": "2027-01-03T00:00:00.000",
+     "event": {
+      "id": "2333087",
+      "title": "Biet Haomtza",
+      "date": "2027-01-03T00:00:00.000",
+      "startTime": "2027-01-03T23:00:00.000",
+      "endTime": "2027-01-04T06:00:00.000",
+      "content": "The Acid House Crew Of Tel Aviv ",
+      "lineup": "Dassi \nGila \nTsahik",
+      "cost": "20",
+      "minimumAge": 21,
+      "isTicketed": false,
+      "contentUrl": "/events/2333087",
+      "images": [
+       {
+        "filename": "https://images.ra.co/d36e30dea44a9de5c294c9bd0f2bc7f58baac55f.png",
+        "type": "FLYERFRONT"
+       }
+      ],
+      "venue": {
+       "id": "213526",
+       "name": "Sexy Fish",
+       "address": "Nachalat Binyamin St. 63, Tel-Aviv, Israel",
+       "contentUrl": "/clubs/213526",
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 32,
+        "longitude": 35
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "32",
+        "name": "Acid"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "117044",
+        "name": "Ani Cham"
+       }
+      ]
+     }
+    },
+    {
+     "id": "12606552",
+     "listingDate": "2027-01-15T00:00:00.000",
+     "event": {
+      "id": "2606552",
+      "title": "DOLLZ KILL PJ FEST",
+      "date": "2027-01-15T00:00:00.000",
+      "startTime": "2027-01-15T23:59:00.000",
+      "endTime": "2027-01-16T08:00:00.000",
+      "content": "DOLLZ KILL IS FINALLY BACK, AND GIRLLLL… WE DID NOT COME TO PLAY.\n\nWe’ve been quiet for a reason. We’ve been cooking up something BIG, and trust us, this one was worth the wait.\n\nIntroducing PJ FEST!!\na MASSIVE pajama party festival taking over GAGARIN, together with some crazy productions we’ll be revealing real soon.\n\nMultiple dance floors. Different genres. One HUGE night of absolute chaos.\n\nAnd yes, we’re throwing a whole damn festival in our pajamas. WHO’S GONNA STOP US???\n\nWe’ve been planning every little detail, and we’re about to give you a night you’ll NEVER forget.\n\nPJ FEST  COMING SOON.\n\nXOXO,\nDOLLZ KILL \n\nEvent administration-\nCancellations are valid if 14 business days have not passed since the date of purchase and at least 7 business days remain before the event date\nIf a refund or cancellation request is made for any reason, please contact us via email only at-\nDollzkill.xoxo@gmail.com\nThe production team reserves the right to approve or deny cancellations at its discretion\nEntry to the event requires a valid physical government-issued photo ID. Any person who does not present a physical ID upon arrival will be denied entry. If the details on the ID do not match the details on the ticket, that person will be denied\nentry to the event and will not be entitled to a refund.\nThis event will be photographed and filmed for documentation, publicity and marketing purposes. Purchasing a ticket constitutes confirmation that you have read these terms, and any use of the footage will be made in accordance with applicable law.\nPlease respect one another and the event rules so that we can all celebrate, enjoy, and dance together.",
+      "lineup": "<artist id=\"122062\">Alina Vorko</artist>",
+      "cost": "100",
+      "minimumAge": 20,
+      "isTicketed": false,
+      "contentUrl": "/events/2606552",
+      "images": [
+       {
+        "filename": "https://images.ra.co/f49f34e910daa72cc3df5ac189fc17cf56977fad.jpg",
+        "type": "FLYERFRONT"
+       }
+      ],
+      "venue": {
+       "id": "178009",
+       "name": "Gagarin Club TLV",
+       "address": "Kibbutz Galuyot Rd 13, Tel Aviv-Yafo",
+       "contentUrl": "/clubs/178009",
+       "area": {
+        "id": "42",
+        "name": "All"
+       },
+       "location": {
+        "latitude": 32.053627,
+        "longitude": 34.764136
+       }
+      },
+      "genres": [
+       {
+        "id": "2",
+        "name": "Trance"
+       },
+       {
+        "id": "5",
+        "name": "Techno"
+       }
+      ],
+      "artists": [
+       {
+        "id": "122062",
+        "name": "Alina Vorko"
+       }
+      ],
+      "promoters": []
+     }
+    },
+    {
+     "id": "12417857",
+     "listingDate": "2027-04-09T00:00:00.000",
+     "event": {
+      "id": "2417857",
+      "title": "zygo events",
+      "date": "2027-04-09T00:00:00.000",
+      "startTime": "2027-04-09T23:00:00.000",
+      "endTime": "2027-04-10T06:00:00.000",
+      "content": "An upcoming event series by Zygo, launching next year. Designed as a long-term concept that will grow over time, bringing together nightlife, music, culture, and standout experiences under one evolving brand.",
+      "lineup": "TBA",
+      "cost": "100",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2417857",
+      "images": [
+       {
+        "filename": "https://images.ra.co/18aed4da7328b016ca8057b4aa6b16df2d25cc66.jpg",
+        "type": "FLYERFRONT"
+       }
+      ],
+      "venue": {
+       "id": "194489",
+       "name": "TBA",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "185088",
+        "name": "zygo events"
+       }
+      ]
+     }
+    },
+    {
+     "id": "12600659",
+     "listingDate": "2027-06-18T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    },
+    {
+     "id": "22600659",
+     "listingDate": "2027-06-19T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    },
+    {
+     "id": "32600659",
+     "listingDate": "2027-06-20T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    },
+    {
+     "id": "42600659",
+     "listingDate": "2027-06-21T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    },
+    {
+     "id": "52600659",
+     "listingDate": "2027-06-22T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    },
+    {
+     "id": "62600659",
+     "listingDate": "2027-06-23T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    },
+    {
+     "id": "72600659",
+     "listingDate": "2027-06-24T00:00:00.000",
+     "event": {
+      "id": "2600659",
+      "title": "Tel Aviv Pride Parade 2027",
+      "date": "2027-06-18T00:00:00.000",
+      "startTime": "2027-06-18T12:00:00.000",
+      "endTime": "2027-06-25T06:00:00.000",
+      "content": "Pride 2027 comes to Tel Aviv and welcomes everyone.",
+      "lineup": "TBA",
+      "cost": "₪",
+      "minimumAge": 18,
+      "isTicketed": false,
+      "contentUrl": "/events/2600659",
+      "images": [
+       {
+        "filename": "https://images.ra.co/4ed937dd0a8843cb4e6cf77c34bf90f9ef17b610.jpg",
+        "type": "FLYERFRONT"
+       },
+       {
+        "filename": "https://images.ra.co/9e5c613330bc3c414c2a46cee327130cb40f6386.jpg",
+        "type": "FLYERBACK"
+       }
+      ],
+      "venue": {
+       "id": "201582",
+       "name": "TBA - Tel Aviv",
+       "address": null,
+       "contentUrl": null,
+       "area": {
+        "id": "413",
+        "name": "Tel Aviv"
+       },
+       "location": {
+        "latitude": 0,
+        "longitude": 0
+       }
+      },
+      "genres": [
+       {
+        "id": "6",
+        "name": "House"
+       },
+       {
+        "id": "21",
+        "name": "Disco"
+       }
+      ],
+      "artists": [],
+      "promoters": [
+       {
+        "id": "178579",
+        "name": "Discotek Tel Aviv"
+       },
+       {
+        "id": "180434",
+        "name": "Michael Shekhtman"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

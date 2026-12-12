@@ -2093,7 +2093,7 @@ dedup:
   # workshop free on OGO and Tickster, 29.11.2026).
   guide_sources: [airdrop, beatradar, bgalil, bonire, buki, cluberim, concertevents, curated, efokulam, festivalim,
                   gototlv, happeningnext, happytlv, hypd, inperson, itraveljerusalem, kaspit, kolsadna, kzattarbut,
-                  liveisrael, makore, meety, mugics, music80s, intrance, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty,
+                  liveisrael, makore, meety, mugics, music80s, intrance, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty, ra,
                   salsavida, secrettelaviv, secrettelavivapp, secrettelavivplaces, stayhappening, tarbut, tickster,
                   tiuli, yotzim]
   # Broad kinds of event: two listings whose genres share no kind (a kids' show and a lecture) are
@@ -3221,6 +3221,7 @@ search:
     beitberl: ["בית ברל", "beit berl", "beitberl"]
     bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
     ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
+    ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
@@ -9635,3 +9636,53 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 1.5
+  ra:
+    # Resident Advisor (ra.co): the electronic-music guide's listings in Israel. Its pages read the public GraphQL
+    # endpoint (ra.co/graphql, queries only; robots.txt allows it): country(urlCode: "IL") names RA's Israeli areas
+    # (12.12.2026: 42 "All" = the country, 413 "Tel Aviv"), then eventListings per area from today (Israel's date),
+    # page by page to totalResults; a multi-day event is listed once a day (Pride: 7 listings) -> merged by event id.
+    # ~3 requests a run. Times are the venue's local time (no offset; "21:00" in the text = startTime 21:00).
+    # sections (12.12.2026): every RA area of Israel (the country query lists them all; /events/il/telaviv and
+    #   /events/il/israel are the site's pages of the same two areas): area 42: 11 listings = 5 events, area 413:
+    #   10 listings = 4 events (all inside 42's 5). Read: both. Not read: club / promoter / artist pages (RA's area
+    #   listings are its event index for Israel), /news, /reviews, /magazine (articles), /pro, /user, /api
+    #   (robots.txt). One placeholder skipped by the scraper: "zygo events" (title = its promoter, TBA venue and
+    #   lineup, "an upcoming event series ... launching next year").
+    # Prices: RA's cost is the promoter's free text with no currency ("50", "100", "₪"): a price only when the text
+    #   names shekels, free only when it says free; today none does -> no price (the box offices below price them).
+    # Points: RA's 0,0 (TBA venues) and whole-degree points (Sexy Fish 32,35) are placeholders: dropped, the address
+    #   is geocoded. A TBA venue (Pride) has its area's city only.
+    # Overlap (prod DB, 12.12.2026, read-only): 3 of the 4 events are already held: NOMADS @ Hive 17.12 (goout,
+    #   happytlv, secrettelaviv / app, ogo), DOLLZ KILL PJ FEST @ Gagarin 15.1 (cluberim, selector, hypd), Tel Aviv
+    #   Pride 2027 (secrettelaviv / app, ogo); new: Biet Haomtza @ Sexy Fish 3.1 (in no source). Dedup merges them.
+    enabled: true
+    # Direct: a plain client gets 200 from the GraphQL endpoint, here and from Railway (prod dry run 12.12.2026).
+    proxied: false
+    cron: "44 11,23 * * *"
+    run_priority: mid
+    area_cities:
+      "413": תל אביב
+    labels:                  # RA genre -> the words our genres read (RA's 70 genres: the others map by name)
+      "Acid": [electronic]
+      "Bass": [bass music]
+      "Experimental": [electronic]
+      "Broken Beat": [electronic]
+      "Club": [electronic]
+      "Drone": [ambient]
+      "Footwork": [electronic]
+      "Industrial": [ebm]
+      "Krautrock": [rock]
+      "Kuduro": [afro]
+      "Noise": [electronic]
+      "Vaporwave": [electronic]
+      "Hard Drum": [hard techno]
+      "Singeli": [afro]
+      "Guaracha": [latin]
+      "Ballroom": [electronic]   # vogue ballroom's club music, not ballroom dance
+      "Ghetto Tech": [electronic]  # our keywords gave it hi_tech (12.12.2026)
+      "Afro Tech": [afro house]    # our keywords gave it hi_tech too
+      "Dub Techno": [techno]       # our keywords gave it dancehall_reggae
+    skip_title_words: ["קורס", "workshop for", "masterclass"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 2.0

@@ -110,6 +110,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   eilatcity: ["https://eilat.city/events", "city"],
   bgu: ["https://www.bgu.ac.il/events/", "culture"],
   ecstaticdance: ["https://ecstaticdance.co.il/e", "culture"],
+  ra: ["https://ra.co/events/il/telaviv", "guide"],
   ramatganmuni: ["https://www.ramat-gan.muni.il", "city"], petahtikvamuni: ["https://www.petah-tikva.muni.il", "city"], haderamuni: ["https://www.hadera.muni.il", "city"], ironit: ["https://www.ironit.org.il", "city"],jerusalemmuni: ["https://www.jerusalem.muni.il", "city"], sharepointmuni: ["https://www.rishonlezion.muni.il", "city"], holon: ["https://www.holon.muni.il", "city"],
   munievents: [null, "city"], matnasnet: [null, "city"], matnaslehavim: ["https://www.matnaslehavim.org.il", "city"], eventpro: [null, "city"], onecity: [null, "city"], paykal: ["https://www.paykal.co.il", "city"], coing: [null, "city"], milgammuni: ["https://bet-shean.org.il", "city"],
 };

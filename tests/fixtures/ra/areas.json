@@ -1,0 +1,24 @@
+{
+ "data": {
+  "country": [
+   {
+    "id": "8",
+    "name": "Israel",
+    "areas": [
+     {
+      "id": "42",
+      "name": "All",
+      "urlName": "israel",
+      "isCountry": true
+     },
+     {
+      "id": "413",
+      "name": "Tel Aviv",
+      "urlName": "telaviv",
+      "isCountry": false
+     }
+    ]
+   }
+  ]
+ }
+}

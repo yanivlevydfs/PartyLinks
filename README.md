@@ -1,6 +1,6 @@
 # SPOTX
 
-SPOTX collects events from 214 configured sources (all on) on a schedule (Israeli ticketing sites, clubs and venues, city and
+SPOTX collects events from 215 configured sources (all on) on a schedule (Israeli ticketing sites, clubs and venues, city and
 community-centre calendars, event guides, and sellers of shows abroad) and shows them on one website in
 Hebrew and English. It covers parties, concerts, theatre, stand-up, cinema, tech meetups, community
 events and shows abroad.
