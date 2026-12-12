@@ -1631,6 +1631,7 @@ enrichment:
     sharepointmuni: [culture]  # municipal lists: "תרבות ואומנות", seniors' month, untyped rows
     vibez: [culture]  # no categories; 7 of 88 (Nov 2026) name no genre in their text (performance, community night)
     tiuli: [attractions]  # trips guide; categories "מיוחד" and "פסטיבל" (keyword), some cards none
+    eilatcity: [culture]  # Eilat's tourism calendar: "שונות" (fountain shows, beach evenings) names no kind
     pres_il: [culture]  # IPO chamber series ("מיוחד קאמרי") and Lessin specials name no genre
     onecity: [culture]  # municipal community events tagged only by audience ("גיל שלישי", "סטודנטים")
     paykal: [culture]  # councils' shops: events filed under "אירועים" alone (a lecture, a show, a happening)
@@ -3216,6 +3217,7 @@ search:
     funzing: ["פאנזינג"]
     ticketeams: ["טיקטימס"]
     beitberl: ["בית ברל", "beit berl", "beitberl"]
+    eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
 
@@ -9515,3 +9517,44 @@ sources:
       impersonate: chrome  # the site's firewall bans clients that do not look like a browser
       concurrency: 1
       request_delay_seconds: 4.0
+  eilatcity:
+    # Eilat+ (eilat.city), the Eilat Tourism Corporation's events calendar: the city's free "101 חוויות" activities
+    # (guided walks, birding and desert tours, beach workouts, yoga, SUP, boat trips, workshops, meetups), festivals,
+    # shows at Beit Philip Murray, the musical fountain, the Eilot council's hikes. ASP.NET, no API:
+    # /sitemap-events.xml names every day with events (5,388 days since 2000); each day page from Israel's today on
+    # (~115, 12.12.2026) gives the cards (event page, hour, place, category, "FREE"), then each event page once
+    # (calendar line "20/12/2026, 05:45", meeting point, Waze point, text, picture, "לינק לאירוע"). No end hour on
+    # the site: enrichment's end rule. ~115 day pages + one page per event a run.
+    # sections: read: the calendar's day pages (/events/<day>, from the sitemap; every dated event sits on its day).
+    #   Not read: /tours (11 standing attraction pages, no dates), /info (city information), /en /ru /fr /de (the
+    #   same events translated), sitemap-event.xml (56,241 event ids since 2000, no dates: the day pages list the
+    #   upcoming ones), the businesses / map / news / recommended sitemaps (no events). Skipped on a day page: the
+    #   Shabbat candle-lighting cards ("שבתות וחגים", /שבתות-וחגים/...). Skipped on an event page: a multi-day
+    #   programme's parent page (no calendar line; its days are their own events).
+    # Overlap (git grep, 12.12.2026): eilat.muni.il (munievents, sold by eilatmuni.smarticket) and eilot.org.il
+    # (munievents) list some of the same shows / hikes; their pages are this site's "לינק לאירוע": dedup links them.
+    enabled: true
+    # Direct: Railway's IP gets every page (12.12.2026).
+    proxied: false
+    cron: "17 9,21 * * *"
+    run_priority: mid
+    labels:                  # the site's category -> the words our genres read
+      "ספורט": [sport]
+      "יוגה": [yoga]
+      "טיול": [סיור]
+      "עירוני": [סיור]
+      "שייט": [סיור]
+      "פעילות בפארק": [סיור]
+      "סדנא": [סדנה]
+      "מפגש": [סדנה]
+      "קונצרט": [הופעה]
+      "הופעה": [הופעה]
+      "אוכל": [food]
+      "מחול": [dance]
+      "הרקדה": [הרקדה]
+      "פסטיבל": [festival]
+      "שונות": []
+    skip_title_words: ["קורס", "חוג "]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
