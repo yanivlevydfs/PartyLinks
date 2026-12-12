@@ -62,6 +62,231 @@
         ],
         "createdAt": "2026-12-12T10:34:39.347Z",
         "reason": "Claude: saved copy of the third-party site ramat-hanadiv.org.il used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/singing.html"
+        ],
+        "createdAt": "2026-12-12T11:01:53.850Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/singing.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.004Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/fair.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.164Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/fair.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.332Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/bambuzel.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.508Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/bambuzel.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.663Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/upcycling.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.819Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/upcycling.html"
+        ],
+        "createdAt": "2026-12-12T11:01:54.961Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/events.html"
+        ],
+        "createdAt": "2026-12-12T11:01:55.100Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hamiffal/events.html"
+        ],
+        "createdAt": "2026-12-12T11:01:55.248Z",
+        "reason": "Claude: saved copy of the third-party site hamiffal.org used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_59924.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.088Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_59924.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.176Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_59924.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.260Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_59681.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.351Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_59681.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.431Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_59681.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.511Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_57772.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.594Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_57772.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.672Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_57772.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.754Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_57749.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.841Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_57749.html"
+        ],
+        "createdAt": "2026-12-12T11:29:59.924Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/event_57749.html"
+        ],
+        "createdAt": "2026-12-12T11:30:00.008Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/day_2026-12-25.html"
+        ],
+        "createdAt": "2026-12-12T11:30:00.094Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/day_2026-12-25.html"
+        ],
+        "createdAt": "2026-12-12T11:30:00.190Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eilatcity/day_2026-12-25.html"
+        ],
+        "createdAt": "2026-12-12T11:30:00.288Z",
+        "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
       }
     ]
   }
