@@ -1,0 +1,185 @@
+{
+ "eventsList": [
+  {
+   "freeEvent": true,
+   "onlineEvent": false,
+   "backgroundImageUrl": "/media/ftxbii3o/turning-the-image-around-illustration-pi.jpg",
+   "startDate": "2026-12-14T09:30:00Z",
+   "monthName": "December",
+   "endDate": "2026-12-14T18:30:00Z",
+   "location": "BGU, The W.A. Minkoff Senate Hall, Building 71",
+   "pageTitle": "Turning the Image Around\n",
+   "eventTypes": [],
+   "shortDescription": "",
+   "interestsList": [],
+   "campusesList": [
+    "2109"
+   ],
+   "sharePopupView": null,
+   "url": "/en/events/turning-the-image-around/",
+   "registrationLinkUrl": null,
+   "registrationLinkTitle": null,
+   "registrationEventForm": null,
+   "addToCalendarPopupView": "<button class=\"button js-open-drop button--secondary\"  aria-label=\"Add to Calendar\" tabindex=\"0\"\r\n        event-title=\"Turning the Image Around&#xA;\" event-location=\"BGU, The W.A. Minkoff Senate Hall, Building 71\" event-start-date=\"12/14/2026 09:30\" event-end-date=\"12/14/2026 18:30\" event-desc=\"Anti-Judaism, Antisemitism, Satire, and Cultural Resistance across the Ages&#xA;International Research Workshop &#xA;Monday December 14, 2026 Ben-Gurion University of the Negev&#xA;&#xA;\">\r\n    <span class=\"button__text js-open-drop\">Add to Calendar</span>\r\n    <div class=\"share-drop share-drop--small js-drop\" role=\"dialog\" aria-labelledby=\"dialog_title\" aria-describedby=\"dialog_description\">\r\n        <div class=\"share-drop__body\">\r\n            <div class=\"share-drop__title\">Add to Calendar</div>\r\n                <div class=\"share-drop__list\" role=\"list\">\r\n                    \r\n\r\n<a class=\"share-link gmail\" tabindex=\"0\"  aria-label=\"Gmail External Website Link\" role=\"listitem\"> \r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Google2\" height=\"17\" src=\"/media/tref41sa/google2.png?format=webp\" width=\"11\"></img>\r\n    </div>\r\n</a>\r\n       \r\n\r\n<a class=\"share-link outlook\"  tabindex=\"0\" aria-label=\"OutLook External Website Link\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Soc2\" height=\"20\" src=\"/media/voofncus/soc2.png?format=webp\" width=\"20\"></img>\r\n\r\n    </div>\r\n</a>\r\n\r\n<a class=\"share-link ics\" role=\"button\" tabindex=\"0\" aria-label=\"Download File ics\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Celendar2\" height=\"22\" src=\"/media/uvyemtuq/celendar2.png?format=webp\" width=\"22\"></img>\r\n    </div>\r\n</a>\r\n\r\n\r\n\r\n\r\n                </div>\r\n        </div>\r\n    </div>\r\n</button>\r\n",
+   "nodeId": 190918,
+   "shareUs": null,
+   "georgianStartDateDayNumber": 14,
+   "georgianStartMonthNumber": 12,
+   "georgianStartDateYear": "2026",
+   "georgianStartMonthName": "December",
+   "georgianEndMonthNumber": 12,
+   "georgianEndMonthName": "December",
+   "georgianEndDateYear": "2026",
+   "georgianEndDateDayNumber": 14,
+   "jewishDateString": "Monday, 4th of Tevet"
+  }
+ ],
+ "totalPages": 1,
+ "currentPage": 1,
+ "totalResults": 1,
+ "eventAudiences": [
+  {
+   "id": "187144",
+   "name": "General Public",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187147",
+   "name": "Students",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187148",
+   "name": "Faculty & Staff",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187149",
+   "name": "Alumni",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187150",
+   "name": "Prospective students",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  }
+ ],
+ "interests": null,
+ "campuses": [
+  {
+   "id": "2109",
+   "name": "Beer-Sheva",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "2110",
+   "name": "Eilat",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "2126",
+   "name": "Sde Boker",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  }
+ ],
+ "eventsTypes": [
+  {
+   "id": "7888",
+   "name": "Open Days & Admissions Events",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "5298",
+   "name": "Conference",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "24535",
+   "name": "Ceremony",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "5299",
+   "name": "Lecture",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "26580",
+   "name": "Workshop",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "56559",
+   "name": "Performance, Exhibition",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "5297",
+   "name": "Seminar",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "57064",
+   "name": "Board of Governors Meeting",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "25031",
+   "name": "Sightseeing",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  }
+ ],
+ "freeEventDisabled": false,
+ "onlineEventDisabled": false
+}

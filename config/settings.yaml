@@ -1604,6 +1604,7 @@ enrichment:
     newacropolis: [lectures]  # a philosophy school: no categories; talks and open evenings
     liebling: [lectures]  # an architecture centre: talks, tours, workshops; the title_labels name the kind
     beitberl: [lectures]  # a college's events: study days, panels, launches; the title names the rest (shows, exhibitions)
+    bgu: [lectures]  # a university's events: talks, symposia, a gallery talk; types name the rest (conference, tour)
     eshkolot: [tours]  # a festival of guided tours: every event is a tour
     fournature: [lectures]  # a nature community: its categories are upcoming / past; meetings are lectures
     hamesila: [culture]  # community house: lectures, shows, family events
@@ -3217,6 +3218,7 @@ search:
     funzing: ["פאנזינג"]
     ticketeams: ["טיקטימס"]
     beitberl: ["בית ברל", "beit berl", "beitberl"]
+    bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
@@ -9558,3 +9560,32 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+  bgu:
+    # Ben-Gurion University of the Negev (bgu.ac.il), "לוח האירועים האוניברסיטאי": public lectures ("מדע על הבר" in
+    # Be'er Sheva's pubs), conferences, gallery exhibitions and launches, tours, workshops, the campus comedy festival.
+    # One POST a page (/umbraco/Surface/EventSurface/GetEvents, the /events/ Vue app's own call: startDate = Israel's
+    # today, 10 a page, he-IL then en-US for the English-only events), then each event page once (whole text,
+    # picture). Start and end on every row (the wall clock marked "Z"). ~2-3 listing calls + ~15 pages a run.
+    # sections: read: /events/ (every page of the API from today; every type, campus and audience: the filters only
+    #   narrow it), the English calendar (/en/events/: same API, en-US, its own events). Not read: /academic-calendar/
+    #   (semester dates), in.bgu.ac.il/pages/event-list.aspx (the old list, redirects to the home page), the news.
+    #   Skipped by type: open days and information meetings / registration openings (7888), the board of governors
+    #   (57064), careers (101397), ceremonies (24535), academic-year openings (179557); online events (no place).
+    # Overlap (git grep + prod DB, 12.12.2026): luma lists the "מדע על הבר" nights (lu.ma/science-on-tap, this site's
+    #   registration link: dedup links them); smarticket's bgu tenant answers 403. No other source has its events.
+    enabled: true
+    # Direct: Railway's IP gets the page and the API (12.12.2026).
+    proxied: false
+    cron: "51 11,23 * * *"
+    run_priority: mid
+    places:                  # a word of the row's place -> its OSM point (Nominatim, 12.12.2026)
+      "זוננפלד": [31.2624724, 34.8004598]       # אולם זוננפלד, שדרות דוד בן גוריון 73
+      "ספריית ארן": [31.2619701, 34.8008112]    # the Zalman Aranne central library, campus
+      "Senate Hall": [31.2627918, 34.8013798]   # אולם הסנאט, building 71A
+      "הסנאט": [31.2627918, 34.8013798]
+      "קמפוס מרקוס": [31.2631254, 34.8022385]   # the university (Marcus Family campus)
+      "ברחבי הקמפוס": [31.2631254, 34.8022385]
+    skip_title_words: ["קורס", "חוג ", "מפגש מידע", "יום פתוח"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.5

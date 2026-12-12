@@ -1,0 +1,310 @@
+{
+ "eventsList": [
+  {
+   "freeEvent": true,
+   "onlineEvent": false,
+   "backgroundImageUrl": "/media/3pac0s1q/cybertech300.png",
+   "startDate": "2027-01-28T08:30:00Z",
+   "monthName": "ינואר",
+   "endDate": "2027-01-28T17:15:00Z",
+   "location": "אולם זוננפלד",
+   "pageTitle": "כנס CyberTech",
+   "eventTypes": [],
+   "shortDescription": "the premier global tech event in Ben-Gurion University of the Negev",
+   "interestsList": [
+    "2100"
+   ],
+   "campusesList": [
+    "2109"
+   ],
+   "sharePopupView": null,
+   "url": "/events/cybertech/",
+   "registrationLinkUrl": "https://www.cybertechisrael.com/CYBERTECH_DAY_BGU",
+   "registrationLinkTitle": null,
+   "registrationEventForm": null,
+   "addToCalendarPopupView": "<button class=\"button js-open-drop button--secondary\"  aria-label=\"הוספה ליומן\" tabindex=\"0\"\r\n        event-title=\"כנס CyberTech\" event-location=\"אולם זוננפלד\" event-start-date=\"01.28.2027 08:30\" event-end-date=\"01.28.2027 17:15\" event-desc=\"כנס CYBERTECH\">\r\n    <span class=\"button__text js-open-drop\">הוספה ליומן</span>\r\n    <div class=\"share-drop share-drop--small js-drop\" role=\"dialog\" aria-labelledby=\"dialog_title\" aria-describedby=\"dialog_description\">\r\n        <div class=\"share-drop__body\">\r\n            <div class=\"share-drop__title\">הוספה ליומן</div>\r\n                <div class=\"share-drop__list\" role=\"list\">\r\n                    \r\n\r\n<a class=\"share-link gmail\" tabindex=\"0\"  aria-label=\"Gmail קישור לאתר חיצוני\" role=\"listitem\"> \r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Google2\" height=\"17\" src=\"/media/tref41sa/google2.png?format=webp\" width=\"11\"></img>\r\n    </div>\r\n</a>\r\n       \r\n\r\n<a class=\"share-link outlook\"  tabindex=\"0\" aria-label=\"OutLook קישור לאתר חיצוני\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Soc2\" height=\"20\" src=\"/media/voofncus/soc2.png?format=webp\" width=\"20\"></img>\r\n\r\n    </div>\r\n</a>\r\n\r\n<a class=\"share-link ics\" role=\"button\" tabindex=\"0\" aria-label=\"הורדת קובץ ics\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Celendar2\" height=\"22\" src=\"/media/uvyemtuq/celendar2.png?format=webp\" width=\"22\"></img>\r\n    </div>\r\n</a>\r\n\r\n\r\n\r\n\r\n                </div>\r\n        </div>\r\n    </div>\r\n</button>\r\n",
+   "nodeId": 191616,
+   "shareUs": null,
+   "georgianStartDateDayNumber": 28,
+   "georgianStartMonthNumber": 1,
+   "georgianStartDateYear": "2027",
+   "georgianStartMonthName": "ינואר",
+   "georgianEndMonthNumber": 1,
+   "georgianEndMonthName": "ינואר",
+   "georgianEndDateYear": "2027",
+   "georgianEndDateDayNumber": 28,
+   "jewishDateString": "יום ה׳, כ' בשבט"
+  },
+  {
+   "freeEvent": true,
+   "onlineEvent": false,
+   "backgroundImageUrl": "/media/sb0bwztd/open-reg.png",
+   "startDate": "2027-01-31T00:00:00Z",
+   "monthName": "ינואר",
+   "endDate": "2027-01-31T23:59:00Z",
+   "location": "אוניברסיטת בן-גוריון בנגב",
+   "pageTitle": "פתיחת הרשמה לשנת הלימודים האקדמית תשפ\"ח (2027-2028)",
+   "eventTypes": [
+    "7888"
+   ],
+   "shortDescription": "היכונו היכונו לפתיחת ההרשמה לשנת הלימודים הראשונה שלכם!",
+   "interestsList": [],
+   "campusesList": [
+    "2109",
+    "2110",
+    "2126"
+   ],
+   "sharePopupView": null,
+   "url": "/events/registrastion-2027-2028/",
+   "registrationLinkUrl": "/welcome/",
+   "registrationLinkTitle": "למידע והרשמה",
+   "registrationEventForm": null,
+   "addToCalendarPopupView": "<button class=\"button js-open-drop button--secondary\"  aria-label=\"הוספה ליומן\" tabindex=\"0\"\r\n        event-title=\"פתיחת הרשמה לשנת הלימודים האקדמית תשפ&quot;ח (2027-2028)\" event-location=\"אוניברסיטת בן-גוריון בנגב\" event-start-date=\"01.31.2027 00:00\" event-end-date=\"01.31.2027 23:59\" event-desc=\"מתי נרשמים לתואר באוניברסיטת בן-גוריון בנגב? ההרשמה לשנת הלימודים הקרובה תיפתח ב-31.1.2027, היכנסו להכיר אותנו כבר עכשיו!\">\r\n    <span class=\"button__text js-open-drop\">הוספה ליומן</span>\r\n    <div class=\"share-drop share-drop--small js-drop\" role=\"dialog\" aria-labelledby=\"dialog_title\" aria-describedby=\"dialog_description\">\r\n        <div class=\"share-drop__body\">\r\n            <div class=\"share-drop__title\">הוספה ליומן</div>\r\n                <div class=\"share-drop__list\" role=\"list\">\r\n                    \r\n\r\n<a class=\"share-link gmail\" tabindex=\"0\"  aria-label=\"Gmail קישור לאתר חיצוני\" role=\"listitem\"> \r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Google2\" height=\"17\" src=\"/media/tref41sa/google2.png?format=webp\" width=\"11\"></img>\r\n    </div>\r\n</a>\r\n       \r\n\r\n<a class=\"share-link outlook\"  tabindex=\"0\" aria-label=\"OutLook קישור לאתר חיצוני\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Soc2\" height=\"20\" src=\"/media/voofncus/soc2.png?format=webp\" width=\"20\"></img>\r\n\r\n    </div>\r\n</a>\r\n\r\n<a class=\"share-link ics\" role=\"button\" tabindex=\"0\" aria-label=\"הורדת קובץ ics\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Celendar2\" height=\"22\" src=\"/media/uvyemtuq/celendar2.png?format=webp\" width=\"22\"></img>\r\n    </div>\r\n</a>\r\n\r\n\r\n\r\n\r\n                </div>\r\n        </div>\r\n    </div>\r\n</button>\r\n",
+   "nodeId": 135235,
+   "shareUs": null,
+   "georgianStartDateDayNumber": 31,
+   "georgianStartMonthNumber": 1,
+   "georgianStartDateYear": "2027",
+   "georgianStartMonthName": "ינואר",
+   "georgianEndMonthNumber": 1,
+   "georgianEndMonthName": "ינואר",
+   "georgianEndDateYear": "2027",
+   "georgianEndDateDayNumber": 31,
+   "jewishDateString": "יום א׳, כ\"ג בשבט"
+  },
+  {
+   "freeEvent": true,
+   "onlineEvent": false,
+   "backgroundImageUrl": "/media/l0rngl0v/open-day-2025-375.jpg",
+   "startDate": "2027-02-11T09:00:00Z",
+   "monthName": "פברואר",
+   "endDate": "2027-02-11T16:00:00Z",
+   "location": "קמפוס מרקוס",
+   "pageTitle": " יום פתוח לתואר ראשון",
+   "eventTypes": [
+    "7888"
+   ],
+   "shortDescription": "יום פתוח לכל תוכניות הלימוד לתואר ראשון באוניברסיטת בן-גוריון בנגב.",
+   "interestsList": [],
+   "campusesList": [
+    "2109"
+   ],
+   "sharePopupView": null,
+   "url": "/events/open-day/",
+   "registrationLinkUrl": "https://cloud.start.bgu.ac.il/OpenDay_BA_11.2.27?utm_source=website&utm_medium=event&utm_campaign=OpenDay_BA_11.2.27",
+   "registrationLinkTitle": null,
+   "registrationEventForm": null,
+   "addToCalendarPopupView": "<button class=\"button js-open-drop button--secondary\"  aria-label=\"הוספה ליומן\" tabindex=\"0\"\r\n        event-title=\" יום פתוח לתואר ראשון\" event-location=\"קמפוס מרקוס\" event-start-date=\"02.11.2027 09:00\" event-end-date=\"02.11.2027 16:00\" event-desc=\"היום הפתוח יתקיים ביום חמישי,  ד&#x27; באדר א&#x27; התשפ&quot;ז, 11 בפברואר 2027 ומיועד למי שרוצה לשנת הלימודים הקרובה. ימים פתוחים באוניברסיטת בן-גוריון בנגב מתקיימים מדי שנה ופותחים לכם דלת לחוויה הסטודנטיאלית. \">\r\n    <span class=\"button__text js-open-drop\">הוספה ליומן</span>\r\n    <div class=\"share-drop share-drop--small js-drop\" role=\"dialog\" aria-labelledby=\"dialog_title\" aria-describedby=\"dialog_description\">\r\n        <div class=\"share-drop__body\">\r\n            <div class=\"share-drop__title\">הוספה ליומן</div>\r\n                <div class=\"share-drop__list\" role=\"list\">\r\n                    \r\n\r\n<a class=\"share-link gmail\" tabindex=\"0\"  aria-label=\"Gmail קישור לאתר חיצוני\" role=\"listitem\"> \r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Google2\" height=\"17\" src=\"/media/tref41sa/google2.png?format=webp\" width=\"11\"></img>\r\n    </div>\r\n</a>\r\n       \r\n\r\n<a class=\"share-link outlook\"  tabindex=\"0\" aria-label=\"OutLook קישור לאתר חיצוני\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Soc2\" height=\"20\" src=\"/media/voofncus/soc2.png?format=webp\" width=\"20\"></img>\r\n\r\n    </div>\r\n</a>\r\n\r\n<a class=\"share-link ics\" role=\"button\" tabindex=\"0\" aria-label=\"הורדת קובץ ics\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Celendar2\" height=\"22\" src=\"/media/uvyemtuq/celendar2.png?format=webp\" width=\"22\"></img>\r\n    </div>\r\n</a>\r\n\r\n\r\n\r\n\r\n                </div>\r\n        </div>\r\n    </div>\r\n</button>\r\n",
+   "nodeId": 116630,
+   "shareUs": null,
+   "georgianStartDateDayNumber": 11,
+   "georgianStartMonthNumber": 2,
+   "georgianStartDateYear": "2027",
+   "georgianStartMonthName": "פברואר",
+   "georgianEndMonthNumber": 2,
+   "georgianEndMonthName": "פברואר",
+   "georgianEndDateYear": "2027",
+   "georgianEndDateDayNumber": 11,
+   "jewishDateString": "יום ה׳, ד' באדר"
+  },
+  {
+   "freeEvent": true,
+   "onlineEvent": true,
+   "backgroundImageUrl": "/media/4axnzowi/openday-socialwork-ma.png",
+   "startDate": "2027-03-31T12:00:00Z",
+   "monthName": "מרץ",
+   "endDate": "2027-03-31T15:30:00Z",
+   "location": "מקוון",
+   "pageTitle": "מפגש חשיפה מקוון לתואר שני בעבודה סוציאלית",
+   "eventTypes": [
+    "7888"
+   ],
+   "shortDescription": "בואו להכיר את התוכנית לתואר שני בעבודה סוציאלית, להכיר את סגל המחלקה ולשאול שאלות.",
+   "interestsList": [
+    "2098"
+   ],
+   "campusesList": [],
+   "sharePopupView": null,
+   "url": "/events/social-work-ma-zoom/",
+   "registrationLinkUrl": null,
+   "registrationLinkTitle": null,
+   "registrationEventForm": null,
+   "addToCalendarPopupView": "<button class=\"button js-open-drop button--secondary\"  aria-label=\"הוספה ליומן\" tabindex=\"0\"\r\n        event-title=\"מפגש חשיפה מקוון לתואר שני בעבודה סוציאלית\" event-location=\"מקוון\" event-start-date=\"03.31.2027 12:00\" event-end-date=\"03.31.2027 15:30\" event-desc=\"בואו להכיר את התוכנית לתואר שני בעבודה סוציאלית באוניברסיטת בן-גוריון בנגב, להכיר את סגל המחלקה ולשאול שאלות. במפגש יוצגו התוכנית לתואר שני ותוכנית ההשלמה.\">\r\n    <span class=\"button__text js-open-drop\">הוספה ליומן</span>\r\n    <div class=\"share-drop share-drop--small js-drop\" role=\"dialog\" aria-labelledby=\"dialog_title\" aria-describedby=\"dialog_description\">\r\n        <div class=\"share-drop__body\">\r\n            <div class=\"share-drop__title\">הוספה ליומן</div>\r\n                <div class=\"share-drop__list\" role=\"list\">\r\n                    \r\n\r\n<a class=\"share-link gmail\" tabindex=\"0\"  aria-label=\"Gmail קישור לאתר חיצוני\" role=\"listitem\"> \r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Google2\" height=\"17\" src=\"/media/tref41sa/google2.png?format=webp\" width=\"11\"></img>\r\n    </div>\r\n</a>\r\n       \r\n\r\n<a class=\"share-link outlook\"  tabindex=\"0\" aria-label=\"OutLook קישור לאתר חיצוני\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Soc2\" height=\"20\" src=\"/media/voofncus/soc2.png?format=webp\" width=\"20\"></img>\r\n\r\n    </div>\r\n</a>\r\n\r\n<a class=\"share-link ics\" role=\"button\" tabindex=\"0\" aria-label=\"הורדת קובץ ics\">\r\n    <div class=\"share-link__icon\">\r\n        <img alt=\"Celendar2\" height=\"22\" src=\"/media/uvyemtuq/celendar2.png?format=webp\" width=\"22\"></img>\r\n    </div>\r\n</a>\r\n\r\n\r\n\r\n\r\n                </div>\r\n        </div>\r\n    </div>\r\n</button>\r\n",
+   "nodeId": 102894,
+   "shareUs": null,
+   "georgianStartDateDayNumber": 31,
+   "georgianStartMonthNumber": 3,
+   "georgianStartDateYear": "2027",
+   "georgianStartMonthName": "מרץ",
+   "georgianEndMonthNumber": 3,
+   "georgianEndMonthName": "מרץ",
+   "georgianEndDateYear": "2027",
+   "georgianEndDateDayNumber": 31,
+   "jewishDateString": "יום ד׳, כ\"ב באדר ב׳"
+  }
+ ],
+ "totalPages": 2,
+ "currentPage": 2,
+ "totalResults": 14,
+ "eventAudiences": [
+  {
+   "id": "187144",
+   "name": "הקהל הרחב",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187147",
+   "name": "הקהל הסטודנטיאלי",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187148",
+   "name": "סגל",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187149",
+   "name": "בוגרות ובוגרים",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "187150",
+   "name": "מתעניינות ומתעניינים",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  }
+ ],
+ "interests": null,
+ "campuses": [
+  {
+   "id": "2109",
+   "name": "באר שבע",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "2110",
+   "name": "אילת",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "2126",
+   "name": "שדה בוקר",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  }
+ ],
+ "eventsTypes": [
+  {
+   "id": "7888",
+   "name": "ימים פתוחים ומפגשי חשיפה",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "5298",
+   "name": "כנס אקדמי",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "24535",
+   "name": "טקס",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "5299",
+   "name": "הרצאה",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "26580",
+   "name": "סדנה",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "56559",
+   "name": "תערוכות והשקות",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "5297",
+   "name": "סמינר",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "57064",
+   "name": "מושב חבר הנאמנים",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "25031",
+   "name": "סיור",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "101397",
+   "name": "תעסוקה וקריירה",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  },
+  {
+   "id": "179557",
+   "name": "פתיחת שנה",
+   "urlName": null,
+   "selected": false,
+   "countResults": 0,
+   "disabled": false
+  }
+ ],
+ "freeEventDisabled": false,
+ "onlineEventDisabled": false
+}

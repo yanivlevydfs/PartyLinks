@@ -23,6 +23,7 @@ from partylinks.scrapers.beershevatheatre import BeerShevaTheatreScraper
 from partylinks.scrapers.beitberl import BeitBerlScraper
 from partylinks.scrapers.beithagefen import BeitHagefenScraper
 from partylinks.scrapers.bgalil import BgalilScraper
+from partylinks.scrapers.bgu import BguScraper
 from partylinks.scrapers.bimot import BimotScraper
 from partylinks.scrapers.bonire import BonireScraper
 from partylinks.scrapers.buki import BukiScraper
@@ -429,6 +430,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         EfoKulamScraper,
         LiveIsraelScraper,
         EilatCityScraper,
+        BguScraper,
     )
 }
 
