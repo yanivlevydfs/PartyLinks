@@ -9720,7 +9720,7 @@ sources:
       - {match: ["כנף"], city: כנף, latitude: 32.8700272, longitude: 35.6982707}  # OSM village point
       - {match: ["שעל"], city: שעל, latitude: 33.1162357, longitude: 35.7148885}  # OSM village point
       - {match: ["אליעד"], address: התאנה 11, city: אליעד, latitude: 32.8046915, longitude: 35.7341741}  # OSM "אלי עד" village point
-      - {match: ["דוגה"], venue: כפר נופש דוגה, city: מועצה אזורית גולן}  # Duga (OSM beach in the Golan council); the holiday village has no OSM point
+      - {match: ["דוגה"], venue: כפר נופש דוגה, city: מועצה אזורית גולן, latitude: 32.8567932, longitude: 35.6463928}  # the holiday village on Duga beach: OSM natural=beach "חוף דוגה", Golan council (12.12.2026)
       - {match: ["אורטל"], city: אורטל, latitude: 33.0852392, longitude: 35.7594308}  # OSM village point
     http:
       concurrency: 1
