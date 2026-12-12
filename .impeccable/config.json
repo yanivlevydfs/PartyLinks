@@ -287,6 +287,51 @@
         ],
         "createdAt": "2026-12-12T11:30:00.288Z",
         "reason": "Claude: saved copy of a third-party Eilat city events page used as a scraper test fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ecstaticdance/event_noend.html"
+        ],
+        "createdAt": "2026-12-12T16:31:52.405Z",
+        "reason": "saved third-party page (ecstaticdance.co.il) used as a scraper fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ecstaticdance/event_production.html"
+        ],
+        "createdAt": "2026-12-12T16:31:52.533Z",
+        "reason": "saved third-party page (ecstaticdance.co.il) used as a scraper fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ecstaticdance/event_special.html"
+        ],
+        "createdAt": "2026-12-12T16:31:52.694Z",
+        "reason": "saved third-party page (ecstaticdance.co.il) used as a scraper fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ecstaticdance/event_regular.html"
+        ],
+        "createdAt": "2026-12-12T16:31:52.841Z",
+        "reason": "saved third-party page (ecstaticdance.co.il) used as a scraper fixture, not our UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ecstaticdance/e_listing.html"
+        ],
+        "createdAt": "2026-12-12T16:31:52.998Z",
+        "reason": "saved third-party page (ecstaticdance.co.il) used as a scraper fixture, not our UI"
       }
     ]
   }
