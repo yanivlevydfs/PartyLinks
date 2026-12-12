@@ -1650,6 +1650,7 @@ enrichment:
     hechtmuseum: [culture]  # concerts and talks in the auditorium; most posts carry a series term
     agnonhouse: [literature]  # Agnon's house: lectures and evenings on literature; no categories
     mots: [museums]  # Museum on the Seam: tours, gallery talks, concerts; Wix Events, no categories
+    hamiffal: [culture]  # HaMiffal art house: workshops, meetups, fairs, concerts; no categories
     rabincenter: [culture]  # Israeli-culture shows and artist meetings; no categories
     ybz: [lectures]  # Yad Ben-Zvi: lectures, book evenings and study days; the type tag maps the rest (labels)
     kfarsabamuseum: [culture]  # Kfar Saba Museum: concerts, family days and workshops; categories map the rest
@@ -3017,6 +3018,7 @@ search:
     hechtmuseum: ["מוזיאון הכט", "hecht museum", "ארכיאולוגיה עכשיו"]
     agnonhouse: ["בית עגנון", "agnon house", "עגנון"]
     mots: ["מוזיאון על התפר", "museum on the seam", "mots"]
+    hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
     kfarsabamuseum: ["מוזאון כפר סבא", "מוזיאון כפר סבא", "kfar saba museum", "בית הבאר כפר סבא"]
@@ -8791,6 +8793,36 @@ sources:
     may_be_empty: true      # a small programme: between exhibitions a week can list nothing
     skip_title_words: ["קורס", "סדנה לצוותי חינוך", "השתלמות"]
     # Direct: Railway's IP gets every page (12.12.2026).
+    proxied: false
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  hamiffal:
+    # HaMiffal (hamiffal.com, המפעל), HaMaaraviyim 3, Jerusalem: an art house's workshops, open meetups, gallery
+    # talks, fairs, concerts and parties. WordPress, its own `event` type (not in wp-json). The events page's
+    # calendar is filled by admin-ajax (hm_load_month_events + the page's nonce), one month a call: every date's
+    # hour, title and page. Months after the current one are read until two empty ones in a row (max 12). Each
+    # event page (once per page, not per date) gives text, artwork, price lines, the "שעות" range (the end, only
+    # when it starts at the date's hour and names no other weekday) and an Eventer link when sold there.
+    # ~20 requests a run. robots.txt allows all.
+    # sections: read: התרחשויות (/events/: the calendar of every month with dates; list view = same data) and the
+    # event pages it links. event-sitemap.xml (463 pages since 2019) adds none: an event no calendar date names
+    # has no date to read. Not read: projects / hospitality / project categories (studios, residencies, the café:
+    # no dates), /tarbutcon/ and /tarbutcon2025/ (past conference sub-sites), courses (a calendar subtitle
+    # "קורס": "הפואטיקה של החפץ", 5.1.2027; or title words). Overlap:
+    # makore / ogo / bonire / eventer list most dates (12.12.2026: 10 of 12 coming December dates); dedup merges.
+    enabled: true
+    cron: "45 9,21 * * *"
+    run_priority: mid
+    venue_name: המפעל
+    address: "המערביים 3"
+    city: ירושלים
+    latitude: 31.7769388    # Nominatim: Hamiffal (amenity=community_centre), HaMaaraviyim St
+    longitude: 35.221567
+    may_be_empty: true      # between seasons a month can list nothing
+    skip_title_words: ["קורס", "השתלמות"]
+    # Direct: Railway's IP gets the page and the ajax months (12.12.2026).
     proxied: false
     http:
       concurrency: 2
