@@ -285,7 +285,7 @@ One source, many sites or tenants, all listed in its config block (counts as con
 
 | Source | Sites / tenants | What they are |
 | --- | --- | --- |
-| `smarticket` | 239 tenants (`tenants`) | Theatres' and municipal halls' Smarticket box offices, one `/api/shows` call each |
+| `smarticket` | 240 tenants (`tenants`) | Theatres' and municipal halls' Smarticket box offices, one `/api/shows` call each |
 | `smarticket_il` | 1 (`friends`) | A tenant that answers our Israeli VPN only |
 | `pres` | 9 hosts: kupat, comy, muza, jmc, givshmu, cameri, habima, opera, khan | PRES box offices on one JSON API |
 | `pres_il` | 2 hosts: lessin, ipo | PRES hosts that answer Israeli IPs only |

@@ -4280,6 +4280,7 @@ sources:
       - {host: kono, venue_name: קריית התרבות קריית אונו, city: קריית אונו, skip_titles: ["תשלום על  חצי שעת אולפן / חדר חזרות - הצוללת האדומה"], category: קהילה}
       - {host: nesher-matnasim, venue_name: היכל התרבות נשר, city: נשר, skip_titles: ["כניסה חד פעמית חדר כושר"], category: מופעים}
       - {host: matnas8, venue_name: היכל התרבות קריית שמונה, city: קריית שמונה, category: קהילה}
+      - {host: k-8, venue_name: עיריית קריית שמונה, city: קריית שמונה, category: מופעים}  # the city's culture box office: shows, talks, kids' plays in its halls (12.12.2026: 12 shows)
       - {host: matnaskm, venue_name: "מתנ\"ס קריית מלאכי", city: קריית מלאכי, skip_titles: ["כניסה מגרש טניס"], category: מופעים}
       - {host: mama, venue_name: "מתנ\"סים מעלה אדומים", city: מעלה אדומים, skip_titles: ["קורסי שחיה ושיעורים פרטניים", "חוגגים יום הולדת בנינג'ה"], category: קהילה}
       - {host: harish, venue_name: אולם תרבות חריש, city: חריש, category: קהילה}
