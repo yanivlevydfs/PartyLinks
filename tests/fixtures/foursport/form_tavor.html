@@ -1,0 +1,2324 @@
+
+
+
+	<!DOCTYPE html>
+	<html lang="en">
+	<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content = "width=device-width, initial-scale=1.0">
+	<meta name="google" content="notranslate">
+	
+	<title>4sport |  חצי מרתון התבור 2027 - בחירת מקצה להרשמה </title>
+
+<meta name="theme-color" content="#c00000" />
+<link rel="stylesheet" href="https://public.4sport-live.com/css/bootstrap.min.css" type = "text/css"/>
+<link rel="stylesheet" href="https://public.4sport-live.com/css/base.css" type = "text/css"/>
+<link rel="icon" type="image/svg+xml" href="https://public.4sport-live.com/img/logo-2026/fav.svg?v=2">
+<link rel="stylesheet" href="https://public.4sport-live.com/css/mystyle.css" type = "text/css"/>
+<link rel="stylesheet" href="https://public.4sport-live.com/css/myfonts.css" type = "text/css"/>
+<link rel="stylesheet" href="https://public.4sport-live.com/css/common.css?version=2" type = "text/css"/>
+
+<script src="https://public.4sport-live.com/js/jquery.min.js?v=2"></script>
+<script src="https://public.4sport-live.com/js/bootstrap.min.js?v=2"></script>
+<script src="https://public.4sport-live.com/js/base.js?v=2"></script>
+<script src="https://public.4sport-live.com/js/bootstrap.bundle.min.js"></script>
+
+<style>
+	body,html{
+		max-width: 100%;
+		overflow-x: hidden;
+		background-color:white;
+		margin:0;
+		padding:0;
+		scroll-behavior: smooth;
+		min-height: 100%;
+	}
+
+	body{
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+		min-height: calc(var(--vh, 1vh) * 100);
+	}
+
+	body > .container-fluid {
+		display: flex;
+		flex-direction: column;
+		min-height: calc(var(--vh, 1vh) * 100);
+		width: 100%;
+	}
+
+	@media (max-width: 991.98px) {
+		body {
+			padding-bottom: 0;
+		}
+
+		body > .container-fluid {
+			min-height: auto;
+			padding-bottom: 0;
+		}
+
+		.footer-row {
+			margin-bottom: 0;
+		}
+	}
+	#logo{
+		position:relative;
+		height:0.5in;
+		top:0.1in;
+		background: url("https://public.4sport-live.com/img/log7.png") no-repeat;
+	}
+	.no-padding {
+		padding: 0 !important;
+	}
+	.menuA{
+		position:relative;
+		top:0.13in !important;
+		font-size:0.17in;
+		color:white;
+		background-color:transparent;
+		text-decoration:none;
+		padding:5px;
+		border-radius:4px;
+		transition: background-color 0.5s ease;
+		font-weight:500;
+	}
+	.menuA:hover{
+		color: black;
+		text-decoration: none;
+		background-color:white;
+	}
+	.menuA2{
+		position:relative;
+		top:0.16in;
+		font-size:0.13in;
+		color:white;
+		float:right;
+		text-decoration:none;
+		padding:5px;
+		border-radius:4px;
+		transition: background-color 0.5s ease;
+		font-weight:500;
+	}
+	.menuA2:hover{
+		text-decoration: none;
+		color: black;
+		background-color:white;
+	}
+	#editText2{
+		background-color:rgb(255,255,255);
+		color:black;
+		border: none !important;
+		float:right;
+		width:80%;
+		height:30px;
+		margin-top:15px;
+		border-top-right-radius: 15px;
+		border-bottom-right-radius: 15px;
+		text-align:center;
+	}
+	#FormBtn2{
+		background-color:rgb(255,255,255);
+		float:left;
+		width:20%;
+		height:30px;
+		margin-top:15px;
+		border-top-left-radius: 15px;
+		border-bottom-left-radius: 15px;
+		border-right: 1px solid #999999;
+		border-bottom: none;
+		border-left: none;
+		border-top: none;
+	}
+	#FormBtn2:hover {
+		cursor: pointer;
+
+	}
+	#toggleDiv {
+		visibility:hidden;
+		background:
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		height: 0;
+		transition: height 300ms;
+		width: 100%;
+	}
+
+	/* Desktop: Hebrew mirrors the bar — hamburger →right, brand →left */
+	@media (min-width: 992px){
+		.header-surface.hdr-lan-h{ flex-direction: row-reverse; }
+	}
+	/* Mobile: English mirrors the bar — hamburger left, brand centered, search right.
+	   Row-reverse flips the source order (search, brand, hamburger) to
+	   hamburger, brand, search; the three mobile columns are forced to equal
+	   width so the brand lands dead-center. Horizontal alignment only — the
+	   native vertical centering (each column's inline height + top offset) is
+	   left untouched so the icons stay centered like Hebrew mobile. */
+	@media (max-width: 991.98px){
+		.header-surface.hdr-lan-e{
+			flex-direction: row-reverse;
+		}
+		.header-surface.hdr-lan-e > .d-lg-none{
+			flex: 1 1 0 !important;
+			max-width: none !important;
+			margin: 0 !important;          /* drop Bootstrap offsets */
+			padding: 0 !important;
+			text-align: center;            /* brand centered in its middle third */
+		}
+		/* hamburger hugs the left edge */
+		.header-surface.hdr-lan-e > .col-2{ text-align: left; }
+		.header-surface.hdr-lan-e .nav-toggle{ float: none !important; margin: 0 0 0 12px !important; }
+		/* search hugs the right edge (its column nests a half-width sub-column) */
+		.header-surface.hdr-lan-e > .col-3 .row > [class*="col-"]{
+			flex: 0 0 100% !important;
+			max-width: 100% !important;
+			padding: 0 !important;
+			text-align: right;
+		}
+		.header-surface.hdr-lan-e .nav-icon-btn{ float: none !important; margin: 0 12px 0 0 !important; }
+	}
+
+	.header-surface {
+		height: 60px;
+		background:
+				radial-gradient(120% 90% at 50% -30%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		box-shadow: 0 6px 18px rgba(12, 0, 0, 0.22);
+	}
+
+	.header-surface .menuA,
+	.header-surface .menuA2 {
+		color: rgba(255, 255, 255, 0.92);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		transition: background-color 180ms ease, color 180ms ease;
+	}
+
+	.header-surface .menuA:hover,
+	.header-surface .menuA2:hover {
+		color: #ffffff;
+		background-color: rgba(255, 255, 255, 0.16);
+		text-decoration: none;
+	}
+
+	.header-surface .loginBtns {
+		background: rgba(255, 255, 255, 0.9);
+		color: #980000;
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		box-shadow: 0 2px 8px rgba(12, 0, 0, 0.2);
+		transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+	}
+
+	.header-surface .loginBtns:hover {
+		background: #ffffff;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(12, 0, 0, 0.24);
+	}
+
+	.header-surface #editText2 {
+		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+	}
+
+	.header-surface #FormBtn2 {
+		background-color: rgba(255, 255, 255, 0.92);
+	}
+
+	.togLabel{
+		font-size:0.345in;
+	}
+	.vcenter {
+		display: inline-block;
+		vertical-align: middle;
+		float: none;
+	}
+	.center-block{
+		margin-left:auto !important;
+		margin-right:auto !important;
+	}
+
+	.nopadding {
+		padding: 0 !important;
+		margin: 0 !important;
+	}
+
+	.privacy{
+		text-decoration: none;
+		font-weight: 600;
+		cursor: pointer;
+		color: inherit;
+		vertical-align: middle;
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	#editText33{
+		background-color:rgb(255,255,255);
+		color:black;
+		border: 1px solid black;
+		float:right;
+		width:100%;
+		height:35px;
+		text-align:center;
+	}
+
+	.center {
+		position: relative;
+		transform: translate(-50%, 0%);
+		left: 50%;
+	}
+
+	.loginBtns {
+		border: none;
+		border-radius: 4px;
+		color: rgb(192,0,0);
+		background: rgb(237,232,228);
+		margin-right: 4px;
+		cursor: pointer;
+		font-weight: bold;
+	}
+	.loginBtnsMOB {
+		border: none;
+		border-radius: 4px;
+		color: white;
+		background: rgb(192,0,0);
+		margin-right: 12px;
+		cursor: pointer;
+		font-weight: bold;
+		float: right;
+		height: 25px;
+		margin-top: 5px;
+	}
+
+	input[type="date"]::-webkit-datetime-edit, input[type="date"]::-webkit-inner-spin-button, input[type="date"]::-webkit-clear-button {
+		color: #fff;
+		position: relative;
+	}
+
+	input[type="date"]::-webkit-datetime-edit-year-field{
+		position: absolute !important;
+		border-left:1px solid #8c8c8c;
+		padding: 2px;
+		color:#000;
+		left: 56px;
+	}
+
+	input[type="date"]::-webkit-datetime-edit-month-field{
+		position: absolute !important;
+		border-left:1px solid #8c8c8c;
+		padding: 2px;
+		color:#000;
+		left: 26px;
+	}
+
+
+	input[type="date"]::-webkit-datetime-edit-day-field{
+		position: absolute !important;
+		color:#000;
+		padding: 2px;
+		left: 4px;
+
+	}
+
+	.footer,
+	.footer-mobile {
+		--footer-bg: #b10000;
+		--footer-text: #ffffff;
+		--footer-muted: rgba(255, 255, 255, 0.82);
+		--footer-shadow: rgba(12, 0, 0, 0.22);
+		color: var(--footer-text);
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+	}
+
+	.footer-row {
+		margin-top: auto;
+		width: 100%;
+		margin-left: 0;
+		margin-right: 0;
+	}
+
+	.footer-row > [class*="col-"] {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.footer {
+		position: fixed;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		z-index: 100;
+	}
+
+	.footer-mobile {
+		width: 100%;
+	}
+
+	.footer,
+	.footer-mobile {
+		margin-top: auto;
+	}
+
+	.footer-surface {
+		position: relative;
+		overflow: hidden;
+		background:
+				radial-gradient(120% 80% at 50% -30%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%),
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		border-top: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 -6px 18px var(--footer-shadow);
+	}
+
+	.footer-inner {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 16px;
+		padding: 14px 24px;
+	}
+
+	.footer-stack {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 14px 16px 16px;
+		text-align: center;
+	}
+
+	.footer-brand {
+		grid-column: 2;
+		justify-self: center;
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.3px;
+		color: var(--footer-text);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	}
+
+	.footer-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.footer-links--right {
+		grid-column: 3;
+		justify-self: end;
+		justify-content: flex-end;
+		text-align: right;
+	}
+
+	.footer-links--center {
+		justify-content: center;
+	}
+
+	.footer-links--left {
+		grid-column: 1;
+		justify-self: start;
+		justify-content: flex-start;
+	}
+
+	.footer-links[dir="rtl"] {
+		flex-direction: row-reverse;
+	}
+
+	.footer-links[dir="rtl"].footer-links--right {
+		justify-content: flex-start;
+	}
+
+	.footer-link {
+		display: inline-flex;
+		align-items: center;
+		padding: 4px 6px;
+		color: var(--footer-muted);
+		font-size: 12px;
+		font-weight: 600;
+		text-decoration: none;
+		transition: color 150ms ease;
+	}
+
+	.footer-link:hover {
+		color: var(--footer-text);
+		text-decoration: none;
+	}
+
+	.footer-link:focus-visible {
+		outline: 2px solid rgba(255, 255, 255, 0.8);
+		outline-offset: 2px;
+	}
+
+	.footer-link--cta {
+		font-weight: 700;
+	}
+
+	@media (max-width: 991.98px) {
+		.footer-brand {
+			font-size: 11px;
+			letter-spacing: 0.2px;
+		}
+
+		.footer-links {
+			gap: 10px;
+		}
+	}
+
+	.combo{
+		background-color:rgb(255,255,255);
+		color:black;
+		height:37px;
+		width:100%;
+		border-radius: 4px;
+		font-size:14px;
+		border: 1px solid rgb(200,206,212);
+	}
+
+	.nav-toggle{
+		width: 42px;
+		height: 42px;
+		padding: 0;
+		border: 1px solid rgba(255,255,255,0.25);
+		border-radius: 12px;
+		background: rgba(255,255,255,0.10);
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		cursor: pointer;
+		transition: background-color .18s ease, transform .12s ease;
+	}
+	.nav-toggle:hover{
+		background: rgba(255,255,255,0.18);
+	}
+	.nav-toggle:active{
+		transform: scale(0.94);
+	}
+	.nav-toggle span{
+		width: 18px;
+		height: 2px;
+		border-radius: 2px;
+		background: #fff;
+		transition: transform .22s cubic-bezier(.2,.7,.3,1), opacity .18s ease;
+	}
+	body.drawer-open .nav-toggle span:nth-child(1){
+		transform: translateY(7px) rotate(45deg);
+	}
+	body.drawer-open .nav-toggle span:nth-child(2){
+		opacity: 0;
+	}
+	body.drawer-open .nav-toggle span:nth-child(3){
+		transform: translateY(-7px) rotate(-45deg);
+	}
+
+	.nav-icon-btn{
+		width: 38px;
+		height: 34px;
+		padding: 0;
+		border: 1px solid rgba(255,255,255,0.25);
+		border-radius: 10px;
+		background: rgba(255,255,255,0.10);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background-color .18s ease, transform .12s ease;
+	}
+	.nav-icon-btn:hover{
+		background: rgba(255,255,255,0.18);
+	}
+	.nav-icon-btn:active{
+		transform: scale(0.94);
+	}
+	.nav-icon-btn svg{
+		width: 17px;
+		height: 17px;
+		display: block;
+	}
+
+	.drawer-overlay{
+		position: fixed;
+		inset: 0;
+		background: rgba(15,10,10,0.38);
+		backdrop-filter: blur(2px);
+		-webkit-backdrop-filter: blur(2px);
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity .25s ease, visibility .25s ease;
+		z-index: 1000;
+	}
+	body.drawer-open .drawer-overlay{
+		opacity: 1;
+		visibility: visible;
+	}
+	body.drawer-open{
+		overflow: hidden;
+	}
+
+	.side-drawer{
+		position: fixed;
+		top: 0;
+		right: 0;
+		height: 100dvh;
+		width: min(320px, 86vw);
+		background: #fff;
+		z-index: 1001;
+		display: flex;
+		flex-direction: column;
+		box-shadow: -16px 0 44px rgba(0,0,0,0.20);
+		transform: translateX(105%);
+		transition: transform .28s cubic-bezier(.2,.7,.3,1);
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+	}
+	body.drawer-open .side-drawer{
+		transform: translateX(0);
+	}
+	/* English (ltr): drawer opens from the left, matching the left-side hamburger.
+	   Hebrew (rtl) keeps the right-side base position at every breakpoint. */
+	.side-drawer[dir="ltr"]{
+		right: auto;
+		left: 0;
+		transform: translateX(-105%);
+		box-shadow: 16px 0 44px rgba(0,0,0,0.20);
+	}
+	body.drawer-open .side-drawer[dir="ltr"]{
+		transform: translateX(0);
+	}
+
+	.drawer-header{
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 16px 18px;
+		background:
+				radial-gradient(120% 90% at 50% -30%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		color: #fff;
+	}
+	.drawer-greeting{
+		font-size: 15px;
+		font-weight: 700;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	}
+	.drawer-close{
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: 1px solid rgba(255,255,255,0.25);
+		border-radius: 10px;
+		background: rgba(255,255,255,0.10);
+		color: #fff;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background-color .18s ease, transform .12s ease;
+	}
+	.drawer-close:hover{
+		background: rgba(255,255,255,0.18);
+	}
+	.drawer-close:active{
+		transform: scale(0.94);
+	}
+	.drawer-close svg{
+		width: 16px;
+		height: 16px;
+		display: block;
+	}
+
+	.drawer-nav{
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 12px 10px;
+		overflow-y: auto;
+	}
+	.drawer-link{
+		display: block;
+		width: 100%;
+		float: right;
+		padding: 12px 14px;
+		border-radius: 12px;
+		color: rgb(30,36,42);
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		text-align: right !important;
+		direction: rtl;
+		transition: background-color .15s ease, color .15s ease;
+	}
+	.drawer-link:hover{
+		background: rgba(192,0,0,0.06);
+		color: rgb(192,0,0);
+		text-decoration: none;
+	}
+	.drawer-link-danger{
+		color: rgb(178,26,0);
+	}
+	.drawer-divider{
+		height: 1px;
+		background: rgba(17,24,28,0.08);
+		margin: 8px 14px;
+	}
+	.drawer-footer{
+		margin-top: auto;
+		padding: 14px 18px;
+		font-size: 12px;
+		color: rgb(107,114,128);
+		border-top: 1px solid rgba(17,24,28,0.08);
+	}
+
+	.nav-search-pill{
+		display: flex;
+		align-items: center;
+		height: 46px;
+		/* auto side margins keep the pill centred in the bar; the cap stops it
+		   stretching across the full third of the header on wide screens */
+		margin: 7px auto 0;
+		max-width: 380px;
+		background: #fff;
+		border: 1px solid rgba(255,255,255,0.6);
+		border-radius: 999px;
+		box-shadow: inset 0 1px 2px rgba(0,0,0,0.06), 0 2px 8px rgba(12,0,0,0.18);
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+		transition: box-shadow .18s ease, background-color .18s ease;
+	}
+	.nav-search-pill:focus-within{
+		background: rgb(240,241,243);
+		box-shadow: 0 0 0 3px rgba(255,255,255,0.35), 0 2px 8px rgba(12,0,0,0.18);
+	}
+	.nav-search-seg{
+		flex: 1 1 0;
+		min-width: 0;
+		height: 100%;
+		margin: 0;
+		padding: 4px 10px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1px;
+		border-radius: 999px;
+		/* flex-basis is animated too: mobile shifts the active segment by a fixed
+		   15px via basis, so without it that segment would snap instead of glide. */
+		transition: flex-grow .18s ease, flex-basis .18s ease, background-color .18s ease, box-shadow .18s ease;
+	}
+	.nav-search-seg:focus-within{
+		flex-grow: 1.4;
+		background: #fff;
+		box-shadow: 0 2px 8px rgba(12,0,0,0.15);
+	}
+	.nav-search-label{
+		font-size: 11px;
+		font-weight: 700;
+		line-height: 1;
+		color: #1f2428;
+		text-align: start;
+		white-space: nowrap;
+	}
+	.nav-search-field{
+		width: 100%;
+		min-width: 0;
+		border: none;
+		outline: none;
+		background: transparent;
+		font-size: 13px;
+		line-height: 1.2;
+		color: #1f2428;
+		text-align: start;
+		padding: 0;
+	}
+	.nav-search-field::placeholder{
+		color: rgb(140,146,152);
+	}
+	.nav-search-divider{
+		flex: 0 0 auto;
+		width: 1px;
+		height: 22px;
+		background: rgba(17,24,28,0.12);
+		transition: opacity .18s ease;
+	}
+	.nav-search-pill:focus-within .nav-search-divider{
+		opacity: 0;
+	}
+	.nav-search-go{
+		flex: 0 0 auto;
+		width: 34px;
+		height: 34px;
+		margin-inline-end: 5px;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: linear-gradient(180deg, #c20000, #a50000);
+		color: #fff;
+		box-shadow: 0 2px 8px rgba(150,0,0,0.28);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: filter .15s ease, transform .12s ease;
+	}
+	.nav-search-go:hover{
+		filter: brightness(1.08);
+	}
+	.nav-search-go:active{
+		transform: scale(0.94);
+	}
+	.nav-search-go svg{
+		width: 16px;
+		height: 16px;
+		display: block;
+	}
+	/* Same pill inside the white mobile panel: taller touch targets, grey border
+	   instead of the white-on-red glow. */
+	.nav-search-pill-mobile{
+		height: 58px;
+		/* panel gap is 12px (search -> cancel); this tops the pill's own gap back
+		   up to 20px without needing a negative margin below. */
+		margin: 0 0 8px;
+		max-width: none;
+		background: #fff;
+		border: 1px solid rgb(203,208,214);
+		box-shadow: 0 1px 3px rgba(12,0,0,0.08);
+	}
+	.nav-search-pill-mobile:focus-within{
+		background: rgb(240,241,243);
+		box-shadow: 0 1px 3px rgba(12,0,0,0.08);
+	}
+	.nav-search-pill-mobile .nav-search-seg{
+		padding: 6px 16px;
+		gap: 3px;
+	}
+	/* Mobile grows the active segment by a fixed 15px instead of the desktop's
+	   proportional stretch. The width is pinned outright rather than expressed as
+	   a basis + grow share, because the idle sibling's flex base does not resolve
+	   to 0 and would eat the offset; the sibling then absorbs whatever is left. */
+	.nav-search-pill-mobile .nav-search-seg:focus-within{
+		flex: 0 0 calc(50% + 15px);
+	}
+	.nav-search-pill-mobile .nav-search-label{
+		font-size: 12px;
+	}
+	.nav-search-pill-mobile .nav-search-field{
+		font-size: 14px;
+	}
+	/* iOS Safari zooms the page when a focused input computes under 16px, and it
+	   ignores maximum-scale/user-scalable, so the font size is the only lever.
+	   Scoped to touch pointers to keep the tighter sizing for mouse users; the
+	   long selector is repeated because it outranks the short one on specificity. */
+	@media (pointer: coarse){
+		.nav-search-field,
+		.nav-search-pill-mobile .nav-search-field{
+			font-size: 16px;
+		}
+	}
+	.nav-search-pill-mobile .nav-search-divider{
+		height: 28px;
+	}
+
+	.mobile-search-panel{
+		margin: 0;
+		padding: 18px 5px 20px;
+		background: #fff;
+		border-bottom: 1px solid rgba(17,24,28,0.10);
+		border-radius: 0 0 16px 16px;
+		box-shadow: 0 14px 30px rgba(12,0,0,0.18);
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+	}
+	@keyframes mobileSearchIn{
+		from{ opacity: 0; transform: translateY(-8px); }
+		to{ opacity: 1; transform: translateY(0); }
+	}
+	#searcMobileRow .mobile-search-panel{
+		animation: mobileSearchIn .22s ease;
+	}
+	.mobile-search-title{
+		text-align: center;
+		font-size: 15px;
+		font-weight: 700;
+		color: rgb(30,36,42);
+	}
+	.mobile-search-input{
+		height: 42px;
+		border: 1px solid rgb(203,208,214);
+		border-radius: 12px;
+		background: #fff;
+		font-size: 14px;
+		text-align: center;
+		outline: none;
+		box-shadow: none;
+		transition: border-color .15s ease, box-shadow .15s ease;
+	}
+	.mobile-search-input:focus{
+		border-color: rgb(192,0,0);
+		box-shadow: 0 0 0 3px rgba(192,0,0,0.14);
+	}
+	.mobile-search-input::placeholder{
+		color: rgb(140,146,152);
+	}
+	.mobile-search-actions{
+		display: flex;
+		gap: 10px;
+	}
+	.mobile-search-actions button{
+		flex: 1 1 0;
+		height: 40px;
+		border-radius: 12px;
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: filter .15s ease, transform .12s ease, background-color .15s ease;
+	}
+	.mobile-search-submit{
+		height: 44px;
+		border-radius: 12px;
+		font-size: 15px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: filter .15s ease, transform .12s ease;
+		border: none;
+		background: linear-gradient(180deg, #c20000, #a50000);
+		color: #fff;
+		box-shadow: 0 2px 8px rgba(150,0,0,0.25);
+	}
+	.mobile-search-submit:hover{
+		filter: brightness(1.08);
+	}
+	.mobile-search-submit:active{
+		transform: scale(0.98);
+	}
+	.mobile-search-cancel{
+		height: 40px;
+		border: 1px solid rgb(203,208,214);
+		border-radius: 12px;
+		background: #fff;
+		color: rgb(107,114,128);
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: background-color .15s ease, transform .12s ease;
+	}
+	.mobile-search-cancel:hover{
+		background: rgb(246,247,249);
+	}
+	.mobile-search-cancel:active{
+		transform: scale(0.98);
+	}
+</style>
+
+
+
+	<style>
+		#snackbar {
+			visibility: hidden;
+			min-width: 300px;
+			margin-left: -125px;
+			background-color: #333;
+			color: #fff;
+			text-align: center;
+			border-radius: 8px;
+			padding: 16px;
+			position: fixed;
+			z-index: 1;
+			left: 50%;
+			bottom: 60px;
+			font-size: 17px;
+			height: 60px;
+		}
+
+		#snackbar.show {
+			visibility: visible;
+			-webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+			animation: fadein 0.5s, fadeout 0.5s 2.5s;
+		}
+
+		@-webkit-keyframes fadein {
+			from {bottom: 0; opacity: 0;}
+			to {bottom: 30px; opacity: 1;}
+		}
+
+		@keyframes fadein {
+			from {bottom: 0; opacity: 0;}
+			to {bottom: 30px; opacity: 1;}
+		}
+
+		@-webkit-keyframes fadeout {
+			from {bottom: 30px; opacity: 1;}
+			to {bottom: 0; opacity: 0;}
+		}
+
+		@keyframes fadeout {
+			from {bottom: 30px; opacity: 1;}
+			to {bottom: 0; opacity: 0;}
+		}
+
+		@-webkit-keyframes fadein {
+			from {bottom: 0; opacity: 0;}
+			to {bottom: 30px; opacity: 1;}
+		}
+
+		@keyframes fadein {
+			from {bottom: 0; opacity: 0;}
+			to {bottom: 30px; opacity: 1;}
+		}
+
+		@-webkit-keyframes fadeout {
+			from {bottom: 30px; opacity: 1;}
+			to {bottom: 0; opacity: 0;}
+		}
+
+		@keyframes fadeout {
+			from {bottom: 30px; opacity: 1;}
+			to {bottom: 0; opacity: 0;}
+		}
+
+		@-webkit-keyframes spin {
+			0% { -webkit-transform: rotate(0deg); }
+			100% { -webkit-transform: rotate(360deg); }
+		}
+
+		@keyframes spin {
+			0% { transform: rotate(0deg); }
+			100% { transform: rotate(360deg); }
+		}
+
+		.loader {
+			position: fixed;
+			left: 50%;
+			top: 50%;
+			z-index: 1;
+			width: 120px;
+			height: 120px;
+			margin: -76px 0 0 -76px;
+			border: 16px solid #f3f3f3;
+			border-radius: 50%;
+			border-top: 16px solid rgb(192, 0, 0);
+			-webkit-animation: spin 2s linear infinite;
+			animation: spin 2s linear infinite;
+			display: none;
+		}
+
+		.leading_color_fore {
+			color: #C00000 !important;
+		}
+
+		.leading_color_back {
+			background: #C00000 !important;
+		}
+
+		.secondary_color_fore {
+			color: #000064 !important;
+		}
+
+		.secondary_color_back {
+			background: #000064 !important;
+		}
+	</style>
+
+
+
+	<style>
+		:root {
+			--primary-color: #C00000;
+			--card-radius: 16px;
+			--input-radius: 10px;
+			--soft-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+			--border-color: #e2e8f0;
+			--outer-card-border-color: #a0aec0;
+			--label-color: #4a5568;
+			--input-bg: #ffffff;
+		}
+		html, body {
+			background-color: #ffffff !important;
+			min-height: 100vh !important;
+			min-height: 100dvh !important;
+		}
+		body {
+			display: flex !important;
+			flex-direction: column !important;
+		}
+		.main-content-wrapper {
+			flex: 1 0 auto;
+			display: flex;
+			flex-direction: column;
+		}
+		.heats-title {
+			font-weight: normal;
+			text-align: center;
+			font-size: 1.5rem;
+			margin: 0.5rem 0 1rem;
+			color: black;
+		}
+		.heats-wrap{
+			border: 1px solid var(--border-color);
+			border-radius: 12px;
+			overflow: hidden;
+			background: #fff;
+			box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+			margin: 0 8px;
+		}
+
+		table.heats-table{
+			width: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		table.heats-table, table.heats-table td, table.heats-table th{
+			border: none !important;
+		}
+
+		table.heats-table thead th{
+			background: rgb(246,246,246);
+			font-weight: 800;
+			font-size: 13px;
+			color: rgb(30,30,30);
+			border-bottom: 1px solid var(--border-color) !important;
+			padding: 10px 12px;
+		}
+
+		table.heats-table tbody td{
+			border-bottom: 1px solid var(--border-color) !important;
+			padding: 10px 12px;
+			font-size: 14px;
+			color: rgb(35,35,35);
+		}
+
+		table.heats-table thead th + th,
+		table.heats-table tbody td + td{
+			border-inline-start: 1px solid var(--border-color) !important;
+		}
+
+		table.heats-table tbody tr:nth-child(even) td{ background: rgb(252,252,252); }
+		table.heats-table tbody tr:hover td{ background: rgb(245,247,250); cursor: pointer; }
+		table.heats-table td, table.heats-table th{
+			height:40px;
+		}
+
+		.col-num{ text-align: center !important; }
+		.col-heat{
+			text-align: start !important;
+			padding-inline-start: 12px !important;
+		}
+
+		.cta-cell {
+			padding: 6px 10px !important;
+			white-space: nowrap;
+			text-align: center !important;
+			vertical-align: middle !important;
+			width: 1px !important;
+		}
+
+		.cta-pill{
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			padding: 7px 12px;
+			width: 100%;
+			max-width: 155px;
+			min-width: 0;
+			border-radius: 10px;
+			font-weight: 700;
+			font-size: 14px;
+			color: #fff;
+			line-height: 1.1;
+			box-sizing: border-box;
+			margin: 0 auto;
+			direction: inherit;
+		}
+		.cta-open   {
+			background: #ebebeb;
+			color: #333;
+			height: 32px;
+			border-radius: 50% !important;
+			padding: 0;
+			min-width: 32px !important;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			border: none;
+			transition: all 0.2s ease-in-out;
+		}
+		.cta-full   { background: var(--primary-color); }
+		.cta-pending{ background: rgb(255,150,0); }
+
+		.cta-chev{
+			color: #555;
+			font-size: 20px;
+			line-height: 1;
+			font-weight: 700;
+			opacity: .95;
+			display: inline-block;
+			transition: all 0.2s ease-in-out;
+		}
+
+		table.heats-table tbody tr:hover .cta-open {
+			background: #e0e0e0;
+		}
+
+		table.heats-table tbody tr:hover .cta-chev {
+			color: #000;
+		}
+
+		.cta-label{
+			font-weight: 700;
+		}
+
+		.cta-cell{
+			text-align: center !important;
+			vertical-align: middle !important;
+		}
+
+		select { direction: rtl;}
+		option {direction: rtl;}
+		.nopadding {
+			padding: 0 !important;
+			margin: 0 !important;
+		}
+		*{
+			-webkit-overflow-scrolling: touch;
+		}
+		table {
+			border-collapse: collapse;
+		}
+
+		detailsTable, td, th {
+			border: none;
+			height:40px;
+		}
+		.dot {
+			height: 5px;
+			width: 5px;
+
+			margin-bottom:3px;
+			background-color: #000000;
+			border-radius: 50%;
+			display: inline-block;
+		}
+		
+
+		div.modern-card {
+			max-width: 900px;
+			margin-left: auto !important;
+			margin-right: auto !important;
+			border-radius: var(--card-radius);
+			box-shadow: var(--soft-shadow);
+			border: 1px solid var(--outer-card-border-color);
+			background-color: transparent;
+			overflow: hidden;
+			margin-bottom: 1.25rem;
+			transition: transform 0.3s ease;
+		}
+		.modern-card .row,
+		.modern-card .form-row {
+			/* removed explicit 0 margin to allow bootstrap's negative margins to align with 16px container padding */
+		}
+		.modern-card .card {
+			border: none !important;
+			box-shadow: none !important;
+			background-color: transparent !important;
+		}
+		.modern-header {
+			background-color: transparent;
+			padding: 0.4rem 16px;
+			border-bottom: 1px solid var(--border-color);
+		}
+		.modern-title {
+			color: var(--primary-color);
+			font-weight: 800;
+			margin-top: 0;
+			margin-bottom: 0.5rem;
+			font-size: 1.75rem;
+			line-height: 1.2;
+			text-align: center;
+		}
+		.modern-info-grid {
+			display: flex;
+			gap: 1.25rem;
+			flex-wrap: wrap;
+			justify-content: center;
+		}
+		.modern-info-item {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			color: #718096;
+			font-size: 0.95rem;
+		}
+		.modern-info-dot {
+			width: 8px;
+			height: 8px;
+			background-color: var(--primary-color);
+			border-radius: 50%;
+		}
+		.prices-table-img {
+			width: calc(100% - 16px);
+			margin: 0 8px;
+			border-radius: 12px;
+			border: 1px solid #0A2037;
+		}
+
+
+		.notes-card{
+			margin: 12px 8px 0 8px;
+			padding: 12px 14px;
+			border: 1px solid var(--border-color);
+			border-radius: 12px;
+			background: rgb(248,249,251);
+			color: rgb(35,35,35);
+			box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+			text-align: start; /* auto RTL/LTR */
+		}
+		.notes-title{
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-weight: 800;
+			font-size: 14px;
+			margin-bottom: 8px;
+			color: rgb(20,20,20);
+		}
+		.notes-title:before{
+			content: "ℹ︎";
+			font-size: 16px;
+			opacity: .8;
+		}
+		.notes-list{
+			margin: 0;
+			padding-inline-start: 18px; /* bullets position */
+		}
+		.notes-list li{
+			margin: 7px 0;
+			line-height: 1.45;
+			font-size: 15px;
+		}
+		.notes-list a{
+			color: rgb(0,95,200);
+			font-weight: 700;
+			text-decoration: underline;
+		}
+
+		/* ===== Stepper (top progress) ===== */
+		.stepper{
+			--dot: 34px;
+			--track: 4px;
+			--side: 16px; /* IMPORTANT: shared inset for dots + track */
+			width: calc(100% - 32px);
+			margin: 16px auto 8px; /* auto centers */
+			padding: 8px 12px 6px;
+			border: 1px solid var(--border-color);
+			border-radius: 14px;
+			background: transparent;
+			box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+			box-sizing: border-box;
+		}
+
+		.stepper-inner{
+			position: relative;
+			padding-top: 2px;
+		}
+
+		.stepper-track{
+			position: absolute;
+			inset-inline-start: var(--side);
+			inset-inline-end: var(--side);
+			top: calc(var(--dot) / 2 - var(--track) / 2);
+			height: var(--track);
+			background: rgb(232,235,240);
+			border-radius: 999px;
+			z-index: 1;
+		}
+
+		.stepper-fill{
+			position: absolute;
+			inset-inline-start: 0;
+			top: 0;
+			bottom: 0;
+			width: 0;
+			border-radius: 999px;
+			direction: rtl;
+			background: var(--primary-color);
+		}
+
+		.stepper-steps{
+			position: relative;
+			z-index: 2;
+			display: flex;
+			justify-content: space-between;
+			list-style: none;
+			margin: 0;
+			padding-inline: var(--side); /* align with track */
+			box-sizing: border-box;
+		}
+
+		.step{
+			width: 20%;
+			text-align: center;
+		}
+
+		.step-dot{
+			width: var(--dot);
+			height: var(--dot);
+			border-radius: 999px;
+			margin: 0 auto;
+			display: grid;
+			place-items: center;
+			font-weight: 800;
+			font-size: 15px;
+			background: rgb(220,223,230);
+			color: rgb(70,70,80);
+			box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+		}
+
+		.step-label{
+			margin-top: 6px;
+			font-size: 12px;
+			font-weight: 700;
+			color: rgb(90,90,100);
+			line-height: 1.2;
+			direction: rtl;
+		}
+
+		/* states */
+		.step--active .step-dot{
+			background: var(--primary-color);
+			color: #fff;
+		}
+		.step--done .step-dot{
+			background: rgb(0,0,100);
+			color: #fff;
+		}
+		.step--active .step-label,
+		.step--done .step-label{
+			color: rgb(30,30,35);
+		}
+
+		/* progress fill per current step (5 steps => 0/25/50/75/100) */
+		.stepper.progress-1 .stepper-fill{ width: 20%; }
+		.stepper.progress-2 .stepper-fill{ width: 40%; }
+		.stepper.progress-3 .stepper-fill{ width: 60%; }
+		.stepper.progress-4 .stepper-fill{ width: 80%; }
+		.stepper.progress-5 .stepper-fill{ width: 100%; }
+
+		@media (max-width: 576px) {
+			.heats-title {
+				text-align: center;
+				font-size: 16px;
+				width: 100%;
+			}
+
+			.prices-table-img {
+				width: calc(100% - 10px);
+				margin: 0 6px;
+			}
+
+			.notes-card{
+				margin: 10px 5px 0 5px;
+				padding: 10px 12px;
+			}
+			.notes-list li{ font-size: 14px; }
+
+			.modern-card {
+				border: none !important;
+				box-shadow: none !important;
+				border-radius: 0 !important;
+			}
+			.modern-header {
+				border-bottom: none !important;
+			}
+
+			.stepper{
+				--dot: 30px;
+				--track: 5px;
+				--side: 10px;              /* keep inset consistent on mobile */
+				width: calc(100% - 32px);
+				margin: 8px auto 12px;
+				padding: 10px 4px 8px;   /* tighter padding */
+			}
+
+
+			.stepper-track{
+				inset-inline-start: var(--side);
+				inset-inline-end: var(--side);
+			}
+
+			/* spread steps across full width */
+			.stepper-steps{
+				padding-inline: var(--side);
+				justify-content: space-between;
+			}
+
+			/* keep each step at 20% but give tiny inner padding */
+			.step{
+				width: 20%;
+				padding: 0 2px;
+			}
+
+			/* show labels and allow 2 lines (no overlap) */
+			.step-label{
+				display: block;             /* remove your "display:none" */
+				margin-top: 6px;
+				font-size: 11px;
+				line-height: 1.15;
+				white-space: normal;        /* allow wrap */
+				word-break: normal;
+				overflow-wrap: anywhere;    /* prevents collisions on narrow screens */
+				min-height: calc(2 * 1.15em); /* reserve 2 lines so layout stays stable */
+			}
+
+			.step-dot{ font-size: 13px; }
+
+			.heats-wrap{
+				margin: 0 5px;
+			}
+			table.heats-table thead th, table.heats-table tbody td{ padding: 8px 10px; }
+			.cta-cell{ width: 1px !important; padding: 6px !important; }
+			.cta-pill{ max-width: 100px; min-width: 80px; font-size: 13px; }
+			.cta-chev{ font-size: 20px; }
+		}
+	</style>
+
+	</head>
+	<body>
+
+<div id="loader" class="loader"></div>
+
+<form style="display: block" id="logoutForm" method="POST" action="/accounts/logout/">
+	<input type="hidden" name="csrfmiddlewaretoken" value="REDACTED">
+</form>
+
+
+	<div style="position:absolute;top:0;height:60px;width:100%;background-color:white;">
+	</div>
+	<div class="row nopadding">
+		<div class="col-12 col-sm-12 col-md-12 col-lg-12 nopadding" style="position:fixed;top:0 !important;z-index:99;">
+			<div class="row nopadding header-surface hdr-lan-h">
+				<div class="d-none d-lg-flex col-lg-4 nopadding" style="height:60px;align-items:center;justify-content:flex-end;">
+					<button type="button" class="nav-toggle" onclick="toggleDrawer()" aria-label="תפריט" aria-expanded="false" aria-controls="sideDrawer" style="margin-inline-end:14px;">
+						<span></span>
+						<span></span>
+						<span></span>
+					</button>
+				</div>
+				<div class="d-none">
+					<div class="row nopadding">
+						<div class="d-none d-lg-block col-lg-1 nopadding" style="height:34px;top:13px;">
+							<img alt="change language button" onclick="language()" class="img-responsive vcenter" src="https://public.4sport-live.com/img/en.png" style="margin-left: 4px;height:100%;cursor:pointer"/>
+						</div>
+						<div class="d-none d-lg-block col-lg-7 nopadding">
+							<div class="center" style="margin-top: 16px;display: inline-block">
+								
+									<button onclick="window.location.href='/board'" class="loginBtns">התחבר</button>
+									<label style="margin-top: 0;color: white;">שלום אורח</label>
+								
+							</div>
+						</div>
+						<div class="d-none d-lg-block col-lg-4 ">
+							<a class="menuA2" href="/results/berorimDJ/?event=1201&lan=H" style="font-size: 12px !important;">לבירורים לגבי תוצאה</a>
+						</div>
+					</div>
+				</div>
+				<div class="d-none d-lg-block col-lg-4 nopadding ">
+					<div class="nav-search-pill" id="navSearchPill" dir="rtl">
+						<form class="nav-search-seg" id="navSearchResults" action="/results/bigSearch" method="GET">
+							<span class="nav-search-label">תוצאות</span>
+							<input class="nav-search-field" type="text" placeholder="שם משתתף" name="search">
+						</form>
+						<span class="nav-search-divider" aria-hidden="true"></span>
+						<form class="nav-search-seg" id="navSearchEvents" action="/" method="GET">
+							<input type="hidden" name="activeTab" value="ALL_EVENTS">
+							<input type="hidden" name="lan" value="H">
+							<span class="nav-search-label">אירועים</span>
+							<input class="nav-search-field" type="text" placeholder="שם אירוע" name="search">
+						</form>
+						<button class="nav-search-go" type="submit" form="navSearchResults" aria-label="חיפוש">
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+								<line x1="16.2" y1="16.2" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+							</svg>
+						</button>
+					</div>
+					<div class="d-none">
+						<div class="topnav">
+							<div class="search-container">
+								<form action="/results/bigSearch" method="GET">
+									<button id="FormBtn2" type="submit"><img alt="search icon" src="https://public.4sport-live.com/img/ssearch.png" height= "90%"></button>
+									<input  id="editText2" type="text" placeholder="...שם/מספר" name="search">
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="d-none d-lg-block col-lg-4">
+					<img alt="4sport icon" class="img-responsive vcenter" onclick="ToHome()" src="https://public.4sport-live.com/img/logo-2026/logo.svg?v=2" style="height:44px;margin-top: 8px;float: left;cursor:pointer;"/>
+				</div>
+				<div class="col-3 col-sm-2 col-md-2 d-lg-none nopadding">
+					<div class="row nopadding">
+						<div class="col-6 col-sm-5 col-md-5 d-lg-none nopadding" style="height:34px;top:13px;">
+							<button type="button" class="nav-icon-btn" onclick="showMobileSearch()" aria-label="חיפוש" style="float:left;margin-left:10px;">
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<circle cx="11" cy="11" r="7" fill="none" stroke="white" stroke-width="2"></circle>
+									<line x1="16.2" y1="16.2" x2="21" y2="21" stroke="white" stroke-width="2" stroke-linecap="round"></line>
+								</svg>
+							</button>
+						</div>
+					</div>
+				</div>
+				<div class="col-5 col-sm-3 col-md-2 d-lg-none offset-1 offset-sm-3 offset-md-3" style="height:40px;top:13px;">
+					<img  alt="4sport icon" class="img-responsive vcenter" onclick="ToHome()" src="https://public.4sport-live.com/img/logo-2026/logo.svg?v=2" style="width:96px;height:34px;"/>
+				</div>
+				<div class="col-2 col-sm-3 col-md-2 d-lg-none offset-1 offset-sm-1 offset-md-3" style="height:40px;top:10px;padding-right:0;">
+					<button type="button" class="nav-toggle" onclick="toggleDrawer()" aria-label="תפריט" aria-expanded="false" aria-controls="sideDrawer" style="float:right;width:40px;height:40px;margin-right:10px;">
+						<span></span>
+						<span></span>
+						<span></span>
+					</button>
+					<img alt="menu icon" id="toglleIMg" class="img-responsive vcenter" onclick="javascript:toggle()" src="https://public.4sport-live.com/img/toggler2.jpg" style="float:right;height:40px;display:none;"/>
+				</div>
+			</div>
+			<div class="row nopadding" id="searcMobileRow" style="display:none;">
+				<div class="col-12 col-sm-12 nopadding">
+					<div class="mobile-search-panel" dir="rtl">
+						<div class="nav-search-pill nav-search-pill-mobile" id="navSearchPillMobile">
+							<form class="nav-search-seg" id="navSearchResultsMobile" action="/results/bigSearch" method="GET">
+								<span class="nav-search-label">תוצאות</span>
+								<input class="nav-search-field" type="text" placeholder="שם משתתף" name="search">
+							</form>
+							<span class="nav-search-divider" aria-hidden="true"></span>
+							<form class="nav-search-seg" id="navSearchEventsMobile" action="/" method="GET">
+								<input type="hidden" name="activeTab" value="ALL_EVENTS">
+								<input type="hidden" name="lan" value="H">
+								<span class="nav-search-label">אירועים</span>
+								<input class="nav-search-field" type="text" placeholder="שם אירוע" name="search">
+							</form>
+						</div>
+						<button class="mobile-search-submit" type="submit" form="navSearchResultsMobile" data-search-pill="navSearchPillMobile">חפש</button>
+						<button class="mobile-search-cancel" onclick="hideMobileSearch()" type="button">ביטול</button>
+					</div>
+					<div class="d-none">
+						<form action="/results/bigSearch" method="GET">
+							<div class="row">
+								<div class="col-12 col-sm-12 col-md-12">
+									<button type="button" style="width:100%;color:black;">חיפוש כללי בכל האירועים</button>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-12 col-sm-12 col-md-12">
+									<input  id="editText33" type="text" placeholder="...הכנס שם\מספר" name="search">
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-6 col-sm-6 col-md-6 nopadding">
+									<button onclick="hideMobileSearch()" type="submit" style="width:100%;color:blue;">done</button>
+								</div>
+								<div class="col-6 col-sm-6 col-md-6 nopadding">
+									<button onclick="hideMobileSearch()" type="button" style="width:100%;color:red;">cancel</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<div id="toggleDiv">
+				<div class="row">
+					<div class="col-12 col-sm-12 col-md-12 d-lg-none">
+						<a class="togLabel" href="/" id="TableTog" style="margin-right:5px;float:right;margin-top:5px;display:none;color:white;">דף הבית</a>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 col-sm-12 col-md-12 d-lg-none">
+						<a class="togLabel" href="/results/berorimDJ/?event=1201&lan=H" id="TableTog4" style="margin-right:5px;float:right;display:none;color:white;">לבירורים לגבי תוצאה</a>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 col-sm-12 col-md-12 d-lg-none">
+						<a class="togLabel" href="javascript:language()" id="TableTog5" style="margin-right:5px;float:right;display:none;color:white;">English</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="drawer-overlay" onclick="closeDrawer()"></div>
+	<aside id="sideDrawer" class="side-drawer" dir="rtl" aria-hidden="true">
+		<div class="drawer-header">
+			<span class="drawer-greeting">
+				
+					שלום אורח
+				
+			</span>
+			<button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="סגור">
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+				</svg>
+			</button>
+		</div>
+		<nav class="drawer-nav">
+			<a class="drawer-link" href="/?lan=H">דף הבית</a>
+			
+				<a class="drawer-link" href="/board">התחבר</a>
+			
+			<a class="drawer-link" href="/results/berorimDJ/?event=1201&lan=H">לבירורים לגבי תוצאה</a>
+			<a class="drawer-link" href="javascript:language()">English</a>
+			<a class="drawer-link" href="/accessibility/">הסדרי נגישות</a>
+			
+		</nav>
+		<div class="drawer-footer">4sport © 2026</div>
+	</aside>
+
+
+	<div id="main-content-wrapper" class="nopadding main-content-wrapper">
+		<div class="row nopadding" style="margin-top:80px !important;"></div>
+		<div class="row justify-content-center nopadding" style="direction: rtl">
+			<div class="col-12 col-sm-12 col-md-10 col-lg-8 modern-card nopadding">
+				
+				
+					<div class="modern-header">
+						<h1 class="modern-title">
+							 חצי מרתון התבור 2027
+						</h1>
+						<div class="row nopadding">
+							<div class="col-12 col-sm-12 col-md-12 col-lg-12 nopadding">
+								
+									<table id="detailsTable" style="float:right;border:none;margin-right:8px;" dir="rtl">
+										<tr style="height:30px;">
+											<th style="vertical-align:middle;height:15px;padding-left:5px;text-align:right;font-weight: normal;"><span class="dot"></span></th>
+											<th style="vertical-align:middle;height:15px;font-weight: normal;text-align:right;padding-left:30px;">תאריך האירוע</th>
+											<th style="vertical-align:middle;height:15px;font-weight: normal;text-align:right;">26/03/27</th>
+										</tr>
+										<tr style="height:20px;">
+											<th style="vertical-align:middle;height:15px;padding-left:5px;text-align:right;font-weight: normal;"><span class="dot"></span></th>
+											<th style="vertical-align:middle;height:15px;text-align:right;padding-left:30px;font-weight: normal;">מיקום האירוע</th>
+											<th style="vertical-align:middle;height:15px;font-weight: normal;text-align:right;">מתחם המועצה על יד ביה&quot;ס כדורי</th>
+										</tr>
+										<tr style="height:20px;">
+											<th style="vertical-align:middle;height:15px;padding-left:5px;text-align:right;font-weight: normal;"><span class="dot"></span></th>
+											<th style="vertical-align:middle;height:15px;text-align:right;padding-left:30px;font-weight: normal;">ענף ספורט</th>
+											<th style="vertical-align:middle;height:15px;font-weight: normal;text-align:right;">ריצה</th>
+										</tr>
+									</table>
+								
+							</div>
+						</div>
+					</div>
+				
+				
+					<br>
+					<div class="row dir-auto mb-2">
+						<div class="col-12 col-sm-12 col-md-12 col-lg-12">
+							<label style="float: right;padding-right: 5px;margin-right: 10px;">* רישום האירוע אינו כולל חולצה, ניתן לרכוש בנפרד *  </label>
+						</div>
+					</div>
+				
+				
+					
+						<div class="row dir-auto mb-2">
+							<div class="col-12">
+								<!-- form1 = step 1 -->
+								<div class="stepper progress-1">
+									<div class="stepper-inner">
+										<div class="stepper-track"><div class="stepper-fill"></div></div>
+										<ol class="stepper-steps">
+											<li class="step step--active">
+												<div class="step-dot">1</div>
+												<div class="step-label">בחירת מקצה</div>
+											</li>
+											<li class="step">
+												<div class="step-dot">2</div>
+												<div class="step-label">פרטים אישיים</div>
+											</li>
+											<li class="step">
+												<div class="step-dot">3</div>
+												<div class="step-label">סיכום</div>
+											</li>
+											<li class="step">
+												<div class="step-dot">4</div>
+												<div class="step-label">תשלום</div>
+											</li>
+											<li class="step">
+												<div class="step-dot">5</div>
+												<div class="step-label">אישור</div>
+											</li>
+										</ol>
+									</div>
+								</div>
+							</div>
+						</div>
+						<br>
+						
+						<div class="card-body px-3 py-2">
+							<h2 class="heats-title">לחץ על שורה כדי לבחור מקצה ולהמשיך</h2>
+
+							<div class="row">
+								<div class="col-12" style="padding: 0 !important;">
+									<div class="heats-wrap">
+										<table class="heats-table table table-sm">
+											<thead>
+											<tr>
+												<th class="col-heat">מקצה</th>
+												
+													<th class="col-num">זמן זינוק</th>
+												
+												
+													
+														<th class="col-num d-none d-lg-table-cell">עד גיל</th>
+													
+													<th class="col-num d-none d-lg-table-cell">מגיל</th>
+													<th class="col-num d-sm-none">מגיל</th>
+												
+												<th class="col-num">מחיר</th>
+												<th class="col-num"></th>
+											</tr>
+											</thead>
+											<tbody>
+											
+												<tr onclick="rollDidSelect(6)">
+													<td class="col-heat">5 ק&quot;מ עממי</td>
+													
+														<td class="col-num">07:30</td>
+													
+													
+														
+															<td class="col-num d-none d-lg-table-cell">99</td>
+														
+														<td class="col-num d-none d-lg-table-cell">0</td>
+														<td class="col-num d-sm-none">0</td>
+													
+													<td class="col-num">
+														₪
+														
+															50.0
+														
+													</td>
+													<td class="cta-cell">
+														
+															<span class="cta-pill cta-open" dir="rtl">
+															<span class="cta-chev">›</span>
+														</span>
+														
+													</td>
+												</tr>
+											
+												<tr onclick="rollDidSelect(3)">
+													<td class="col-heat">5 ק&quot;מ</td>
+													
+														<td class="col-num">07:00</td>
+													
+													
+														
+															<td class="col-num d-none d-lg-table-cell">99</td>
+														
+														<td class="col-num d-none d-lg-table-cell">8</td>
+														<td class="col-num d-sm-none">8</td>
+													
+													<td class="col-num">
+														₪
+														
+															95.0
+														
+													</td>
+													<td class="cta-cell">
+														
+															<span class="cta-pill cta-open" dir="rtl">
+															<span class="cta-chev">›</span>
+														</span>
+														
+													</td>
+												</tr>
+											
+												<tr onclick="rollDidSelect(2)">
+													<td class="col-heat">10 ק&quot;מ</td>
+													
+														<td class="col-num">06:50</td>
+													
+													
+														
+															<td class="col-num d-none d-lg-table-cell">99</td>
+														
+														<td class="col-num d-none d-lg-table-cell">8</td>
+														<td class="col-num d-sm-none">8</td>
+													
+													<td class="col-num">
+														₪
+														
+															140.0
+														
+													</td>
+													<td class="cta-cell">
+														
+															<span class="cta-pill cta-open" dir="rtl">
+															<span class="cta-chev">›</span>
+														</span>
+														
+													</td>
+												</tr>
+											
+												<tr onclick="rollDidSelect(1)">
+													<td class="col-heat">חצי מרתון</td>
+													
+														<td class="col-num">05:50</td>
+													
+													
+														
+															<td class="col-num d-none d-lg-table-cell">99</td>
+														
+														<td class="col-num d-none d-lg-table-cell">15</td>
+														<td class="col-num d-sm-none">15</td>
+													
+													<td class="col-num">
+														₪
+														
+															170.0
+														
+													</td>
+													<td class="cta-cell">
+														
+															<span class="cta-pill cta-open" dir="rtl">
+															<span class="cta-chev">›</span>
+														</span>
+														
+													</td>
+												</tr>
+											
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+
+							
+							<br>
+						</div>
+					
+				
+			</div>
+		</div>
+	</div>
+	<br>
+	<br>
+	<br>
+	<br>
+	<form style="display:none" action="/registration/form2/?event=4056&lan=H&clean=0" method="POST" id="form2DEMO">
+		<input type="hidden" name="csrfmiddlewaretoken" value="REDACTED">
+		<input style="display:none" id="RollsVAR" type="text" name="Rolls" value="">
+		<input style="display:none" type="text" name="group" value="0">
+	</form>
+
+	<form style="display:none" action="/m2v/selectTeamForm?event=4056&lan=H&clean=0" method="POST" id="formSelectTeam">
+		<input type="hidden" name="csrfmiddlewaretoken" value="REDACTED">
+		<input style="display:none" id="RollsVAR2" type="text" name="Rolls" value="">
+		<input style="display:none" type="text" name="group" value="0">
+	</form>
+
+
+
+	<br>
+	<br>
+
+
+	<div class="row footer-row">
+		<footer class="col-12 col-sm-12 col-md-12 d-lg-none footer-mobile">
+			<div class="footer-surface footer-stack">
+				<div class="footer-brand">4sport © 2026</div>
+				<div class="footer-links footer-links--center" dir="rtl">
+					<a href="/sport/privacy" class="privacy footer-link">תנאי שימוש</a>
+					<a href="/sport/policy" class="privacy footer-link">מדיניות</a>
+					<a href="/results/contact/" class="privacy footer-link">צור קשר</a>
+					<a href="/results/timing/" class="privacy footer-link footer-link--cta">למדידת האירוע שלכם</a>
+					<a href="/accessibility/" class="privacy footer-link">הסדרי נגישות</a>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<footer class="footer d-none d-lg-block">
+		<div class="footer-surface">
+			<div class="footer-inner">
+				<div class="footer-links footer-links--left">
+					<a href="/results/timing/" class="privacy footer-link footer-link--cta">למדידת האירוע שלכם</a>
+				</div>
+				<div class="footer-brand">4sport © 2026</div>
+				<div class="footer-links footer-links--right" dir="rtl">
+					<a href="/sport/privacy" class="privacy footer-link">תנאי שימוש</a>
+					<a href="/sport/policy" class="privacy footer-link">מדיניות</a>
+					<a href="/results/contact/" class="privacy footer-link">צור קשר</a>
+					<a href="/accessibility/" class="privacy footer-link">הסדרי נגישות</a>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+
+<div class="modal" id="baseModal" tabindex="-1" role="dialog" style="margin-right: 8px !important;">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content" style="min-height: 400px;width: 100%;max-width: 800px;">
+			<div class="modal-header">
+				<h5 id="baseModal-title" style="color: red" class="modal-title"></h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<p style="font-weight: bold" id="baseModal-message"></p>
+			</div>
+			<div class="modal-footer">
+				<button id="baseModalPrimaryBtnId"   type="button" class="btn btn-primary"   style="background: rgb(192, 0, 0);display: none">Save</button>
+				<button id="baseModalSecondaryBtnId" type="button" class="btn btn-secondary" style="display: block;" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal" id="m2vModal" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content" style="min-height: 100px;width: 91%;margin-right: 4%;max-width: 800px;border: solid 5px #12000F;border-radius: 20px; padding: 8px">
+			<div>
+				<div class="row">
+					<p style="width: 100%;font-size: 20px;" id="m2vModal-message"></p>
+				</div>
+				<br>
+				<div class="row">
+					<button style="margin: 16px;padding: 8px 32px;border-radius: 16px !important;background: #12000F" type="button" class="btn btn-secondary" data-dismiss="modal">סגור</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	const submitBtnDidClick = (stepNumber, stepName, choice) => {
+		console.log('submitBtnDidClick')
+	}
+</script>
+
+
+	<script>
+		const teamsRolls = [{"Rolls": 6, "isTeams": false}, {"Rolls": 3, "isTeams": false}, {"Rolls": 2, "isTeams": false}, {"Rolls": 1, "isTeams": false}];
+		function ToHome() {
+			window.location.href="/?lan=H";
+		}
+
+		function goF2() {
+			$("#form2DEMO").submit();
+		}
+
+		function goSelectTeamForm() {
+			$("#formSelectTeam").submit();
+		}
+
+		function rollDidSelect(Roll) {
+			$("#RollsVAR").val(Roll);
+			$("#RollsVAR2").val(Roll);
+			
+			submitBtnDidClick('2', 'Choose race', `${Roll}`)
+			goF2()
+		}
+
+		
+	</script>
+
+<script>
+	let isToglle=0;
+	let lastToglle=0;
+	let lan='H';
+
+	function getViewportHeight() {
+		if (window.visualViewport && window.visualViewport.height) {
+			return window.visualViewport.height;
+		}
+		return window.innerHeight;
+	}
+
+	function setViewportHeightVar() {
+		document.documentElement.style.setProperty('--vh', `${getViewportHeight() * 0.01}px`);
+	}
+
+	setViewportHeightVar();
+	window.addEventListener('resize', setViewportHeightVar);
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', setViewportHeightVar);
+		window.visualViewport.addEventListener('scroll', setViewportHeightVar);
+	}
+
+	function logout() {
+		$('#logoutForm').submit();
+	}
+
+	function ToHome(){
+		localStorage.setItem("scrollTime", 0);
+		window.location.href="/?lan="+lan;
+	}
+
+	/* The pill's single round button submits the segment the user actually used:
+	   the one with text, or the last focused one when both carry text. */
+	document.querySelectorAll(".nav-search-pill").forEach(function (pill) {
+		let lastFocusedSeg = null;
+		pill.addEventListener("focusin", function (e) {
+			const seg = e.target.closest(".nav-search-seg");
+			if (seg) {
+				lastFocusedSeg = seg;
+			}
+		});
+		/* Desktop puts the trigger inside the pill; mobile uses the button below it. */
+		const trigger = pill.querySelector(".nav-search-go") || document.querySelector('[data-search-pill="' + pill.id + '"]');
+		if (!trigger) {
+			return;
+		}
+		trigger.addEventListener("click", function (e) {
+			e.preventDefault();
+			const segs = Array.from(pill.querySelectorAll(".nav-search-seg"));
+			const filled = segs.filter(seg => seg.querySelector(".nav-search-field").value.trim() !== "");
+			if (filled.length === 0) {
+				segs[0].querySelector(".nav-search-field").focus();
+				return;
+			}
+			const target = filled.length === 1 || !filled.includes(lastFocusedSeg) ? filled[0] : lastFocusedSeg;
+			target.requestSubmit();
+		});
+	});
+
+	function showMobileSearch(){
+		document.getElementById("searcMobileRow").style.display = "block";
+		const searchInput = document.querySelector('#searcMobileRow .nav-search-field');
+		if (searchInput) {
+			searchInput.focus();
+		}
+	}
+
+	function hideMobileSearch(){
+		document.getElementById("searcMobileRow").style.display = "none";
+	}
+
+	function noScroll(){
+		localStorage.setItem("scrollTime",0);
+	}
+
+	function language() {
+		const lan = 'H'==='H' ? "E" : 'H'
+		window.location.href = '/?lan='+lan;
+	}
+
+	function toggle(){
+		const currentToggle = Date.now();
+		if(currentToggle>lastToglle+300){
+			lastToglle=Date.now();
+			if(isToglle===1){
+				document.getElementById("toggleDiv").style.height = "0px";
+				document.getElementById("toglleIMg").style.border = "0px solid #000000";
+				document.getElementById("TableTog").style.display = "none";
+				document.getElementById("TableTog4").style.display = "none";
+				document.getElementById("TableTog5").style.display = "none";
+				document.getElementById("toggleDiv").style.borderTop = "0px solid #dddddd";
+				document.getElementById("toggleDiv").style.height = "0px";
+				isToglle=0;
+			}
+			else{
+				document.getElementById("toglleIMg").style.border = "0px solid #000000";
+				document.getElementById("TableTog").style.display = "block";
+				document.getElementById("TableTog4").style.display = "block";
+				document.getElementById("TableTog5").style.display = "block";
+				document.getElementById("toggleDiv").style.visibility = 'visible';
+				document.getElementById("toggleDiv").style.borderTop = "1px solid #e02c2c";
+				document.getElementById("toggleDiv").style.height = "300px";
+				isToglle=1;
+			}
+		}
+	}
+
+	function toggleDrawer() {
+		if (document.body.classList.contains('drawer-open')) {
+			closeDrawer();
+		}
+		else {
+			openDrawer();
+		}
+	}
+
+	function openDrawer() {
+		document.body.classList.add('drawer-open');
+		setDrawerAria(true);
+	}
+
+	function closeDrawer() {
+		document.body.classList.remove('drawer-open');
+		setDrawerAria(false);
+	}
+
+	function setDrawerAria(open) {
+		const drawer = document.getElementById('sideDrawer');
+		if (!drawer) {
+			return;
+		}
+		drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+		document.querySelectorAll('.nav-toggle').forEach(function (btn) {
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+	}
+
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) {
+			closeDrawer();
+		}
+	});
+
+	function doAjaxForm(form, onSuccess, onError) {
+		$.ajax({
+			type: form.attr("method"),
+			url: form.attr("action"),
+			data: form.serialize(),
+			success: function(response) {
+				onSuccess(response)
+			},
+			error: function(xhr, status, error) {
+				alert(xhr.responseText);
+				onError(xhr.responseText)
+			}
+		});
+	}
+
+	function sendPostRequest(url, data, jsonError, onSuccess, onError, headers) {
+		$.ajax({
+			url,
+			data,
+			method : 'POST',
+			headers,
+			success: function (response) {
+				onSuccess(response)
+			},
+			error: function (xhr, status, error) {
+				if(jsonError) {
+					onError(xhr.responseJSON || {error }, status)
+					return
+				}
+				onError(xhr.responseText)
+			}
+		});
+	}
+</script>
+
+<!-- Accessibility Code for "4sport-live.com" -->
+<script>
+	/*
+	Want to customize your button? visit our documentation page:
+	https://login.equalweb.com/custom-button
+	*/
+	window.interdeal = {
+		get sitekey (){ return "REDACTED_THIRD_PARTY_KEY"},
+		get domains(){
+			return {
+				"js"  : "https://cdn.nagich.co.il/",
+				"acc" : "https://access.nagich.co.il/"
+			}
+		},
+		"Position"  : "left",
+		"Menulang"  : "HE",
+		"draggable" : true,
+		"btnStyle"  : {
+			"vPosition" : ["80%","80%"],
+			"margin"    : ["0","0"],
+			"scale"     : ["0.7","0.6"],
+			"color" : {
+				"main"   : "#a30000",
+				"second" : "#ffffff"
+			},
+			"icon" : {
+				"outline"      : true,
+				"outlineColor" : "#ffffff",
+				"type"         : 11,
+				"shape"        : "circle"
+			}
+		}
+	};
+</script>
+<script>
+	(function(doc, head, body) {
+		var coreCall             = doc.createElement('script');
+		coreCall.src             = interdeal.domains.js + 'core/5.3.1/accessibility.js';
+		coreCall.defer           = true;
+		coreCall.integrity       = 'sha512-3qLj5jbjMQnXk+FqEdVJjUnjJBGuBTRVOwaiT0ms6mQKQcrz4nulBxl2Hsr0/PpvEqdyJsMsU1NB+Mtfzw8hxA==';
+		coreCall.crossOrigin     = 'anonymous';
+		coreCall.setAttribute('data-cfasync', true );
+		body? body.appendChild(coreCall) : head.appendChild(coreCall);
+	})(document, document.head, document.body);
+</script>
+
+<script>
+	function isDateValid(year, month, day) {
+		if(month===1 || month===3 || month===5 || month===7 || month===8 || month===10 || month===12) { //day:31
+			return true;
+		}
+		if(month===4 || month===6 || month===9 || month===11) { // day30
+			return day < 31;
+		}
+		//for February day:28/29
+		if(isCommonYear(year)) {//max day:29
+			return day <= 29;
+		}
+		//max day 28
+		return day <= 28;
+	}
+
+	function isCommonYear(year) {
+		if(!(year % 4 === 0))return false;
+		// if the year is a century
+		if (year % 100 === 0) {
+			// if a year is divided by 400,
+			// then it is a leap year
+			return year % 400 === 0;
+		}
+		// if the year is not a century
+		return true;
+	}
+
+	function openBaseModal(title, message, type, textAlign, injectionNodeId) {
+		document.getElementById('baseModal-title').innerHTML = title
+		message = message.replaceAll('\n', '<br>')
+		const baseModalNode = document.getElementById('baseModal-message')
+		if(injectionNodeId){
+			const injectionNode = document.getElementById(injectionNodeId)
+			baseModalNode.appendChild(injectionNode)
+		}
+		else {
+			baseModalNode.innerHTML = message
+		}
+		baseModalNode.style.direction = 'rtl'
+		baseModalNode.style.textAlign = textAlign
+		$('#baseModal').modal('show')
+	}
+
+	function closeBaseModal() {
+		$('#baseModal').modal('hide')
+	}
+
+	function openM2vModal(title, message, type, textAlign) {
+		message = message.replaceAll('\n', '<br>')
+		document.getElementById('m2vModal-message').innerHTML = message
+		document.getElementById('m2vModal-message').style.textAlign = textAlign
+		document.getElementById('m2vModal-message').style.direction = "rtl"
+		$('#m2vModal').modal('show')
+	}
+
+	function closeM2vModal() {
+		$('#m2vModal').modal('hide')
+	}
+
+	
+		function startLoadIndicator() {
+			document.getElementById('loader').style.display = 'block'
+		}
+
+		function stopLoadIndicator() {
+			document.getElementById('loader').style.display = 'none'
+		}
+	
+</script>
+
+
+
+
+

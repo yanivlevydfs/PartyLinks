@@ -3054,6 +3054,7 @@ search:
     pioneers: ["מוזיאון העמק", "מוזאון העמק", "haemek museum", "pioneers.co.il"]
     ramathanadiv: ["רמת הנדיב", "גני רמת הנדיב", "ramat hanadiv", "ramat-hanadiv"]
     realtiming: ["ריל טיימינג", "realtiming", "real timing"]
+    foursport: ["4sport", "4 sport", "פורספורט", "4sport-live"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
     motj: ["מוזיאון הסובלנות", "museum of tolerance"]
@@ -9288,6 +9289,43 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 4.0   # robots.txt Crawl-delay: 4
+
+  foursport:
+    # 4sport (4sport-live.com, "פורספורט"), a race-timing and registration platform: its coming races (road, trail,
+    # night runs, marathons; 10 on 13.12.2026) with heats, start times and prices. Read: the home page's "אירועים
+    # עתידיים" tab (/?activeTab=UPCOMING_EVENTS&page=N, 10 cards a page, to the first empty page: the cards + the
+    # page's lineInMain array), then each race's registration form (/registration/preHome2?event=<id>: heats, start
+    # times, prices, notes) unless its card sends people to its own site (redirect: Tel Aviv marathon, Ashkelon).
+    # ~12 requests a run.
+    # sections (13.12.2026): read: "אירועים עתידיים" (10 races; = the "כל האירועים" tab's 10 "להרשמה" cards).
+    # Not read: "תוצאות" (past results), the year / sport filters (filters of the same list), /board (login),
+    # contact, policy. sitemap.xml: 1,608 result pages (/results/home2?event=N); the ids past the newest listed
+    # race (4101-4107) are a runners' conference, shirts, chip rentals, an extra payment and two 2027 races with no
+    # date and no open registration (GALILLE100, תמנע דזרט): nothing to add. robots.txt: none (404).
+    # Overlap (prod DB, title + date, 13.12.2026): 8 of 10 already listed (ogo: Tel Aviv, Tavor, Galilee finger,
+    # volcanoes, Hermon challenge, Crane, Eilat desert; the Jerusalem marathon: jerusalemmuni, festivalim and the
+    # undeployed realtiming); new: the Ashkelon race and the Petah Tikva night run. 4sport sells the registration
+    # of 8: its heat prices are the seller's. No end on the site: the end rule applies.
+    enabled: true
+    cron: "33 9,21 * * *"
+    run_priority: mid
+    proxied: false   # direct: every page answers a plain request from Israel (13.12.2026)
+    may_be_empty: true   # between seasons the platform can list no coming race
+    skip_title_words: ["קורס", "השכרת שבב", "חולצות", "תשלום נוסף", "כנס ריצה"]   # chip rentals, shirts, payments, the conference
+    races:   # where each race gathers (matched on a part of its name); measured 13.12.2026
+      - {match: "Jerusalem Marathon", venue_name: גן סאקר, city: ירושלים, latitude: 31.7798684, longitude: 35.2075833}   # start / finish in Sacher Park (realtiming's race page, jerusalemmuni); OSM park
+      - {match: "מרתון תל-אביב", venue_name: "מתחם הזינוק, שדרות רוקח", address: "שדרות רוקח 101", city: תל אביב, latitude: 32.1054141, longitude: 34.8084224}   # tlvmarathon.co.il: "כל הזינוקים משער הזינוק בשדרות רוקח, בין גני יהושע למרכז הירידים"; OSM Expo Tel Aviv (way 355090046) on that stretch
+      - {match: "התבור", venue_name: "מתחם המועצה ליד בי\"ס כדורי", city: כדורי, latitude: 32.7028194, longitude: 35.4077864}   # the form: "מיקום האירוע: מתחם המועצה על יד ביה"ס כדורי"; OSM node 685720073 (Kadoorie)
+      - {match: "אצבע הגליל", venue_name: אגמון החולה, city: מועצה אזורית הגליל העליון, latitude: 33.1108943, longitude: 35.5854976}   # the form: "מיקום האירוע: אגמון החולה"; OSM way 1527819814 (KKL Hula Lake visitor centre)
+      - {match: "העגור", venue_name: אגמון החולה, city: מועצה אזורית הגליל העליון, latitude: 33.1108943, longitude: 35.5854976}   # marathonisrael.co.il: "נק' התחלה: אגמון החולה"; the same OSM visitor centre
+      - {match: "אשקלון", venue_name: חוף אשקלונה, city: אשקלון, latitude: 31.6726205, longitude: 34.5542015}   # ashkelon.runisrael.org.il: "האירוע יתקיים ... בחוף אשקלונה"; OSM way 123231365 (Ashkelona)
+      - {match: "הרי הגעש", venue_name: כפר הנופש מרום גולן, city: מרום גולן, latitude: 33.131617, longitude: 35.7785646}   # marathonisrael.co.il: starts at the kibbutz's orchards / "על הכביש ההיקפי מול המלון", finish at its "מרפסת"; OSM way 217750776 (the hotel; the orchards have no point)
+      - {match: "החרמון", venue_name: "רכבל תחתון, אתר החרמון", city: מועצה אזורית גולן, latitude: 33.3082895, longitude: 35.7721068}   # marathonisrael.co.il: "נק' התחלה: רכבל תחתון"; OSM node 387691301 (the lower station)
+      - {match: "המרתון המדברי", venue_name: מלון דן אילת, address: טיילת השלום, city: אילת, latitude: 29.5486649, longitude: 34.9655035}   # marathonisrael.co.il: "נק' התחלה: טיילת מלון דן אילת"; OSM way 852999399
+      - {match: "פתח תקווה", city: פתח תקווה}   # the town its name gives; no start place published (its site pt-races.co.il has no DNS, 13.12.2026): no pin
+    http:
+      concurrency: 1
+      request_delay_seconds: 2.0
 
   buki:
     # Buki Naeh (buki.co.il, בוקי נאה): the crime reporter's night tours of Tel Aviv's back yard. WordPress +

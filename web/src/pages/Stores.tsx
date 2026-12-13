@@ -30,6 +30,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   mevalim: ["https://www.mevalim.co.il", "tickets"], megatickets: ["https://www.megatickets.co.il", "tickets"], iwant: ["https://iwant.co.il", "tickets"], music80s: ["https://80smusic.co.il/pages/parties", "guide"], intrance: ["https://intrance.co.il/events/", "guide"],
   eventbuzz: ["https://eventbuzz.co.il", "tickets"], popit: ["https://popit.events", "tickets"],
   realtiming: ["https://www.realtiming.co.il/events", "tickets"],
+  foursport: ["https://www.4sport-live.com/?activeTab=UPCOMING_EVENTS", "tickets"],
   leaan: ["https://www.leaan.co.il", "tickets"], ticketmaster: ["https://www.ticketmaster.co.il", "tickets"],
   kupatbravo: ["https://kupatbravo.co.il", "tickets"], tiktik: ["https://www.tiktik-online.co.il", "tickets"],
   eventim: ["https://www.eventim.co.il", "tickets"], smarticket: ["https://smarticket.co.il", "tickets"],

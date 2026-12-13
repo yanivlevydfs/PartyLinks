@@ -1,0 +1,2576 @@
+
+
+
+	<!DOCTYPE html>
+	<html  lang="he-IL">
+	<head>
+
+	<meta name="theme-color" content="#c00000"/>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0">
+	<meta name="google" content="notranslate">
+	
+
+	<title> 4sport | תוצאות אירועים - ריצה טריאתלון שחייה</title>
+	<meta name="description" content="אתר 4ספורט הוא אתר התוצאות הגדול והמקצועי ביותר בישראל בענפי הספורט הכוללים ריצה,  טריאתלון, אופניים ושחייה. מיליוני גולשים בשנה עוברים דרך האתר כדי לראות ולנתח תוצאות מכלל הארועים באתר.">
+	<meta name="keywords" content="תוצאות,ארועים,מרוצים,ריצה,אופניים,טריאתלון,שחייה">
+	<meta name="robots" content="index, follow">
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+
+<meta name="theme-color" content="#c00000" />
+<link rel="stylesheet" href="https://public.4sport-live.com/css/bootstrap.min.css" type = "text/css"/>
+<link rel="stylesheet" href="https://public.4sport-live.com/css/base.css" type = "text/css"/>
+<link rel="icon" type="image/svg+xml" href="https://public.4sport-live.com/img/logo-2026/fav.svg?v=2">
+<link rel="stylesheet" href="https://public.4sport-live.com/css/mystyle.css" type = "text/css"/>
+<link rel="stylesheet" href="https://public.4sport-live.com/css/myfonts.css" type = "text/css"/>
+<link rel="stylesheet" href="https://public.4sport-live.com/css/common.css?version=2" type = "text/css"/>
+
+<script src="https://public.4sport-live.com/js/jquery.min.js?v=2"></script>
+<script src="https://public.4sport-live.com/js/bootstrap.min.js?v=2"></script>
+<script src="https://public.4sport-live.com/js/base.js?v=2"></script>
+<script src="https://public.4sport-live.com/js/bootstrap.bundle.min.js"></script>
+
+<style>
+	body,html{
+		max-width: 100%;
+		overflow-x: hidden;
+		background-color:white;
+		margin:0;
+		padding:0;
+		scroll-behavior: smooth;
+		min-height: 100%;
+	}
+
+	body{
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+		min-height: calc(var(--vh, 1vh) * 100);
+	}
+
+	body > .container-fluid {
+		display: flex;
+		flex-direction: column;
+		min-height: calc(var(--vh, 1vh) * 100);
+		width: 100%;
+	}
+
+	@media (max-width: 991.98px) {
+		body {
+			padding-bottom: 0;
+		}
+
+		body > .container-fluid {
+			min-height: auto;
+			padding-bottom: 0;
+		}
+
+		.footer-row {
+			margin-bottom: 0;
+		}
+	}
+	#logo{
+		position:relative;
+		height:0.5in;
+		top:0.1in;
+		background: url("https://public.4sport-live.com/img/log7.png") no-repeat;
+	}
+	.no-padding {
+		padding: 0 !important;
+	}
+	.menuA{
+		position:relative;
+		top:0.13in !important;
+		font-size:0.17in;
+		color:white;
+		background-color:transparent;
+		text-decoration:none;
+		padding:5px;
+		border-radius:4px;
+		transition: background-color 0.5s ease;
+		font-weight:500;
+	}
+	.menuA:hover{
+		color: black;
+		text-decoration: none;
+		background-color:white;
+	}
+	.menuA2{
+		position:relative;
+		top:0.16in;
+		font-size:0.13in;
+		color:white;
+		float:right;
+		text-decoration:none;
+		padding:5px;
+		border-radius:4px;
+		transition: background-color 0.5s ease;
+		font-weight:500;
+	}
+	.menuA2:hover{
+		text-decoration: none;
+		color: black;
+		background-color:white;
+	}
+	#editText2{
+		background-color:rgb(255,255,255);
+		color:black;
+		border: none !important;
+		float:right;
+		width:80%;
+		height:30px;
+		margin-top:15px;
+		border-top-right-radius: 15px;
+		border-bottom-right-radius: 15px;
+		text-align:center;
+	}
+	#FormBtn2{
+		background-color:rgb(255,255,255);
+		float:left;
+		width:20%;
+		height:30px;
+		margin-top:15px;
+		border-top-left-radius: 15px;
+		border-bottom-left-radius: 15px;
+		border-right: 1px solid #999999;
+		border-bottom: none;
+		border-left: none;
+		border-top: none;
+	}
+	#FormBtn2:hover {
+		cursor: pointer;
+
+	}
+	#toggleDiv {
+		visibility:hidden;
+		background:
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		height: 0;
+		transition: height 300ms;
+		width: 100%;
+	}
+
+	/* Desktop: Hebrew mirrors the bar — hamburger →right, brand →left */
+	@media (min-width: 992px){
+		.header-surface.hdr-lan-h{ flex-direction: row-reverse; }
+	}
+	/* Mobile: English mirrors the bar — hamburger left, brand centered, search right.
+	   Row-reverse flips the source order (search, brand, hamburger) to
+	   hamburger, brand, search; the three mobile columns are forced to equal
+	   width so the brand lands dead-center. Horizontal alignment only — the
+	   native vertical centering (each column's inline height + top offset) is
+	   left untouched so the icons stay centered like Hebrew mobile. */
+	@media (max-width: 991.98px){
+		.header-surface.hdr-lan-e{
+			flex-direction: row-reverse;
+		}
+		.header-surface.hdr-lan-e > .d-lg-none{
+			flex: 1 1 0 !important;
+			max-width: none !important;
+			margin: 0 !important;          /* drop Bootstrap offsets */
+			padding: 0 !important;
+			text-align: center;            /* brand centered in its middle third */
+		}
+		/* hamburger hugs the left edge */
+		.header-surface.hdr-lan-e > .col-2{ text-align: left; }
+		.header-surface.hdr-lan-e .nav-toggle{ float: none !important; margin: 0 0 0 12px !important; }
+		/* search hugs the right edge (its column nests a half-width sub-column) */
+		.header-surface.hdr-lan-e > .col-3 .row > [class*="col-"]{
+			flex: 0 0 100% !important;
+			max-width: 100% !important;
+			padding: 0 !important;
+			text-align: right;
+		}
+		.header-surface.hdr-lan-e .nav-icon-btn{ float: none !important; margin: 0 12px 0 0 !important; }
+	}
+
+	.header-surface {
+		height: 60px;
+		background:
+				radial-gradient(120% 90% at 50% -30%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		box-shadow: 0 6px 18px rgba(12, 0, 0, 0.22);
+	}
+
+	.header-surface .menuA,
+	.header-surface .menuA2 {
+		color: rgba(255, 255, 255, 0.92);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		transition: background-color 180ms ease, color 180ms ease;
+	}
+
+	.header-surface .menuA:hover,
+	.header-surface .menuA2:hover {
+		color: #ffffff;
+		background-color: rgba(255, 255, 255, 0.16);
+		text-decoration: none;
+	}
+
+	.header-surface .loginBtns {
+		background: rgba(255, 255, 255, 0.9);
+		color: #980000;
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		box-shadow: 0 2px 8px rgba(12, 0, 0, 0.2);
+		transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+	}
+
+	.header-surface .loginBtns:hover {
+		background: #ffffff;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(12, 0, 0, 0.24);
+	}
+
+	.header-surface #editText2 {
+		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+	}
+
+	.header-surface #FormBtn2 {
+		background-color: rgba(255, 255, 255, 0.92);
+	}
+
+	.togLabel{
+		font-size:0.345in;
+	}
+	.vcenter {
+		display: inline-block;
+		vertical-align: middle;
+		float: none;
+	}
+	.center-block{
+		margin-left:auto !important;
+		margin-right:auto !important;
+	}
+
+	.nopadding {
+		padding: 0 !important;
+		margin: 0 !important;
+	}
+
+	.privacy{
+		text-decoration: none;
+		font-weight: 600;
+		cursor: pointer;
+		color: inherit;
+		vertical-align: middle;
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	#editText33{
+		background-color:rgb(255,255,255);
+		color:black;
+		border: 1px solid black;
+		float:right;
+		width:100%;
+		height:35px;
+		text-align:center;
+	}
+
+	.center {
+		position: relative;
+		transform: translate(-50%, 0%);
+		left: 50%;
+	}
+
+	.loginBtns {
+		border: none;
+		border-radius: 4px;
+		color: rgb(192,0,0);
+		background: rgb(237,232,228);
+		margin-right: 4px;
+		cursor: pointer;
+		font-weight: bold;
+	}
+	.loginBtnsMOB {
+		border: none;
+		border-radius: 4px;
+		color: white;
+		background: rgb(192,0,0);
+		margin-right: 12px;
+		cursor: pointer;
+		font-weight: bold;
+		float: right;
+		height: 25px;
+		margin-top: 5px;
+	}
+
+	input[type="date"]::-webkit-datetime-edit, input[type="date"]::-webkit-inner-spin-button, input[type="date"]::-webkit-clear-button {
+		color: #fff;
+		position: relative;
+	}
+
+	input[type="date"]::-webkit-datetime-edit-year-field{
+		position: absolute !important;
+		border-left:1px solid #8c8c8c;
+		padding: 2px;
+		color:#000;
+		left: 56px;
+	}
+
+	input[type="date"]::-webkit-datetime-edit-month-field{
+		position: absolute !important;
+		border-left:1px solid #8c8c8c;
+		padding: 2px;
+		color:#000;
+		left: 26px;
+	}
+
+
+	input[type="date"]::-webkit-datetime-edit-day-field{
+		position: absolute !important;
+		color:#000;
+		padding: 2px;
+		left: 4px;
+
+	}
+
+	.footer,
+	.footer-mobile {
+		--footer-bg: #b10000;
+		--footer-text: #ffffff;
+		--footer-muted: rgba(255, 255, 255, 0.82);
+		--footer-shadow: rgba(12, 0, 0, 0.22);
+		color: var(--footer-text);
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+	}
+
+	.footer-row {
+		margin-top: auto;
+		width: 100%;
+		margin-left: 0;
+		margin-right: 0;
+	}
+
+	.footer-row > [class*="col-"] {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.footer {
+		position: fixed;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		z-index: 100;
+	}
+
+	.footer-mobile {
+		width: 100%;
+	}
+
+	.footer,
+	.footer-mobile {
+		margin-top: auto;
+	}
+
+	.footer-surface {
+		position: relative;
+		overflow: hidden;
+		background:
+				radial-gradient(120% 80% at 50% -30%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%),
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		border-top: 1px solid rgba(255, 255, 255, 0.2);
+		box-shadow: 0 -6px 18px var(--footer-shadow);
+	}
+
+	.footer-inner {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 16px;
+		padding: 14px 24px;
+	}
+
+	.footer-stack {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 14px 16px 16px;
+		text-align: center;
+	}
+
+	.footer-brand {
+		grid-column: 2;
+		justify-self: center;
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.3px;
+		color: var(--footer-text);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	}
+
+	.footer-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.footer-links--right {
+		grid-column: 3;
+		justify-self: end;
+		justify-content: flex-end;
+		text-align: right;
+	}
+
+	.footer-links--center {
+		justify-content: center;
+	}
+
+	.footer-links--left {
+		grid-column: 1;
+		justify-self: start;
+		justify-content: flex-start;
+	}
+
+	.footer-links[dir="rtl"] {
+		flex-direction: row-reverse;
+	}
+
+	.footer-links[dir="rtl"].footer-links--right {
+		justify-content: flex-start;
+	}
+
+	.footer-link {
+		display: inline-flex;
+		align-items: center;
+		padding: 4px 6px;
+		color: var(--footer-muted);
+		font-size: 12px;
+		font-weight: 600;
+		text-decoration: none;
+		transition: color 150ms ease;
+	}
+
+	.footer-link:hover {
+		color: var(--footer-text);
+		text-decoration: none;
+	}
+
+	.footer-link:focus-visible {
+		outline: 2px solid rgba(255, 255, 255, 0.8);
+		outline-offset: 2px;
+	}
+
+	.footer-link--cta {
+		font-weight: 700;
+	}
+
+	@media (max-width: 991.98px) {
+		.footer-brand {
+			font-size: 11px;
+			letter-spacing: 0.2px;
+		}
+
+		.footer-links {
+			gap: 10px;
+		}
+	}
+
+	.combo{
+		background-color:rgb(255,255,255);
+		color:black;
+		height:37px;
+		width:100%;
+		border-radius: 4px;
+		font-size:14px;
+		border: 1px solid rgb(200,206,212);
+	}
+
+	.nav-toggle{
+		width: 42px;
+		height: 42px;
+		padding: 0;
+		border: 1px solid rgba(255,255,255,0.25);
+		border-radius: 12px;
+		background: rgba(255,255,255,0.10);
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		cursor: pointer;
+		transition: background-color .18s ease, transform .12s ease;
+	}
+	.nav-toggle:hover{
+		background: rgba(255,255,255,0.18);
+	}
+	.nav-toggle:active{
+		transform: scale(0.94);
+	}
+	.nav-toggle span{
+		width: 18px;
+		height: 2px;
+		border-radius: 2px;
+		background: #fff;
+		transition: transform .22s cubic-bezier(.2,.7,.3,1), opacity .18s ease;
+	}
+	body.drawer-open .nav-toggle span:nth-child(1){
+		transform: translateY(7px) rotate(45deg);
+	}
+	body.drawer-open .nav-toggle span:nth-child(2){
+		opacity: 0;
+	}
+	body.drawer-open .nav-toggle span:nth-child(3){
+		transform: translateY(-7px) rotate(-45deg);
+	}
+
+	.nav-icon-btn{
+		width: 38px;
+		height: 34px;
+		padding: 0;
+		border: 1px solid rgba(255,255,255,0.25);
+		border-radius: 10px;
+		background: rgba(255,255,255,0.10);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background-color .18s ease, transform .12s ease;
+	}
+	.nav-icon-btn:hover{
+		background: rgba(255,255,255,0.18);
+	}
+	.nav-icon-btn:active{
+		transform: scale(0.94);
+	}
+	.nav-icon-btn svg{
+		width: 17px;
+		height: 17px;
+		display: block;
+	}
+
+	.drawer-overlay{
+		position: fixed;
+		inset: 0;
+		background: rgba(15,10,10,0.38);
+		backdrop-filter: blur(2px);
+		-webkit-backdrop-filter: blur(2px);
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity .25s ease, visibility .25s ease;
+		z-index: 1000;
+	}
+	body.drawer-open .drawer-overlay{
+		opacity: 1;
+		visibility: visible;
+	}
+	body.drawer-open{
+		overflow: hidden;
+	}
+
+	.side-drawer{
+		position: fixed;
+		top: 0;
+		right: 0;
+		height: 100dvh;
+		width: min(320px, 86vw);
+		background: #fff;
+		z-index: 1001;
+		display: flex;
+		flex-direction: column;
+		box-shadow: -16px 0 44px rgba(0,0,0,0.20);
+		transform: translateX(105%);
+		transition: transform .28s cubic-bezier(.2,.7,.3,1);
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+	}
+	body.drawer-open .side-drawer{
+		transform: translateX(0);
+	}
+	/* English (ltr): drawer opens from the left, matching the left-side hamburger.
+	   Hebrew (rtl) keeps the right-side base position at every breakpoint. */
+	.side-drawer[dir="ltr"]{
+		right: auto;
+		left: 0;
+		transform: translateX(-105%);
+		box-shadow: 16px 0 44px rgba(0,0,0,0.20);
+	}
+	body.drawer-open .side-drawer[dir="ltr"]{
+		transform: translateX(0);
+	}
+
+	.drawer-header{
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 16px 18px;
+		background:
+				radial-gradient(120% 90% at 50% -30%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
+				linear-gradient(180deg, #c20000 0%, #b10000 55%, #980000 100%);
+		color: #fff;
+	}
+	.drawer-greeting{
+		font-size: 15px;
+		font-weight: 700;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	}
+	.drawer-close{
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: 1px solid rgba(255,255,255,0.25);
+		border-radius: 10px;
+		background: rgba(255,255,255,0.10);
+		color: #fff;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background-color .18s ease, transform .12s ease;
+	}
+	.drawer-close:hover{
+		background: rgba(255,255,255,0.18);
+	}
+	.drawer-close:active{
+		transform: scale(0.94);
+	}
+	.drawer-close svg{
+		width: 16px;
+		height: 16px;
+		display: block;
+	}
+
+	.drawer-nav{
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 12px 10px;
+		overflow-y: auto;
+	}
+	.drawer-link{
+		display: block;
+		width: 100%;
+		float: right;
+		padding: 12px 14px;
+		border-radius: 12px;
+		color: rgb(30,36,42);
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		text-align: right !important;
+		direction: rtl;
+		transition: background-color .15s ease, color .15s ease;
+	}
+	.drawer-link:hover{
+		background: rgba(192,0,0,0.06);
+		color: rgb(192,0,0);
+		text-decoration: none;
+	}
+	.drawer-link-danger{
+		color: rgb(178,26,0);
+	}
+	.drawer-divider{
+		height: 1px;
+		background: rgba(17,24,28,0.08);
+		margin: 8px 14px;
+	}
+	.drawer-footer{
+		margin-top: auto;
+		padding: 14px 18px;
+		font-size: 12px;
+		color: rgb(107,114,128);
+		border-top: 1px solid rgba(17,24,28,0.08);
+	}
+
+	.nav-search-pill{
+		display: flex;
+		align-items: center;
+		height: 46px;
+		/* auto side margins keep the pill centred in the bar; the cap stops it
+		   stretching across the full third of the header on wide screens */
+		margin: 7px auto 0;
+		max-width: 380px;
+		background: #fff;
+		border: 1px solid rgba(255,255,255,0.6);
+		border-radius: 999px;
+		box-shadow: inset 0 1px 2px rgba(0,0,0,0.06), 0 2px 8px rgba(12,0,0,0.18);
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+		transition: box-shadow .18s ease, background-color .18s ease;
+	}
+	.nav-search-pill:focus-within{
+		background: rgb(240,241,243);
+		box-shadow: 0 0 0 3px rgba(255,255,255,0.35), 0 2px 8px rgba(12,0,0,0.18);
+	}
+	.nav-search-seg{
+		flex: 1 1 0;
+		min-width: 0;
+		height: 100%;
+		margin: 0;
+		padding: 4px 10px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1px;
+		border-radius: 999px;
+		/* flex-basis is animated too: mobile shifts the active segment by a fixed
+		   15px via basis, so without it that segment would snap instead of glide. */
+		transition: flex-grow .18s ease, flex-basis .18s ease, background-color .18s ease, box-shadow .18s ease;
+	}
+	.nav-search-seg:focus-within{
+		flex-grow: 1.4;
+		background: #fff;
+		box-shadow: 0 2px 8px rgba(12,0,0,0.15);
+	}
+	.nav-search-label{
+		font-size: 11px;
+		font-weight: 700;
+		line-height: 1;
+		color: #1f2428;
+		text-align: start;
+		white-space: nowrap;
+	}
+	.nav-search-field{
+		width: 100%;
+		min-width: 0;
+		border: none;
+		outline: none;
+		background: transparent;
+		font-size: 13px;
+		line-height: 1.2;
+		color: #1f2428;
+		text-align: start;
+		padding: 0;
+	}
+	.nav-search-field::placeholder{
+		color: rgb(140,146,152);
+	}
+	.nav-search-divider{
+		flex: 0 0 auto;
+		width: 1px;
+		height: 22px;
+		background: rgba(17,24,28,0.12);
+		transition: opacity .18s ease;
+	}
+	.nav-search-pill:focus-within .nav-search-divider{
+		opacity: 0;
+	}
+	.nav-search-go{
+		flex: 0 0 auto;
+		width: 34px;
+		height: 34px;
+		margin-inline-end: 5px;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: linear-gradient(180deg, #c20000, #a50000);
+		color: #fff;
+		box-shadow: 0 2px 8px rgba(150,0,0,0.28);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: filter .15s ease, transform .12s ease;
+	}
+	.nav-search-go:hover{
+		filter: brightness(1.08);
+	}
+	.nav-search-go:active{
+		transform: scale(0.94);
+	}
+	.nav-search-go svg{
+		width: 16px;
+		height: 16px;
+		display: block;
+	}
+	/* Same pill inside the white mobile panel: taller touch targets, grey border
+	   instead of the white-on-red glow. */
+	.nav-search-pill-mobile{
+		height: 58px;
+		/* panel gap is 12px (search -> cancel); this tops the pill's own gap back
+		   up to 20px without needing a negative margin below. */
+		margin: 0 0 8px;
+		max-width: none;
+		background: #fff;
+		border: 1px solid rgb(203,208,214);
+		box-shadow: 0 1px 3px rgba(12,0,0,0.08);
+	}
+	.nav-search-pill-mobile:focus-within{
+		background: rgb(240,241,243);
+		box-shadow: 0 1px 3px rgba(12,0,0,0.08);
+	}
+	.nav-search-pill-mobile .nav-search-seg{
+		padding: 6px 16px;
+		gap: 3px;
+	}
+	/* Mobile grows the active segment by a fixed 15px instead of the desktop's
+	   proportional stretch. The width is pinned outright rather than expressed as
+	   a basis + grow share, because the idle sibling's flex base does not resolve
+	   to 0 and would eat the offset; the sibling then absorbs whatever is left. */
+	.nav-search-pill-mobile .nav-search-seg:focus-within{
+		flex: 0 0 calc(50% + 15px);
+	}
+	.nav-search-pill-mobile .nav-search-label{
+		font-size: 12px;
+	}
+	.nav-search-pill-mobile .nav-search-field{
+		font-size: 14px;
+	}
+	/* iOS Safari zooms the page when a focused input computes under 16px, and it
+	   ignores maximum-scale/user-scalable, so the font size is the only lever.
+	   Scoped to touch pointers to keep the tighter sizing for mouse users; the
+	   long selector is repeated because it outranks the short one on specificity. */
+	@media (pointer: coarse){
+		.nav-search-field,
+		.nav-search-pill-mobile .nav-search-field{
+			font-size: 16px;
+		}
+	}
+	.nav-search-pill-mobile .nav-search-divider{
+		height: 28px;
+	}
+
+	.mobile-search-panel{
+		margin: 0;
+		padding: 18px 5px 20px;
+		background: #fff;
+		border-bottom: 1px solid rgba(17,24,28,0.10);
+		border-radius: 0 0 16px 16px;
+		box-shadow: 0 14px 30px rgba(12,0,0,0.18);
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		font-family: "Assistant", "Rubik", "Heebo", sans-serif;
+	}
+	@keyframes mobileSearchIn{
+		from{ opacity: 0; transform: translateY(-8px); }
+		to{ opacity: 1; transform: translateY(0); }
+	}
+	#searcMobileRow .mobile-search-panel{
+		animation: mobileSearchIn .22s ease;
+	}
+	.mobile-search-title{
+		text-align: center;
+		font-size: 15px;
+		font-weight: 700;
+		color: rgb(30,36,42);
+	}
+	.mobile-search-input{
+		height: 42px;
+		border: 1px solid rgb(203,208,214);
+		border-radius: 12px;
+		background: #fff;
+		font-size: 14px;
+		text-align: center;
+		outline: none;
+		box-shadow: none;
+		transition: border-color .15s ease, box-shadow .15s ease;
+	}
+	.mobile-search-input:focus{
+		border-color: rgb(192,0,0);
+		box-shadow: 0 0 0 3px rgba(192,0,0,0.14);
+	}
+	.mobile-search-input::placeholder{
+		color: rgb(140,146,152);
+	}
+	.mobile-search-actions{
+		display: flex;
+		gap: 10px;
+	}
+	.mobile-search-actions button{
+		flex: 1 1 0;
+		height: 40px;
+		border-radius: 12px;
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: filter .15s ease, transform .12s ease, background-color .15s ease;
+	}
+	.mobile-search-submit{
+		height: 44px;
+		border-radius: 12px;
+		font-size: 15px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: filter .15s ease, transform .12s ease;
+		border: none;
+		background: linear-gradient(180deg, #c20000, #a50000);
+		color: #fff;
+		box-shadow: 0 2px 8px rgba(150,0,0,0.25);
+	}
+	.mobile-search-submit:hover{
+		filter: brightness(1.08);
+	}
+	.mobile-search-submit:active{
+		transform: scale(0.98);
+	}
+	.mobile-search-cancel{
+		height: 40px;
+		border: 1px solid rgb(203,208,214);
+		border-radius: 12px;
+		background: #fff;
+		color: rgb(107,114,128);
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: background-color .15s ease, transform .12s ease;
+	}
+	.mobile-search-cancel:hover{
+		background: rgb(246,247,249);
+	}
+	.mobile-search-cancel:active{
+		transform: scale(0.98);
+	}
+</style>
+
+
+
+
+
+	<style>
+		.event-cards{
+			display:grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 285px));
+			justify-content:center;
+			align-items:stretch;
+			grid-auto-rows:1fr;
+			gap:20px;
+			padding:20px;
+		}
+
+		@media (max-width: 576px){
+			.event-cards{
+				grid-template-columns: 1fr;
+				gap:16px;
+				padding:12px;
+			}
+
+			.event-card .event-card-title{
+				font-size:16px;
+			}
+
+			.partners-section{
+				padding: 0 12px;
+			}
+			.partners-title{
+				font-size: 22px;
+			}
+			.partners-grid{
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 10px;
+			}
+		}
+
+		.event-card{
+			position:relative;
+			display:flex;
+			flex-direction:column;
+			background:#fff;
+			border:1px solid var(--border-color);
+			border-radius:18px;
+			padding:16px 16px 0;
+			min-height:196px;
+			overflow:hidden;
+			box-shadow: var(--shadow-md);
+			cursor:pointer;
+			transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+		}
+
+		.event-card:hover{
+			transform:translateY(-4px);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.event-card:active{
+			transform:scale(0.985);
+		}
+
+		.event-card-body{
+			flex:1;
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			min-height:0;
+			padding:12px 0;
+		}
+
+		.event-card-logo {
+			display:flex;
+			opacity:0.9;
+		}
+
+		.event-card-logo img{
+			display:block;
+			width:auto;
+			max-width:176px;
+			height:124px;
+			object-fit: contain;
+			object-position: center;
+			border-radius: 14px;
+		}
+
+		@media (min-width: 577px){
+			/* matches the date badge height (14 + 2 + 13) so cards without a date
+			   keep the same header height and their logos stay aligned; the title is
+			   a single nowrap line here, so line-height centers it in that height.
+			   Extra specificity - the base .event-card-title rule comes later */
+			.event-card .event-card-title{
+				min-height:29px;
+				line-height:29px;
+			}
+
+			.event-card-body{
+				padding:8px 0;
+			}
+
+			.event-card-logo img{
+				max-width:200px;
+				height:140px;
+			}
+		}
+
+		.event-cta{
+			margin:0 0 8px;
+			padding:8px 16px;
+			text-align:center;
+			font-size:14px;
+			font-weight:800;
+			letter-spacing:.01em;
+			color:var(--brand);
+			background:#fff;
+			border:1px solid rgba(192,0,0,0.30);
+			border-radius:10px;
+			transition:background .15s ease, color .15s ease, border-color .15s ease;
+		}
+
+		.event-card:hover .event-cta{
+			background:var(--brand);
+			border-color:var(--brand);
+			color:#fff;
+		}
+
+		.event-card-main{
+			display:flex;
+			flex-direction:row;
+			align-items:center;
+			gap:10px;
+			flex:0;
+			box-sizing:border-box;
+			margin:-16px -16px 0;
+			padding:5px 16px;
+			background: #fff;
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		.event-card-title{
+			font-size:14px;
+			font-weight:900;
+			line-height:1.25;
+			letter-spacing:-0.01em;
+			-webkit-font-smoothing:antialiased;
+			color:var(--text);
+			flex:1;
+			min-width:0;
+			text-align: right;
+			white-space:nowrap;
+			overflow:hidden;
+			text-overflow:ellipsis;
+		}
+
+		.event-card-date{
+			flex:none;
+			align-self:stretch;
+			display:flex;
+			flex-direction:column;
+			align-items:center;
+			justify-content:center;
+			direction:ltr;
+			width:44px;
+			padding:5px 0;
+			margin:-5px 0 -5px -16px;
+			border:0;
+			border-right:1px solid var(--border-color);
+			line-height:1;
+		}
+
+		.event-card-day{
+			font-size:14px;
+			font-weight:800;
+			color:var(--text);
+		}
+
+		.event-card-month{
+			font-size:13px;
+			font-weight:600;
+			color:var(--text);
+			margin-top:2px;
+		}
+
+		.event-card-full-date{
+			display:none;
+		}
+
+		/* mobile: compact horizontal list card - fixed logo area on the inline-end
+		   (visually left in RTL), title / date / action stacked on the inline-start.
+		   Must stay after the base .event-card* rules to win the cascade. */
+		@media (max-width: 576px){
+			.event-card{
+				display:grid;
+				grid-template-columns: 1fr 110px;
+				gap:12px;
+				padding:12px;
+				min-height:0;
+				border-radius:14px;
+				-webkit-tap-highlight-color:transparent;
+			}
+
+			.event-card-main{
+				flex-direction:column;
+				align-items:stretch;
+				align-self:end;
+				gap:12px;
+				margin:0;
+				padding:0;
+				border-bottom:0;
+			}
+
+			.event-card-title{
+				display:-webkit-box;
+				-webkit-line-clamp:2;
+				-webkit-box-orient:vertical;
+				white-space:normal;
+				line-height:1.3;
+			}
+
+			.event-card-date{
+				flex-direction:row;
+				align-items:baseline;
+				align-self:flex-start;
+				gap:4px;
+				width:auto;
+				margin:0;
+				padding:0;
+				border:0;
+			}
+
+			.event-card-day, .event-card-month{
+				display:none;
+			}
+
+			.event-card-full-date{
+				display:inline;
+				font-size:15px;
+				font-weight:600;
+				color:var(--muted);
+			}
+
+			.event-card-body{
+				grid-column:2;
+				grid-row:1 / span 2;
+				align-self:center;
+				padding:0;
+			}
+
+			.event-card-logo{
+				width:110px;
+				height:110px;
+			}
+
+			.event-card-logo img{
+				width:100%;
+				height:100%;
+				max-width:none;
+			}
+
+			.event-cta{
+				grid-column:1;
+				grid-row:2;
+				align-self:start;
+				justify-self:start;
+				margin:0;
+				padding:8px 18px;
+				font-size:13px;
+				line-height:17px;
+			}
+
+			.event-card:hover .event-cta,
+			.event-card:active .event-cta,
+			.event-card.is-pressed .event-cta{
+				background:#fff;
+				border-color:rgba(192,0,0,0.30);
+				color:var(--brand);
+			}
+		}
+
+		/* touch devices have no real hover - a tap would otherwise leave the card
+		   stuck in the hover state, so neutralise it and give feedback on :active */
+		@media (hover: none){
+			.event-card:hover{
+				background:#fff;
+				transform:none;
+				box-shadow: var(--shadow-md);
+			}
+
+			.event-card:hover .event-cta{
+				background:#fff;
+				border-color:rgba(192,0,0,0.30);
+				color:var(--brand);
+			}
+
+			.event-card:active, .event-card.is-pressed{
+				transform:scale(0.99);
+				box-shadow: var(--shadow-sm);
+			}
+		}
+
+		:root{
+			--border-color: rgba(17,24,28,0.10);
+			--brand: rgb(192, 0, 0);
+			--brand-gradient: linear-gradient(180deg, #c20000, #a50000);
+			--bg: #f6f7f9;
+			--card: rgb(242,242,244);
+			--border: var(--border-color);
+			--text: rgb(30,36,42);
+			--muted: rgb(107,114,128);
+			--radius: 14px;
+			--shadow-sm: 0 1px 2px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.04);
+			--shadow-md: 0 1px 2px rgba(0,0,0,0.05), 0 8px 24px rgba(0,0,0,0.06);
+			--shadow-lg: 0 2px 4px rgba(0,0,0,0.05), 0 16px 36px rgba(0,0,0,0.10);
+			--ring: rgba(192,0,0,0.14);
+		}
+
+		html, body{
+			background: var(--bg);
+			min-height: 100%;
+		}
+
+		.container-fluid{
+			background: var(--bg);
+			min-height: 100vh;
+		}
+
+		body{
+			background: var(--bg);
+		}
+
+		.main-card{
+			background: #fffffe;
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow-md);
+			overflow: hidden;
+			width: 100%;
+			max-width: 1500px;
+			margin-left: auto;
+			margin-right: auto;
+		}
+
+		.filters-form{ margin: 0; }
+		.filters-grid{
+			display: grid;
+			grid-template-columns: 2fr 1fr 1fr;
+			gap: 10px;
+			align-items: center;
+		}
+		.filter-search{ min-width: 0; }
+		@media (max-width: 576px){
+			.filters-grid{ grid-template-columns: 1fr 1fr; }
+			.filter-search{ grid-column: 1 / -1; }
+		}
+
+		@media (max-width: 576px){
+			.main-card{
+				background: #ffffff;
+				border-radius: 0;
+				box-shadow: none;
+				border-left: 0;
+				border-right: 0;
+			}
+		}
+
+		.search-row{
+			display:flex;
+			align-items:center;
+			gap: 10px;
+			min-width: 0;
+			margin-top: 1px;
+		}
+		.search-button{
+			width: 44px;
+			height: 38px;
+			border-radius: 999px;
+			border: 1px solid rgba(0,0,0,0.06);
+			background: var(--brand-gradient);
+			box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 8px rgba(150,0,0,0.25);
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			flex: 0 0 auto;
+			cursor: pointer;
+			transition: filter .15s ease, transform .12s ease, box-shadow .15s ease;
+		}
+		.search-button:hover{
+			filter: brightness(1.08);
+			box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 12px rgba(150,0,0,0.30);
+		}
+		.search-button:hover svg{
+			transform: scale(1.08);
+		}
+		.search-button:active{
+			transform: scale(0.96);
+		}
+		.search-button:focus-visible{
+			outline: none;
+			box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 0 0 3px var(--ring);
+		}
+		.search-button svg{ width: 18px; height: 18px; display:block; transition: transform .15s ease; }
+		.search-input{
+			flex: 1 1 auto;
+			min-width: 0;
+			text-align: center;
+		}
+
+		.ui-control{
+			background: #fff;
+			border: 1px solid rgb(203,208,214);
+			border-radius: 10px;
+			height: 38px;
+			font-size: 13px;
+			outline: none;
+			box-shadow: none;
+			transition: border-color .15s ease, box-shadow .15s ease;
+		}
+
+		.ui-control:focus{
+			border-color: var(--brand);
+			box-shadow: 0 0 0 3px var(--ring);
+		}
+
+		.page-header{
+			width: 100%;
+			padding: 18px 14px;
+			background: linear-gradient(180deg, #ffffff, #fcfcfd);
+			border-bottom: 1px solid var(--border);
+			text-align: center;
+		}
+		.page-tabs{
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 4px;
+			align-items: center;
+			justify-items: stretch;
+			width: 100%;
+			max-width: 640px;
+			margin: 0 auto;
+			padding: 4px;
+			background: rgba(17,24,28,0.05);
+			border: 1px solid var(--border-color);
+			border-radius: 999px;
+		}
+		.page-tab{
+			appearance: none;
+			border: none;
+			border-radius: 999px;
+			background: transparent;
+			color: var(--muted);
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 13px;
+			font-weight: 700;
+			font-family: inherit;
+			letter-spacing: 0.1px;
+			line-height: 1.2;
+			padding: 8px 10px;
+			text-transform: none;
+			white-space: nowrap;
+			width: 100%;
+			box-shadow: none;
+			position: relative;
+			transition: color .18s cubic-bezier(.2,.7,.3,1), background .18s cubic-bezier(.2,.7,.3,1), box-shadow .18s ease, transform .12s ease;
+		}
+		.page-tab:hover{
+			color: var(--text);
+			background: rgba(255,255,255,0.7);
+		}
+		.page-tab:active{
+			transform: scale(0.98);
+		}
+		.page-tab:focus{
+			outline: none;
+			box-shadow: none;
+		}
+		.page-tab:focus-visible{
+			outline: none;
+			box-shadow: 0 0 0 3px var(--ring);
+		}
+		.page-tab.is-active{
+			color: var(--brand);
+			background: #fff;
+			box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 3px 8px rgba(0,0,0,0.08);
+		}
+		.page-tab.is-active:hover{
+			background: #fff;
+		}
+		@media (max-width: 576px){
+			.page-tab{
+				font-size: 12px;
+				padding: 11px 8px;
+			}
+		}
+		@media (min-width: 992px){
+			.main-row{
+				display: grid;
+				grid-template-columns: minmax(120px, 1fr) minmax(0, 1500px) minmax(120px, 1fr);
+				align-items: start;
+				gap: 14px;
+			}
+			.main-row > .page-header{
+				grid-column: 1 / -1;
+				background: transparent;
+				border-bottom: 0;
+			}
+			.main-row > .main-card{
+				grid-column: 2;
+				flex: none;
+				width: 100%;
+			}
+		}
+		.page-title{
+			margin: 0;
+			color: var(--brand);
+			font-weight: 800;
+			font-size: 32px;
+			letter-spacing: 0.1px;
+			line-height: 1.12;
+			-webkit-font-smoothing: antialiased;
+			text-rendering: geometricPrecision;
+			font-feature-settings: "kern" 1;
+
+		}
+		@media (max-width: 576px){
+			.page-title{
+				font-size: 26px;
+				letter-spacing: 0.05px;
+				line-height: 1.15;
+			}
+		}
+
+		.search-bar{ padding: 14px; background: linear-gradient(180deg, #ffffff, #fcfcfd); border-bottom: 1px solid var(--border); }
+
+		select.ui-control{
+			height: 38px;
+			line-height: 38px;
+			padding-top: 0;
+			padding-bottom: 0;
+			padding-inline: 12px 34px;
+			appearance: none;
+			-webkit-appearance: none;
+			-moz-appearance: none;
+			background-repeat: no-repeat;
+			background-size: 16px 16px;
+			background-position: right 10px center;
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+		}
+		.main-card[dir="rtl"] select.ui-control{
+			background-position: left 10px center;
+			padding-inline: 34px 12px;
+		}
+
+		.event-row th{
+			border-top: 1px solid var(--border);
+			padding: 12px 12px;
+			vertical-align: middle;
+			background: transparent ;
+		}
+
+		.event-list tbody tr:last-child th{
+			border-bottom: 1px solid var(--border);
+		}
+
+		.event-list tbody tr:last-child th{
+			border-bottom: 1px solid var(--border) !important;
+		}
+		.event-list tbody tr:first-child th{
+			border-top: 0;
+		}
+
+		.event-row:hover th{
+			background-color: rgba(0,0,0,0.02);
+			cursor: pointer;
+		}
+		.event-row:active th{
+			background-color: rgba(0,0,0,0.04);
+		}
+
+		.comboSelect {
+			background-color: rgb(255, 255, 255);
+			color: black;
+			height: 34px;
+			width: 100%;
+			margin-top: 3px;
+			border-radius: 10px;
+			font-size: 12px;
+			border: 1px solid rgb(180, 180, 180);
+		}
+
+		select {
+			direction: rtl;
+		}
+
+		option {
+			direction: rtl;
+		}
+
+		#paging{
+			background: transparent;
+			margin-top: 14px;
+			padding-bottom: 6px;
+			text-align: center;
+			direction: ltr;
+			line-height: 0;
+		}
+
+		#paging .pagination{
+			display: inline-flex;
+			justify-content: center;
+			align-items: center;
+			flex-direction: row;
+			flex-wrap: nowrap;
+			gap: 8px;
+			margin-top: 20px;
+			padding: 0;
+			list-style: none;
+			margin-bottom: 50px;
+		}
+
+		#paging .page-item{
+			display: inline-flex;
+			align-items: center;
+			margin: 0;
+			padding: 0;
+			height: 38px;
+		}
+
+		#paging .page-link{
+			display:flex;
+			align-items:center;
+			justify-content:center;
+
+			min-width: 40px;
+			height: 38px;
+			padding: 0 12px;
+			line-height: 1;
+			margin: 0;
+			box-sizing: border-box;
+			vertical-align: middle;
+			border-radius: 10px;
+			border: 1px solid var(--border);
+			background: #fff;
+			color: var(--text);
+			font-weight: 800;
+			text-decoration: none;
+			user-select: none;
+			cursor: pointer;
+			transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+		}
+
+		#paging .page-link:hover{
+			background: #fff;
+			border-color: rgba(17,24,28,0.18);
+			box-shadow: var(--shadow-sm);
+		}
+
+		#paging .page-link.is-current{
+			background: var(--brand-gradient);
+			border-color: #a50000;
+			color: #fff;
+			box-shadow: 0 2px 8px rgba(150,0,0,0.25);
+		}
+
+		#paging .page-icon{
+			width: 18px;
+			height: 18px;
+			display: block;
+			flex: 0 0 auto;
+			vertical-align: middle;
+		}
+
+		* {
+			-webkit-overflow-scrolling: touch;
+		}
+
+		.carousel-indicators li {
+			width: 10px;
+			height: 10px;
+			border-radius: 100%;
+		}
+
+		.main-row{ margin-top: 110px !important; }
+
+		@media (max-width: 576px) {
+			.main-row{ margin-top: 60px !important; }
+			body{ background: #fff !important; }
+		}
+		/* Partners section (between grid and paging) */
+		.partners-section{
+			padding: 6px 20px 0;
+		}
+		.partners-divider{
+			height: 1px;
+			background: rgba(0,0,0,0.08);
+			margin: 8px 0 14px;
+		}
+		.partners-title{
+			margin: 0 0 10px 0;
+			text-align: center;
+			color: var(--brand);
+			font-weight: 800;
+			font-size: 26px;
+			letter-spacing: 0.1px;
+		}
+		.partners-grid{
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+			gap: 14px;
+			padding: 0 0 10px 0;
+		}
+		.partner-tile{
+			background: #fff;
+			border: 1px solid var(--border-color);
+			border-radius: 14px;
+			box-shadow: var(--shadow-sm);
+			height: 84px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 10px 14px;
+			cursor: pointer;
+			transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+		}
+		.partner-tile:hover{
+			transform: translateY(-3px);
+			box-shadow: var(--shadow-lg);
+			border-color: rgba(17,24,28,0.16);
+		}
+		.partner-tile:active{
+			transform: scale(0.985);
+		}
+		.partner-tile img{
+			max-height: 56px;
+			max-width: 100%;
+			width: auto;
+			height: auto;
+			object-fit: contain;
+			filter: grayscale(0.15);
+			transition: filter .18s ease;
+		}
+		.partner-tile:hover img{
+			filter: none;
+		}
+
+	</style>
+	</head>
+	<body>
+	<div class="container-fluid no-padding">
+
+<div id="loader" class="loader"></div>
+
+<form style="display: block" id="logoutForm" method="POST" action="/accounts/logout/">
+	<input type="hidden" name="csrfmiddlewaretoken" value="REDACTED">
+</form>
+
+
+	<div style="position:absolute;top:0;height:60px;width:100%;background-color:white;">
+	</div>
+	<div class="row nopadding">
+		<div class="col-12 col-sm-12 col-md-12 col-lg-12 nopadding" style="position:fixed;top:0 !important;z-index:99;">
+			<div class="row nopadding header-surface hdr-lan-h">
+				<div class="d-none d-lg-flex col-lg-4 nopadding" style="height:60px;align-items:center;justify-content:flex-end;">
+					<button type="button" class="nav-toggle" onclick="toggleDrawer()" aria-label="תפריט" aria-expanded="false" aria-controls="sideDrawer" style="margin-inline-end:14px;">
+						<span></span>
+						<span></span>
+						<span></span>
+					</button>
+				</div>
+				<div class="d-none">
+					<div class="row nopadding">
+						<div class="d-none d-lg-block col-lg-1 nopadding" style="height:34px;top:13px;">
+							<img alt="change language button" onclick="language()" class="img-responsive vcenter" src="https://public.4sport-live.com/img/en.png" style="margin-left: 4px;height:100%;cursor:pointer"/>
+						</div>
+						<div class="d-none d-lg-block col-lg-7 nopadding">
+							<div class="center" style="margin-top: 16px;display: inline-block">
+								
+									<button onclick="window.location.href='/board'" class="loginBtns">התחבר</button>
+									<label style="margin-top: 0;color: white;">שלום אורח</label>
+								
+							</div>
+						</div>
+						<div class="d-none d-lg-block col-lg-4 ">
+							<a class="menuA2" href="/results/berorimDJ/?event=1201&lan=H" style="font-size: 12px !important;">לבירורים לגבי תוצאה</a>
+						</div>
+					</div>
+				</div>
+				<div class="d-none d-lg-block col-lg-4 nopadding ">
+					<div class="nav-search-pill" id="navSearchPill" dir="rtl">
+						<form class="nav-search-seg" id="navSearchResults" action="/results/bigSearch" method="GET">
+							<span class="nav-search-label">תוצאות</span>
+							<input class="nav-search-field" type="text" placeholder="שם משתתף" name="search">
+						</form>
+						<span class="nav-search-divider" aria-hidden="true"></span>
+						<form class="nav-search-seg" id="navSearchEvents" action="/" method="GET">
+							<input type="hidden" name="activeTab" value="ALL_EVENTS">
+							<input type="hidden" name="lan" value="H">
+							<span class="nav-search-label">אירועים</span>
+							<input class="nav-search-field" type="text" placeholder="שם אירוע" name="search">
+						</form>
+						<button class="nav-search-go" type="submit" form="navSearchResults" aria-label="חיפוש">
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+								<line x1="16.2" y1="16.2" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+							</svg>
+						</button>
+					</div>
+					<div class="d-none">
+						<div class="topnav">
+							<div class="search-container">
+								<form action="/results/bigSearch" method="GET">
+									<button id="FormBtn2" type="submit"><img alt="search icon" src="https://public.4sport-live.com/img/ssearch.png" height= "90%"></button>
+									<input  id="editText2" type="text" placeholder="...שם/מספר" name="search">
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="d-none d-lg-block col-lg-4">
+					<img alt="4sport icon" class="img-responsive vcenter" onclick="ToHome()" src="https://public.4sport-live.com/img/logo-2026/logo.svg?v=2" style="height:44px;margin-top: 8px;float: left;cursor:pointer;"/>
+				</div>
+				<div class="col-3 col-sm-2 col-md-2 d-lg-none nopadding">
+					<div class="row nopadding">
+						<div class="col-6 col-sm-5 col-md-5 d-lg-none nopadding" style="height:34px;top:13px;">
+							<button type="button" class="nav-icon-btn" onclick="showMobileSearch()" aria-label="חיפוש" style="float:left;margin-left:10px;">
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<circle cx="11" cy="11" r="7" fill="none" stroke="white" stroke-width="2"></circle>
+									<line x1="16.2" y1="16.2" x2="21" y2="21" stroke="white" stroke-width="2" stroke-linecap="round"></line>
+								</svg>
+							</button>
+						</div>
+					</div>
+				</div>
+				<div class="col-5 col-sm-3 col-md-2 d-lg-none offset-1 offset-sm-3 offset-md-3" style="height:40px;top:13px;">
+					<img  alt="4sport icon" class="img-responsive vcenter" onclick="ToHome()" src="https://public.4sport-live.com/img/logo-2026/logo.svg?v=2" style="width:96px;height:34px;"/>
+				</div>
+				<div class="col-2 col-sm-3 col-md-2 d-lg-none offset-1 offset-sm-1 offset-md-3" style="height:40px;top:10px;padding-right:0;">
+					<button type="button" class="nav-toggle" onclick="toggleDrawer()" aria-label="תפריט" aria-expanded="false" aria-controls="sideDrawer" style="float:right;width:40px;height:40px;margin-right:10px;">
+						<span></span>
+						<span></span>
+						<span></span>
+					</button>
+					<img alt="menu icon" id="toglleIMg" class="img-responsive vcenter" onclick="javascript:toggle()" src="https://public.4sport-live.com/img/toggler2.jpg" style="float:right;height:40px;display:none;"/>
+				</div>
+			</div>
+			<div class="row nopadding" id="searcMobileRow" style="display:none;">
+				<div class="col-12 col-sm-12 nopadding">
+					<div class="mobile-search-panel" dir="rtl">
+						<div class="nav-search-pill nav-search-pill-mobile" id="navSearchPillMobile">
+							<form class="nav-search-seg" id="navSearchResultsMobile" action="/results/bigSearch" method="GET">
+								<span class="nav-search-label">תוצאות</span>
+								<input class="nav-search-field" type="text" placeholder="שם משתתף" name="search">
+							</form>
+							<span class="nav-search-divider" aria-hidden="true"></span>
+							<form class="nav-search-seg" id="navSearchEventsMobile" action="/" method="GET">
+								<input type="hidden" name="activeTab" value="ALL_EVENTS">
+								<input type="hidden" name="lan" value="H">
+								<span class="nav-search-label">אירועים</span>
+								<input class="nav-search-field" type="text" placeholder="שם אירוע" name="search">
+							</form>
+						</div>
+						<button class="mobile-search-submit" type="submit" form="navSearchResultsMobile" data-search-pill="navSearchPillMobile">חפש</button>
+						<button class="mobile-search-cancel" onclick="hideMobileSearch()" type="button">ביטול</button>
+					</div>
+					<div class="d-none">
+						<form action="/results/bigSearch" method="GET">
+							<div class="row">
+								<div class="col-12 col-sm-12 col-md-12">
+									<button type="button" style="width:100%;color:black;">חיפוש כללי בכל האירועים</button>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-12 col-sm-12 col-md-12">
+									<input  id="editText33" type="text" placeholder="...הכנס שם\מספר" name="search">
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-6 col-sm-6 col-md-6 nopadding">
+									<button onclick="hideMobileSearch()" type="submit" style="width:100%;color:blue;">done</button>
+								</div>
+								<div class="col-6 col-sm-6 col-md-6 nopadding">
+									<button onclick="hideMobileSearch()" type="button" style="width:100%;color:red;">cancel</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<div id="toggleDiv">
+				<div class="row">
+					<div class="col-12 col-sm-12 col-md-12 d-lg-none">
+						<a class="togLabel" href="/" id="TableTog" style="margin-right:5px;float:right;margin-top:5px;display:none;color:white;">דף הבית</a>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 col-sm-12 col-md-12 d-lg-none">
+						<a class="togLabel" href="/results/berorimDJ/?event=1201&lan=H" id="TableTog4" style="margin-right:5px;float:right;display:none;color:white;">לבירורים לגבי תוצאה</a>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 col-sm-12 col-md-12 d-lg-none">
+						<a class="togLabel" href="javascript:language()" id="TableTog5" style="margin-right:5px;float:right;display:none;color:white;">English</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="drawer-overlay" onclick="closeDrawer()"></div>
+	<aside id="sideDrawer" class="side-drawer" dir="rtl" aria-hidden="true">
+		<div class="drawer-header">
+			<span class="drawer-greeting">
+				
+					שלום אורח
+				
+			</span>
+			<button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="סגור">
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+				</svg>
+			</button>
+		</div>
+		<nav class="drawer-nav">
+			<a class="drawer-link" href="/?lan=H">דף הבית</a>
+			
+				<a class="drawer-link" href="/board">התחבר</a>
+			
+			<a class="drawer-link" href="/results/berorimDJ/?event=1201&lan=H">לבירורים לגבי תוצאה</a>
+			<a class="drawer-link" href="javascript:language()">English</a>
+			<a class="drawer-link" href="/accessibility/">הסדרי נגישות</a>
+			
+		</nav>
+		<div class="drawer-footer">4sport © 2026</div>
+	</aside>
+
+
+	<div class="row nopadding main-row" dir="rtl">
+		<div class="page-header">
+			<div class="page-tabs" dir="rtl" role="tablist" aria-label="ניווט אירועים">
+				<button
+						onclick="tabSelected('ALL_EVENTS')"
+						type="button"
+						role="tab"
+						class="page-tab "
+						aria-selected="false"
+				>
+					כל האירועים
+				</button>
+				<button
+						onclick="tabSelected('RESULTS')"
+						type="button"
+						role="tab"
+						class="page-tab "
+						aria-selected="false"
+				>
+					תוצאות
+				</button>
+				<button
+						onclick="tabSelected('UPCOMING_EVENTS')"
+						type="button"
+						role="tab"
+						class="page-tab is-active"
+						aria-selected="true"
+				>
+					אירועים עתידיים
+				</button>
+			</div>
+		</div>
+		<div class="col-12 col-sm-12 col-md-12 col-lg-10 offset-lg-1 main-card" dir="rtl" style="padding-left:0;padding-right:0;">
+			<div class="search-bar" dir="ltr">
+				<form id="filtersForm" class="filters-form" method="get" action="/">
+					<div class="filters-grid">
+						<div class="filter-search">
+							<div class="search-row">
+								<button class="search-button d-none d-md-flex" type="submit" aria-label="Search">
+									<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<circle cx="11" cy="11" r="7" fill="none" stroke="white" stroke-width="2"></circle>
+										<line x1="16.2" y1="16.2" x2="21" y2="21" stroke="white" stroke-width="2" stroke-linecap="round"></line>
+									</svg>
+								</button>
+								<input id="searchInput" class="ui-control search-input" type="text" name="search"
+									   value=""
+									   placeholder="...חפש שם ארוע"/>
+							</div>
+						</div>
+						<div>
+							<select class="ui-control comboSelect" id="TypeSelect" name="type">
+								<option value="0" selected="selected">
+									כל הענפים</option>
+								<option value="run" >
+									ריצה</option>
+								<option value="tri" >
+									טריאתלון</option>
+								<option value="bike" >
+									אופניים</option>
+								<option value="swim" >
+									שחייה</option>
+							</select>
+						</div>
+						<div>
+							<select class="ui-control comboSelect" id="YearSelect" name="year">
+								<option value="0" selected="selected">
+									כל הזמנים</option>
+								
+									<option value="27" >2027</option>
+								
+									<option value="26" >2026</option>
+								
+									<option value="25" >2025</option>
+								
+									<option value="24" >2024</option>
+								
+									<option value="23" >2023</option>
+								
+									<option value="22" >2022</option>
+								
+									<option value="21" >2021</option>
+								
+									<option value="20" >2020</option>
+								
+									<option value="19" >2019</option>
+								
+									<option value="18" >2018</option>
+								
+									<option value="17" >2017</option>
+								
+									<option value="16" >2016</option>
+								
+									<option value="15" >2015</option>
+								
+									<option value="14" >2014</option>
+								
+									<option value="13" >2013</option>
+								
+									<option value="12" >2012</option>
+								
+									<option value="11" >2011</option>
+								
+									<option value="10" >2010</option>
+								
+									<option value="09" >2009</option>
+								
+									<option value="08" >2008</option>
+								
+									<option value="07" >2007</option>
+								
+							</select>
+						</div>
+					</div>
+				</form>
+			</div>
+			<div class="row nopadding" style="">
+				<div class="col-12 col-sm-12 col-md-12 col-lg-11 center-block" style="padding-left:0;padding-right:0;">
+					<div class="event-cards">
+						
+					</div>
+				</div>
+			</div>
+
+			
+				<div class="row nopadding">
+					<div class="col-12 col-sm-12 col-md-12 col-lg-11 center-block" style="padding-left:0;padding-right:0;">
+						<div class="partners-section">
+							<div class="partners-divider"></div>
+							<div class="partners-grid">
+								
+									<div class="partner-tile"
+										 role="link"
+										 tabindex="0"
+										 onclick="goPartner('https://www.iaa.co.il/')"
+									>
+										<img
+												alt="איגוד האתלטיקה קלנדר"
+												src="https://www.4sport.co.il/4sportTR/ads/1.png?v=65"
+												loading="lazy"
+										/>
+									</div>
+								
+									<div class="partner-tile"
+										 role="link"
+										 tabindex="0"
+										 onclick="goPartner('https://www.triathlon.org.il/')"
+									>
+										<img
+												alt="איגוד הטריאתלון"
+												src="https://www.4sport.co.il/4sportTR/ads/18.png?v=1"
+												loading="lazy"
+										/>
+									</div>
+								
+									<div class="partner-tile"
+										 role="link"
+										 tabindex="0"
+										 onclick="goPartner('https://isr.org.il/')"
+									>
+										<img
+												alt="איגוד השחייה"
+												src="https://www.4sport.co.il/4sportTR/ads/20.png?v=1"
+												loading="lazy"
+										/>
+									</div>
+								
+							</div>
+						</div>
+					</div>
+				</div>
+			
+
+
+			<div class="row" style="padding: 10px 0 0;">
+				<div class="col-11 col-sm-11 col-md-11 col-lg-11 center-block"
+					 style="padding-left:0;padding-right:0;">
+					<nav id="paging" aria-label="Pagination">
+						<ul class="pagination justify-content-center">
+							<li class="page-item" id="prevItem">
+								<a class="page-link" id="prev" onclick="prev()" aria-label="Previous">
+									<svg class="page-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+									</svg>
+								</a>
+							</li>
+							<li class="page-item" id="prevNumItem"><a class="page-link" id="prevNum" onclick="prev()">1</a></li>
+							<li class="page-item"><a class="page-link is-current" id="currentNum">2</a></li>
+							<li class="page-item" id="nextNumItem"><a class="page-link" id="nextNum" onclick="next()">3</a></li>
+							<li class="page-item" id="nextItem">
+								<a class="page-link" id="next" onclick="next()" aria-label="Next">
+									<svg class="page-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+									</svg>
+								</a>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+			
+			
+		</div>
+	</div>
+	<br>
+	<br>
+	<br>
+	<br>
+
+
+	<br>
+	<br>
+
+
+	<div class="row footer-row">
+		<footer class="col-12 col-sm-12 col-md-12 d-lg-none footer-mobile">
+			<div class="footer-surface footer-stack">
+				<div class="footer-brand">4sport © 2026</div>
+				<div class="footer-links footer-links--center" dir="rtl">
+					<a href="/sport/privacy" class="privacy footer-link">תנאי שימוש</a>
+					<a href="/sport/policy" class="privacy footer-link">מדיניות</a>
+					<a href="/results/contact/" class="privacy footer-link">צור קשר</a>
+					<a href="/results/timing/" class="privacy footer-link footer-link--cta">למדידת האירוע שלכם</a>
+					<a href="/accessibility/" class="privacy footer-link">הסדרי נגישות</a>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<footer class="footer d-none d-lg-block">
+		<div class="footer-surface">
+			<div class="footer-inner">
+				<div class="footer-links footer-links--left">
+					<a href="/results/timing/" class="privacy footer-link footer-link--cta">למדידת האירוע שלכם</a>
+				</div>
+				<div class="footer-brand">4sport © 2026</div>
+				<div class="footer-links footer-links--right" dir="rtl">
+					<a href="/sport/privacy" class="privacy footer-link">תנאי שימוש</a>
+					<a href="/sport/policy" class="privacy footer-link">מדיניות</a>
+					<a href="/results/contact/" class="privacy footer-link">צור קשר</a>
+					<a href="/accessibility/" class="privacy footer-link">הסדרי נגישות</a>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+
+<div class="modal" id="baseModal" tabindex="-1" role="dialog" style="margin-right: 8px !important;">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content" style="min-height: 400px;width: 100%;max-width: 800px;">
+			<div class="modal-header">
+				<h5 id="baseModal-title" style="color: red" class="modal-title"></h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<p style="font-weight: bold" id="baseModal-message"></p>
+			</div>
+			<div class="modal-footer">
+				<button id="baseModalPrimaryBtnId"   type="button" class="btn btn-primary"   style="background: rgb(192, 0, 0);display: none">Save</button>
+				<button id="baseModalSecondaryBtnId" type="button" class="btn btn-secondary" style="display: block;" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal" id="m2vModal" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content" style="min-height: 100px;width: 91%;margin-right: 4%;max-width: 800px;border: solid 5px #12000F;border-radius: 20px; padding: 8px">
+			<div>
+				<div class="row">
+					<p style="width: 100%;font-size: 20px;" id="m2vModal-message"></p>
+				</div>
+				<br>
+				<div class="row">
+					<button style="margin: 16px;padding: 8px 32px;border-radius: 16px !important;background: #12000F" type="button" class="btn btn-secondary" data-dismiss="modal">סגור</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	const submitBtnDidClick = (stepNumber, stepName, choice) => {
+		console.log('submitBtnDidClick')
+	}
+</script>
+
+
+	</div>
+	</body>
+	</html>
+	<script>
+		function setNumPages(currentPagef) {
+			const prevPage = Math.max(1, currentPagef - 1);
+			const nextPage = currentPagef + 1;
+			document.getElementById("prevNum").textContent = prevPage.toString();
+			document.getElementById("currentNum").textContent = currentPagef.toString();
+			document.getElementById("nextNum").textContent = nextPage.toString();
+			document.getElementById("prevNum").classList.remove("is-current");
+			document.getElementById("nextNum").classList.remove("is-current");
+			document.getElementById("currentNum").classList.add("is-current");
+		}
+
+		function setvisibility() {
+			setNumPages(currentPage);
+			const hasPrev = currentPage > 1;
+			const hasNext = false;
+			document.getElementById("prevItem").style.display = hasPrev ? "inline-flex" : "none";
+			document.getElementById("prevNumItem").style.display = hasPrev ? "inline-flex" : "none";
+			document.getElementById("nextNumItem").style.display = hasNext ? "inline-flex" : "none";
+			document.getElementById("nextItem").style.display = hasNext ? "inline-flex" : "none";
+		}
+
+		let currentPage = 2;
+		let ttype = '0';
+		let yyear = 0;
+		let ssearch = '0';
+		let activeTab = 'UPCOMING_EVENTS';
+		const isSuperuser = false;
+
+		const lineInMain = [
+			
+		];
+
+		setvisibility();
+
+		function go(comp) {
+			const line = lineInMain.find(function (l) {
+				return String(l.comp) === String(comp);
+			});
+			if (!line) {
+				return;
+			}
+			if (line.redirect === 1 && !(isSuperuser && line.status === "results")) {
+				window.location.href = line.website;
+				return
+			}
+
+			if (line.status === "results") {
+				window.location.href = "/results/home2?event=" + line.comp + "&lan=" + lan;
+				return;
+			}
+			window.location.href = "/registration/preHome2?event=" + line.comp + "&lan=" + lan;
+		}
+
+		// mobile browsers withhold :active once the page has been scrolled, so the
+		// pressed state is driven by touch events as well
+		document.querySelectorAll('.event-card').forEach(function (card) {
+			card.addEventListener('touchstart', function () {
+				card.classList.add('is-pressed');
+			}, {passive: true});
+
+			['touchend', 'touchcancel', 'touchmove'].forEach(function (evt) {
+				card.addEventListener(evt, function () {
+					card.classList.remove('is-pressed');
+				}, {passive: true});
+			});
+		});
+
+		function goBig(compp, website) {
+			if (website) {
+				window.location.href = website;
+				return
+			}
+
+			if (compp) {
+				window.location.href = "/results/home2?event=" + compp + "&lan=" + lan;
+			}
+		}
+
+		function fetchPage() {
+			window.location.href = `/?page=${currentPage}&type=${ttype}&year=${yyear}&search=${encodeURIComponent(ssearch)}&lan=${lan}&activeTab=${encodeURIComponent(activeTab)}`;
+		}
+
+		function next() {
+			currentPage++;
+			fetchPage();
+		}
+
+		function prev() {
+			currentPage--;
+			fetchPage();
+		}
+
+		$('#YearSelect').change(function () {
+			yyear = $(this).val();
+			currentPage = 1
+			fetchPage();
+		})
+
+		$('#TypeSelect').change(function () {
+			ttype = $(this).val();
+			currentPage = 1
+			fetchPage();
+		});
+
+		function tabSelected(selectedTab) {
+			activeTab = selectedTab;
+			currentPage = 1
+			ssearch = '0'
+			yyear = '0'
+			ttype = '0'
+			fetchPage();
+		}
+
+		function goPartner(url) {
+			if (!url) {
+				return;
+			}
+			const w = window.open(url, '_blank', 'noopener,noreferrer');
+			if (w) w.opener = null;
+		}
+
+		$('#filtersForm').on('submit', function (e) {
+			e.preventDefault();
+			ssearch = ($('#searchInput').val() || '').trim();
+			currentPage = 1;
+			yyear = '0'
+			ttype = '0'
+			activeTab = 'ALL_EVENTS'
+			fetchPage();
+			return false;
+		});
+	</script>
+
+<script>
+	let isToglle=0;
+	let lastToglle=0;
+	let lan='H';
+
+	function getViewportHeight() {
+		if (window.visualViewport && window.visualViewport.height) {
+			return window.visualViewport.height;
+		}
+		return window.innerHeight;
+	}
+
+	function setViewportHeightVar() {
+		document.documentElement.style.setProperty('--vh', `${getViewportHeight() * 0.01}px`);
+	}
+
+	setViewportHeightVar();
+	window.addEventListener('resize', setViewportHeightVar);
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', setViewportHeightVar);
+		window.visualViewport.addEventListener('scroll', setViewportHeightVar);
+	}
+
+	function logout() {
+		$('#logoutForm').submit();
+	}
+
+	function ToHome(){
+		localStorage.setItem("scrollTime", 0);
+		window.location.href="/?lan="+lan;
+	}
+
+	/* The pill's single round button submits the segment the user actually used:
+	   the one with text, or the last focused one when both carry text. */
+	document.querySelectorAll(".nav-search-pill").forEach(function (pill) {
+		let lastFocusedSeg = null;
+		pill.addEventListener("focusin", function (e) {
+			const seg = e.target.closest(".nav-search-seg");
+			if (seg) {
+				lastFocusedSeg = seg;
+			}
+		});
+		/* Desktop puts the trigger inside the pill; mobile uses the button below it. */
+		const trigger = pill.querySelector(".nav-search-go") || document.querySelector('[data-search-pill="' + pill.id + '"]');
+		if (!trigger) {
+			return;
+		}
+		trigger.addEventListener("click", function (e) {
+			e.preventDefault();
+			const segs = Array.from(pill.querySelectorAll(".nav-search-seg"));
+			const filled = segs.filter(seg => seg.querySelector(".nav-search-field").value.trim() !== "");
+			if (filled.length === 0) {
+				segs[0].querySelector(".nav-search-field").focus();
+				return;
+			}
+			const target = filled.length === 1 || !filled.includes(lastFocusedSeg) ? filled[0] : lastFocusedSeg;
+			target.requestSubmit();
+		});
+	});
+
+	function showMobileSearch(){
+		document.getElementById("searcMobileRow").style.display = "block";
+		const searchInput = document.querySelector('#searcMobileRow .nav-search-field');
+		if (searchInput) {
+			searchInput.focus();
+		}
+	}
+
+	function hideMobileSearch(){
+		document.getElementById("searcMobileRow").style.display = "none";
+	}
+
+	function noScroll(){
+		localStorage.setItem("scrollTime",0);
+	}
+
+	function language() {
+		const lan = 'H'==='H' ? "E" : 'H'
+		window.location.href = '/?lan='+lan;
+	}
+
+	function toggle(){
+		const currentToggle = Date.now();
+		if(currentToggle>lastToglle+300){
+			lastToglle=Date.now();
+			if(isToglle===1){
+				document.getElementById("toggleDiv").style.height = "0px";
+				document.getElementById("toglleIMg").style.border = "0px solid #000000";
+				document.getElementById("TableTog").style.display = "none";
+				document.getElementById("TableTog4").style.display = "none";
+				document.getElementById("TableTog5").style.display = "none";
+				document.getElementById("toggleDiv").style.borderTop = "0px solid #dddddd";
+				document.getElementById("toggleDiv").style.height = "0px";
+				isToglle=0;
+			}
+			else{
+				document.getElementById("toglleIMg").style.border = "0px solid #000000";
+				document.getElementById("TableTog").style.display = "block";
+				document.getElementById("TableTog4").style.display = "block";
+				document.getElementById("TableTog5").style.display = "block";
+				document.getElementById("toggleDiv").style.visibility = 'visible';
+				document.getElementById("toggleDiv").style.borderTop = "1px solid #e02c2c";
+				document.getElementById("toggleDiv").style.height = "300px";
+				isToglle=1;
+			}
+		}
+	}
+
+	function toggleDrawer() {
+		if (document.body.classList.contains('drawer-open')) {
+			closeDrawer();
+		}
+		else {
+			openDrawer();
+		}
+	}
+
+	function openDrawer() {
+		document.body.classList.add('drawer-open');
+		setDrawerAria(true);
+	}
+
+	function closeDrawer() {
+		document.body.classList.remove('drawer-open');
+		setDrawerAria(false);
+	}
+
+	function setDrawerAria(open) {
+		const drawer = document.getElementById('sideDrawer');
+		if (!drawer) {
+			return;
+		}
+		drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+		document.querySelectorAll('.nav-toggle').forEach(function (btn) {
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+	}
+
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) {
+			closeDrawer();
+		}
+	});
+
+	function doAjaxForm(form, onSuccess, onError) {
+		$.ajax({
+			type: form.attr("method"),
+			url: form.attr("action"),
+			data: form.serialize(),
+			success: function(response) {
+				onSuccess(response)
+			},
+			error: function(xhr, status, error) {
+				alert(xhr.responseText);
+				onError(xhr.responseText)
+			}
+		});
+	}
+
+	function sendPostRequest(url, data, jsonError, onSuccess, onError, headers) {
+		$.ajax({
+			url,
+			data,
+			method : 'POST',
+			headers,
+			success: function (response) {
+				onSuccess(response)
+			},
+			error: function (xhr, status, error) {
+				if(jsonError) {
+					onError(xhr.responseJSON || {error }, status)
+					return
+				}
+				onError(xhr.responseText)
+			}
+		});
+	}
+</script>
+
+<!-- Accessibility Code for "4sport-live.com" -->
+<script>
+	/*
+	Want to customize your button? visit our documentation page:
+	https://login.equalweb.com/custom-button
+	*/
+	window.interdeal = {
+		get sitekey (){ return "REDACTED_THIRD_PARTY_KEY"},
+		get domains(){
+			return {
+				"js"  : "https://cdn.nagich.co.il/",
+				"acc" : "https://access.nagich.co.il/"
+			}
+		},
+		"Position"  : "left",
+		"Menulang"  : "HE",
+		"draggable" : true,
+		"btnStyle"  : {
+			"vPosition" : ["80%","80%"],
+			"margin"    : ["0","0"],
+			"scale"     : ["0.7","0.6"],
+			"color" : {
+				"main"   : "#a30000",
+				"second" : "#ffffff"
+			},
+			"icon" : {
+				"outline"      : true,
+				"outlineColor" : "#ffffff",
+				"type"         : 11,
+				"shape"        : "circle"
+			}
+		}
+	};
+</script>
+<script>
+	(function(doc, head, body) {
+		var coreCall             = doc.createElement('script');
+		coreCall.src             = interdeal.domains.js + 'core/5.3.1/accessibility.js';
+		coreCall.defer           = true;
+		coreCall.integrity       = 'sha512-3qLj5jbjMQnXk+FqEdVJjUnjJBGuBTRVOwaiT0ms6mQKQcrz4nulBxl2Hsr0/PpvEqdyJsMsU1NB+Mtfzw8hxA==';
+		coreCall.crossOrigin     = 'anonymous';
+		coreCall.setAttribute('data-cfasync', true );
+		body? body.appendChild(coreCall) : head.appendChild(coreCall);
+	})(document, document.head, document.body);
+</script>
+
+<script>
+	function isDateValid(year, month, day) {
+		if(month===1 || month===3 || month===5 || month===7 || month===8 || month===10 || month===12) { //day:31
+			return true;
+		}
+		if(month===4 || month===6 || month===9 || month===11) { // day30
+			return day < 31;
+		}
+		//for February day:28/29
+		if(isCommonYear(year)) {//max day:29
+			return day <= 29;
+		}
+		//max day 28
+		return day <= 28;
+	}
+
+	function isCommonYear(year) {
+		if(!(year % 4 === 0))return false;
+		// if the year is a century
+		if (year % 100 === 0) {
+			// if a year is divided by 400,
+			// then it is a leap year
+			return year % 400 === 0;
+		}
+		// if the year is not a century
+		return true;
+	}
+
+	function openBaseModal(title, message, type, textAlign, injectionNodeId) {
+		document.getElementById('baseModal-title').innerHTML = title
+		message = message.replaceAll('\n', '<br>')
+		const baseModalNode = document.getElementById('baseModal-message')
+		if(injectionNodeId){
+			const injectionNode = document.getElementById(injectionNodeId)
+			baseModalNode.appendChild(injectionNode)
+		}
+		else {
+			baseModalNode.innerHTML = message
+		}
+		baseModalNode.style.direction = 'rtl'
+		baseModalNode.style.textAlign = textAlign
+		$('#baseModal').modal('show')
+	}
+
+	function closeBaseModal() {
+		$('#baseModal').modal('hide')
+	}
+
+	function openM2vModal(title, message, type, textAlign) {
+		message = message.replaceAll('\n', '<br>')
+		document.getElementById('m2vModal-message').innerHTML = message
+		document.getElementById('m2vModal-message').style.textAlign = textAlign
+		document.getElementById('m2vModal-message').style.direction = "rtl"
+		$('#m2vModal').modal('show')
+	}
+
+	function closeM2vModal() {
+		$('#m2vModal').modal('hide')
+	}
+
+	
+</script>
+
+
+
+
+

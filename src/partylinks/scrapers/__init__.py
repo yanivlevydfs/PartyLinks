@@ -63,6 +63,7 @@ from partylinks.scrapers.festivalim import FestivalimScraper
 from partylinks.scrapers.fever import FeverScraper
 from partylinks.scrapers.fomo import FomoScraper
 from partylinks.scrapers.fournature import FourNatureScraper
+from partylinks.scrapers.foursport import FourSportScraper
 from partylinks.scrapers.friendshist import FriendsHistScraper
 from partylinks.scrapers.funzing import FunzingScraper
 from partylinks.scrapers.ganeyyehoshua import GaneyYehoshuaScraper
@@ -452,6 +453,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         EcstaticDanceScraper,
         TourGolanScraper,
         RealTimingScraper,
+        FourSportScraper,
         DesertableScraper,
         TevaScraper,
         BotanicScraper,

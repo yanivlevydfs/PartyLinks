@@ -1331,6 +1331,231 @@
         ],
         "createdAt": "2026-12-13T11:37:15.130Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_closed.html"
+        ],
+        "createdAt": "2026-12-13T11:56:01.719Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_closed.html"
+        ],
+        "createdAt": "2026-12-13T11:56:01.864Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_closed.html"
+        ],
+        "createdAt": "2026-12-13T11:56:02.007Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_closed.html"
+        ],
+        "createdAt": "2026-12-13T11:56:02.144Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_country.html"
+        ],
+        "createdAt": "2026-12-13T11:56:02.641Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_country.html"
+        ],
+        "createdAt": "2026-12-13T11:56:02.781Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_pt.html"
+        ],
+        "createdAt": "2026-12-13T11:56:03.435Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_pt.html"
+        ],
+        "createdAt": "2026-12-13T11:56:03.580Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_pt.html"
+        ],
+        "createdAt": "2026-12-13T11:56:03.717Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_pt.html"
+        ],
+        "createdAt": "2026-12-13T11:56:03.873Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_pt.html"
+        ],
+        "createdAt": "2026-12-13T11:56:04.039Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_tavor.html"
+        ],
+        "createdAt": "2026-12-13T11:56:04.661Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_tavor.html"
+        ],
+        "createdAt": "2026-12-13T11:56:04.802Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_tavor.html"
+        ],
+        "createdAt": "2026-12-13T11:56:04.942Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_tavor.html"
+        ],
+        "createdAt": "2026-12-13T11:56:05.074Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/form_tavor.html"
+        ],
+        "createdAt": "2026-12-13T11:56:05.219Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming.html"
+        ],
+        "createdAt": "2026-12-13T11:56:05.953Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming.html"
+        ],
+        "createdAt": "2026-12-13T11:56:06.119Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming.html"
+        ],
+        "createdAt": "2026-12-13T11:56:06.278Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming.html"
+        ],
+        "createdAt": "2026-12-13T11:56:06.444Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming.html"
+        ],
+        "createdAt": "2026-12-13T11:56:06.590Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming_empty.html"
+        ],
+        "createdAt": "2026-12-13T11:56:07.135Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming_empty.html"
+        ],
+        "createdAt": "2026-12-13T11:56:07.280Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming_empty.html"
+        ],
+        "createdAt": "2026-12-13T11:56:07.428Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tests/fixtures/foursport/upcoming_empty.html"
+        ],
+        "createdAt": "2026-12-13T11:56:07.602Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
