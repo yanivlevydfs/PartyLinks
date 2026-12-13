@@ -469,3 +469,13 @@ and speaks as Chrome (`http.impersonate: chrome`); on 23.11.2026 it read all 43 
 | Al HaShvil | al-hashvil.co.il: season walking groups on the Israel Trail for registered members (a missed section is made up only by a registered walker), not public single events (13.12.2026) |
 | InDNegev | indnegev.co.il: one festival (28-30.10.2027, Mitzpe Gvulot), already in prod from `eventer` (its seller), `muzi`, `ogo` and `secrettelaviv` (13.12.2026) |
 | Tamar regional council (Dead Sea) | No site answered (tamar.org.il, ma-tamar.co.il, tamar.muni.il: no connection, 13.12.2026) |
+| Safed municipality | zefat.muni.il (OneCity, no `gd_event` type, no events page): its culture hall sells on the Smarticket tenant `zfatarbut`, already read; the Klezmer festival is in August with no own calendar (13.12.2026) |
+| Rosh Pina local council | roshpina.org.il/calendar (All-in-One Event Calendar; its iCal export): 15 entries, the last on 26.2.2026, none coming (13.12.2026) |
+| Golan Heights Winery / Tishbi winery | golanwines.co.il and tishbi.com (WooCommerce): no event products (a shop of wines and baking goods); the Golan's winery evenings are read by `tourgolan` (13.12.2026) |
+| Jacob's Ladder festival | jlfestival.com: one festival (31.12.2026-2.1.2027, Pastoral Hotel, Kfar Blum), already in prod (festivalim / ogo / secrettelaviv); its activity pages carry no times, tickets on ticks.co.il (13.12.2026) |
+| Ma'ale Yosef council / Kfar Vradim council | myosef.org.il (OneCity): "No Post Found" on its events page; its community centre mmyossef.org.il is a Matnasnet site; kfarvradim.org.il: news posts only (13.12.2026) |
+| Beit She'an municipality | bet-shean.org.il: already read by `milgammuni` (13.12.2026) |
+| Keshet Eilon music centre | keshetei.org.il (The Events Calendar, 8 coming): its Galilee concerts sell on Eventer, already read (6 rows in prod); the rest are a Tel Aviv gala and a New York one (13.12.2026) |
+| Elma (Zichron), Beit HaTotchan, Kelor centre and Pastoral (Kfar Blum), Ein Harod, Yokneam, Katzrin, Ma'alot halls | already read: Eventer / toMix / muzi (Elma), Smarticket tenants `zamarin`, `galil-elion`, `pastoral`, `ehm`, `yokneam`, `matnaskazrin`, `maalot` (13.12.2026) |
+| Alber winery, Rosh Pina ("בוסתן עברי") | its picnic and tasting tours sell on bookit.fun (77 coming dates in prod via `makore`, priced by `seller_offers`); no own calendar (13.12.2026) |
+| Kol HaMusica (Kfar Blum chamber music festival) | a July festival; no own site or calendar found (13.12.2026) |
