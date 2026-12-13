@@ -127,6 +127,7 @@ from partylinks.scrapers.liveisrael import LiveIsraelScraper
 from partylinks.scrapers.livetickets import LiveTicketsScraper
 from partylinks.scrapers.livevents import LiveventsScraper
 from partylinks.scrapers.luma import LumaScraper
+from partylinks.scrapers.maccabitlvfc import MaccabiTlvScraper
 from partylinks.scrapers.makore import MakoreScraper
 from partylinks.scrapers.matnaslehavim import MatnasLehavimScraper
 from partylinks.scrapers.matnasnet import MatnasnetScraper
@@ -479,6 +480,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         SafariScraper,
         TechnodaScraper,
         MHaifaScraper,
+        MaccabiTlvScraper,
     )
 }
 

@@ -3062,6 +3062,7 @@ search:
     realtiming: ["ריל טיימינג", "realtiming", "real timing"]
     foursport: ["4sport", "4 sport", "פורספורט", "4sport-live"]
     mhaifafc: ["mhaifafc", "mhaifafc.com", "אתר מכבי חיפה"]   # never the team name: a search for the team finds its games on every site
+    maccabitlvfc: ["maccabi-tlv.co.il", "maccabitlvfc", "אתר מכבי תל אביב"]   # never the team name (see mhaifafc)
     lewinsohn: ["יקב לוינסון", "lewinsohn", "lewinsohn winery"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
@@ -9405,6 +9406,35 @@ sources:
       - {match: טרנר, venue_name: אצטדיון טרנר, address: "אהרון בן יעקב", city: באר שבע, latitude: 31.2734103, longitude: 34.779545}   # OSM way 656499948
       - {match: מרים, venue_name: אצטדיון נתניה, address: "המכביה", city: נתניה, latitude: 32.2944249, longitude: 34.8644703}   # the sponsor's name (OGO: "אצטדיון מרים", נתניה); OSM way 167449892
       - {match: טדי, venue_name: אצטדיון טדי, address: "דוד איילון", city: ירושלים, latitude: 31.7511198, longitude: 35.1908328}   # OSM way 990706290
+      - {match: בראל, venue_name: אצטדיון בראל, address: "החצב", city: נוף הגליל, latitude: 32.6898937, longitude: 35.3111446}   # Tiberias' home ground this season (OGO); OSM way 623589489
+      - {match: דוחא, skip: true}   # Sakhnin: an Arab-society town, no events there
+    http:
+      concurrency: 1
+      request_delay_seconds: 2.0
+
+  maccabitlvfc:
+    # Maccabi Tel Aviv FC (maccabi-tlv.co.il, מכבי תל אביב בכדורגל): the senior team's coming games, home and away
+    # (13 on 13.12.2026: 12 league + 1 State Cup), from its fixtures page (WordPress, server-rendered cards: game
+    # page, competition and round, home / away, opponent, date, kick-off and ground, "מועד לא סופי"). 1 request a run.
+    # A game whose date is not final (9 of 13) is dated only.
+    # sections (13.12.2026): read: /משחקים-ותוצאות/הקבוצה-הבוגרת/לוח-משחקים/ (every coming senior game; the side
+    # bar's "משחקים קרובים" and the home page repeat the next two). Not read: the youth team's fixtures
+    # (/משחקים-ותוצאות/קבוצת-הנוער/לוח-משחקים/: 4 games at youth grounds with no measured pin yet: Grundman, the
+    # Hadera training ground, "אצטדיון אלקופר"), the results and table pages (past), news, Maccabi TV, the shop,
+    # the club pages, the women's team (news only, no fixtures list). Sitemap /wp-sitemap.xml: 404.
+    # Overlap (prod DB, title + date, 13.12.2026): 11 of 12 games in Israel already listed (ogo); new: the State
+    # Cup derby with Hapoel Tel Aviv (26.12, 20:00, Bloomfield). Sakhnin's game (Doha) skipped. Tickets: Leaan
+    # (the club's category); no price on the site.
+    enabled: true
+    cron: "49 8,20 * * *"
+    run_priority: mid
+    proxied: false   # direct: the page answers a plain request (13.12.2026)
+    may_be_empty: true   # between seasons the club lists no coming game
+    skip_title_words: ["קורס"]
+    stadiums:   # the grounds as the site names them (only names it uses; a new one fails that game until added); OSM pins measured 13.12.2026
+      - {match: בלומפילד, venue_name: אצטדיון בלומפילד, address: "התקומה", city: תל אביב, latitude: 32.0518369, longitude: 34.7615771}   # OSM way 1019033128
+      - {match: סמי עופר, venue_name: אצטדיון סמי עופר, address: "פנחס ואברהם רוטנברג", city: חיפה, latitude: 32.7830929, longitude: 34.9650803}   # OSM way 1162457988
+      - {match: המושבה, venue_name: אצטדיון המושבה, address: "יצחק שמיר", city: פתח תקווה, latitude: 32.1041751, longitude: 34.8650703}   # OSM way 294682290
       - {match: בראל, venue_name: אצטדיון בראל, address: "החצב", city: נוף הגליל, latitude: 32.6898937, longitude: 35.3111446}   # Tiberias' home ground this season (OGO); OSM way 623589489
       - {match: דוחא, skip: true}   # Sakhnin: an Arab-society town, no events there
     http:
