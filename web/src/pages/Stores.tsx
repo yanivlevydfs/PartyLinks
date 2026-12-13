@@ -87,6 +87,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   hamiffal: ["https://hamiffal.com/events/", "venue"],
   hansen: ["https://hansen.co.il/%D7%90%D7%A8%D7%95%D7%A2%D7%99%D7%9D-%D7%95%D7%AA%D7%A2%D7%A8%D7%95%D7%9B%D7%95%D7%AA/", "venue"],
   jprint: ["https://jerusalemprintworkshop.org/%D7%90%D7%99%D7%A8%D7%95%D7%A2%D7%99%D7%9D/", "venue"],
+  esra: ["https://www.esra.org.il/events/", "culture"],
   buki: ["https://buki.co.il/%d7%a1%d7%99%d7%95%d7%a8%d7%99-%d7%94%d7%9c%d7%99%d7%9c%d7%94-%d7%a9%d7%9c-%d7%91%d7%95%d7%a7%d7%99-%d7%a0%d7%90%d7%94/", "guide"],
   ybz: ["https://ybz.org.il/%d7%aa%d7%a8%d7%91%d7%95%d7%aa/%d7%9c%d7%95%d7%97-%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d/", "venue"],
   rabincenter: ["https://www.rabincenter.org.il/%d7%90%d7%99%d7%a8%d7%95%d7%a2%d7%99%d7%9d-%d7%95%d7%aa%d7%a2%d7%a8%d7%95%d7%9b%d7%95%d7%aa/", "venue"],
