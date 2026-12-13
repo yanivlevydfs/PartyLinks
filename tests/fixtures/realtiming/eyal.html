@@ -1,0 +1,3016 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="REDACTED">
+        <meta name="robots" content="index, follow">
+    
+            <link rel="canonical" href="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027">
+        <title>מרוץ אייל 2027 ברמת השרון · ריל טיימינג</title>
+
+    
+    
+            
+                    <meta name="description" content="מרוץ אייל ברמת השרון 2027">
+                            <meta name="keywords" content="מרוץ אייל 2027, מרוץ אייל ברמת השרון 2027, מרוץ אייל">
+                <meta property="og:title" content="מרוץ אייל 2027">
+        <meta property="og:description" content="מרוץ אייל ברמת השרון 2027">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027">
+        
+        <meta property="og:image" content="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027/share.jpg?v=430c032fc0">
+        <meta name="twitter:card" content="summary_large_image">
+        
+            <meta property="og:site_name" content="ריל טיימינג">
+    <meta property="og:locale" content="he_IL">
+
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=oswald:400,500,600,700|assistant:300,400,500,600,700,800|jetbrains-mono:400,500,600,700" rel="stylesheet">
+
+    <style>
+        :root {
+            
+            --navy: #163F8C;
+            --navy-deep: #0C2457;
+            --navy-ink: #081A3F;
+            --navy-soft: #2B55A8;
+            --navy-tint: #E1E8F4;
+            --navy-glaze: #F1F4FB;
+            --red: #D81F26;
+            --red-deep: #A91219;
+            --red-ink: #A91219;
+            --red-tint: #FBE3E4;
+            --white: #FFFFFF;
+            --paper: #FAFBFD;
+            --hairline: #D5DBE4;
+            --hairline-2: #ABB5C6;
+            --ink: #0C1830;
+            --ink-2: #2A3654;
+            --stone: #6B7690;
+            --gold: #E4B23D;
+            --link: #155CC4;
+            --shadow-rgb: 12,36,87;
+
+            --font-display: 'Oswald', sans-serif;
+            --font-body:    'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+            --ease:         cubic-bezier(0.22, 1, 0.36, 1);
+            
+            --shadow-sm:    0 2px 4px rgba(var(--shadow-rgb),0.08);
+            --shadow-md:    0 8px 18px rgba(var(--shadow-rgb),0.10), 0 2px 4px rgba(var(--shadow-rgb),0.04);
+            --shadow-lg:    0 20px 40px rgba(var(--shadow-rgb),0.14);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 1.55;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        h1, h2, h3, h4, h5, h6, p { margin: 0; }
+        button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+        ::selection { background: var(--red); color: var(--white); }
+
+        .display {
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+        }
+        .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+        .eyebrow {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--navy);
+        }
+        .eyebrow--red { color: var(--red); }
+        .eyebrow--stone { color: var(--stone); }
+
+        .rig {
+            max-width: 1360px;
+            margin-inline: auto;
+            padding-inline: clamp(20px, 3vw, 40px);
+        }
+
+        /* ===== top panel: logo (right) · menu (centre) · socials + user (left)
+           One blue panel carrying everything, same blue as the footer.
+
+           The page is RTL, so grid column 1 is the RIGHTMOST column and column 3
+           the leftmost. Each child is therefore placed by explicit grid-column
+           rather than by source order: DOM order stays logical for screen
+           readers and keyboard tabbing (brand → menu → account) while the
+           visual order is set below.
+
+           The two flanks were the other way round until feedback #11 — logo
+           left, account right. RealTiming asked for the logo on the right,
+           which is also the side an RTL reader starts from, and for the login
+           and social icons on the left. */
+        .topbar {
+            background: var(--navy-deep);
+            color: var(--white);
+            border-bottom: 2px solid var(--red);
+        }
+        .topbar .rig {
+            position: relative;
+            display: grid;
+            /* Equal 1fr flanks with an auto centre, so the menu is centred on the
+               PAGE rather than in the leftover space between the logo and the
+               account cluster — those two differ in width, which pulled the menu
+               29px off centre when the middle column was the flexible one. */
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px 24px;
+            /* Minimal: the logo's own height is what sets the panel height now,
+               and the row gap only applies on the two-row phone layout. */
+            padding-block: 5px;
+        }
+
+        .ts-brand {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;   /* RTL: the panel's right edge */
+            display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+            text-align: center;
+            transition: transform 160ms var(--ease);
+        }
+        .ts-brand:hover { transform: translateY(-1px); }
+        .ts-logo { position: relative; display: block; }
+        /* #65: a site in its trial run says so beside the logo. Hung off the
+           logo's top-left corner, towards the menu, so it adds no width to
+           the header and does not move anything. A physical side on purpose:
+           the badge is set LTR, and a logical inset would follow that and
+           flip it to the outer edge. Switched off in הגדרות אתר. */
+        .ts-beta {
+            position: absolute;
+            top: 2px;
+            right: calc(100% + 6px);
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            line-height: 1;
+            direction: ltr;
+            padding: 3px 6px 2px;
+            border-radius: 3px;
+            background: var(--gold);
+            color: var(--navy-deep);
+        }
+        .ts-brand img {
+            display: block;
+            height: 66px;
+            width: auto;
+            object-fit: contain;
+        }
+        /* Latin text on an RTL page, so it is pinned LTR — left to inherit, the
+           caret and any punctuation would sit on the wrong side. Set in the
+           display face to read as a brand mark rather than a sentence. */
+        .ts-tagline {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            line-height: 1;
+            direction: ltr;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .ts-social {
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .ts-social a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 50%;
+            color: var(--white);
+            transition: background 140ms var(--ease), border-color 140ms var(--ease);
+        }
+        .ts-social a:hover { background: var(--red); border-color: var(--red); }
+        .ts-social svg { width: 17px; height: 17px; fill: currentColor; display: block; }
+
+        /* burger — mobile only; the desktop menu strip is unchanged */
+        /* Every panel child pins grid-row: 1. Auto row placement walks forward
+           only, so a child left to place itself after one that was pinned to a
+           later column spilled onto a second row — the panel rendered as two
+           stacked rows instead of one. Hence explicit columns on all three. */
+        .burger { grid-column: 1; grid-row: 1; justify-self: start; display: none; }
+        .burger > summary {
+            list-style: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 4px;
+            color: var(--white);
+        }
+        .burger > summary::-webkit-details-marker { display: none; }
+        .burger > summary svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .burger[open] > summary { background: var(--red); border-color: var(--red); }
+        .burger[open] .drawer {
+            position: absolute;
+            top: calc(100% + 12px);
+            inset-inline: 0;
+            z-index: 40;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--red);
+            border-radius: 4px;
+            box-shadow: var(--shadow-lg);
+            padding: 8px;
+            display: flex; flex-direction: column;
+        }
+        .burger .drawer a, .burger .drawer button {
+            text-align: start;
+            padding: 12px 14px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            color: var(--ink-2);
+            border: 0; background: none; width: 100%; cursor: pointer;
+        }
+        .burger .drawer a:hover { background: var(--navy-tint); color: var(--navy); }
+        .burger .drawer .drawer-auth {
+            font-weight: 800;
+            color: var(--navy);
+            border-bottom: 1px dashed var(--hairline);
+            margin-bottom: 4px;
+        }
+        /* The social icons live here on a phone — they were pushed out of the
+           panel when it became one row. Same circles as the desktop panel, but
+           on white, so the border and colour are re-tuned. */
+        .burger .drawer .drawer-social {
+            display: flex; gap: 10px;
+            padding: 12px 14px 6px;
+            margin-top: 4px;
+            border-top: 1px dashed var(--hairline);
+        }
+        .burger .drawer .drawer-social a {
+            width: 36px; height: 36px; padding: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--hairline);
+            border-radius: 50%;
+            color: var(--navy);
+        }
+        .burger .drawer .drawer-social a:hover { background: var(--navy); color: var(--white); }
+        .burger .drawer .drawer-social svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+        /* ===== menu, centred in the panel =====
+           White on the blue panel. The old menu strip was dark ink on white, so
+           every state here is re-tuned for the blue ground: red text would drop
+           below usable contrast on navy, so hover and active keep the text white
+           and signal themselves with a wash and the red underline instead. */
+        .nav {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+        }
+        .nav a {
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: 0;
+            color: var(--white);
+            padding: 10px 18px 8px;
+            position: relative;
+            transition: color 140ms var(--ease), background 140ms var(--ease);
+            display: inline-flex; flex-direction: column; align-items: center; gap: 0;
+            line-height: 1.05;
+        }
+        .nav a:hover { background: rgba(255,255,255,0.14); }
+        .nav a.is-active {
+            color: var(--white);
+            background: rgba(255,255,255,0.10);
+        }
+        .nav a.is-active::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0; bottom: -4px;
+            height: 3px;
+            background: var(--red);
+        }
+
+        /* Left cluster: social icons + the user/auth pill, one flex row.
+           `row-reverse` in an RTL container lays children out left-to-right, so
+           source order [socials, account] renders as facebook · instagram ·
+           user menu reading leftwards-in — the order the brief specifies.
+           The class name is now a misnomer; it is left alone because the
+           burger drawer, the phone layout and three preview themes all key off
+           it, and a rename buys nothing but churn. */
+        .right-stack {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;   /* RTL: the panel's left edge */
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* user pill (logged in) */
+        .user-pill { position: relative; }
+        /* The pill used to be navy on a white strip; on the blue panel that
+           reads as a hole, so it is now a translucent white chip like the
+           social icons beside it. */
+        .user-pill > summary,
+        .user-pill > .pill-link {
+            list-style: none;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.12);
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.35);
+            transition: background 140ms var(--ease), border-color 140ms var(--ease);
+        }
+        .user-pill > summary::-webkit-details-marker { display: none; }
+        .user-pill > summary:hover,
+        .user-pill > .pill-link:hover,
+        .user-pill[open] > summary { background: var(--red); border-color: var(--red); }
+        .user-pill .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--red); color: var(--white);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700; font-size: 12px; letter-spacing: 0.02em;
+        }
+        .user-pill .name {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .user-pill .caret { font-size: 10px; opacity: 0.7; }
+        .user-pill[open] .menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            /* The page is RTL, so `inset-inline-start` resolves to `right` — it
+               anchors the menu's RIGHT edge to the pill and opens it inward.
+               `inset-inline-end` (= left here) pinned the left edge instead and
+               grew the 240px menu off the viewport, because the account pill
+               sits flush with the panel's right edge. */
+            inset-inline-start: 0;
+            min-width: 240px;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--navy);
+            border-radius: 4px;
+            box-shadow: var(--shadow-md);
+            z-index: 30;
+            padding: 6px;
+            display: flex; flex-direction: column;
+        }
+        .user-pill .menu .head {
+            padding: 10px 12px 12px;
+            border-bottom: 1px dashed var(--hairline);
+            margin-bottom: 4px;
+        }
+        .user-pill .menu .head .full {
+            display: block;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        .user-pill .menu .head .email {
+            display: block;
+            font-size: 11px;
+            color: var(--stone);
+            direction: ltr;
+            text-align: start;
+            margin-top: 2px;
+            unicode-bidi: plaintext;
+        }
+        .user-pill .menu .head .role-tag {
+            display: inline-block;
+            margin-top: 6px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border: 1px solid var(--hairline-2);
+            color: var(--ink-2);
+            border-radius: 2px;
+        }
+        .user-pill .menu .role-tag.admin { color: var(--white); background: var(--navy); border-color: var(--navy); }
+        .user-pill .menu .role-tag.client { color: var(--white); background: var(--red); border-color: var(--red); }
+        .user-pill .menu a,
+        .user-pill .menu button {
+            text-align: start;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--ink-2);
+            transition: background 120ms var(--ease), color 120ms var(--ease);
+            border: 0;
+            cursor: pointer;
+            background: transparent;
+            width: 100%;
+            font-family: inherit;
+            font-weight: 500;
+            border-radius: 2px;
+        }
+        .user-pill .menu a:hover,
+        .user-pill .menu button:hover {
+            background: var(--navy-tint);
+            color: var(--navy);
+        }
+        .user-pill .menu form { margin: 0; padding-top: 4px; border-top: 1px dashed var(--hairline); margin-top: 4px; }
+        .user-pill .menu .danger:hover { background: var(--red-tint); color: var(--red-deep); }
+
+        /* guest CTAs */
+        /* Also re-tuned for the blue panel: a navy-on-white button vanished into
+           the ground, so the outline button is now white-on-blue. The red CTA
+           already carried its own colour and is unchanged. */
+        .guest-cta { display: inline-flex; gap: 8px; align-items: stretch; }
+        .guest-cta a {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border: 1.5px solid rgba(255,255,255,0.55);
+            color: var(--white);
+            background: rgba(255,255,255,0.12);
+            transition: background 140ms var(--ease), color 140ms var(--ease);
+        }
+        .guest-cta a:hover { background: var(--white); color: var(--navy-deep); border-color: var(--white); }
+
+        /* Diagonal red slash under header — signature brand mark */
+        .slash-bar {
+            height: 6px;
+            background:
+                linear-gradient(-8deg,
+                    var(--red) 0%, var(--red) 30%,
+                    var(--navy) 30%, var(--navy) 70%,
+                    var(--red) 70%, var(--red) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .slash-bar::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0; inset-block: 0;
+            background: repeating-linear-gradient(-45deg,
+                rgba(0,0,0,0) 0 14px,
+                rgba(255,255,255,0.08) 14px 15px);
+        }
+
+        /* Main banner — authored at 600×100, scales down on narrow screens
+           without cropping. On the home page this sits under the upcoming-events
+           strip; every other page keeps it under the menu. */
+        .main-banner .banner-slot {
+            max-width: 600px;
+            margin-inline: auto;
+            margin-block: 18px 0;
+            /* Shrink the card to its artwork instead of stretching it across
+               the full 600px. Undersized art is no longer upscaled (see below),
+               so a stretched card would draw its border and background well
+               wide of the image and read as a misaligned frame. */
+            justify-items: center;
+        }
+        /* 100px is a hard ceiling on the slot's height. The base .banner-card
+           rule is `width: 100%; height: auto`, so artwork authored taller than
+           the budget at full width rendered at its own height and pushed the
+           page down. Capping max-height and letting the width follow keeps the
+           whole artwork visible — no crop, which is deliberate here: cropping an
+           advertiser's banner would cut their logo or phone number. A squarer
+           image simply ends up narrower than 600 and sits centred.
+
+           `width: auto` also stops the slot UPSCALING art authored smaller than
+           the slot, which is what originally blew the height past its cap: a
+           642×186 upload was being stretched to 970×281 under the old 970×250
+           box. Small art now renders at its own size rather than blurry and
+           oversized. Note 600×100 is a 6:1 letterbox, far wider than the 3.88:1
+           the old box implied, so existing artwork will letterbox to ~600×93
+           rather than fill the slot. */
+        .main-banner .banner-card img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100px;
+        }
+
+        /* ===== main ===== */
+        main {
+            padding-block: clamp(8px, 1.2vw, 16px) clamp(64px, 9vw, 112px);
+        }
+
+        /* The top strip carried <main>'s own top padding AND its own 18px
+           margin above it — 34px measured, against the 18px below it — so it
+           read as floating clear of the page while sitting tight to the
+           content under it (feedback #11). Its own margin is now the entire
+           gap, so above and below match exactly.
+
+           Matched on the three top placements rather than on :first-child:
+           the banner component emits its stylesheet inline as a <style> next
+           to itself (it renders from the body, too late for the head stack),
+           and that element takes first position. Naming the placements is
+           also the more honest test — a page carrying only a BOTTOM strip
+           must keep its top padding, which a positional selector would have
+           got wrong the moment the markup moved. The component emits nothing
+           at all for an empty slot, so these only match a real banner. */
+        main:has(> .rig > .banner-slot.placement-home_top),
+        main:has(> .rig > .banner-slot.placement-internal_top),
+        main:has(> .rig > .banner-slot.placement-minisite_top) { padding-block-start: 0; }
+
+        /* Home only: the top strip is followed directly by the אירועים קרובים
+           heading, and RealTiming asked for that gap to shrink by a line
+           (ticket #48) — so the strip drops its bottom margin there. The
+           `main` prefix outranks the component's own inline rule, which is
+           emitted later in the document at equal specificity. */
+        main .banner-slot.placement-home_top { margin-block-end: 0; }
+
+        /* A hidden (unlisted) event, as the site's staff see it (#79.1). */
+        .hidden-event-strip {
+            background: var(--navy-ink);
+            color: #fff;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 10px 16px;
+            border-bottom: 4px solid var(--red);
+        }
+        .flash-bar {
+            background: var(--red-tint);
+            border: 2px solid var(--red);
+            color: var(--red-deep);
+            padding: 14px 20px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .flash-bar::before {
+            content: '★';
+            color: var(--red);
+            font-size: 15px;
+        }
+        /* Good news (a link went out) — semantic green, deliberately not a palette token. */
+        .flash-bar--success {
+            background: #eef6ee;
+            border-color: #4f9a55;
+            color: #22512a;
+        }
+        .flash-bar--success::before { content: '✓'; color: #2f7a37; }
+
+        /* ===== cards, stamps, buttons ===== */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--navy);
+            border-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stamp {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            background: var(--white);
+            color: var(--ink-2);
+            border: 1.5px solid var(--hairline-2);
+            border-radius: 2px;
+        }
+        .stamp--navy { background: var(--navy); color: var(--on-navy, var(--white)); border-color: var(--navy); }
+        .stamp--red  { background: var(--red); color: var(--on-red, var(--white)); border-color: var(--red); }
+        .stamp--outline-navy { color: var(--navy-text, var(--navy)); border-color: var(--navy); background: var(--white); }
+        .stamp--outline-red  { color: var(--red-text, var(--red)); border-color: var(--red); background: var(--white); }
+        .stamp--live::before {
+            content: ''; width: 6px; height: 6px; border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 0 2px rgba(216,31,38,0.2);
+            animation: beat 1.4s steps(2, end) infinite;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 12px 24px 10px;
+            background: var(--white);
+            color: var(--navy-text, var(--navy));
+            border: 2px solid var(--navy);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
+            position: relative;
+        }
+        .btn:hover { background: var(--navy); color: var(--on-navy, var(--white)); }
+        .btn:active { transform: translateY(1px); }
+        .btn .arrow { font-family: var(--font-mono); font-weight: 500; transition: transform 140ms var(--ease); }
+        .btn:hover .arrow { transform: translateX(-3px); }
+
+        .btn--red {
+            background: var(--red-fill, var(--red));
+            color: var(--on-red-fill, var(--on-red, var(--white)));
+            border-color: var(--red-fill, var(--red));
+        }
+        .btn--red:hover { background: var(--red-fill-deep, var(--red-deep)); border-color: var(--red-fill-deep, var(--red-deep)); color: var(--on-red-fill-deep, var(--on-red-deep, var(--white))); }
+
+        .btn--navy {
+            background: var(--navy);
+            color: var(--on-navy, var(--white));
+            border-color: var(--navy);
+        }
+        .btn--navy:hover { background: var(--navy-deep); border-color: var(--navy-deep); color: var(--on-navy-deep, var(--white)); }
+
+        .btn--ghost {
+            background: transparent;
+            color: var(--ink);
+            border-color: var(--hairline-2);
+        }
+        .btn--ghost:hover { background: var(--navy-tint); border-color: var(--navy); color: var(--navy-text, var(--navy)); }
+
+        /* ===== footer ===== */
+        .stadium {
+            background: var(--navy-deep);
+            color: var(--white);
+            padding-block: 40px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stadium::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0; top: 0;
+            height: 4px;
+            background: var(--red);
+        }
+        .stadium::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0; top: 4px;
+            height: 2px;
+            background: var(--white);
+            opacity: 0.3;
+        }
+        .stadium .rig {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        /* The brand and one or two link columns (ticket #48). The contact
+           column went on 2026-09-29, at RealTiming's request. */
+        .stadium .rig.cols-1 { grid-template-columns: 1fr; }
+        .stadium .rig.cols-3 { grid-template-columns: 2fr 1fr 1fr; }
+        .stadium h4 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+        .stadium p, .stadium a {
+            font-size: 14px;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.75);
+        }
+        .stadium a:hover { color: var(--white); }
+        .stadium .big-brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-style: italic;
+            font-size: 40px;
+            line-height: 0.9;
+            color: var(--white);
+            margin-bottom: 8px;
+            letter-spacing: 0.01em;
+        }
+        /* REAL sits flush LEFT over TIMING (ticket #48): the block shrinks to
+           the width of its longer word, stays at the column's start (right),
+           and lays its own two lines out left-aligned inside that width. */
+        .stadium .big-brand {
+            width: fit-content;
+            direction: ltr;
+            text-align: left;
+        }
+        .stadium .big-brand .r { color: var(--white); }
+        .stadium .big-brand .t { color: var(--red); display: block; }
+        .stadium .copy {
+            grid-column: 1 / -1;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.45);
+        }
+
+        @media (max-width: 900px) {
+            /* ONE row on a phone: burger · logo · account, all on the same
+               baseline, with the panel's two edges as the alignment edges.
+
+               It used to be two rows — burger and logo on the first, the
+               socials+account cluster centred beneath — which measured 162px,
+               20% of a 375x812 viewport, before a single pixel of content. Worse,
+               nothing lined up: an 88px brand block beside a 40px burger, a
+               179px account chip, and a second row that was centred while the
+               burger above it sat hard right.
+
+               What went, and where: the SINCE 2004 tagline (it wrapped to two
+               lines at this width) and the social icons (now in the drawer, which
+               is where a phone visitor looks for secondary links anyway). The
+               account chip drops to its avatar alone. The desktop panel is
+               untouched — this was only ever wrong below 900px. */
+            .burger { display: block; grid-row: 1; }
+            .nav { display: none; }
+            .topbar .rig { gap: 0 10px; padding-block: 6px; }
+
+            .ts-brand { grid-column: 2; grid-row: 1; justify-self: center; }
+            .ts-brand img { height: 40px; }
+            .ts-tagline { display: none; }
+            /* The account chip sits close on the left here; the burger
+               side has the room. */
+            .ts-beta { right: auto; left: calc(100% + 6px); top: 0; font-size: 10px; }
+
+            .right-stack {
+                grid-column: 3;
+                grid-row: 1;
+                justify-self: end;   /* RTL: the panel's left edge */
+                gap: 0;
+            }
+            /* In the drawer instead — see .drawer-social. */
+            .ts-social { display: none; }
+
+            /* Avatar only: the name turned the pill into a 179px block, nearly
+               half the screen, for information the visitor already has. */
+            .user-pill > summary, .user-pill > .pill-link { padding: 5px; gap: 0; }
+            .user-pill .name, .user-pill .caret { display: none; }
+            /* The pill now sits at the panel's LEFT edge, so the menu has to open
+               rightwards — i.e. anchored by its own left edge. On this RTL page
+               that is inset-inline-END. (At desktop width the pill is on the
+               right and the opposite anchor is correct; see .user-pill[open].) */
+            .user-pill[open] .menu {
+                inset-inline-start: auto;
+                inset-inline-end: 0;
+                min-width: min(240px, calc(100vw - 32px));
+            }
+            .guest-cta a { padding: 7px 12px; font-size: 13px; }
+
+            .stadium .rig, .stadium .rig.cols-3 { grid-template-columns: 1fr; gap: 24px; }
+        }
+    </style>
+
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=karantina:400,700&display=swap">
+<style>
+    /* Room for the full-width bands: the page column is the layout's .rig,
+       and the bands step out of it to the window edges. clip, not hidden,
+       so the sticky race bar keeps working. */
+    body:has(.msx) { overflow-x: clip; }
+
+    .msx {
+        --m: var(--navy);
+        --m-deep: var(--navy-deep);
+        --m-text: var(--navy-text, var(--navy));
+        --m-tint: var(--navy-tint);
+        --m-glaze: var(--navy-glaze);
+        --on-m: var(--on-navy, var(--white));
+        --on-m-rgb: var(--on-navy-rgb, 255,255,255);
+        --a: var(--red);
+        --a-deep: var(--red-deep);
+        --a-text: var(--red-text, var(--red-ink, var(--red)));
+        --on-a: var(--on-red, var(--white));
+        --a-rgb: var(--red-rgb, 216,31,38);
+        --g: var(--gold);
+        --g-text: var(--gold-text, var(--gold));
+        --on-g: var(--on-gold, var(--navy-ink));
+        --g-rgb: var(--gold-rgb, 228,178,61);
+        --poster: 'Karantina', 'Assistant', sans-serif;
+        --bleed: calc(50% - 50vw);
+        --gutter: clamp(16px, 4vw, 48px);
+        --inner: 1240px;
+        color: var(--ink);
+        font-family: var(--font-body);
+    }
+    .msx *:focus-visible { outline: 3px solid var(--a); outline-offset: 3px; border-radius: 4px; }
+    .msx-i { width: 1em; height: 1em; flex: none; }
+
+    /* A band that spans the window, its content back in a centred column. */
+    .msx-band {
+        margin-inline: var(--bleed);
+        padding-inline: var(--gutter);
+    }
+    .msx-wrap { max-width: var(--inner); margin-inline: auto; }
+
+    /* The layout pads main's top; the masthead sits straight under the
+       site header unless a mini-site banner is there first. */
+    main:not(:has(.banner-slot.placement-minisite_top)) .msx > :is(.msx-preview, .msx-hero):first-child {
+        margin-top: calc(-1 * clamp(8px, 1.2vw, 16px));
+    }
+
+    /* ── staff preview strip ───────────────────────────────────────── */
+    .msx-preview {
+        margin-inline: var(--bleed);
+        padding: 9px var(--gutter);
+        background: repeating-linear-gradient(-45deg, #fff6d6 0 14px, #fdeeb4 14px 28px);
+        color: #3d2c00;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        border-bottom: 1px solid #e9cf7a;
+    }
+    .msx-preview a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ── masthead ───────────────────────────────────────────────────── */
+    .msx-hero {
+        position: relative;
+        margin-inline: var(--bleed);
+        background: var(--m);
+        color: var(--on-m);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        /* #96 (Dovev): tighter, so the race is seen without scrolling. */
+        min-height: clamp(400px, 48vh, 520px);
+        isolation: isolate;
+        overflow: hidden;
+    }
+    .msx-hero-copy {
+        position: relative;
+        z-index: 2;
+        padding: clamp(20px, 2.6vw, 36px) var(--gutter) clamp(24px, 3vw, 40px);
+        padding-inline-start: max(var(--gutter), calc((100vw - var(--inner)) / 2));
+        /* With no picture beside it the copy keeps to the page column on
+           both sides. */
+        padding-inline-end: max(var(--gutter), calc((100vw - var(--inner)) / 2));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+    }
+    /* Fine diagonal hatch over the main colour — the site's own slash. */
+    .msx-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(-62deg, transparent 0 46px, rgba(var(--on-m-rgb), 0.045) 46px 47px);
+        pointer-events: none;
+        z-index: 1;
+    }
+    .msx-kicker {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        opacity: 0.92;
+    }
+    .msx-kicker::before {
+        content: '';
+        width: 34px; height: 5px;
+        background: var(--a);
+        box-shadow: 9px 0 0 var(--g);
+        border-radius: 3px;
+        margin-inline-end: 10px;
+    }
+    .msx-kicker .dot { opacity: 0.5; }
+    .msx-title {
+        margin: 0;
+        font-family: var(--poster);
+        font-weight: 700;
+        font-size: calc(clamp(60px, 8.6vw, 136px) * var(--poster-k, 1));
+        line-height: calc(0.84 + var(--poster-lead, 0));
+        letter-spacing: -0.005em;
+        color: var(--on-m);
+        text-wrap: balance;
+    }
+    .msx-title .yr { color: var(--g-text); }
+    .msx-title a { color: inherit; }
+    .msx-meta {
+        display: flex; flex-wrap: wrap; gap: 8px 22px;
+        font-size: 17px;
+        font-weight: 600;
+    }
+    .msx-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .msx-meta .msx-i { font-size: 20px; color: var(--g-text); }
+    .msx-meta .ltr { direction: ltr; unicode-bidi: isolate; }
+
+    /* The distances, poster-size, longest first. */
+    .msx-rail {
+        display: flex; flex-wrap: wrap; align-items: baseline;
+        gap: 2px 0;
+        margin-top: 4px;
+        font-family: var(--poster);
+        font-weight: 700;
+        line-height: calc(0.9 + var(--poster-lead, 0));
+    }
+    .msx-rail .d { display: inline-flex; align-items: baseline; gap: 4px; }
+    .msx-rail .n { font-size: calc(clamp(38px, 4.4vw, 60px) * var(--poster-k, 1)); }
+    .msx-rail .u { font-size: calc(clamp(18px, 1.8vw, 24px) * var(--poster-k, 1)); font-weight: 400; opacity: 0.75; }
+    .msx-rail .sl {
+        display: inline-block;
+        width: 2px; height: clamp(30px, 3.4vw, 46px);
+        background: var(--a);
+        transform: skewX(-18deg);
+        margin-inline: 14px;
+        align-self: center;
+    }
+
+    .msx-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; margin-top: 8px; }
+    .msx-hero .rc {
+        /* The digits in the race name's font, as the distances under it
+           (#96, Dror via Dovev, 13 Nov 2026). Mini-site only; the organizer
+           dashboard keeps its own. */
+        --rc-mono: var(--poster);
+        --rc-ink: var(--on-m);
+        --rc-muted: rgba(var(--on-m-rgb), 0.7);
+        --rc-track: rgba(var(--on-m-rgb), 0.18);
+    }
+    /* The poster face is narrow, so its digits fill more of the ring than
+       the monospace ones did. */
+    .msx-hero .rc .rc-n { font-size: calc(var(--rc-dial) * 0.46); font-weight: 700; letter-spacing: 0; }
+    .msx-cd-label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; opacity: 0.8; margin-bottom: 8px; }
+
+    .msx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+    .msx-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 54px;
+        padding: 0 28px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 18px;
+        line-height: 1;
+        text-decoration: none;
+        transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background 180ms var(--ease);
+        white-space: nowrap;
+    }
+    .msx-btn .msx-i { font-size: 20px; transition: transform 180ms var(--ease); }
+    .msx-btn:hover .msx-i { transform: translateX(-4px); }
+    .msx-btn--go {
+        background: var(--a);
+        color: var(--on-a);
+        box-shadow: 0 10px 24px -10px rgba(var(--a-rgb), 0.9), inset 0 -3px 0 rgba(0,0,0,0.18);
+    }
+    .msx-btn--go:hover { transform: translateY(-2px); background: var(--a-deep); color: var(--on-red-deep, var(--on-a)); }
+    .msx-btn--ghost {
+        color: var(--on-m);
+        box-shadow: inset 0 0 0 2px rgba(var(--on-m-rgb), 0.5);
+    }
+    .msx-btn--ghost:hover { box-shadow: inset 0 0 0 2px var(--on-m); }
+    .msx-from { font-size: 15px; font-weight: 600; opacity: 0.85; }
+    .msx-from b { font-family: var(--poster); font-size: calc(28px * var(--poster-k, 1)); font-weight: 700; color: var(--g-text); margin-inline-start: 2px; }
+
+    /* After the race: the numbers that matter now. */
+    .msx-stats { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+    .msx-stat .n { display: block; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(54px, 6vw, 84px) * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--g-text); }
+    .msx-stat .k { font-size: 15px; font-weight: 700; opacity: 0.85; }
+
+    /* The picture side (#78 §6, Dovev 1 Nov 2026): the admin's pictures,
+       one or up to five in a slow crossfade. Computers only — on a phone or
+       a tablet the column is not there at all, and as the pictures are
+       backgrounds set inside this query, they are not downloaded there
+       either. From the second picture on they load once the page has. */
+    .msx-art { display: none; }
+    @media (min-width: 1081px) and (hover: hover) and (pointer: fine) {
+        .msx-hero.has-art { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+        .msx-hero.has-art .msx-hero-copy { padding-inline-end: var(--gutter); }
+        .msx-hero--page.has-art { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+        .msx-art {
+            display: block;
+            position: relative;
+            z-index: 0;
+            clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+            background: var(--m-deep);
+            overflow: hidden;
+        }
+        .msx-slide:first-child,
+        .msx-art.is-rolling .msx-slide { background-image: var(--img); }
+    }
+    .msx-slide {
+        position: absolute; inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 1.4s var(--ease);
+    }
+    .msx-slide.is-on { opacity: 1; }
+    .msx-draw {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: msx-draw 2.6s 0.25s var(--ease) forwards;
+    }
+    @keyframes msx-draw { to { stroke-dashoffset: 0; } }
+    @keyframes msx-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .msx-hero-copy > * { animation: msx-rise 700ms var(--ease) both; }
+    .msx-hero-copy > *:nth-child(2) { animation-delay: 70ms; }
+    .msx-hero-copy > *:nth-child(3) { animation-delay: 140ms; }
+    .msx-hero-copy > *:nth-child(4) { animation-delay: 210ms; }
+    .msx-hero-copy > *:nth-child(5) { animation-delay: 280ms; }
+    .msx-hero-copy > *:nth-child(6) { animation-delay: 350ms; }
+
+    /* The ticker under the masthead: the next price rise, or why there is
+       no button. */
+    .msx-ticker {
+        margin-inline: var(--bleed);
+        padding: 12px var(--gutter);
+        background: var(--g);
+        color: var(--on-g);
+        font-weight: 700;
+        font-size: 16px;
+        display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+        text-align: center;
+    }
+    .msx-ticker .msx-i { font-size: 20px; }
+    .msx-ticker b { font-family: var(--poster); font-size: calc(24px * var(--poster-k, 1)); line-height: calc(1 + var(--poster-lead, 0)); }
+    .msx-ticker--quiet { background: var(--m-deep); color: var(--on-navy-deep, var(--on-m)); }
+
+    /* ── race bar ───────────────────────────────────────────────────── */
+    .msx-bar {
+        position: sticky; top: 0; z-index: 30;
+        margin-inline: var(--bleed);
+        background: var(--white);
+        box-shadow: 0 1px 0 var(--hairline), 0 10px 24px -18px rgba(var(--shadow-rgb), 0.5);
+    }
+    .msx-bar-in {
+        max-width: var(--inner);
+        margin-inline: auto;
+        display: flex; align-items: center; gap: 4px;
+        padding-inline: var(--gutter);
+        min-height: 60px;
+    }
+    .msx-bar nav { flex: 1; min-width: 0; }
+    /* A long bar breaks onto a second row rather than scrolling sideways
+       (#96, Dovev 16 Nov 2026: past the edge nobody sees the links). */
+    .msx-bar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 2px; }
+    .msx-bar a.lnk {
+        display: inline-flex; align-items: center;
+        height: 60px;
+        padding: 0 14px;
+        font-weight: 700;
+        font-size: 15.5px;
+        color: var(--m-text);
+        white-space: nowrap;
+        text-decoration: none;
+        box-shadow: inset 0 -3px 0 transparent;
+        transition: box-shadow 160ms var(--ease), color 160ms var(--ease);
+    }
+    .msx-bar a.lnk:hover { box-shadow: inset 0 -3px 0 var(--m-tint); }
+    .msx-bar a.lnk.is-on { box-shadow: inset 0 -3px 0 var(--a); color: var(--ink); }
+    .msx-bar .msx-btn { min-height: 42px; font-size: 15.5px; padding: 0 20px; flex: none; }
+
+    /* ── sections ───────────────────────────────────────────────────── */
+    .msx-sec { padding-block: clamp(32px, 4vw, 56px); }
+    .msx-sec + .msx-sec { padding-top: 0; }
+    /* "מידע למשתתפים" jumps here; clear the sticky race bar. */
+    .msx-sec[id] { scroll-margin-top: 64px; }
+    .msx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 30px; flex-wrap: wrap; margin-bottom: clamp(16px, 2vw, 26px); }
+    .msx-eyebrow {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-size: 14px; font-weight: 800; letter-spacing: 0.08em;
+        color: var(--a-text);
+    }
+    .msx-eyebrow .no { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0; color: var(--stone); }
+    .msx-h2 {
+        margin: 6px 0 0;
+        font-family: var(--poster);
+        font-weight: 700;
+        font-size: calc(clamp(46px, 5.4vw, 78px) * var(--poster-k, 1));
+        line-height: calc(0.88 + var(--poster-lead, 0));
+        color: var(--m-text);
+    }
+    .msx-lede { margin: 10px 0 0; font-size: 18px; color: var(--ink-2); max-width: 54ch; }
+
+    /* ── heats as race bibs ─────────────────────────────────────────── */
+    /* Half the size they first had (Dovev, 1 Nov 2026): twice as many to a
+       row, and the type inside scaled to the bib's own width (cqi), with a
+       fixed size first for a browser without container units. */
+    .msx-bibs {
+        display: grid;
+        gap: 16px;
+    }
+    /* Desktop: twice the old number per row, a short last row centred. */
+    @media (min-width: 1081px) {
+        .msx-bibs { display: flex; flex-wrap: wrap; justify-content: center; }
+        .msx-bibs > .bib { flex: 0 0 calc((100% - (var(--bib-cols, 3) * 2 - 1) * 16px) / (var(--bib-cols, 3) * 2)); }
+    }
+    .bib {
+        --pin: radial-gradient(circle, var(--paper) 0 3px, rgba(0,0,0,0.18) 3.5px, transparent 4.5px);
+        container-type: inline-size;
+        position: relative;
+        display: flex; flex-direction: column;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 1px 0 var(--hairline), 0 14px 26px -20px rgba(var(--shadow-rgb), 0.55);
+        color: var(--ink);
+        text-decoration: none;
+        overflow: hidden;
+        transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+        animation: msx-rise 600ms var(--ease) both;
+    }
+    .bib:nth-child(2) { animation-delay: 60ms; }
+    .bib:nth-child(3) { animation-delay: 120ms; }
+    .bib:nth-child(4) { animation-delay: 180ms; }
+    .bib:nth-child(5) { animation-delay: 240ms; }
+    a.bib:hover { transform: translateY(-4px) rotate(-0.8deg); box-shadow: 0 1px 0 var(--hairline), 0 22px 32px -22px rgba(var(--shadow-rgb), 0.7); }
+    .bib-top {
+        position: relative;
+        background: var(--m);
+        color: var(--on-m);
+        padding: 8px 28px 7px;
+        display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    /* Safety pins: four punched holes, as on a real bib. */
+    .bib::before, .bib::after {
+        content: '';
+        position: absolute; z-index: 2;
+        width: 100%; height: 10px;
+        inset-inline: 0;
+        background: var(--pin) 10px 50% / 10px 10px no-repeat, var(--pin) calc(100% - 10px) 50% / 10px 10px no-repeat;
+        pointer-events: none;
+    }
+    .bib::before { top: 7px; }
+    .bib::after { bottom: 7px; }
+    .bib-top .tag { opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .bib-top .chip { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--a); color: var(--on-a); }
+    .bib-body { position: relative; padding: 10px 12px 10px; flex: 1; }
+    .bib-num {
+        display: flex; align-items: baseline; gap: 5px;
+        font-family: var(--poster);
+        font-weight: 700;
+        color: var(--m-text);
+        line-height: calc(0.8 + var(--poster-lead, 0));
+    }
+    .bib-num .n { font-size: calc(56px * var(--poster-k, 1)); font-size: calc(clamp(44px, 30cqi, 96px) * var(--poster-k, 1)); letter-spacing: -0.01em; }
+    .bib-num .u { font-size: calc(17px * var(--poster-k, 1)); font-size: calc(clamp(14px, 8cqi, 24px) * var(--poster-k, 1)); font-weight: 400; color: var(--ink-2); }
+    .bib-name { font-family: var(--poster); font-weight: 700; font-size: calc(26px * var(--poster-k, 1)); font-size: calc(clamp(22px, 14cqi, 40px) * var(--poster-k, 1)); line-height: calc(0.95 + var(--poster-lead, 0)); color: var(--m-text); }
+    .bib-cap { margin-top: 5px; font-size: 13.5px; font-size: clamp(12px, 8cqi, 16px); font-weight: 700; color: var(--ink); }
+    .bib-facts { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 7px 0 0; font-size: 12px; color: var(--ink-2); }
+    .bib-facts span { display: inline-flex; align-items: center; gap: 4px; }
+    .bib-facts .msx-i { font-size: 14px; color: var(--a-text); }
+    .bib-facts .ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--font-mono); font-weight: 600; }
+    /* The tear line: perforation with a notch on each side. */
+    .bib-tear {
+        position: relative;
+        height: 0;
+        border-top: 2px dashed var(--hairline);
+        margin-inline: 8px;
+    }
+    .bib-tear::before, .bib-tear::after {
+        content: '';
+        position: absolute; top: -8px;
+        width: 14px; height: 14px; border-radius: 50%;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+    .bib-tear::before { inset-inline-start: -16px; }
+    .bib-tear::after { inset-inline-end: -16px; }
+    .bib-foot {
+        padding: 10px 12px 18px;
+        display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px;
+    }
+    .bib-price .p { display: block; font-family: var(--poster); font-weight: 700; font-size: calc(28px * var(--poster-k, 1)); font-size: calc(clamp(24px, 16cqi, 40px) * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--ink); }
+    .bib-price .w { display: block; margin-top: 4px; font-size: 11.5px; color: var(--stone); font-weight: 600; }
+    .bib-price .up { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--a-text); }
+    .bib-go {
+        flex: none;
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 34px; padding: 0 12px;
+        border-radius: 999px;
+        background: var(--a); color: var(--on-a);
+        font-weight: 800; font-size: 13px;
+    }
+    .bib-go .msx-i { font-size: 14px; transition: transform 180ms var(--ease); }
+    a.bib:hover .bib-go .msx-i { transform: translateX(-4px); }
+    .bib-left { margin-top: 6px; display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--a-text); }
+    /* Not open: greyed, with a rubber stamp across the number. */
+    .bib.is-shut .bib-top { background: var(--stone); color: #fff; }
+    .bib.is-shut .bib-top .chip { background: rgba(255,255,255,0.22); color: #fff; }
+    .bib.is-shut .bib-num, .bib.is-shut .bib-name { color: var(--hairline-2); }
+    .bib-stamp {
+        position: absolute;
+        top: 18px; inset-inline-end: 8px;
+        padding: 3px 8px;
+        border: 2px solid var(--a-text);
+        border-radius: 6px;
+        color: var(--a-text);
+        font-family: var(--poster);
+        font-weight: 700;
+        font-size: calc(19px * var(--poster-k, 1));
+        font-size: calc(clamp(16px, 11cqi, 26px) * var(--poster-k, 1));
+        line-height: calc(1 + var(--poster-lead, 0));
+        transform: rotate(-9deg);
+        background: rgba(255,255,255,0.86);
+        mix-blend-mode: multiply;
+    }
+    .bib.is-soon .bib-stamp { border-color: var(--m-text); color: var(--m-text); }
+    /* A narrow bib keeps the heat's number on top and the button whole. */
+    @container (max-width: 200px) {
+        .bib-top { justify-content: center; }
+        .bib-top .tag { display: none; }
+        .bib-go { flex: 1 1 100%; justify-content: center; }
+    }
+
+    /* ── after the race ─────────────────────────────────────────────── */
+    .msx-after { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 22px; }
+    .msx-tile {
+        position: relative;
+        display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+        min-height: 260px;
+        padding: 28px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--m);
+        color: var(--on-m);
+        text-decoration: none;
+        isolation: isolate;
+    }
+    .msx-tile .ic { position: absolute; top: 24px; inset-inline-start: 26px; font-size: 40px; color: var(--g-text); }
+    .msx-tile .n { font-family: var(--poster); font-weight: 700; font-size: calc(84px * var(--poster-k, 1)); line-height: calc(0.8 + var(--poster-lead, 0)); }
+    .msx-tile .k { font-size: 18px; font-weight: 700; }
+    .msx-tile .go { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 800; }
+    .msx-tile--photo { background: #111; color: #fff; }
+    .msx-tile--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 600ms var(--ease); }
+    .msx-tile--photo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,0.78), rgba(0,0,0,0.1) 70%); }
+    .msx-tile--photo .ic { color: #fff; }
+    .msx-tile:hover img { transform: scale(1.04); }
+    .msx-tile--quiet { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); }
+    .msx-tile--quiet .ic { color: var(--a-text); }
+    .msx-tile--quiet .n { color: var(--m-text); }
+
+    /* ── the guide: inner pages in stages ───────────────────────────── */
+    .msx-guide { display: grid; grid-template-columns: repeat(var(--stages, 3), minmax(0, 1fr)); gap: 0 26px; position: relative; }
+    .msx-stage { min-width: 0; }
+    .msx-stage-head { position: relative; padding-top: 34px; margin-bottom: 16px; }
+    /* One line through every stage, a checkpoint on it for each — the
+       timing strip from start to finish. */
+    .msx-guide.is-staged::before {
+        content: '';
+        position: absolute; top: 10px; inset-inline: 0;
+        height: 3px;
+        background: repeating-linear-gradient(90deg, var(--m-tint) 0 10px, transparent 10px 16px);
+    }
+    .msx-stage-head::before {
+        content: '';
+        position: absolute; top: 2px; inset-inline-start: 0;
+        width: 19px; height: 19px; border-radius: 50%;
+        background: var(--white);
+        border: 5px solid var(--a);
+        box-sizing: border-box;
+    }
+    .msx-stage:last-child .msx-stage-head::before { border-color: var(--m); }
+    .msx-stage-head .no { font-family: var(--font-mono); font-size: 13px; color: var(--stone); font-weight: 600; }
+    .msx-stage-head h3 { margin: 2px 0 0; font-family: var(--poster); font-weight: 700; font-size: calc(38px * var(--poster-k, 1)); line-height: calc(0.95 + var(--poster-lead, 0)); color: var(--m-text); }
+    .msx-stage-head p { margin: 4px 0 0; font-size: 14.5px; color: var(--stone); }
+    .msx-cards { display: grid; gap: 10px; }
+    /* The race bar's other links, under the guide (#96). */
+    .msx-more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+    .msx-more a {
+        display: inline-flex; align-items: center; gap: 9px;
+        min-height: 46px; padding: 0 18px; border-radius: 999px;
+        background: var(--white); box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none;
+        transition: box-shadow 160ms var(--ease);
+    }
+    .msx-more a .msx-i { font-size: 19px; color: var(--m-text); }
+    .msx-more a:hover { box-shadow: inset 0 0 0 2px var(--m); }
+    .msx-card {
+        display: flex; align-items: center; gap: 14px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--white);
+        color: var(--ink);
+        text-decoration: none;
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), background 200ms var(--ease);
+    }
+    .msx-card .ic {
+        flex: none;
+        display: grid; place-items: center;
+        width: 46px; height: 46px; border-radius: 12px;
+        background: var(--m-glaze);
+        color: var(--m-text);
+        font-size: 24px;
+        transition: background 200ms var(--ease), color 200ms var(--ease);
+    }
+    .msx-card .t { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; line-height: 1.25; }
+    .msx-card .ar { flex: none; font-size: 18px; color: var(--hairline-2); transition: transform 200ms var(--ease), color 200ms var(--ease); }
+    .msx-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--m-tint), 0 14px 26px -20px rgba(var(--shadow-rgb), 0.6); }
+    .msx-card:hover .ic { background: var(--m); color: var(--on-m); }
+    .msx-card:hover .ar { transform: translateX(-4px); color: var(--a-text); }
+    .msx-card.is-on { box-shadow: inset 0 0 0 2px var(--m); }
+    .msx-card.is-on .ic { background: var(--m); color: var(--on-m); }
+
+    /* ── about ──────────────────────────────────────────────────────── */
+    .msx-about { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px 56px; align-items: start; }
+    .msx-prose {
+        background: var(--white);
+        border-radius: 18px;
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        padding: clamp(22px, 3.4vw, 44px);
+        font-size: 17px;
+        line-height: 1.75;
+        color: var(--ink);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .msx-prose > :first-child { margin-top: 0; }
+    .msx-prose > :last-child { margin-bottom: 0; }
+    .msx-prose h1, .msx-prose h2, .msx-prose h3, .msx-prose h4 { color: var(--m-text); line-height: 1.2; margin-block: 1.3em 0.5em; }
+    .msx-prose h2 { font-size: 26px; }
+    .msx-prose h3 { font-size: 21px; }
+    .msx-prose p { margin-block: 0 1em; }
+    .msx-prose a { color: var(--a-text); text-decoration: underline; text-underline-offset: 3px; }
+    .msx-prose img { max-width: 100%; height: auto; border-radius: 10px; }
+    .msx-prose table { width: 100% !important; }
+    .msx-prose blockquote { margin: 1em 0; padding: 12px 20px; border-inline-start: 4px solid var(--a); background: var(--m-glaze); border-radius: 0 10px 10px 0; }
+    .msx-prose iframe { max-width: 100%; }
+    /* ── the course ─────────────────────────────────────────────────── */
+    .msx-course {
+        margin-inline: var(--bleed);
+        padding: clamp(48px, 7vw, 96px) var(--gutter);
+        background: var(--m);
+        color: var(--on-m);
+        position: relative;
+        overflow: hidden;
+    }
+    .msx-course .msx-h2 { color: var(--on-m); }
+    .msx-course .msx-eyebrow { color: var(--g-text); }
+    .msx-course .msx-eyebrow .no { color: rgba(var(--on-m-rgb), 0.6); }
+    /* Half the size they first had (Dovev, 1 Nov 2026): the same grid in
+       half the width, centred. */
+    .msx-routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 16px; max-width: 50%; margin-inline: auto; }
+    .msx-route {
+        position: relative;
+        border-radius: 14px;
+        background: rgba(var(--on-m-rgb), 0.06);
+        box-shadow: inset 0 0 0 1px rgba(var(--on-m-rgb), 0.14);
+        padding: 14px;
+        display: flex; flex-direction: column; gap: 10px;
+        min-width: 0;
+    }
+    .msx-route.is-solo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 22px; align-items: center; }
+    .msx-route h3 { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(26px * var(--poster-k, 1)); line-height: calc(0.95 + var(--poster-lead, 0)); }
+    .msx-route .shape { width: 100%; height: auto; max-height: 220px; display: block; }
+    .msx-route .facts { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .msx-route .facts .n { display: block; font-family: var(--poster); font-weight: 700; font-size: calc(32px * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--g-text); }
+    .msx-route .facts .k { font-size: 12px; font-weight: 700; opacity: 0.8; }
+    .msx-route .profile { width: 100%; height: 50px; display: block; }
+    .msx-route .profile-k { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; opacity: 0.75; margin-top: -2px; }
+    .msx-route .desc { margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.9; white-space: pre-line; }
+    .msx-route .msx-btn { align-self: flex-start; }
+    .msx-course .msx-btn--ghost { color: var(--on-m); }
+
+    .msx-getthere {
+        margin-top: 26px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px;
+        padding: 20px 24px;
+        border-radius: 18px;
+        background: var(--white);
+        color: var(--ink);
+    }
+    .msx-getthere .where { flex: 1; min-width: min(100%, 240px); display: grid; gap: 4px; }
+    .msx-getthere .where b { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; }
+    .msx-getthere .where b .msx-i { color: var(--a-text); font-size: 20px; }
+    .msx-getthere .where span { color: var(--ink-2); font-size: 15px; }
+    .msx-getthere .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .msx-chipbtn {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 44px; padding: 0 18px; border-radius: 999px;
+        font-weight: 800; font-size: 15px;
+        background: var(--m); color: var(--on-m); text-decoration: none;
+    }
+    .msx-chipbtn--alt { background: var(--white); color: var(--m-text); box-shadow: inset 0 0 0 2px var(--m-text); }
+
+    /* ── sponsors ───────────────────────────────────────────────────── */
+    .msx-sponsors { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    .msx-sponsor {
+        display: grid; place-items: center;
+        width: 180px; height: 104px; padding: 16px;
+        border-radius: 14px;
+        background: var(--white);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+    .msx-sponsor img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(1); opacity: 0.8; transition: filter 200ms, opacity 200ms; }
+    .msx-sponsor:hover img { filter: none; opacity: 1; }
+
+    /* ── the last word ──────────────────────────────────────────────── */
+    .msx-bar + .msx-final { margin-top: clamp(32px, 5vw, 64px); }
+    .msx-final {
+        position: relative;
+        margin-inline: var(--bleed);
+        padding: clamp(56px, 8vw, 110px) var(--gutter) clamp(52px, 7vw, 96px);
+        background: var(--a);
+        color: var(--on-a);
+        text-align: center;
+        overflow: hidden;
+        isolation: isolate;
+    }
+    /* A finish line along the top edge. */
+    .msx-final::before {
+        content: '';
+        position: absolute; inset-inline: 0; top: 0;
+        height: 24px;
+        background: repeating-conic-gradient(rgba(0,0,0,0.85) 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+        opacity: 0.9;
+    }
+    .msx-final .ghost {
+        position: absolute; inset-inline: 0; bottom: -0.2em;
+        z-index: -1;
+        font-family: var(--poster); font-weight: 700;
+        font-size: calc(clamp(140px, 24vw, 360px) * var(--poster-k, 1));
+        line-height: calc(0.8 + var(--poster-lead, 0));
+        color: transparent;
+        -webkit-text-stroke: 2px rgba(255,255,255,0.13);
+        white-space: nowrap;
+        pointer-events: none;
+    }
+    .msx-final h2 { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(64px, 9vw, 140px) * var(--poster-k, 1)); line-height: calc(0.82 + var(--poster-lead, 0)); }
+    .msx-final p { margin: 16px auto 0; max-width: 46ch; font-size: 19px; font-weight: 600; }
+    .msx-final .msx-ctas { justify-content: center; margin-top: 28px; }
+    .msx-final .msx-btn--solid { background: var(--m); color: var(--on-m); box-shadow: 0 0 0 3px var(--on-a); }
+    .msx-final .msx-btn--solid:hover { transform: translateY(-2px); }
+    .msx-final .msx-btn--line { color: var(--on-a); box-shadow: inset 0 0 0 2px var(--on-a); }
+
+
+    /* ── inner page ─────────────────────────────────────────────────── */
+    .msx-hero--page { min-height: 0; }
+    .msx-hero--page .msx-hero-copy { padding-block: clamp(20px, 2.6vw, 36px); gap: 12px; }
+    .msx-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; font-weight: 700; }
+    .msx-crumbs a { color: var(--on-m); opacity: 0.85; text-decoration: none; }
+    .msx-crumbs a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+    .msx-crumbs .msx-i { font-size: 14px; opacity: 0.6; }
+    .msx-crumbs .here { color: var(--g-text); }
+    .msx-page-title { display: flex; align-items: center; gap: 18px; }
+    .msx-page-title .ic {
+        flex: none;
+        display: grid; place-items: center;
+        width: clamp(56px, 6vw, 76px); height: clamp(56px, 6vw, 76px);
+        border-radius: 18px;
+        background: var(--a); color: var(--on-a);
+        font-size: clamp(30px, 3.2vw, 40px);
+    }
+    .msx-page-title h1 { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(54px, 7vw, 108px) * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--on-m); }
+    .msx-hero--page .msx-art { min-height: 220px; }
+
+    .msx-read { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 80px); align-items: start; }
+    .msx-side { position: sticky; top: 80px; display: grid; gap: 18px; }
+    .msx-side-box { background: var(--white); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--hairline); padding: 18px; }
+    .msx-side-box h2 { margin: 0 0 4px; font-family: var(--poster); font-weight: 700; font-size: calc(32px * var(--poster-k, 1)); color: var(--m-text); line-height: calc(1 + var(--poster-lead, 0)); }
+    .msx-side-group { margin-top: 14px; }
+    .msx-side-group > span { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--a-text); margin-bottom: 6px; }
+    .msx-side-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .msx-side-group a {
+        display: flex; align-items: center; gap: 10px;
+        padding: 8px 10px; border-radius: 10px;
+        color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15.5px;
+    }
+    .msx-side-group a .msx-i { font-size: 19px; color: var(--m-text); }
+    .msx-side-group a:hover { background: var(--m-glaze); }
+    .msx-side-group a.is-on { background: var(--m); color: var(--on-m); }
+    .msx-side-group a.is-on .msx-i { color: var(--on-m); }
+    .msx-reg {
+        border-radius: 18px;
+        padding: 20px;
+        background: var(--m); color: var(--on-m);
+        display: grid; gap: 10px;
+    }
+    .msx-reg .big { font-family: var(--poster); font-weight: 700; font-size: 40px; line-height: 0.9; }
+    .msx-reg .big b { color: var(--g-text); }
+    .msx-reg .msx-btn { width: 100%; }
+
+    .msx-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+    .msx-pager a {
+        display: grid; gap: 4px;
+        padding: 16px 18px; border-radius: 14px;
+        background: var(--white); box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--ink); text-decoration: none;
+    }
+    .msx-pager a:hover { box-shadow: inset 0 0 0 2px var(--m); }
+    .msx-pager .k { font-size: 13px; font-weight: 800; color: var(--a-text); }
+    .msx-pager .t { font-weight: 700; font-size: 17px; }
+    .msx-pager .next { text-align: end; grid-column: 2; }
+    .msx-chips { display: none; }
+    .msx-empty { padding: 48px 20px; text-align: center; color: var(--stone); font-size: 18px; font-weight: 600; }
+
+    /* ── on the pages that are not the mini-site's own ─────────────── */
+    /* (heat chooser, registration form, participant list …: _masthead and
+       _chrome_bar). No box of its own, so the bands bleed from the page
+       column and the race bar stays sticky down the whole page. */
+    .msx-chrome { display: contents; }
+    .msx-bar.is-static { position: relative; }
+    .msx-hero--chrome .msx-hero-copy { padding-block: clamp(22px, 3vw, 40px); gap: 10px; }
+    .msx-chrome-title { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(44px, 5.6vw, 84px) * var(--poster-k, 1)); line-height: calc(0.88 + var(--poster-lead, 0)); color: var(--on-m); text-wrap: balance; }
+    .msx-chrome-title a { color: inherit; text-decoration: none; }
+    .msx-chrome-title a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+    /* ── narrower screens ───────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+        .msx-bibs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); }
+        .msx-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; }
+        .msx-guide.is-staged::before { display: none; }
+        .msx-read { grid-template-columns: minmax(0, 1fr) 280px; }
+    }
+    @media (max-width: 880px) {
+        .msx-hero, .msx-hero--page { min-height: 0; }
+        .msx-hero-copy { padding: 18px var(--gutter) 34px; gap: 14px; }
+        .msx-title { font-size: calc(clamp(56px, 15.5vw, 96px) * var(--poster-k, 1)); }
+        .msx-meta { font-size: 15.5px; gap: 6px 16px; }
+        .msx-hero .rc { --rc-dial: var(--rc-size); }
+        .msx-about { grid-template-columns: 1fr; }
+        .msx-route.is-solo { grid-template-columns: 1fr; }
+        .msx-routes { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
+        .msx-route .shape { max-height: 140px; }
+        .msx-read { grid-template-columns: 1fr; }
+        .msx-side { position: static; }
+        /* Wrapped onto as many rows as they need, never a row to swipe
+           sideways: nobody finds the pages past the edge (#96, Dovev
+           16 Nov 2026). */
+        .msx-chips {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            padding: 14px 0 4px;
+        }
+        .msx-chips a {
+            flex: none; max-width: 100%;
+            display: inline-flex; align-items: center; gap: 7px;
+            min-height: 40px; padding: 0 14px; border-radius: 999px;
+            background: var(--white); box-shadow: inset 0 0 0 1px var(--hairline);
+            color: var(--ink); font-weight: 700; font-size: 14.5px; text-decoration: none;
+        }
+        .msx-chips a .msx-i { font-size: 17px; color: var(--m-text); }
+        .msx-chips a.is-on { background: var(--m); color: var(--on-m); box-shadow: none; }
+        .msx-chips a.is-on .msx-i { color: var(--on-m); }
+    }
+    @media (max-width: 640px) {
+        .msx-bar-in { min-height: 54px; gap: 6px; padding-inline: 10px; }
+        .msx-bar a.lnk { height: 54px; padding: 0 10px; font-size: 14.5px; }
+        .msx-bar .msx-btn { min-height: 38px; padding: 0 14px; font-size: 14.5px; }
+        .msx-ctas .msx-btn { flex: 1 1 auto; }
+        .msx-rail .sl { margin-inline: 9px; }
+        /* The bibs become a row to swipe through, the next one peeking in. */
+        .msx-bibs.is-many {
+            display: flex;
+            gap: 14px;
+            margin-inline: calc(-1 * var(--gutter));
+            padding: 6px var(--gutter) 22px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-padding-inline: var(--gutter);
+            scrollbar-width: none;
+        }
+        .msx-bibs.is-many::-webkit-scrollbar { display: none; }
+        .msx-bibs.is-many .bib { flex: 0 0 41%; scroll-snap-align: start; }
+        .msx-swipe { display: inline-flex !important; }
+        .msx-guide { grid-template-columns: 1fr; }
+        .msx-stage-head { padding-top: 0; padding-inline-start: 30px; }
+        .msx-stage-head::before { top: 6px; }
+        .msx-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .msx-card { gap: 10px; padding: 10px; min-height: 60px; border-radius: 12px; }
+        .msx-card .ic { width: 38px; height: 38px; border-radius: 10px; font-size: 21px; }
+        .msx-card .ar { display: none; }
+        .msx-card .t { font-size: 15px; }
+        .msx-stage + .msx-stage { margin-top: 18px; }
+        .msx-stage-head { margin-bottom: 12px; }
+        .msx-stage-head h3 { font-size: calc(34px * var(--poster-k, 1)); }
+        .msx-tile { min-height: 200px; }
+        .msx-pager { grid-template-columns: 1fr; }
+        .msx-pager .next { grid-column: auto; }
+        .msx-sponsor { width: calc(50% - 8px); height: 88px; }
+    }
+    .msx-swipe { display: none; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--stone); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .msx *, .msx *::before, .msx *::after { animation: none !important; transition: none !important; }
+        .msx-draw { stroke-dashoffset: 0; }
+    }
+</style>
+
+    
+        
+    
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsEvent","name":"מרוץ אייל 2027 ברמת השרון","description":"מרוץ אייל ברמת השרון 2027","startDate":"2027-11-13","endDate":"2027-11-14","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","url":"https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027","sport":"Running","location":{"@type":"Place","name":"זהבה שמואלי","address":{"@type":"PostalAddress","addressCountry":"IL","addressRegion":"השרון"}},"organizer":{"@type":"Organization","name":"זהבה שמואלי","url":"https://www.realtiming.co.il"}}</script>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ריל טיימינג","item":"https://www.realtiming.co.il"},{"@type":"ListItem","position":2,"name":"לוח מרוצים","item":"https://www.realtiming.co.il/events"},{"@type":"ListItem","position":3,"name":"מרוץ אייל 2027 ברמת השרון","item":"https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027"}]}</script>
+
+    </head>
+<body>
+<script>
+(function () {
+    var serverMs = 1797159209031;
+    var offset = serverMs - Date.now();            // device clock -> server clock
+    window.rtServerNow = function () { return Date.now() + offset; };
+    window.RT_TZ = "Asia\/Jerusalem";
+
+    window.rtClockParts = function () {
+        var ms = window.rtServerNow();
+        try {
+            var parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: window.RT_TZ,
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).formatToParts(new Date(ms));
+            var o = {};
+            parts.forEach(function (p) { o[p.type] = p.value; });
+            return {
+                h: (parseInt(o.hour, 10) || 0) % 24,   // en-GB gives "00" at midnight; guard anyway
+                m: parseInt(o.minute, 10) || 0,
+                s: parseInt(o.second, 10) || 0,
+                ms: ms % 1000
+            };
+        } catch (e) {
+            // Intl/timeZone unsupported — fall back to device-local parts.
+            var d = new Date(ms);
+            return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), ms: d.getMilliseconds() };
+        }
+    };
+})();
+</script>
+
+
+
+
+
+<header class="topbar">
+    <div class="rig">
+        <details class="burger">
+            <summary aria-label="תפריט" aria-haspopup="menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </summary>
+            <div class="drawer" role="menu">
+                                    <a href="https://www.realtiming.co.il/login" class="drawer-auth">התחברות / הרשמה</a>
+                                                    <a href="https://www.realtiming.co.il"
+                       >דף הבית</a>
+                                    <a href="https://www.realtiming.co.il/events"
+                       >לוח אירועים</a>
+                                    <a href="https://www.realtiming.co.il/results"
+                       >תוצאות</a>
+                                    <a href="https://www.realtiming.co.il/sportiming"
+                       >ספורטיימינג</a>
+                                    <a href="https://www.realtiming.co.il/compare-races"
+                       >השוואת מרוצים</a>
+                                    <a href="https://www.realtiming.co.il/calculators"
+                       >מחשבונים</a>
+                                    <a href="https://www.realtiming.co.il/gallery"
+                       >גלריית תמונות</a>
+                                    <a href="https://www.realtiming.co.il/video"
+                       >גלריית וידאו</a>
+                                    <a href="https://www.realtiming.co.il/about"
+                       >אודות</a>
+                                    <a href="https://www.realtiming.co.il/contact"
+                       >צרו קשר</a>
+                                                
+                                    <div class="drawer-social">
+                        <a href="https://www.instagram.com/real_timing/" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.12C21.33 1.36 20.66.95 19.86.63 19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0z"/><path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+                </a>
+                                        <a href="https://www.facebook.com/RTiming" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                </a>
+                                </div>
+                            </div>
+        </details>
+
+        <a href="https://www.realtiming.co.il" class="ts-brand" aria-label="Real Timing · ריל טיימינג — דף הבית">
+            
+            <span class="ts-logo">
+                <img src="https://www.realtiming.co.il/images/brand/real-timing-onblue.svg" alt="Real Timing · ריל טיימינג">
+                                    <span class="ts-beta">BETA</span>
+                            </span>
+            <span class="ts-tagline">SINCE 2004</span>
+        </a>
+
+        <div class="right-stack">
+        <div class="ts-social">
+            <a href="https://www.instagram.com/real_timing/" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.12C21.33 1.36 20.66.95 19.86.63 19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0z"/><path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+                </a>
+                                        <a href="https://www.facebook.com/RTiming" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                </a>
+                    </div>
+
+                                    
+                    <div class="guest-cta">
+                        <a href="https://www.realtiming.co.il/login">התחברות</a>
+                    </div>
+                        </div>
+
+        <nav class="nav" aria-label="ניווט ראשי">
+                            <a href="https://www.realtiming.co.il" class=""
+                   >דף הבית</a>
+                            <a href="https://www.realtiming.co.il/events" class="is-active"
+                   >לוח אירועים</a>
+                            <a href="https://www.realtiming.co.il/results" class=""
+                   >תוצאות</a>
+                            <a href="https://www.realtiming.co.il/sportiming" class=""
+                   >ספורטיימינג</a>
+                            <a href="https://www.realtiming.co.il/compare-races" class=""
+                   >השוואת מרוצים</a>
+                            <a href="https://www.realtiming.co.il/calculators" class=""
+                   >מחשבונים</a>
+                            <a href="https://www.realtiming.co.il/gallery" class=""
+                   >גלריית תמונות</a>
+                            <a href="https://www.realtiming.co.il/video" class=""
+                   >גלריית וידאו</a>
+                            <a href="https://www.realtiming.co.il/about" class=""
+                   >אודות</a>
+                            <a href="https://www.realtiming.co.il/contact" class=""
+                   >צרו קשר</a>
+                    </nav>
+    </div>
+</header>
+
+<div class="slash-bar" aria-hidden="true"></div>
+
+
+
+<main>
+    <div class="rig">
+        
+        
+                
+        <div class="msx">
+        
+    <header class="msx-hero">
+        <div class="msx-hero-copy">
+                            <div class="msx-kicker">
+                                                                    <span>ריצה</span>
+                                             <span class="dot">·</span>                         <span>משולב</span>
+                                             <span class="dot">·</span>                         <span>השרון</span>
+                                    </div>
+            
+            <h1 class="msx-title">מרוץ אייל <span class="yr">2027</span> ברמת השרון</h1>
+
+            <div class="msx-meta">
+                                    <span><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+ יום שבת, <span class="ltr">13.11.2027</span></span>
+                                
+                                    <span><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+ אצטדיון האתלטיקה ברמת השרון</span>
+                            </div>
+
+            
+                            <div class="msx-hero-row">
+                                            <div>
+                            <div class="msx-cd-label">עד הזינוק</div>
+                            <style>
+    /* Every colour and face the dials use is declared here with a fallback,
+       because this renders in two very different places: the public layout,
+       where the theme's custom properties exist, and a Filament page, where
+       none of them do. Without the fallbacks the organizer dashboard drew
+       four invisible rings. */
+    .rc {
+        display: flex;
+        gap: 10px;
+        /* Numerals read left-to-right even on an RTL page, and days-first
+           matches how a clock is read. The captions below each dial are
+           flipped back to RTL individually. */
+        direction: ltr;
+
+        --rc-ink: var(--white, #ffffff);
+        --rc-muted: rgba(255, 255, 255, 0.65);
+        --rc-track: rgba(255, 255, 255, 0.16);
+        --rc-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+        --rc-display: var(--font-display, system-ui, sans-serif);
+        /* The drawn ring. The same as --rc-size except on a phone, where it
+           is 70% of it (#80.7); the captions underneath keep their size. */
+        --rc-dial: var(--rc-size);
+    }
+    /* On a white page the defaults above are invisible. */
+    .rc.tone-light {
+        --rc-ink: #0c2457;
+        --rc-muted: #64748b;
+        --rc-track: rgba(12, 36, 87, 0.12);
+    }
+    .rc-unit { text-align: center; }
+    .rc-dial {
+        position: relative;
+        width: var(--rc-dial);
+        height: var(--rc-dial);
+        margin-inline: auto;
+    }
+    .rc-ring {
+        width: 100%;
+        height: 100%;
+        display: block;
+        /* The seconds arc would otherwise crawl in 60 visible steps. */
+        transition: none;
+    }
+    .rc-track {
+        fill: none;
+        stroke: var(--rc-track);
+        stroke-width: 3;
+    }
+    .rc-fill {
+        fill: none;
+        stroke: var(--rc-accent);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+    .rc-n {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--rc-mono);
+        font-weight: 700;
+        /* Sized off the dial, so the number shrinks with the ring. */
+        font-size: calc(var(--rc-dial) * 0.34);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--rc-ink);
+    }
+    .rc-k {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--rc-display);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: var(--rc-muted);
+        direction: rtl;
+    }
+    /* Past the gun the dials stop meaning anything, so the caller drops the
+       whole component; this only covers the second between the last tick and
+       a reload. */
+    .rc.is-past .rc-fill { stroke: var(--rc-track); }
+    .rc.is-past .rc-n { color: var(--rc-accent); }
+
+    @media (max-width: 880px) {
+        .rc { gap: 8px; --rc-dial: calc(var(--rc-size) * 0.7); }
+    }
+</style>
+
+
+<div
+    style="--rc-size: 62px; --rc-accent: var(--gold, #e4b23d);" class="rc"
+    data-gun-at="1826082000000"
+        role="timer"
+    aria-label="הזמן שנותר עד הזינוק"
+>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="d" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="d">--</span>
+            </div>
+            <span class="rc-k">ימים</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="h" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="h">--</span>
+            </div>
+            <span class="rc-k">שעות</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="m" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="m">--</span>
+            </div>
+            <span class="rc-k">דקות</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="s" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="s">--</span>
+            </div>
+            <span class="rc-k">שניות</span>
+        </div>
+    </div>
+
+<script>
+(function () {
+    // Every .rc on the page ticks off one interval — the organizer dashboard
+    // shows one dial per event, and four timers each firing their own second
+    // is four times the layout work for the same result. The set is re-read
+    // each tick rather than captured once, so a dial Livewire swaps in after
+    // load keeps running.
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+
+    // How much of each unit's own cycle is still to run. Days have no cycle,
+    // so they drain against a year: a race further out than that pins at a
+    // full ring and starts moving once it comes inside twelve months, which
+    // is the only reading that stays honest for both a race next week and one
+    // announced two years ahead.
+    var SPAN = { d: 365, h: 24, m: 60, s: 60 };
+
+    function paint(el) {
+        var gunAt = parseInt(el.dataset.gunAt, 10);
+        if (! gunAt) return;
+
+        // Server clock, not the device's — see public/_server_time. A skewed
+        // device clock otherwise shows a confidently wrong countdown.
+        var now = (window.rtServerNow ? window.rtServerNow() : Date.now());
+        var left = Math.floor((gunAt - now) / 1000);
+        var past = left <= 0;
+        el.classList.toggle('is-past', past);
+        if (past) left = 0;
+
+        var value = {
+            d: Math.floor(left / 86400),
+            h: Math.floor(left / 3600) % 24,
+            m: Math.floor(left / 60) % 60,
+            s: left % 60,
+        };
+
+        // Days only: whole calendar days to the race day, so the evening
+        // before reads 1, not 0 — gunAt is that day's midnight.
+        if (el.dataset.daysOnly) {
+            value = { d: Math.ceil(left / 86400) };
+            var caption = el.querySelector('.rc-k');
+            if (caption) caption.textContent = value.d === 1 ? 'יום' : 'ימים';
+        }
+
+        Object.keys(value).forEach(function (key) {
+            var n = el.querySelector('[data-cd="' + key + '"]');
+            if (n) n.textContent = pad(value[key]);
+
+            var arc = el.querySelector('[data-ring="' + key + '"]');
+            if (! arc) return;
+            var pct = Math.max(0, Math.min(1, value[key] / SPAN[key])) * 100;
+            arc.setAttribute('stroke-dasharray', pct.toFixed(2) + ', 100');
+        });
+    }
+
+    function tick() {
+        document.querySelectorAll('.rc[data-gun-at]').forEach(paint);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+})();
+</script>
+                        </div>
+                                    </div>
+                
+                <div class="msx-ctas">
+                                                                            </div>
+                    </div>
+            </header>
+
+    
+                
+    <div class="msx-bar">
+    <div class="msx-bar-in">
+        <nav aria-label="ניווט האירוע">
+            <ul>
+                                                        <li>
+                        <a href="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027" class="lnk is-on"
+                            aria-current="page" >ראשי</a>
+                    </li>
+                                                        <li>
+                        <a href="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027/route" class="lnk"
+                           >מסלול</a>
+                    </li>
+                            </ul>
+        </nav>
+            </div>
+</div>
+
+    
+    
+    
+    
+    
+    
+    
+            <section class="msx-sec" aria-labelledby="msx-about-h">
+            <div class="msx-about">
+                <div>
+                    <span class="msx-eyebrow"><span class="no">01</span> הכירו את המרוץ</span>
+                    <h2 class="msx-h2" id="msx-about-h">על המרוץ</h2>
+                </div>
+                
+                <article class="msx-prose rt-rich">
+                    <h3 style="text-align: center;"><strong>מרוץ אייל ברמת השרון</strong></h3><h3 style="text-align: center;"><strong>13.11.2027</strong></h3><p style="text-align: center;"><img src="https://static.wixstatic.com/media/2b57d8_b78aab44ce7e4d088ed0b8c07b0ae58a~mv2.gif" alt="מרוץ אייל" width="300" style="width: 300px; height: 94px;" height="94" /></p><h3 style="text-align: center;"><a href="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027/route">לחצו למסלולי המרוץ</a></h3><h3 style="text-align: center;"><strong><u>מסלול מרוץ אייל בוידאו (מומלץ)</u></strong></h3><div class="rt-embed" data-embed="YouTube" style="aspect-ratio: 560 / 315"><iframe src="https://www.youtube.com/embed/oanINqg6JXo?si&#61;6g02Dn6VZkUMN2bv" title="YouTube video player" loading="lazy" allowfullscreen="true" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div><hr /><p style="text-align: center;"><a href="https://youtu.be/1rW7pYXbTlA?si&#61;vmviVXpD-cpVwHsH" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2025</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/r6a5QeOpClM" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2022</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/r6a5QeOpClM" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2021</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/j3DudL8BmqA" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2019</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/szjggL71BOI" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2018</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/IFbjdufb0i0" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2017</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/BM8wszURcfc" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2016</span></strong></a><strong><span style="font-size: 14pt;"> | <a href="https://youtu.be/ltVNW9Ltic8" target="_blank" rel="noopener">סרטון מרוץ אייל 2016 מתוך הטלוויזיה</a></span></strong></p><p style="text-align: center;"><a href="https://youtu.be/zlJDwtGKpv4" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2015</span></strong></a><strong><span style="font-size: 14pt;"> | <a href="https://youtu.be/40LfDNFF_Kw" target="_blank" rel="noopener">סרטון אווירי מרוץ אייל 2015 ב- 4K</a></span></strong></p><p style="text-align: center;"><a href="https://youtu.be/GY5gsaArZu4" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2014</span></strong></a><strong><span style="font-size: 14pt;"> | <a href="https://youtu.be/a4k0UbaxwBM" target="_blank" rel="noopener">סרטון אווירי מרוץ אייל 2014 ב- 4K</a></span></strong></p><p style="text-align: center;"><a href="https://youtu.be/EaIEIjK0hhw" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2013</span></strong></a></p><p style="text-align: center;"><a href="https://youtu.be/D4smhcQAz_M" target="_blank" rel="noopener"><strong><span style="font-size: 14pt;">סרטון מרוץ אייל 2012</span></strong></a></p><p style="text-align: center;"></p><p style="text-align: center;"><a href="https://eyalrun.co.il/" target="_blank" rel="noopener"><strong><span style="font-size: 14pt; background-color: #fffb00;">לאתר מרוץ אייל ברמת השרון &gt;</span></strong></a><br /></p><p style="text-align: center;"></p><div class="rt-embed" data-embed="YouTube" style="aspect-ratio: 560 / 315"><iframe src="https://www.youtube.com/embed/40LfDNFF_Kw" title="YouTube video player" loading="lazy" allowfullscreen="true" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div><p style="text-align: center;"></p><p style="text-align: center;"><strong>מרוץ אייל 2027</strong></p>                </article>
+            </div>
+        </section>
+    
+    
+            <section class="msx-course" aria-labelledby="msx-course-h">
+            <div class="msx-wrap">
+                <div class="msx-head">
+                    <div>
+                        <span class="msx-eyebrow"><span class="no">02</span> המסלול</span>
+                        <h2 class="msx-h2" id="msx-course-h">המסלולים</h2>
+                    </div>
+                    <a class="msx-btn msx-btn--ghost" href="https://www.realtiming.co.il/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%90%D7%99%D7%99%D7%9C-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A9%D7%A8%D7%95%D7%9F-2027/route">למפה המלאה <svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+</a>
+                </div>
+                <div class="msx-routes">
+                                                                    <div class="msx-route">
+                            <svg class="shape" viewBox="-36 -36 1072 934" role="img" aria-label="צורת המסלול מסלול 15 ק&quot;מ">
+                                <path d="M876.8 861.6 L864.7 856.3 L851 849.5 L838.9 840.4 L830.8 827.8 L828.2 812.5 L831.4 796.5 L837.1 783.5 L845.8 770.4 L855.5 756.4 L862.8 741.2 L870.5 726.3 L874.7 710.6 L884.7 698.1 L894.1 688.2 L903.8 676.8 L913.5 665.1 L924.1 655.5 L934.7 645.1 L944.7 634.6 L954.5 623.8 L963.7 614.4 L971.8 603.6 L975.8 589.7 L978.5 575 L983.1 560.6 L987 546.6 L989.9 532.2 L993 519 L996.5 504.6 L994.7 492.4 L982.5 486.7 L969.3 481.3 L956.3 476.4 L943 471 L929.8 465.9 L920.4 453.8 L907.8 449.1 L892.2 448.1 L876.8 442.5 L861.7 437 L846.4 430.7 L832.3 425.9 L816.4 420 L800.7 414 L785 408.2 L769.1 401.8 L752.9 396.2 L736 391 L721.8 385.1 L706.6 379.1 L691.9 373.4 L677 367.9 L661.1 362 L645.5 356.6 L630.2 352.1 L616 348.5 L600.2 345.2 L584.5 343.9 L569 343 L553.7 339.9 L538.3 336.9 L523.3 333.6 L509.1 331.1 L493.6 327.7 L477.1 325 L461 322.6 L444.9 319 L429 316.1 L412.7 312.8 L397.5 309.9 L381.5 306.3 L366 302.3 L350.2 299.6 L341.5 310.9 L338.9 325.5 L336.9 340.6 L335.8 355.1 L330.2 371.9 L313.6 372 L297.9 369.2 L282.5 366.9 L274.6 379.6 L272.1 395.9 L274.5 410 L284 421.9 L298.5 427.6 L295.1 444.1 L292.1 460 L283 471.2 L267.7 468.1 L253.7 466.2 L239.2 472.7 L226.8 482.9 L216.6 494.8 L208.3 508.4 L193.9 515.4 L177.7 516.4 L162.1 515.8 L147.1 508.3 L133.1 500.3 L117.9 494.8 L102.4 493.3 L85.5 490.5 L84.9 473.7 L87.8 459.6 L91.3 444.4 L95.1 429 L98.9 413.1 L98.7 397.6 L98.1 382.2 L101.3 367.8 L104.5 354.3 L108.6 339.6 L112.3 324.7 L116.4 309.6 L120.3 295 L124.6 280.1 L128.4 265.5 L136.1 253.3 L141.3 239.5 L145 225.2 L148.5 210.3 L152.2 195.4 L155.8 180.7 L160.1 166.3 L164 153.1 L168.5 138.6 L183.8 138.3 L198.6 140.4 L213.6 139.8 L224.6 130.9 L228.4 116.5 L233.4 104.1 L224.1 97.6 L208.5 95 L193.8 91.2 L179 87.8 L174 102.2 L170.7 117.2 L167.6 131.7 L152.8 132.2 L137.3 128.7 L122.3 125 L107.4 121.7 L92.5 118.4 L77.6 114.1 L67.5 106.1 L70.3 91.2 L72.4 76.5 L74 61.7 L78.9 46.9 L92.9 42 L107.7 39.5 L121.2 36.8 L137.3 34.4 L153 32.8 L168.3 30 L184.2 29 L199.9 29.5 L215.5 31.3 L212.2 26.2 L195.6 25.4 L178.9 25.9 L163.2 28.6 L146.9 31.8 L130.4 34.6 L115.7 37.3 L99.7 40.2 L83.2 43.7 L68.2 50.7 L51.9 52.2 L44.6 39.5 L48.3 24.3 L52.6 10.9 L53.5 0 L49 15.5 L44.1 31.1 L42.8 47 L55.8 54.4 L71.1 56.2 L73.5 70.3 L71.4 85.3 L68.2 100.6 L65 116.9 L62.3 132.7 L58.7 148.2 L54.5 163.5 L51.1 177.2 L48.5 192.8 L44.9 208.3 L36.9 221.7 L35.1 237.7 L31.8 252.9 L27.5 267.6 L23.5 281.5 L18.2 296.1 L13.9 311.2 L8.9 326 L4.5 340.9 L0 355.5 L10.7 363.9 L23.8 368.3 L38.7 372.5 L53.7 377.2 L68.7 381.1 L83.7 384.6 L97.3 390.3 L101.9 403.7 L99.4 417 L95.9 431.6 L91.9 447.7 L88.1 462.4 L84.1 477.8 L79 492.2 L93.3 492.5 L107.1 493.6 L122.6 495 L136.6 500.9 L149.1 509.6 L162 515.7 L175.9 516 L190.7 515.9 L203.1 512 L213.4 501.5 L220.2 488.2 L231.5 476.7 L245.4 468.3 L260.3 465.3 L275 468.5 L288.4 469.9 L292.6 456.1 L295 441.6 L297.3 428.2 L282.4 424.1 L272.7 410.6 L270.3 395.4 L272.5 381.7 L278.6 367.4 L294.8 366.9 L310.4 369.7 L326 372.4 L334.8 361.3 L337 346.4 L339.4 331.8 L341.1 315.5 L347.3 299.5 L363.4 301 L378.3 303.9 L392.4 307.4 L407.2 310.9 L420.2 313.1 L434.4 315.8 L448.6 317.9 L462.3 321 L476 323.1 L489.9 325.4 L503.8 328.1 L516.8 331.1 L531.5 335.1 L545.7 341.1 L560 345.2 L575.2 346.9 L590.4 346.7 L605.3 349.3 L619.1 352.7 L632.8 356.6 L645.9 361 L659.3 366 L672.6 371.1 L685.7 376.2 L698.1 380.8 L709.9 385.4 L722.9 389.7 L737.4 394.7 L751.1 400.5 L763.3 404.6 L775.8 409.8 L787.8 414.1 L799 418.1 L810.8 422.9 L822.7 427.5 L835.7 432.1 L848.9 436.6 L862.1 441.7 L875.4 447.2 L887.7 452.1 L900 459.5 L911.4 468 L926.1 464.1 L941.2 469.6 L956.1 474.4 L971.4 479.8 L985.7 485.9 L1000 496.4 L995.9 514 L991.8 530.3 L987.3 547 L982.9 563.1 L979.1 579.2 L975.5 594 L969.1 609.3 L958.3 622.9 L946.6 636.3 L934.4 649.3 L921.5 661.7 L908.8 674.7 L898.7 686.1 L886.6 698.8 L875.9 711.2 L865.1 722.9 L862.5 739.8 L857 754.4 L849.2 767.1 L841.6 778.5 L833.8 793.3 L829.5 810.4 L831.9 828.5 L843 842.4 L859 853.7 L875.2 861.9 L875.2 861.9" fill="none" stroke="rgba(var(--on-navy-rgb, 255,255,255), 0.12)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <path class="msx-draw" pathLength="1" d="M876.8 861.6 L864.7 856.3 L851 849.5 L838.9 840.4 L830.8 827.8 L828.2 812.5 L831.4 796.5 L837.1 783.5 L845.8 770.4 L855.5 756.4 L862.8 741.2 L870.5 726.3 L874.7 710.6 L884.7 698.1 L894.1 688.2 L903.8 676.8 L913.5 665.1 L924.1 655.5 L934.7 645.1 L944.7 634.6 L954.5 623.8 L963.7 614.4 L971.8 603.6 L975.8 589.7 L978.5 575 L983.1 560.6 L987 546.6 L989.9 532.2 L993 519 L996.5 504.6 L994.7 492.4 L982.5 486.7 L969.3 481.3 L956.3 476.4 L943 471 L929.8 465.9 L920.4 453.8 L907.8 449.1 L892.2 448.1 L876.8 442.5 L861.7 437 L846.4 430.7 L832.3 425.9 L816.4 420 L800.7 414 L785 408.2 L769.1 401.8 L752.9 396.2 L736 391 L721.8 385.1 L706.6 379.1 L691.9 373.4 L677 367.9 L661.1 362 L645.5 356.6 L630.2 352.1 L616 348.5 L600.2 345.2 L584.5 343.9 L569 343 L553.7 339.9 L538.3 336.9 L523.3 333.6 L509.1 331.1 L493.6 327.7 L477.1 325 L461 322.6 L444.9 319 L429 316.1 L412.7 312.8 L397.5 309.9 L381.5 306.3 L366 302.3 L350.2 299.6 L341.5 310.9 L338.9 325.5 L336.9 340.6 L335.8 355.1 L330.2 371.9 L313.6 372 L297.9 369.2 L282.5 366.9 L274.6 379.6 L272.1 395.9 L274.5 410 L284 421.9 L298.5 427.6 L295.1 444.1 L292.1 460 L283 471.2 L267.7 468.1 L253.7 466.2 L239.2 472.7 L226.8 482.9 L216.6 494.8 L208.3 508.4 L193.9 515.4 L177.7 516.4 L162.1 515.8 L147.1 508.3 L133.1 500.3 L117.9 494.8 L102.4 493.3 L85.5 490.5 L84.9 473.7 L87.8 459.6 L91.3 444.4 L95.1 429 L98.9 413.1 L98.7 397.6 L98.1 382.2 L101.3 367.8 L104.5 354.3 L108.6 339.6 L112.3 324.7 L116.4 309.6 L120.3 295 L124.6 280.1 L128.4 265.5 L136.1 253.3 L141.3 239.5 L145 225.2 L148.5 210.3 L152.2 195.4 L155.8 180.7 L160.1 166.3 L164 153.1 L168.5 138.6 L183.8 138.3 L198.6 140.4 L213.6 139.8 L224.6 130.9 L228.4 116.5 L233.4 104.1 L224.1 97.6 L208.5 95 L193.8 91.2 L179 87.8 L174 102.2 L170.7 117.2 L167.6 131.7 L152.8 132.2 L137.3 128.7 L122.3 125 L107.4 121.7 L92.5 118.4 L77.6 114.1 L67.5 106.1 L70.3 91.2 L72.4 76.5 L74 61.7 L78.9 46.9 L92.9 42 L107.7 39.5 L121.2 36.8 L137.3 34.4 L153 32.8 L168.3 30 L184.2 29 L199.9 29.5 L215.5 31.3 L212.2 26.2 L195.6 25.4 L178.9 25.9 L163.2 28.6 L146.9 31.8 L130.4 34.6 L115.7 37.3 L99.7 40.2 L83.2 43.7 L68.2 50.7 L51.9 52.2 L44.6 39.5 L48.3 24.3 L52.6 10.9 L53.5 0 L49 15.5 L44.1 31.1 L42.8 47 L55.8 54.4 L71.1 56.2 L73.5 70.3 L71.4 85.3 L68.2 100.6 L65 116.9 L62.3 132.7 L58.7 148.2 L54.5 163.5 L51.1 177.2 L48.5 192.8 L44.9 208.3 L36.9 221.7 L35.1 237.7 L31.8 252.9 L27.5 267.6 L23.5 281.5 L18.2 296.1 L13.9 311.2 L8.9 326 L4.5 340.9 L0 355.5 L10.7 363.9 L23.8 368.3 L38.7 372.5 L53.7 377.2 L68.7 381.1 L83.7 384.6 L97.3 390.3 L101.9 403.7 L99.4 417 L95.9 431.6 L91.9 447.7 L88.1 462.4 L84.1 477.8 L79 492.2 L93.3 492.5 L107.1 493.6 L122.6 495 L136.6 500.9 L149.1 509.6 L162 515.7 L175.9 516 L190.7 515.9 L203.1 512 L213.4 501.5 L220.2 488.2 L231.5 476.7 L245.4 468.3 L260.3 465.3 L275 468.5 L288.4 469.9 L292.6 456.1 L295 441.6 L297.3 428.2 L282.4 424.1 L272.7 410.6 L270.3 395.4 L272.5 381.7 L278.6 367.4 L294.8 366.9 L310.4 369.7 L326 372.4 L334.8 361.3 L337 346.4 L339.4 331.8 L341.1 315.5 L347.3 299.5 L363.4 301 L378.3 303.9 L392.4 307.4 L407.2 310.9 L420.2 313.1 L434.4 315.8 L448.6 317.9 L462.3 321 L476 323.1 L489.9 325.4 L503.8 328.1 L516.8 331.1 L531.5 335.1 L545.7 341.1 L560 345.2 L575.2 346.9 L590.4 346.7 L605.3 349.3 L619.1 352.7 L632.8 356.6 L645.9 361 L659.3 366 L672.6 371.1 L685.7 376.2 L698.1 380.8 L709.9 385.4 L722.9 389.7 L737.4 394.7 L751.1 400.5 L763.3 404.6 L775.8 409.8 L787.8 414.1 L799 418.1 L810.8 422.9 L822.7 427.5 L835.7 432.1 L848.9 436.6 L862.1 441.7 L875.4 447.2 L887.7 452.1 L900 459.5 L911.4 468 L926.1 464.1 L941.2 469.6 L956.1 474.4 L971.4 479.8 L985.7 485.9 L1000 496.4 L995.9 514 L991.8 530.3 L987.3 547 L982.9 563.1 L979.1 579.2 L975.5 594 L969.1 609.3 L958.3 622.9 L946.6 636.3 L934.4 649.3 L921.5 661.7 L908.8 674.7 L898.7 686.1 L886.6 698.8 L875.9 711.2 L865.1 722.9 L862.5 739.8 L857 754.4 L849.2 767.1 L841.6 778.5 L833.8 793.3 L829.5 810.4 L831.9 828.5 L843 842.4 L859 853.7 L875.2 861.9 L875.2 861.9" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <circle cx="876.8" cy="861.6" r="12" fill="var(--red)" stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                                                            </svg>
+                            <div style="display: grid; gap: 14px;">
+                                <h3>מסלול 15 ק&quot;מ</h3>
+                                <div class="facts">
+                                                                            <div><span class="n">15.08</span><span class="k">ק״מ</span></div>
+                                                                                                                <div><span class="n">250</span><span class="k">מ׳ טיפוס מצטבר</span></div>
+                                                                        <div><span class="n">הקפה</span><span class="k">זינוק וסיום באותה נקודה</span></div>
+                                </div>
+                                                                    <div>
+                                        <svg class="profile" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="פרופיל הגובה">
+                                            <path d="M0 76.2 L2.7 73.5 L5.8 72.7 L8.9 70.4 L12 68.4 L15.2 66.1 L18.5 63.4 L21.4 63.4 L24.6 67.7 L28.1 70.4 L31.6 75.4 L35 78.5 L38.3 77.8 L41.6 78.2 L44.4 78.5 L47.4 77.8 L50.5 76.2 L53.5 73.9 L56.5 71.2 L59.5 68.1 L62.4 64.2 L65.1 63.4 L67.9 57.2 L70.9 55.2 L73.9 54.1 L77 54.5 L80 53.3 L83 51.7 L85.8 51.7 L88.8 48.6 L91.3 46.3 L94.1 42.4 L97 40.9 L99.8 35.8 L102.7 32.3 L105.6 30 L108.8 31.6 L111.5 32.3 L114.7 32.7 L118.1 35 L121.3 39.3 L124.7 45.9 L127.8 47.9 L131.2 53.3 L134.7 58.3 L138.1 61.1 L141.6 65.3 L145.1 68.1 L148.7 71.2 L151.9 74.3 L155.2 78.9 L158.4 81.7 L161.7 86.3 L165.1 89 L168.5 93.7 L171.8 94.5 L174.8 98.3 L178.1 97.6 L181.3 97.2 L184.5 96.8 L187.7 97.6 L190.9 98.3 L194 100.3 L197 103 L200.2 104.6 L203.6 108.1 L206.9 109.6 L210.3 113.1 L213.6 115.4 L217 118.2 L220.2 120.5 L223.5 120.9 L226.8 121.7 L230.1 122.4 L233 123.2 L236 122 L239.1 118.5 L242.1 117 L245.7 115.8 L249.1 117.4 L252.4 116.6 L255.6 116.6 L258.7 117.8 L262 120.9 L265 122.8 L268.1 124.8 L271.2 123.6 L274.7 121.7 L278 123.6 L280.9 123.6 L284.1 125.5 L287 125.9 L290.3 127.9 L293.6 129.8 L296.8 131 L300 130.2 L303.3 133.7 L306.6 132.9 L309.8 135.2 L313.2 136 L316.5 136.8 L319.8 135.6 L323 137.6 L326.5 138.7 L330 138.3 L332.9 136.4 L336.1 136.8 L339.3 138.7 L342.7 139.9 L345.8 141.5 L349 141.8 L352 141.8 L354.9 143 L358 144.2 L361.1 143 L364.3 143 L367.4 143 L370.6 142.6 L373.7 141.5 L376.6 143 L379.6 142.2 L382.6 139.5 L385.8 139.1 L388.9 139.9 L392 138 L395.1 135.6 L397.9 136.4 L401 136 L404.1 135.2 L407.2 135.6 L410.2 135.6 L413.1 133.7 L416.2 133.7 L418.9 132.9 L421.2 132.5 L424.5 132.1 L427.6 134.1 L430.7 134.5 L433.8 136 L436.9 135.6 L440 135.6 L443 136.4 L446.3 136.8 L449.4 138.7 L452.5 138.3 L455.7 139.1 L458.8 140.3 L461.5 140.7 L464.6 138.7 L467.6 139.9 L470.6 138.7 L473.8 139.9 L476.9 138 L479.9 136.8 L482.7 137.2 L486.1 136.4 L489.3 133.3 L492.5 131.7 L495.7 131.4 L498.9 133.3 L502.2 130.6 L503.4 130.2 L506.8 131.7 L510.2 132.5 L513.5 132.5 L516.9 132.9 L520.3 135.2 L523.3 137.2 L526.7 138 L530.1 140.7 L533.5 140.7 L536.8 142.2 L539.8 142.2 L543 139.9 L545.9 138.3 L548.1 139.5 L551.5 138.7 L554.8 140.7 L558.1 141.8 L561.1 142.2 L564.3 141.1 L567.2 143 L570.3 141.5 L573.5 141.8 L576.9 142.2 L580.2 141.1 L583.4 141.8 L586.6 143.4 L589.5 145 L592.8 142.6 L596 143.8 L599.2 144.6 L602.5 146.1 L605.7 148.1 L608.8 148.8 L611.8 148.8 L614.9 150 L618.2 148.8 L621.3 150 L624.5 149.2 L627.7 150 L630.4 148.8 L633.3 148.8 L636.4 146.5 L639.6 146.9 L642.8 148.1 L645.9 148.1 L649 148.1 L651.9 144.6 L654.6 143.8 L657.7 142.2 L661.1 141.8 L664.2 141.5 L667.4 143 L670.6 143.4 L673.5 142.2 L676.3 141.1 L679.5 141.8 L682.6 140.3 L685.7 139.9 L688.7 139.5 L691.5 137.6 L694.5 137.2 L697.2 136.8 L700.2 136.4 L703.2 135.6 L706.5 135.2 L709.9 132.5 L713 131.4 L716 129.8 L718.8 129 L721.7 129 L724.7 128.6 L727.5 127.9 L730.7 129.4 L734.1 129 L737.2 127.5 L740.1 125.1 L743.2 122 L746.6 121.3 L749.8 123.2 L753.1 123.6 L755.9 124 L759 123.2 L762 126.3 L765.4 129 L768.9 129.4 L772.2 129.4 L775.3 128.6 L778.3 127.5 L781.4 125.1 L784.1 122.8 L787 121.7 L790 119.7 L792.8 118.2 L795.7 114.7 L798.6 112.7 L801.5 110.8 L804.2 109.2 L807.3 107.3 L810.4 105.7 L813.5 105.7 L816.6 105.3 L819.7 106.9 L822.8 104.6 L825.7 103.8 L828.6 101.1 L831.5 99.5 L834.4 96.8 L837.3 95.2 L840.2 91.7 L842.9 87.1 L845.5 84.8 L848.3 81.3 L851.4 78.2 L854.4 76.2 L857.1 72.7 L859.8 70.4 L862.4 68.1 L864.9 65.3 L867.5 62.6 L870.1 58.3 L872.9 56 L875.8 51.7 L878.7 44.8 L881.6 42.4 L884.3 40.1 L887.2 38.5 L890.1 38.2 L893.3 38.9 L896.5 39.7 L899.7 40.1 L903.1 45.5 L906.2 51.4 L909.9 56.4 L913.6 57.2 L917 58.7 L920.5 60.3 L923.9 63.8 L927.3 63 L930.4 63.4 L933.8 67.3 L937.4 71.9 L941 75.8 L944.7 80.1 L948.3 81.3 L952 84.8 L955.1 85.9 L958.7 87.1 L962.1 87.9 L965.3 86.3 L968.8 83.2 L972 80.5 L975.1 77 L977.9 73.5 L981.3 72.7 L984.9 74.3 L988.6 75.8 L992.3 77 L996.3 78.2 L1000 82.8 L1000 82.8 L1000 160 L0 160 Z" fill="rgba(var(--gold-rgb, 228,178,61), 0.22)"/>
+                                            <path d="M0 76.2 L2.7 73.5 L5.8 72.7 L8.9 70.4 L12 68.4 L15.2 66.1 L18.5 63.4 L21.4 63.4 L24.6 67.7 L28.1 70.4 L31.6 75.4 L35 78.5 L38.3 77.8 L41.6 78.2 L44.4 78.5 L47.4 77.8 L50.5 76.2 L53.5 73.9 L56.5 71.2 L59.5 68.1 L62.4 64.2 L65.1 63.4 L67.9 57.2 L70.9 55.2 L73.9 54.1 L77 54.5 L80 53.3 L83 51.7 L85.8 51.7 L88.8 48.6 L91.3 46.3 L94.1 42.4 L97 40.9 L99.8 35.8 L102.7 32.3 L105.6 30 L108.8 31.6 L111.5 32.3 L114.7 32.7 L118.1 35 L121.3 39.3 L124.7 45.9 L127.8 47.9 L131.2 53.3 L134.7 58.3 L138.1 61.1 L141.6 65.3 L145.1 68.1 L148.7 71.2 L151.9 74.3 L155.2 78.9 L158.4 81.7 L161.7 86.3 L165.1 89 L168.5 93.7 L171.8 94.5 L174.8 98.3 L178.1 97.6 L181.3 97.2 L184.5 96.8 L187.7 97.6 L190.9 98.3 L194 100.3 L197 103 L200.2 104.6 L203.6 108.1 L206.9 109.6 L210.3 113.1 L213.6 115.4 L217 118.2 L220.2 120.5 L223.5 120.9 L226.8 121.7 L230.1 122.4 L233 123.2 L236 122 L239.1 118.5 L242.1 117 L245.7 115.8 L249.1 117.4 L252.4 116.6 L255.6 116.6 L258.7 117.8 L262 120.9 L265 122.8 L268.1 124.8 L271.2 123.6 L274.7 121.7 L278 123.6 L280.9 123.6 L284.1 125.5 L287 125.9 L290.3 127.9 L293.6 129.8 L296.8 131 L300 130.2 L303.3 133.7 L306.6 132.9 L309.8 135.2 L313.2 136 L316.5 136.8 L319.8 135.6 L323 137.6 L326.5 138.7 L330 138.3 L332.9 136.4 L336.1 136.8 L339.3 138.7 L342.7 139.9 L345.8 141.5 L349 141.8 L352 141.8 L354.9 143 L358 144.2 L361.1 143 L364.3 143 L367.4 143 L370.6 142.6 L373.7 141.5 L376.6 143 L379.6 142.2 L382.6 139.5 L385.8 139.1 L388.9 139.9 L392 138 L395.1 135.6 L397.9 136.4 L401 136 L404.1 135.2 L407.2 135.6 L410.2 135.6 L413.1 133.7 L416.2 133.7 L418.9 132.9 L421.2 132.5 L424.5 132.1 L427.6 134.1 L430.7 134.5 L433.8 136 L436.9 135.6 L440 135.6 L443 136.4 L446.3 136.8 L449.4 138.7 L452.5 138.3 L455.7 139.1 L458.8 140.3 L461.5 140.7 L464.6 138.7 L467.6 139.9 L470.6 138.7 L473.8 139.9 L476.9 138 L479.9 136.8 L482.7 137.2 L486.1 136.4 L489.3 133.3 L492.5 131.7 L495.7 131.4 L498.9 133.3 L502.2 130.6 L503.4 130.2 L506.8 131.7 L510.2 132.5 L513.5 132.5 L516.9 132.9 L520.3 135.2 L523.3 137.2 L526.7 138 L530.1 140.7 L533.5 140.7 L536.8 142.2 L539.8 142.2 L543 139.9 L545.9 138.3 L548.1 139.5 L551.5 138.7 L554.8 140.7 L558.1 141.8 L561.1 142.2 L564.3 141.1 L567.2 143 L570.3 141.5 L573.5 141.8 L576.9 142.2 L580.2 141.1 L583.4 141.8 L586.6 143.4 L589.5 145 L592.8 142.6 L596 143.8 L599.2 144.6 L602.5 146.1 L605.7 148.1 L608.8 148.8 L611.8 148.8 L614.9 150 L618.2 148.8 L621.3 150 L624.5 149.2 L627.7 150 L630.4 148.8 L633.3 148.8 L636.4 146.5 L639.6 146.9 L642.8 148.1 L645.9 148.1 L649 148.1 L651.9 144.6 L654.6 143.8 L657.7 142.2 L661.1 141.8 L664.2 141.5 L667.4 143 L670.6 143.4 L673.5 142.2 L676.3 141.1 L679.5 141.8 L682.6 140.3 L685.7 139.9 L688.7 139.5 L691.5 137.6 L694.5 137.2 L697.2 136.8 L700.2 136.4 L703.2 135.6 L706.5 135.2 L709.9 132.5 L713 131.4 L716 129.8 L718.8 129 L721.7 129 L724.7 128.6 L727.5 127.9 L730.7 129.4 L734.1 129 L737.2 127.5 L740.1 125.1 L743.2 122 L746.6 121.3 L749.8 123.2 L753.1 123.6 L755.9 124 L759 123.2 L762 126.3 L765.4 129 L768.9 129.4 L772.2 129.4 L775.3 128.6 L778.3 127.5 L781.4 125.1 L784.1 122.8 L787 121.7 L790 119.7 L792.8 118.2 L795.7 114.7 L798.6 112.7 L801.5 110.8 L804.2 109.2 L807.3 107.3 L810.4 105.7 L813.5 105.7 L816.6 105.3 L819.7 106.9 L822.8 104.6 L825.7 103.8 L828.6 101.1 L831.5 99.5 L834.4 96.8 L837.3 95.2 L840.2 91.7 L842.9 87.1 L845.5 84.8 L848.3 81.3 L851.4 78.2 L854.4 76.2 L857.1 72.7 L859.8 70.4 L862.4 68.1 L864.9 65.3 L867.5 62.6 L870.1 58.3 L872.9 56 L875.8 51.7 L878.7 44.8 L881.6 42.4 L884.3 40.1 L887.2 38.5 L890.1 38.2 L893.3 38.9 L896.5 39.7 L899.7 40.1 L903.1 45.5 L906.2 51.4 L909.9 56.4 L913.6 57.2 L917 58.7 L920.5 60.3 L923.9 63.8 L927.3 63 L930.4 63.4 L933.8 67.3 L937.4 71.9 L941 75.8 L944.7 80.1 L948.3 81.3 L952 84.8 L955.1 85.9 L958.7 87.1 L962.1 87.9 L965.3 86.3 L968.8 83.2 L972 80.5 L975.1 77 L977.9 73.5 L981.3 72.7 L984.9 74.3 L988.6 75.8 L992.3 77 L996.3 78.2 L1000 82.8 L1000 82.8" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                                        </svg>
+                                        <div class="profile-k"><span>גובה 25–87 מ׳</span><span>15.08 ק״מ</span></div>
+                                    </div>
+                                                                                                    <p class="desc">מסלול משולב כביש ושטח (בעיקר כביש)</p>
+                                                            </div>
+                        </div>
+                                                                    <div class="msx-route">
+                            <svg class="shape" viewBox="-36 -36 1072 688" role="img" aria-label="צורת המסלול מסלול 10 ק&quot;מ">
+                                <path d="M865.5 615.1 L855.6 610.7 L845.3 606.5 L834.8 600.6 L826 594.4 L817.6 585.3 L813.9 575.3 L811.3 564.9 L812.9 552.2 L816.1 542.3 L820.8 530.5 L826.8 521.3 L832.8 512.5 L839.7 501.7 L845.1 491.5 L851.2 480.2 L856.3 470.7 L857.7 461.3 L862.2 450.3 L868.9 442.6 L877 434.5 L884.3 427 L891.4 419.4 L899.4 411.2 L906.2 403.2 L914.6 394.7 L921.9 387.6 L929 380.4 L937.5 371.5 L945 363.5 L953.1 354.4 L960.6 346.6 L967.3 338.7 L972.7 327.6 L976.1 317.6 L979 305 L981.1 294.4 L983.9 283.3 L986.8 271.3 L988.6 260.9 L991.5 249 L992.8 238.1 L994.8 227.3 L997.5 215.9 L992.4 209.3 L981.3 204.2 L971.8 201.1 L962.7 197.6 L951.8 194 L943.1 189.8 L932.1 185.9 L922 181.3 L915.1 172.5 L908 163.4 L897.1 163.6 L883.9 163.5 L873.4 158.9 L862.5 154.5 L850.1 150.5 L839.3 146.5 L828 142.3 L817.7 138.4 L807.2 134.9 L795.5 130.9 L784.9 126.7 L773.4 122 L762.7 118 L750.2 113.4 L739.7 109.3 L728.6 105.3 L715.4 100.8 L704.2 96.6 L691.8 92 L681.2 88 L670.7 84.4 L659.3 80 L649 76.3 L637.4 71.3 L627.1 67.2 L616.3 63.1 L604.4 59.4 L593.7 57 L581.7 53.1 L570.8 51.4 L560 50 L546.9 48.4 L536.1 49.5 L524 47.1 L513.1 44.4 L502.1 42.1 L489.3 39.8 L477.9 37.3 L465 35.2 L453.6 33.2 L442.4 31.2 L430.4 28.8 L419.4 26.6 L407.1 23.9 L396.1 21.7 L385.2 19.7 L372.5 17.6 L361.8 15.2 L348.8 12.8 L338.6 10.6 L328 8.7 L316.3 5 L305.9 1.2 L293.8 0 L283.8 3.6 L281.2 13.8 L279.7 25.5 L278.5 35.6 L277 47.1 L276 56.9 L274.9 67.5 L271 79.1 L261.1 81.3 L248.9 79.1 L238.7 77.6 L228.6 75.5 L216.7 73.3 L209.1 80.8 L205.1 93.1 L203.3 104.6 L204.5 115.8 L210.2 126.7 L217.1 134.3 L228.5 138 L234.4 145.1 L231 157 L228.8 167.9 L227.4 178.7 L221 188.7 L210.4 187.4 L198.8 183.9 L188.2 182.2 L177.8 184.4 L166.5 189.8 L158.5 196.8 L149.4 205.8 L143.4 214.8 L138.6 224.1 L130.1 233 L120.2 236.9 L107.9 239.2 L97.3 236.6 L86.4 236.7 L74.5 234.2 L66.1 227.8 L55.2 221.2 L45.1 217.2 L35 213.9 L21.5 212.9 L10.4 212.2 L0 210.9 L10.4 211.2 L20.9 212.2 L32.7 213.2 L43 215.8 L54 219.8 L62.9 225.5 L71.2 231.8 L81.9 237.1 L91.8 236.4 L102.9 236.6 L113 237 L123.4 236.2 L133.3 231.7 L139.3 224.5 L144.5 213.8 L149.3 205 L156.6 198.7 L165 191.9 L173.2 186.3 L183 182.1 L192.5 182 L202.1 182.6 L213.1 185.3 L222.2 186.5 L226.9 177 L228.3 167.2 L230 157.3 L232.9 146.3 L230.5 138.8 L219.1 135.8 L210.7 130.1 L206 121.4 L203.7 109.6 L204.3 100.2 L205.9 88.7 L208.8 79 L216 73.1 L227.7 73.6 L237.8 75.1 L249.7 77.1 L259.9 79.1 L270.7 76.4 L272.8 66 L273.8 55.8 L275.5 43.5 L276.7 33.1 L278.3 20.6 L280.6 10.2 L285.8 0.6 L296.7 0.4 L306.3 2.7 L317.3 5.4 L326.5 8 L336 10.2 L346.7 12 L356.2 13.3 L366.6 15.7 L375.7 16.6 L384.8 18.6 L395.1 20.7 L404.2 21.9 L414.5 24.5 L423.7 26.2 L432.9 28.1 L443.6 30.2 L453.1 32.1 L463.6 34.3 L472.9 36.1 L482.1 38 L493 41.7 L501.8 46.1 L512.8 49.7 L522.7 50.7 L532.7 51.5 L544.7 54.3 L554.6 52.6 L565.9 53.3 L575.8 55.8 L585.4 58.1 L595.8 60.9 L604.8 64.3 L614.9 67.7 L624 71 L632.7 74 L642.5 78.5 L651.4 81.4 L661.4 85 L669.5 87.9 L677.9 91.4 L687.1 95 L695.3 97.4 L704.6 101.9 L713.1 104.1 L721.7 108 L730.9 111 L738.5 114.8 L747.4 118.6 L755.5 121.4 L764.2 123.4 L773.6 127.1 L782.1 130.2 L791.3 134.1 L799 137.5 L808.2 140.1 L816.2 143.6 L824.4 146.2 L834.2 149.3 L842.5 152.8 L851.7 155.8 L859.8 159 L867.6 162.8 L877.1 166.3 L886.3 169.5 L893.1 177.9 L900.8 184.3 L910.5 182.3 L921.8 180.3 L932.4 183.5 L943.6 187.6 L953.8 192 L963.7 196 L976.1 200.4 L986.7 203.9 L998.1 209.8 L1000 220.9 L997.6 231.6 L994.8 244.3 L992.1 255.1 L989.2 267.2 L986.1 278.1 L982.9 288.4 L978.4 300.2 L976.1 310.9 L973.7 323.2 L969.8 334.2 L963.9 344 L955.5 354 L947.4 362.2 L938.5 372.1 L931 380.5 L923.3 388.7 L913.4 397.7 L905.5 406 L897.1 415.8 L889.8 423.6 L882.5 431.5 L873.7 440.6 L866.1 448.5 L858.8 457.8 L852.3 464.7 L853.1 474.3 L850.7 485.1 L846.7 493.9 L841.2 503.7 L836 511.6 L830.4 519.9 L823.4 529.3 L818.9 539.2 L814.7 551.5 L813.2 563 L815.4 574.4 L820.5 587.1 L829.8 596.1 L842 604.9 L854.1 610.5 L865.5 615.6" fill="none" stroke="rgba(var(--on-navy-rgb, 255,255,255), 0.12)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <path class="msx-draw" pathLength="1" d="M865.5 615.1 L855.6 610.7 L845.3 606.5 L834.8 600.6 L826 594.4 L817.6 585.3 L813.9 575.3 L811.3 564.9 L812.9 552.2 L816.1 542.3 L820.8 530.5 L826.8 521.3 L832.8 512.5 L839.7 501.7 L845.1 491.5 L851.2 480.2 L856.3 470.7 L857.7 461.3 L862.2 450.3 L868.9 442.6 L877 434.5 L884.3 427 L891.4 419.4 L899.4 411.2 L906.2 403.2 L914.6 394.7 L921.9 387.6 L929 380.4 L937.5 371.5 L945 363.5 L953.1 354.4 L960.6 346.6 L967.3 338.7 L972.7 327.6 L976.1 317.6 L979 305 L981.1 294.4 L983.9 283.3 L986.8 271.3 L988.6 260.9 L991.5 249 L992.8 238.1 L994.8 227.3 L997.5 215.9 L992.4 209.3 L981.3 204.2 L971.8 201.1 L962.7 197.6 L951.8 194 L943.1 189.8 L932.1 185.9 L922 181.3 L915.1 172.5 L908 163.4 L897.1 163.6 L883.9 163.5 L873.4 158.9 L862.5 154.5 L850.1 150.5 L839.3 146.5 L828 142.3 L817.7 138.4 L807.2 134.9 L795.5 130.9 L784.9 126.7 L773.4 122 L762.7 118 L750.2 113.4 L739.7 109.3 L728.6 105.3 L715.4 100.8 L704.2 96.6 L691.8 92 L681.2 88 L670.7 84.4 L659.3 80 L649 76.3 L637.4 71.3 L627.1 67.2 L616.3 63.1 L604.4 59.4 L593.7 57 L581.7 53.1 L570.8 51.4 L560 50 L546.9 48.4 L536.1 49.5 L524 47.1 L513.1 44.4 L502.1 42.1 L489.3 39.8 L477.9 37.3 L465 35.2 L453.6 33.2 L442.4 31.2 L430.4 28.8 L419.4 26.6 L407.1 23.9 L396.1 21.7 L385.2 19.7 L372.5 17.6 L361.8 15.2 L348.8 12.8 L338.6 10.6 L328 8.7 L316.3 5 L305.9 1.2 L293.8 0 L283.8 3.6 L281.2 13.8 L279.7 25.5 L278.5 35.6 L277 47.1 L276 56.9 L274.9 67.5 L271 79.1 L261.1 81.3 L248.9 79.1 L238.7 77.6 L228.6 75.5 L216.7 73.3 L209.1 80.8 L205.1 93.1 L203.3 104.6 L204.5 115.8 L210.2 126.7 L217.1 134.3 L228.5 138 L234.4 145.1 L231 157 L228.8 167.9 L227.4 178.7 L221 188.7 L210.4 187.4 L198.8 183.9 L188.2 182.2 L177.8 184.4 L166.5 189.8 L158.5 196.8 L149.4 205.8 L143.4 214.8 L138.6 224.1 L130.1 233 L120.2 236.9 L107.9 239.2 L97.3 236.6 L86.4 236.7 L74.5 234.2 L66.1 227.8 L55.2 221.2 L45.1 217.2 L35 213.9 L21.5 212.9 L10.4 212.2 L0 210.9 L10.4 211.2 L20.9 212.2 L32.7 213.2 L43 215.8 L54 219.8 L62.9 225.5 L71.2 231.8 L81.9 237.1 L91.8 236.4 L102.9 236.6 L113 237 L123.4 236.2 L133.3 231.7 L139.3 224.5 L144.5 213.8 L149.3 205 L156.6 198.7 L165 191.9 L173.2 186.3 L183 182.1 L192.5 182 L202.1 182.6 L213.1 185.3 L222.2 186.5 L226.9 177 L228.3 167.2 L230 157.3 L232.9 146.3 L230.5 138.8 L219.1 135.8 L210.7 130.1 L206 121.4 L203.7 109.6 L204.3 100.2 L205.9 88.7 L208.8 79 L216 73.1 L227.7 73.6 L237.8 75.1 L249.7 77.1 L259.9 79.1 L270.7 76.4 L272.8 66 L273.8 55.8 L275.5 43.5 L276.7 33.1 L278.3 20.6 L280.6 10.2 L285.8 0.6 L296.7 0.4 L306.3 2.7 L317.3 5.4 L326.5 8 L336 10.2 L346.7 12 L356.2 13.3 L366.6 15.7 L375.7 16.6 L384.8 18.6 L395.1 20.7 L404.2 21.9 L414.5 24.5 L423.7 26.2 L432.9 28.1 L443.6 30.2 L453.1 32.1 L463.6 34.3 L472.9 36.1 L482.1 38 L493 41.7 L501.8 46.1 L512.8 49.7 L522.7 50.7 L532.7 51.5 L544.7 54.3 L554.6 52.6 L565.9 53.3 L575.8 55.8 L585.4 58.1 L595.8 60.9 L604.8 64.3 L614.9 67.7 L624 71 L632.7 74 L642.5 78.5 L651.4 81.4 L661.4 85 L669.5 87.9 L677.9 91.4 L687.1 95 L695.3 97.4 L704.6 101.9 L713.1 104.1 L721.7 108 L730.9 111 L738.5 114.8 L747.4 118.6 L755.5 121.4 L764.2 123.4 L773.6 127.1 L782.1 130.2 L791.3 134.1 L799 137.5 L808.2 140.1 L816.2 143.6 L824.4 146.2 L834.2 149.3 L842.5 152.8 L851.7 155.8 L859.8 159 L867.6 162.8 L877.1 166.3 L886.3 169.5 L893.1 177.9 L900.8 184.3 L910.5 182.3 L921.8 180.3 L932.4 183.5 L943.6 187.6 L953.8 192 L963.7 196 L976.1 200.4 L986.7 203.9 L998.1 209.8 L1000 220.9 L997.6 231.6 L994.8 244.3 L992.1 255.1 L989.2 267.2 L986.1 278.1 L982.9 288.4 L978.4 300.2 L976.1 310.9 L973.7 323.2 L969.8 334.2 L963.9 344 L955.5 354 L947.4 362.2 L938.5 372.1 L931 380.5 L923.3 388.7 L913.4 397.7 L905.5 406 L897.1 415.8 L889.8 423.6 L882.5 431.5 L873.7 440.6 L866.1 448.5 L858.8 457.8 L852.3 464.7 L853.1 474.3 L850.7 485.1 L846.7 493.9 L841.2 503.7 L836 511.6 L830.4 519.9 L823.4 529.3 L818.9 539.2 L814.7 551.5 L813.2 563 L815.4 574.4 L820.5 587.1 L829.8 596.1 L842 604.9 L854.1 610.5 L865.5 615.6" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <circle cx="865.5" cy="615.1" r="12" fill="var(--red)" stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                                                            </svg>
+                            <div style="display: grid; gap: 14px;">
+                                <h3>מסלול 10 ק&quot;מ</h3>
+                                <div class="facts">
+                                                                            <div><span class="n">9.88</span><span class="k">ק״מ</span></div>
+                                                                                                                <div><span class="n">116</span><span class="k">מ׳ טיפוס מצטבר</span></div>
+                                                                        <div><span class="n">הקפה</span><span class="k">זינוק וסיום באותה נקודה</span></div>
+                                </div>
+                                                                    <div>
+                                        <svg class="profile" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="פרופיל הגובה">
+                                            <path d="M0 77.2 L3.1 76.4 L6.2 74.4 L9.6 73.2 L12.7 72.4 L16.2 70.8 L19.2 69.2 L22.2 67.6 L25.9 66.4 L28.8 65.6 L32.4 64.4 L35.6 64.8 L38.6 66.4 L42.2 69.6 L45.5 72.4 L49.1 74.8 L52.2 76.8 L54.9 77.6 L58.3 78.4 L61.1 79.2 L64.4 78.8 L67.4 78.4 L70.3 77.6 L73.5 76.4 L76.5 74.8 L79.9 73.2 L82.8 71.2 L85.7 68.8 L89.2 66.8 L92.3 65.2 L95.7 63.2 L98.8 59.6 L101.7 56.8 L105.2 54 L108.2 52.4 L111.9 52.4 L115 52 L118.2 52 L121.7 51.2 L124.7 50.4 L128.2 49.2 L131.3 48.8 L134.4 47.6 L137.7 46 L140.1 44.8 L143.5 42 L146.4 39.6 L149.1 37.2 L152.4 33.6 L155.1 31.2 L158.4 30 L161.6 30 L164.8 30 L168 30.4 L171.1 30.8 L174.9 31.2 L178.1 32.8 L181.5 35.2 L185.2 38.4 L188.4 41.6 L191.8 44.8 L194.9 47.6 L198.1 50.4 L201.6 53.2 L204.8 55.6 L208.4 58.8 L211.6 60.8 L215.4 64 L218.6 66.4 L221.9 68.8 L225.9 71.2 L229.3 73.2 L233 76 L236.2 78.8 L239.3 81.6 L242.8 84 L245.9 86.8 L249.5 89.2 L252.7 91.2 L255.9 93.6 L259.5 95.6 L262.6 96.8 L266.2 98.4 L269.3 99.2 L272.4 99.6 L276.1 100.4 L279.2 100.4 L282.7 99.6 L285.9 100.4 L289.1 101.2 L292.7 102.4 L296 103.2 L299.8 104.8 L303 106.8 L306.3 109.2 L309.7 111.6 L312.9 113.2 L316.5 115.6 L319.7 117.6 L322.8 119.6 L326.5 121.2 L329.6 122.8 L333.3 124.8 L336.3 126.4 L339.3 128 L342.8 128.8 L345.9 130 L349.4 130.4 L352.4 131.6 L355.4 131.2 L358.7 130 L361.6 128.8 L364.9 127.2 L367.7 125.6 L370.7 125.6 L374.2 126.8 L377.1 127.6 L380.6 127.6 L383.5 127.6 L386.4 127.6 L389.9 127.2 L392.9 128 L396.6 129.2 L399.9 131.2 L403.1 132.8 L406.6 134.4 L409.5 134 L412.9 134.8 L415.5 133.2 L419 133.2 L422.2 133.2 L425.3 134.4 L428.6 134.4 L431.7 136 L435.1 136.4 L438.1 137.2 L441.1 138 L444.7 140 L447.7 140.8 L451.3 142.4 L454.4 142.4 L457.4 142.8 L460.9 143.2 L463.9 145.2 L467.4 145.6 L470.5 145.6 L473.6 146 L477.1 147.2 L480 147.6 L483.7 148 L486.7 148 L489.8 147.6 L493.6 148.4 L496.7 149.2 L499.7 148.8 L502.7 150 L505.7 148.8 L509 148 L512 147.6 L515.3 146.4 L518.3 145.6 L521.3 145.2 L524.7 144.4 L527.5 144 L530.6 143.2 L533.5 142.4 L536.5 142.4 L539.5 141.2 L542.2 140.8 L545.6 140.8 L548.4 140.4 L551.2 140 L554.2 138.4 L557 138.8 L560.1 136.8 L562.7 136.8 L565.5 135.2 L568.7 134.8 L571.3 134.4 L574.3 134.4 L577.1 134 L579.9 133.6 L583.1 133.2 L585.4 133.2 L588.7 133.6 L591.6 133.6 L594.4 133.6 L597.8 132.4 L600.5 131.2 L603.8 129.6 L606.7 128 L609.3 126.8 L612.6 126.8 L615.5 127.6 L618.9 127.6 L621.9 127.6 L625.1 127.6 L628 127.2 L631 126.4 L634.5 128.8 L637.5 131.2 L641 132 L644 133.6 L647.1 134.4 L650.2 134.4 L653.1 133.6 L656.3 133.2 L659 132.4 L661.7 131.6 L664.8 131.2 L667.5 130 L670.5 128 L673.2 127.2 L675.8 126 L678.8 124.8 L681.3 123.2 L684.4 121.6 L687 119.6 L689.7 118 L692.8 116 L695.5 114.4 L698.6 112.8 L701.3 112 L703.9 111.2 L707.2 110.4 L710 110 L713.2 109.2 L716.1 108.4 L718.9 108 L722.4 109.6 L725.3 109.2 L728.5 108 L731.4 107.2 L734.2 106.4 L737.2 104.4 L740 103.2 L743 101.2 L745.7 100 L748.3 98.4 L751.4 96.4 L754 94.8 L757 92.4 L759.5 90 L762.1 88.4 L764.9 86 L767.3 84 L770.2 82 L772.7 80.8 L775.4 79.2 L778.1 78 L780.5 76.4 L783.3 74.4 L785.7 73.2 L788.2 71.6 L791.1 69.2 L793.7 67.6 L796.5 64.8 L798.9 63.2 L801.6 60.4 L804.1 58.4 L806.5 56.4 L809.4 53.6 L812 50.8 L814.7 48 L817.2 45.2 L819.7 42 L822.5 40.4 L825.3 39.6 L828.4 38.8 L831.2 37.2 L834 36.8 L837.3 38 L840.4 38 L843.8 38.8 L846.9 39.6 L849.9 43.2 L853.7 48 L856.8 50.8 L860.5 53.2 L863.7 54.4 L866.8 56 L870.5 57.2 L873.6 58.8 L877.2 60.4 L880.4 61.6 L883.4 62.4 L887 63.2 L890.1 62.8 L893.7 63.2 L897 64.8 L900.2 68 L903.9 72.4 L907.2 74.4 L910.9 75.6 L914.2 76.8 L917.4 78.8 L921.1 81.2 L924.4 82.8 L928.1 84.4 L931.1 85.6 L934.1 86 L937.7 86.4 L940.8 86.8 L944.2 85.6 L946.9 84.8 L949.6 84 L952.7 82.4 L955.5 80 L958.7 76.8 L961.3 74.4 L964.2 72.4 L967.5 70.4 L970.6 69.2 L974.3 70 L977.6 70.8 L980.9 72 L984.7 72.4 L988.4 73.2 L992.7 74.4 L996.5 75.2 L1000 76 L1000 160 L0 160 Z" fill="rgba(var(--gold-rgb, 228,178,61), 0.22)"/>
+                                            <path d="M0 77.2 L3.1 76.4 L6.2 74.4 L9.6 73.2 L12.7 72.4 L16.2 70.8 L19.2 69.2 L22.2 67.6 L25.9 66.4 L28.8 65.6 L32.4 64.4 L35.6 64.8 L38.6 66.4 L42.2 69.6 L45.5 72.4 L49.1 74.8 L52.2 76.8 L54.9 77.6 L58.3 78.4 L61.1 79.2 L64.4 78.8 L67.4 78.4 L70.3 77.6 L73.5 76.4 L76.5 74.8 L79.9 73.2 L82.8 71.2 L85.7 68.8 L89.2 66.8 L92.3 65.2 L95.7 63.2 L98.8 59.6 L101.7 56.8 L105.2 54 L108.2 52.4 L111.9 52.4 L115 52 L118.2 52 L121.7 51.2 L124.7 50.4 L128.2 49.2 L131.3 48.8 L134.4 47.6 L137.7 46 L140.1 44.8 L143.5 42 L146.4 39.6 L149.1 37.2 L152.4 33.6 L155.1 31.2 L158.4 30 L161.6 30 L164.8 30 L168 30.4 L171.1 30.8 L174.9 31.2 L178.1 32.8 L181.5 35.2 L185.2 38.4 L188.4 41.6 L191.8 44.8 L194.9 47.6 L198.1 50.4 L201.6 53.2 L204.8 55.6 L208.4 58.8 L211.6 60.8 L215.4 64 L218.6 66.4 L221.9 68.8 L225.9 71.2 L229.3 73.2 L233 76 L236.2 78.8 L239.3 81.6 L242.8 84 L245.9 86.8 L249.5 89.2 L252.7 91.2 L255.9 93.6 L259.5 95.6 L262.6 96.8 L266.2 98.4 L269.3 99.2 L272.4 99.6 L276.1 100.4 L279.2 100.4 L282.7 99.6 L285.9 100.4 L289.1 101.2 L292.7 102.4 L296 103.2 L299.8 104.8 L303 106.8 L306.3 109.2 L309.7 111.6 L312.9 113.2 L316.5 115.6 L319.7 117.6 L322.8 119.6 L326.5 121.2 L329.6 122.8 L333.3 124.8 L336.3 126.4 L339.3 128 L342.8 128.8 L345.9 130 L349.4 130.4 L352.4 131.6 L355.4 131.2 L358.7 130 L361.6 128.8 L364.9 127.2 L367.7 125.6 L370.7 125.6 L374.2 126.8 L377.1 127.6 L380.6 127.6 L383.5 127.6 L386.4 127.6 L389.9 127.2 L392.9 128 L396.6 129.2 L399.9 131.2 L403.1 132.8 L406.6 134.4 L409.5 134 L412.9 134.8 L415.5 133.2 L419 133.2 L422.2 133.2 L425.3 134.4 L428.6 134.4 L431.7 136 L435.1 136.4 L438.1 137.2 L441.1 138 L444.7 140 L447.7 140.8 L451.3 142.4 L454.4 142.4 L457.4 142.8 L460.9 143.2 L463.9 145.2 L467.4 145.6 L470.5 145.6 L473.6 146 L477.1 147.2 L480 147.6 L483.7 148 L486.7 148 L489.8 147.6 L493.6 148.4 L496.7 149.2 L499.7 148.8 L502.7 150 L505.7 148.8 L509 148 L512 147.6 L515.3 146.4 L518.3 145.6 L521.3 145.2 L524.7 144.4 L527.5 144 L530.6 143.2 L533.5 142.4 L536.5 142.4 L539.5 141.2 L542.2 140.8 L545.6 140.8 L548.4 140.4 L551.2 140 L554.2 138.4 L557 138.8 L560.1 136.8 L562.7 136.8 L565.5 135.2 L568.7 134.8 L571.3 134.4 L574.3 134.4 L577.1 134 L579.9 133.6 L583.1 133.2 L585.4 133.2 L588.7 133.6 L591.6 133.6 L594.4 133.6 L597.8 132.4 L600.5 131.2 L603.8 129.6 L606.7 128 L609.3 126.8 L612.6 126.8 L615.5 127.6 L618.9 127.6 L621.9 127.6 L625.1 127.6 L628 127.2 L631 126.4 L634.5 128.8 L637.5 131.2 L641 132 L644 133.6 L647.1 134.4 L650.2 134.4 L653.1 133.6 L656.3 133.2 L659 132.4 L661.7 131.6 L664.8 131.2 L667.5 130 L670.5 128 L673.2 127.2 L675.8 126 L678.8 124.8 L681.3 123.2 L684.4 121.6 L687 119.6 L689.7 118 L692.8 116 L695.5 114.4 L698.6 112.8 L701.3 112 L703.9 111.2 L707.2 110.4 L710 110 L713.2 109.2 L716.1 108.4 L718.9 108 L722.4 109.6 L725.3 109.2 L728.5 108 L731.4 107.2 L734.2 106.4 L737.2 104.4 L740 103.2 L743 101.2 L745.7 100 L748.3 98.4 L751.4 96.4 L754 94.8 L757 92.4 L759.5 90 L762.1 88.4 L764.9 86 L767.3 84 L770.2 82 L772.7 80.8 L775.4 79.2 L778.1 78 L780.5 76.4 L783.3 74.4 L785.7 73.2 L788.2 71.6 L791.1 69.2 L793.7 67.6 L796.5 64.8 L798.9 63.2 L801.6 60.4 L804.1 58.4 L806.5 56.4 L809.4 53.6 L812 50.8 L814.7 48 L817.2 45.2 L819.7 42 L822.5 40.4 L825.3 39.6 L828.4 38.8 L831.2 37.2 L834 36.8 L837.3 38 L840.4 38 L843.8 38.8 L846.9 39.6 L849.9 43.2 L853.7 48 L856.8 50.8 L860.5 53.2 L863.7 54.4 L866.8 56 L870.5 57.2 L873.6 58.8 L877.2 60.4 L880.4 61.6 L883.4 62.4 L887 63.2 L890.1 62.8 L893.7 63.2 L897 64.8 L900.2 68 L903.9 72.4 L907.2 74.4 L910.9 75.6 L914.2 76.8 L917.4 78.8 L921.1 81.2 L924.4 82.8 L928.1 84.4 L931.1 85.6 L934.1 86 L937.7 86.4 L940.8 86.8 L944.2 85.6 L946.9 84.8 L949.6 84 L952.7 82.4 L955.5 80 L958.7 76.8 L961.3 74.4 L964.2 72.4 L967.5 70.4 L970.6 69.2 L974.3 70 L977.6 70.8 L980.9 72 L984.7 72.4 L988.4 73.2 L992.7 74.4 L996.5 75.2 L1000 76" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                                        </svg>
+                                        <div class="profile-k"><span>גובה 24–84 מ׳</span><span>9.88 ק״מ</span></div>
+                                    </div>
+                                                                                                    <p class="desc">מסלול כביש</p>
+                                                            </div>
+                        </div>
+                                                                    <div class="msx-route">
+                            <svg class="shape" viewBox="-36 -36 741 1072" role="img" aria-label="צורת המסלול מסלול 5 ק&quot;מ">
+                                <path d="M417.3 996 L414 995.8 L405.3 992.1 L395.6 987.1 L386.7 982.4 L374.5 975.5 L365.6 969.8 L357.3 964.1 L350 958.1 L340.5 949.2 L333.9 941.8 L328.9 934.1 L326.5 925.2 L323.5 911 L322.5 901.8 L323.2 893.1 L324.9 883.4 L327.6 870.8 L330.7 861.6 L334.8 852.8 L338.3 843.7 L345.7 831.8 L351.6 823 L357.3 814.7 L363.1 806.2 L370.6 795.7 L376.1 785.8 L381.4 776.1 L386.2 766.4 L393.1 753.1 L397.8 743.8 L403.1 734.4 L407.3 724.8 L405.2 711.6 L408.7 702.5 L415.2 694.3 L421.9 686.6 L430.5 676.8 L436.9 670.1 L443.2 663.5 L450.3 656.5 L458.7 647.3 L465.4 640.1 L472.4 633.8 L478.7 627.1 L486.1 617.7 L493.1 610.8 L499.1 604.7 L505.3 598.4 L514.2 590.2 L520.8 583.5 L526.6 576.8 L532.3 571.2 L541.3 562.7 L547.1 556 L553.6 549.7 L559.7 543.6 L567.3 535 L573.2 528.4 L578.9 522.7 L584.1 516.3 L591.5 506.3 L596.2 499.1 L601.2 492.6 L606.3 486 L611.5 476.4 L614.7 468.2 L617.1 459.2 L618.8 451.3 L622.7 440.3 L624.2 431 L626 422.3 L627.5 413.3 L631.1 401.9 L634.1 393.1 L636.7 384.4 L639.4 375.9 L642.1 363.8 L644 355 L646.9 346.3 L648.3 338 L650 329.6 L653.6 317.6 L655.8 309.8 L657.2 301.7 L658.7 292.3 L661.2 281.7 L663.2 272.7 L664.4 263.3 L661.4 255.2 L652.3 247.9 L644.8 245.7 L637.6 242.7 L629.8 240.5 L619.7 235.9 L612.1 233.6 L603.8 230.2 L596.9 228.1 L587 223.9 L579.2 220.4 L571.1 217.8 L563 214.3 L551.2 209.6 L542.5 206.1 L534 203.2 L525.1 198.8 L516.4 192.2 L511.9 183.3 L507.5 175.6 L502.5 170.2 L491.2 165.4 L482.8 165.9 L473.7 168.6 L463.6 167.4 L451.6 164.4 L441.6 161.5 L431.9 158.7 L422.6 154.8 L409.9 150.1 L399.6 146.9 L389.8 142.8 L380 139 L367.4 133.4 L357.8 130 L349 126.7 L339.2 123 L326 117.9 L316.4 114.4 L306.8 110.1 L297.7 106.2 L284.5 103 L273.1 99.9 L263.5 95.5 L254.6 91.6 L242.3 86.3 L232.6 83.5 L223 80.7 L213.4 76.5 L200.3 70.9 L190.5 67.5 L181.5 63.1 L171.6 59.4 L158.8 53.4 L149.4 50 L140.3 47.8 L129.7 44.1 L116 39 L106.6 34.7 L96.8 31.9 L88.4 28.7 L75.8 23.6 L66 20.3 L55.7 17.7 L45.7 13.8 L33.5 9.5 L24.6 6.8 L14.6 2.8 L4.6 0 L0 6.5 L6.8 11 L15.8 14.5 L24.6 18.9 L32.2 22 L43.5 26.6 L51 30 L58.5 32.6 L67.2 35.8 L78.1 40.2 L86.1 43.2 L93.5 46 L101.3 48.9 L111.1 53.9 L120 56.7 L128.2 59.5 L136.4 62.3 L147.9 66.3 L155.4 68.1 L163 71.5 L171.5 75.1 L182.2 79 L190.1 81.9 L198.2 83.8 L205.9 86.2 L216.3 91 L223.9 94.1 L232.1 97 L239.6 99.6 L251.2 104.6 L258.6 107.5 L266.3 110.5 L274.4 114.1 L283.9 117.6 L291.6 121.5 L299.6 124.2 L306.5 127 L317.3 131.1 L325.2 132.9 L332.6 135.3 L341.1 139 L350.8 142.7 L358.2 145.7 L365.7 147.8 L373.3 150.7 L382.7 154.5 L390.3 156.6 L397.5 159.6 L404.9 162.4 L414.5 164.9 L421.9 167.4 L429.4 171.3 L437 174.9 L448.1 179.6 L456.3 182.9 L463.6 188.3 L468.1 195.2 L475 203.8 L483.3 206.9 L493 206.4 L502.1 202.8 L514.2 198.9 L523.7 201.1 L532.4 204.4 L541.3 208.3 L552.9 213.8 L561.5 216.7 L570.6 219.8 L579.6 223 L592.8 228.8 L602.5 232.4 L612.3 235.2 L622.5 239.4 L635.6 244 L645.1 247.9 L654.8 250.4 L663.9 256 L668.5 267.6 L666 277.8 L662.8 288.3 L660.5 298.5 L657 311.6 L653.9 320.6 L651.6 330.3 L649.9 339.7 L647 349 L643.5 362 L641.5 371.9 L639.4 381.4 L637.1 390.2 L633.8 402.9 L631.1 412.3 L629.2 421.3 L627.3 430.4 L624.3 442.4 L622 451.3 L619.4 460.6 L617.3 469.9 L613.1 482.1 L607.6 490.8 L601.1 499.2 L594.2 507.7 L585.3 517.9 L577.7 524.9 L570.9 532.6 L564.3 540.5 L555.3 549.9 L548.1 557.1 L541.3 564.2 L534.5 571.5 L525.1 580.8 L518 587.9 L510.7 594.5 L503.5 601.6 L494 611.1 L487.2 618.9 L480.3 626.3 L473.9 633.8 L465.6 643.9 L459 650.9 L452.2 657.3 L445.4 664.3 L436.2 673.2 L429.7 680.7 L423.6 688 L417.5 694.8 L408.6 702.9 L403.2 708.9 L398.3 715.7 L394.5 724.4 L395.6 736.4 L394.1 745 L390.9 753.2 L387.9 760.9 L384.1 771.6 L379.7 779.2 L376 786.4 L372 793.4 L365.4 802.6 L360.6 809.4 L356.3 816.5 L351.5 823.4 L345 833.3 L341.2 841.6 L337.1 849.9 L333.3 859.2 L329.5 871.3 L326 880.7 L323.9 889.7 L322.3 898.9 L324.5 911.3 L327.2 921.9 L329.5 931.7 L333.8 940.5 L342 950.4 L349.1 957.6 L357.8 964.8 L366.5 971.5 L379.1 979 L388.4 984.3 L398.3 989 L408.3 994 L417.6 1000" fill="none" stroke="rgba(var(--on-navy-rgb, 255,255,255), 0.12)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <path class="msx-draw" pathLength="1" d="M417.3 996 L414 995.8 L405.3 992.1 L395.6 987.1 L386.7 982.4 L374.5 975.5 L365.6 969.8 L357.3 964.1 L350 958.1 L340.5 949.2 L333.9 941.8 L328.9 934.1 L326.5 925.2 L323.5 911 L322.5 901.8 L323.2 893.1 L324.9 883.4 L327.6 870.8 L330.7 861.6 L334.8 852.8 L338.3 843.7 L345.7 831.8 L351.6 823 L357.3 814.7 L363.1 806.2 L370.6 795.7 L376.1 785.8 L381.4 776.1 L386.2 766.4 L393.1 753.1 L397.8 743.8 L403.1 734.4 L407.3 724.8 L405.2 711.6 L408.7 702.5 L415.2 694.3 L421.9 686.6 L430.5 676.8 L436.9 670.1 L443.2 663.5 L450.3 656.5 L458.7 647.3 L465.4 640.1 L472.4 633.8 L478.7 627.1 L486.1 617.7 L493.1 610.8 L499.1 604.7 L505.3 598.4 L514.2 590.2 L520.8 583.5 L526.6 576.8 L532.3 571.2 L541.3 562.7 L547.1 556 L553.6 549.7 L559.7 543.6 L567.3 535 L573.2 528.4 L578.9 522.7 L584.1 516.3 L591.5 506.3 L596.2 499.1 L601.2 492.6 L606.3 486 L611.5 476.4 L614.7 468.2 L617.1 459.2 L618.8 451.3 L622.7 440.3 L624.2 431 L626 422.3 L627.5 413.3 L631.1 401.9 L634.1 393.1 L636.7 384.4 L639.4 375.9 L642.1 363.8 L644 355 L646.9 346.3 L648.3 338 L650 329.6 L653.6 317.6 L655.8 309.8 L657.2 301.7 L658.7 292.3 L661.2 281.7 L663.2 272.7 L664.4 263.3 L661.4 255.2 L652.3 247.9 L644.8 245.7 L637.6 242.7 L629.8 240.5 L619.7 235.9 L612.1 233.6 L603.8 230.2 L596.9 228.1 L587 223.9 L579.2 220.4 L571.1 217.8 L563 214.3 L551.2 209.6 L542.5 206.1 L534 203.2 L525.1 198.8 L516.4 192.2 L511.9 183.3 L507.5 175.6 L502.5 170.2 L491.2 165.4 L482.8 165.9 L473.7 168.6 L463.6 167.4 L451.6 164.4 L441.6 161.5 L431.9 158.7 L422.6 154.8 L409.9 150.1 L399.6 146.9 L389.8 142.8 L380 139 L367.4 133.4 L357.8 130 L349 126.7 L339.2 123 L326 117.9 L316.4 114.4 L306.8 110.1 L297.7 106.2 L284.5 103 L273.1 99.9 L263.5 95.5 L254.6 91.6 L242.3 86.3 L232.6 83.5 L223 80.7 L213.4 76.5 L200.3 70.9 L190.5 67.5 L181.5 63.1 L171.6 59.4 L158.8 53.4 L149.4 50 L140.3 47.8 L129.7 44.1 L116 39 L106.6 34.7 L96.8 31.9 L88.4 28.7 L75.8 23.6 L66 20.3 L55.7 17.7 L45.7 13.8 L33.5 9.5 L24.6 6.8 L14.6 2.8 L4.6 0 L0 6.5 L6.8 11 L15.8 14.5 L24.6 18.9 L32.2 22 L43.5 26.6 L51 30 L58.5 32.6 L67.2 35.8 L78.1 40.2 L86.1 43.2 L93.5 46 L101.3 48.9 L111.1 53.9 L120 56.7 L128.2 59.5 L136.4 62.3 L147.9 66.3 L155.4 68.1 L163 71.5 L171.5 75.1 L182.2 79 L190.1 81.9 L198.2 83.8 L205.9 86.2 L216.3 91 L223.9 94.1 L232.1 97 L239.6 99.6 L251.2 104.6 L258.6 107.5 L266.3 110.5 L274.4 114.1 L283.9 117.6 L291.6 121.5 L299.6 124.2 L306.5 127 L317.3 131.1 L325.2 132.9 L332.6 135.3 L341.1 139 L350.8 142.7 L358.2 145.7 L365.7 147.8 L373.3 150.7 L382.7 154.5 L390.3 156.6 L397.5 159.6 L404.9 162.4 L414.5 164.9 L421.9 167.4 L429.4 171.3 L437 174.9 L448.1 179.6 L456.3 182.9 L463.6 188.3 L468.1 195.2 L475 203.8 L483.3 206.9 L493 206.4 L502.1 202.8 L514.2 198.9 L523.7 201.1 L532.4 204.4 L541.3 208.3 L552.9 213.8 L561.5 216.7 L570.6 219.8 L579.6 223 L592.8 228.8 L602.5 232.4 L612.3 235.2 L622.5 239.4 L635.6 244 L645.1 247.9 L654.8 250.4 L663.9 256 L668.5 267.6 L666 277.8 L662.8 288.3 L660.5 298.5 L657 311.6 L653.9 320.6 L651.6 330.3 L649.9 339.7 L647 349 L643.5 362 L641.5 371.9 L639.4 381.4 L637.1 390.2 L633.8 402.9 L631.1 412.3 L629.2 421.3 L627.3 430.4 L624.3 442.4 L622 451.3 L619.4 460.6 L617.3 469.9 L613.1 482.1 L607.6 490.8 L601.1 499.2 L594.2 507.7 L585.3 517.9 L577.7 524.9 L570.9 532.6 L564.3 540.5 L555.3 549.9 L548.1 557.1 L541.3 564.2 L534.5 571.5 L525.1 580.8 L518 587.9 L510.7 594.5 L503.5 601.6 L494 611.1 L487.2 618.9 L480.3 626.3 L473.9 633.8 L465.6 643.9 L459 650.9 L452.2 657.3 L445.4 664.3 L436.2 673.2 L429.7 680.7 L423.6 688 L417.5 694.8 L408.6 702.9 L403.2 708.9 L398.3 715.7 L394.5 724.4 L395.6 736.4 L394.1 745 L390.9 753.2 L387.9 760.9 L384.1 771.6 L379.7 779.2 L376 786.4 L372 793.4 L365.4 802.6 L360.6 809.4 L356.3 816.5 L351.5 823.4 L345 833.3 L341.2 841.6 L337.1 849.9 L333.3 859.2 L329.5 871.3 L326 880.7 L323.9 889.7 L322.3 898.9 L324.5 911.3 L327.2 921.9 L329.5 931.7 L333.8 940.5 L342 950.4 L349.1 957.6 L357.8 964.8 L366.5 971.5 L379.1 979 L388.4 984.3 L398.3 989 L408.3 994 L417.6 1000" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <circle cx="417.3" cy="996" r="12" fill="var(--red)" stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                                                            </svg>
+                            <div style="display: grid; gap: 14px;">
+                                <h3>מסלול 5 ק&quot;מ</h3>
+                                <div class="facts">
+                                                                            <div><span class="n">4.92</span><span class="k">ק״מ</span></div>
+                                                                                                                <div><span class="n">93</span><span class="k">מ׳ טיפוס מצטבר</span></div>
+                                                                        <div><span class="n">הקפה</span><span class="k">זינוק וסיום באותה נקודה</span></div>
+                                </div>
+                                                                    <div>
+                                        <svg class="profile" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="פרופיל הגובה">
+                                            <path d="M0 150 L1 148.2 L4 138.6 L7.3 132 L10.4 130.2 L14.8 126.6 L18 125.4 L21.1 123 L24 121.2 L28 117 L31.1 114 L33.9 111 L36.8 110.4 L41.3 107.4 L44.1 105 L46.8 104.4 L49.8 103.2 L53.8 100.8 L56.8 99.6 L59.8 98.4 L62.8 97.2 L67.1 95.4 L70.4 95.4 L73.5 95.4 L76.7 96 L80.7 97.8 L84.2 99 L87.6 100.8 L90.9 102 L95.5 103.8 L98.7 104.4 L102.1 105 L105.3 105 L109.4 105 L112.4 105 L115.6 105.6 L118.8 106.2 L122.8 105.6 L125.7 105.6 L128.5 104.4 L131.6 104.4 L135.4 104.4 L138.4 103.8 L141.3 104.4 L144.2 103.8 L147.9 101.4 L150.9 100.8 L153.6 99 L156.3 97.2 L160 94.8 L162.9 92.4 L165.6 91.2 L168.1 89.4 L171.9 88.8 L174.6 87.6 L177.5 85.8 L180.1 84.6 L183.6 83.4 L186.4 81.6 L188.9 78 L191.4 75.6 L195.2 72 L197.9 70.2 L200.4 67.2 L203 64.2 L206.4 62.4 L209.1 58.2 L212 55.8 L214.5 53.4 L218.1 51.6 L221 51 L223.7 51.6 L226.5 52.2 L230.2 53.4 L233.1 55.2 L235.9 57 L238.6 57 L242.5 54 L245.2 52.8 L248.1 52.8 L250.6 54 L253.3 54.6 L257.1 55.2 L259.6 54.6 L262.2 54 L265.1 52.2 L268.5 50.4 L271.3 50.4 L274.2 49.8 L276.9 50.4 L280.5 49.8 L282.9 50.4 L285.3 50.4 L287.8 51 L291.2 52.8 L293.7 52.2 L296.5 51.6 L298.7 49.2 L302 45.6 L304.7 41.4 L307.3 40.2 L310 39.6 L313.9 37.8 L316.8 38.4 L319.6 39.6 L322.6 40.2 L326 41.4 L329.1 42.6 L331.8 43.2 L334.1 45 L337.9 47.4 L340.5 48 L343.4 48 L346.5 48.6 L350.3 48.6 L353.6 49.2 L356.7 50.4 L359.8 51.6 L364 53.4 L367.3 54.6 L370.6 57 L373.8 58.8 L378.1 62.4 L381.2 63.6 L384.1 64.2 L387.3 65.4 L391.7 68.4 L394.9 69.6 L398.1 72 L401.1 73.8 L405.3 75.6 L409 76.8 L412.2 78.6 L415.2 79.8 L419.4 81.6 L422.5 83.4 L425.6 86.4 L428.8 88.8 L433.2 90 L436.4 91.8 L439.5 93.6 L442.8 96 L447.1 97.2 L450.2 99 L453.1 99 L456.5 100.2 L461.1 103.2 L464.2 104.4 L467.4 106.2 L470.2 108.6 L474.3 109.8 L477.5 109.2 L480.8 110.4 L484.1 111.6 L488.1 114.6 L491 118.2 L494.3 122.4 L497.5 124.2 L500 124.2 L502.5 122.4 L505.4 120 L508.5 116.4 L511 114.6 L514.8 111.6 L517.3 109.8 L519.8 109.2 L522.6 108 L526.2 104.4 L528.9 102.6 L531.3 99 L533.9 97.8 L537.3 96 L540.2 95.4 L542.8 94.2 L545.5 93 L549.3 91.2 L551.6 89.4 L554.2 88.8 L557.1 88.8 L560.6 86.4 L563.2 85.2 L565.7 85.2 L568.2 84.6 L571.7 84 L574.3 82.8 L577 80.4 L579.4 78 L583.3 76.2 L585.8 78 L588.3 77.4 L591.1 73.8 L594.2 72 L596.8 70.2 L599.4 66.6 L601.7 64.8 L605.3 63 L607.8 61.2 L610.2 60 L613.1 59.4 L616.2 57.6 L618.7 55.8 L621.1 54 L623.6 52.2 L626.8 49.2 L629.2 46.8 L631.6 44.4 L634 40.2 L637.1 37.2 L639.5 37.2 L642.1 34.8 L644.7 33.6 L648.4 34.8 L651.1 35.4 L654 34.8 L656.5 34.8 L659.9 33 L662.6 33 L665.6 31.8 L668.7 33 L672.6 37.2 L675.6 37.8 L678.5 39 L681.4 39.6 L685.4 38.4 L688.2 38.4 L691.2 39.6 L694.1 42.6 L698.5 45.6 L701.7 49.8 L704.9 54 L708.3 57.6 L712.6 59.4 L715.7 60.6 L718.8 60.6 L722.1 61.2 L726 61.8 L729.2 61.8 L732.6 62.4 L735.8 62.4 L740 65.4 L742.9 67.2 L746 69 L749 70.2 L752 70.8 L756.1 73.8 L759.2 76.2 L762.2 78 L765 79.8 L769.1 81.6 L772.1 80.4 L774.9 79.2 L777.8 78 L781.6 77.4 L784.5 77.4 L787.4 78.6 L790.4 81 L794.4 82.2 L797.5 84 L800.8 85.8 L804.2 87.6 L808.4 93.6 L811.6 97.2 L814.7 98.4 L817.9 99.6 L821.9 101.4 L825 103.2 L828.1 103.8 L831.1 105 L835.2 106.2 L838.4 107.4 L841.4 108.6 L844.5 109.2 L848.6 111 L851.8 112.8 L854.9 114 L858 114.6 L862 115.8 L865 116.4 L867.9 118.2 L870.9 120 L874.8 120 L877.9 120 L880.8 120 L883.6 119.4 L887.4 117.6 L889.9 115.2 L892.4 113.4 L895.3 113.4 L899.1 112.8 L901.8 111.6 L904.5 109.8 L907 106.8 L910.5 105 L913.2 102 L915.7 100.2 L918.2 99 L921.7 95.4 L924.3 91.8 L926.8 90 L929.4 90 L933.1 88.8 L935.9 87.6 L938.8 87 L941.9 85.8 L945.8 87.6 L948.9 89.4 L951.7 90 L954.6 89.4 L958.5 88.8 L961.9 89.4 L965 90 L968 91.8 L971.9 93 L975.1 94.2 L978.6 96.6 L982 97.8 L986.5 99 L989.7 98.4 L993.1 99 L996.6 99.6 L1000 101.4 L1000 160 L0 160 Z" fill="rgba(var(--gold-rgb, 228,178,61), 0.22)"/>
+                                            <path d="M0 150 L1 148.2 L4 138.6 L7.3 132 L10.4 130.2 L14.8 126.6 L18 125.4 L21.1 123 L24 121.2 L28 117 L31.1 114 L33.9 111 L36.8 110.4 L41.3 107.4 L44.1 105 L46.8 104.4 L49.8 103.2 L53.8 100.8 L56.8 99.6 L59.8 98.4 L62.8 97.2 L67.1 95.4 L70.4 95.4 L73.5 95.4 L76.7 96 L80.7 97.8 L84.2 99 L87.6 100.8 L90.9 102 L95.5 103.8 L98.7 104.4 L102.1 105 L105.3 105 L109.4 105 L112.4 105 L115.6 105.6 L118.8 106.2 L122.8 105.6 L125.7 105.6 L128.5 104.4 L131.6 104.4 L135.4 104.4 L138.4 103.8 L141.3 104.4 L144.2 103.8 L147.9 101.4 L150.9 100.8 L153.6 99 L156.3 97.2 L160 94.8 L162.9 92.4 L165.6 91.2 L168.1 89.4 L171.9 88.8 L174.6 87.6 L177.5 85.8 L180.1 84.6 L183.6 83.4 L186.4 81.6 L188.9 78 L191.4 75.6 L195.2 72 L197.9 70.2 L200.4 67.2 L203 64.2 L206.4 62.4 L209.1 58.2 L212 55.8 L214.5 53.4 L218.1 51.6 L221 51 L223.7 51.6 L226.5 52.2 L230.2 53.4 L233.1 55.2 L235.9 57 L238.6 57 L242.5 54 L245.2 52.8 L248.1 52.8 L250.6 54 L253.3 54.6 L257.1 55.2 L259.6 54.6 L262.2 54 L265.1 52.2 L268.5 50.4 L271.3 50.4 L274.2 49.8 L276.9 50.4 L280.5 49.8 L282.9 50.4 L285.3 50.4 L287.8 51 L291.2 52.8 L293.7 52.2 L296.5 51.6 L298.7 49.2 L302 45.6 L304.7 41.4 L307.3 40.2 L310 39.6 L313.9 37.8 L316.8 38.4 L319.6 39.6 L322.6 40.2 L326 41.4 L329.1 42.6 L331.8 43.2 L334.1 45 L337.9 47.4 L340.5 48 L343.4 48 L346.5 48.6 L350.3 48.6 L353.6 49.2 L356.7 50.4 L359.8 51.6 L364 53.4 L367.3 54.6 L370.6 57 L373.8 58.8 L378.1 62.4 L381.2 63.6 L384.1 64.2 L387.3 65.4 L391.7 68.4 L394.9 69.6 L398.1 72 L401.1 73.8 L405.3 75.6 L409 76.8 L412.2 78.6 L415.2 79.8 L419.4 81.6 L422.5 83.4 L425.6 86.4 L428.8 88.8 L433.2 90 L436.4 91.8 L439.5 93.6 L442.8 96 L447.1 97.2 L450.2 99 L453.1 99 L456.5 100.2 L461.1 103.2 L464.2 104.4 L467.4 106.2 L470.2 108.6 L474.3 109.8 L477.5 109.2 L480.8 110.4 L484.1 111.6 L488.1 114.6 L491 118.2 L494.3 122.4 L497.5 124.2 L500 124.2 L502.5 122.4 L505.4 120 L508.5 116.4 L511 114.6 L514.8 111.6 L517.3 109.8 L519.8 109.2 L522.6 108 L526.2 104.4 L528.9 102.6 L531.3 99 L533.9 97.8 L537.3 96 L540.2 95.4 L542.8 94.2 L545.5 93 L549.3 91.2 L551.6 89.4 L554.2 88.8 L557.1 88.8 L560.6 86.4 L563.2 85.2 L565.7 85.2 L568.2 84.6 L571.7 84 L574.3 82.8 L577 80.4 L579.4 78 L583.3 76.2 L585.8 78 L588.3 77.4 L591.1 73.8 L594.2 72 L596.8 70.2 L599.4 66.6 L601.7 64.8 L605.3 63 L607.8 61.2 L610.2 60 L613.1 59.4 L616.2 57.6 L618.7 55.8 L621.1 54 L623.6 52.2 L626.8 49.2 L629.2 46.8 L631.6 44.4 L634 40.2 L637.1 37.2 L639.5 37.2 L642.1 34.8 L644.7 33.6 L648.4 34.8 L651.1 35.4 L654 34.8 L656.5 34.8 L659.9 33 L662.6 33 L665.6 31.8 L668.7 33 L672.6 37.2 L675.6 37.8 L678.5 39 L681.4 39.6 L685.4 38.4 L688.2 38.4 L691.2 39.6 L694.1 42.6 L698.5 45.6 L701.7 49.8 L704.9 54 L708.3 57.6 L712.6 59.4 L715.7 60.6 L718.8 60.6 L722.1 61.2 L726 61.8 L729.2 61.8 L732.6 62.4 L735.8 62.4 L740 65.4 L742.9 67.2 L746 69 L749 70.2 L752 70.8 L756.1 73.8 L759.2 76.2 L762.2 78 L765 79.8 L769.1 81.6 L772.1 80.4 L774.9 79.2 L777.8 78 L781.6 77.4 L784.5 77.4 L787.4 78.6 L790.4 81 L794.4 82.2 L797.5 84 L800.8 85.8 L804.2 87.6 L808.4 93.6 L811.6 97.2 L814.7 98.4 L817.9 99.6 L821.9 101.4 L825 103.2 L828.1 103.8 L831.1 105 L835.2 106.2 L838.4 107.4 L841.4 108.6 L844.5 109.2 L848.6 111 L851.8 112.8 L854.9 114 L858 114.6 L862 115.8 L865 116.4 L867.9 118.2 L870.9 120 L874.8 120 L877.9 120 L880.8 120 L883.6 119.4 L887.4 117.6 L889.9 115.2 L892.4 113.4 L895.3 113.4 L899.1 112.8 L901.8 111.6 L904.5 109.8 L907 106.8 L910.5 105 L913.2 102 L915.7 100.2 L918.2 99 L921.7 95.4 L924.3 91.8 L926.8 90 L929.4 90 L933.1 88.8 L935.9 87.6 L938.8 87 L941.9 85.8 L945.8 87.6 L948.9 89.4 L951.7 90 L954.6 89.4 L958.5 88.8 L961.9 89.4 L965 90 L968 91.8 L971.9 93 L975.1 94.2 L978.6 96.6 L982 97.8 L986.5 99 L989.7 98.4 L993.1 99 L996.6 99.6 L1000 101.4" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                                        </svg>
+                                        <div class="profile-k"><span>גובה 52–91 מ׳</span><span>4.92 ק״מ</span></div>
+                                    </div>
+                                                                                                    <p class="desc">מסלול כביש</p>
+                                                            </div>
+                        </div>
+                                    </div>
+                                    <div class="msx-getthere">
+    <div class="where">
+        <b><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+ איך מגיעים</b>
+                    <span>מקום הכינוס: אצטדיון האתלטיקה ברמת השרון</span>
+                    </div>
+            <div class="links">
+                            <a class="msx-chipbtn" href="https://ul.waze.com/ul?place=ChIJXV53pQhJHRURxuQ6Fpd6K7c&amp;ll=32.13365300%2C34.84360500&amp;navigate=yes&amp;utm_campaign=waze_website&amp;utm_source=waze_website&amp;utm_medium=lm_share_location" target="_blank" rel="noopener"><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M5 5.5h11l3 2.5-3 2.5H5z"/><path d="M19 13H8l-3 2.5L8 18h11z"/></svg>
+ ניווט ב-Waze</a>
+                                </div>
+    </div>
+                            </div>
+        </section>
+    
+    
+    
+    
+    <section class="msx-final" aria-labelledby="msx-final-h">
+        <span class="ghost" aria-hidden="true">יאללה</span>
+                    <h2 id="msx-final-h">פרטים נוספים בקרוב</h2>
+            <p>המקצים והמחירים יפורסמו כאן.</p>
+            </section>
+
+</div>
+
+                    </div>
+</main>
+
+<footer class="stadium">
+    <div class="rig cols-3">
+        <div>
+            <div class="big-brand">
+                <span class="r">Real</span>
+                <span class="t">Timing</span>
+            </div>
+            <p>ארגון מרוצים ומדידת זמנים מאז 2004</p>
+                            <style>
+    .pay-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 8px 14px 8px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.05);
+        line-height: 1.25;
+    }
+    .pay-badge svg { flex: none; }
+    .pay-badge .t {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: var(--white);
+    }
+    .pay-badge .s {
+        display: block;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: rgba(255, 255, 255, 0.62);
+        margin-top: 3px;
+        direction: ltr;
+        text-align: start;
+    }
+</style>
+
+<div class="pay-badge" role="img" aria-label="תשלום מאובטח בהצפנת SSL">
+    <svg width="26" height="30" viewBox="0 0 26 30" fill="none" aria-hidden="true">
+        
+        <path d="M13 1.2 24.2 5v10.3c0 6.1-4.4 11.4-11.2 13.5C6.2 26.7 1.8 21.4 1.8 15.3V5L13 1.2Z"
+              fill="rgba(255,255,255,0.06)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/>
+        
+        <rect x="8" y="13.4" width="10" height="7.6" rx="1.3" fill="var(--gold)"/>
+        
+        <path d="M10.2 13.4v-2.2a2.8 2.8 0 0 1 5.6 0v2.2"
+              stroke="var(--gold)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="13" cy="16.9" r="1.15" fill="var(--navy)"/>
+    </svg>
+    <span class="t">
+        תשלום מאובטח
+        <span class="s">SSL 256-bit encrypted</span>
+    </span>
+</div>
+                    </div>
+                    <div>
+                <h4>כתבות שונות</h4>
+                
+                <p>
+                                            <a href="https://www.realtiming.co.il/מילון-מושגים-ריל-טיימינג" >מילון מושגים לרצים</a><br>                                            <a href="https://www.realtiming.co.il/צריכת-מים-בעת-ריצה" >צריכת מים במרוץ 10 ק״מ</a><br>                                            <a href="https://www.realtiming.co.il/past-events" >אירועי עבר</a><br>                                            <a href="https://www.realtiming.co.il/הרצים-הפיראטים" >הרצים הפיראטים</a>                                    </p>
+            </div>
+                            <div>
+                <h4>מידע כללי</h4>
+                
+                <p>
+                                            <a href="https://www.realtiming.co.il/מדידת-זמנים-במרוצים" >מדידת זמנים במרוצים</a><br>                                            <a href="https://www.realtiming.co.il/הפקת-תחרויות-ריצה" >הפקת תחרויות ריצה</a><br>                                            <a href="https://www.realtiming.co.il/faq" >שאלות ותשובות נפוצות</a><br>                                            <a href="https://www.realtiming.co.il/accessibility" >הצהרת נגישות</a><br>                                            <a href="https://www.realtiming.co.il/privacy" >מדיניות פרטיות</a><br>                                            <a href="https://www.realtiming.co.il/takanon" >תקנון</a>                                    </p>
+            </div>
+                <div class="copy">
+            <span>© 2026 ריל טיימינג · כל הזכויות שמורות</span>
+            
+            <a href="https://www.realtiming.co.il/results-archive/givat-harakafot-2016" rel="nofollow" tabindex="-1" aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;">ארכיון תוצאות</a>
+                    </div>
+    </div>
+</footer>
+
+<script>
+// Close the user-pill / burger <details> when clicking outside or pressing Escape.
+(function() {
+    const panels = Array.from(document.querySelectorAll('.user-pill, .burger'));
+    if (! panels.length) return;
+    document.addEventListener('click', e => {
+        panels.forEach(p => { if (p.open && !p.contains(e.target)) p.open = false; });
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') panels.forEach(p => { p.open = false; });
+    });
+})();
+</script>
+
+
+<style>
+    /* === floating launcher === */
+    .a11y-launcher {
+        position: fixed;
+        bottom: 18px;
+        inset-inline-start: 18px;
+        z-index: 998;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--navy, #163F8C);
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(8, 26, 63, 0.35), 0 2px 4px rgba(0,0,0,0.15);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: transform 200ms ease, background 160ms ease;
+    }
+    .a11y-launcher:hover { background: var(--navy-deep, #0C2457); transform: scale(1.08); }
+    .a11y-launcher:focus-visible { outline: 3px solid var(--gold, #E4B23D); outline-offset: 3px; }
+    .a11y-launcher svg { width: 28px; height: 28px; fill: currentColor; }
+    /* The wheel, the seat/leg and the arm are strokes; only the head is a
+       filled shape. A CSS rule beats the SVG's own fill attribute, so the
+       stroked parts have to opt out here rather than in the markup. */
+    .a11y-launcher svg .st { fill: none; stroke: currentColor; }
+    .a11y-launcher .ring {
+        position: absolute; inset: -2px;
+        border-radius: 50%;
+        border: 2px solid var(--gold, #E4B23D);
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    @media print {
+        .a11y-launcher, .a11y-panel, .a11y-backdrop { display: none !important; }
+    }
+
+    /* === panel === */
+    .a11y-backdrop {
+        position: fixed; inset: 0;
+        background: rgba(8, 26, 63, 0.35);
+        z-index: 997;
+        opacity: 0; pointer-events: none;
+        transition: opacity 200ms ease;
+    }
+    .a11y-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .a11y-panel {
+        position: fixed;
+        bottom: 80px;
+        inset-inline-start: 18px;
+        z-index: 999;
+        width: min(340px, calc(100vw - 36px));
+        max-height: calc(100vh - 100px);
+        background: #fff;
+        border: 1px solid var(--hairline, #D5DBE4);
+        border-top: 4px solid var(--navy, #163F8C);
+        box-shadow: 0 16px 40px rgba(8, 26, 63, 0.22), 0 4px 8px rgba(0,0,0,0.06);
+        overflow-y: auto;
+        font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: opacity 200ms ease, transform 200ms ease;
+    }
+    .a11y-panel.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .a11y-panel header {
+        background: linear-gradient(180deg, var(--navy-glaze, #F1F4FB), #fff);
+        padding: 14px 18px 12px;
+        border-bottom: 1px solid var(--hairline, #D5DBE4);
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .a11y-panel header h2 {
+        font-family: 'Oswald', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--navy, #163F8C);
+        margin: 0;
+    }
+    .a11y-panel header .close {
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: var(--stone, #6B7690);
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        transition: background 140ms ease;
+    }
+    .a11y-panel header .close:hover { background: var(--red-tint, #FBE3E4); color: var(--red, #D81F26); }
+
+    .a11y-panel section {
+        padding: 12px 16px;
+        border-bottom: 1px dashed var(--hairline, #D5DBE4);
+    }
+    .a11y-panel section:last-of-type { border-bottom: 0; }
+    .a11y-panel section h3 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--stone, #6B7690);
+        margin: 0 0 10px;
+        font-weight: 500;
+    }
+
+    /* size buttons row — 3 levels (default / large / extra large).
+       Button labels use the standard "A / A+ / A++" pattern with
+       progressively larger glyphs to convey the effect at a glance. */
+    .a11y-size-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+    .a11y-size-row button {
+        font-family: 'Assistant', sans-serif;
+        font-weight: 600;
+        padding: 8px 4px;
+        border: 1.5px solid var(--hairline-2, #ABB5C6);
+        background: #fff;
+        color: var(--ink-2, #2A3654);
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background 140ms ease, color 140ms ease;
+    }
+    .a11y-size-row button[aria-pressed="true"] {
+        background: var(--navy, #163F8C);
+        color: #fff;
+        border-color: var(--navy, #163F8C);
+    }
+    .a11y-size-row button:hover:not([aria-pressed="true"]) {
+        background: var(--navy-tint, #E1E8F4);
+        border-color: var(--navy, #163F8C);
+    }
+    .a11y-size-row button:nth-child(1) { font-size: 13px; }
+    .a11y-size-row button:nth-child(2) { font-size: 16px; }
+    .a11y-size-row button:nth-child(3) { font-size: 19px; }
+
+    /* toggle row */
+    .a11y-toggle {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 0;
+        cursor: pointer;
+        gap: 10px;
+    }
+    .a11y-toggle:not(:last-child) { border-bottom: 1px solid var(--navy-glaze, #F1F4FB); }
+    .a11y-toggle .label {
+        font-size: 14.5px;
+        color: var(--ink, #0C1830);
+        line-height: 1.3;
+        font-weight: 500;
+    }
+    .a11y-toggle .switch {
+        flex-shrink: 0;
+        width: 44px; height: 24px;
+        background: var(--hairline-2, #ABB5C6);
+        border-radius: 12px;
+        position: relative;
+        transition: background 200ms ease;
+    }
+    .a11y-toggle .switch::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        inset-inline-start: 3px;
+        width: 18px; height: 18px;
+        background: #fff;
+        border-radius: 50%;
+        transition: inset-inline-start 200ms ease;
+    }
+    .a11y-toggle input:checked + .switch { background: var(--navy, #163F8C); }
+    .a11y-toggle input:checked + .switch::after { inset-inline-start: 23px; }
+    .a11y-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .a11y-toggle input:focus-visible + .switch { outline: 2px solid var(--gold, #E4B23D); outline-offset: 2px; }
+
+    .a11y-panel footer {
+        padding: 14px 16px;
+        background: var(--navy-glaze, #F1F4FB);
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12px;
+    }
+    .a11y-panel footer button.reset {
+        font-family: 'Oswald', sans-serif;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        background: transparent;
+        color: var(--red, #D81F26);
+        border: 1.5px solid var(--red, #D81F26);
+        padding: 6px 12px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .a11y-panel footer button.reset:hover { background: var(--red-tint, #FBE3E4); }
+    .a11y-panel footer a {
+        color: var(--navy, #163F8C);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        font-weight: 600;
+    }
+
+    /* === applied modes (target html.a11y-*) === */
+
+    /* Text size — uses CSS zoom on <html> rather than font-size, because
+       the public layout uses absolute pixel sizes throughout (`font-size:
+       14px`, `clamp(34px, ...)`, etc.) and would not respond to a root
+       font-size change. `zoom` is widely supported in modern browsers
+       and scales the whole document content area, including positioned
+       elements like the a11y widget itself (intentional — admins/users
+       with low vision benefit from the widget growing too). */
+    html.a11y-size-l { zoom: 1.15; }
+    html.a11y-size-xl { zoom: 1.3; }
+
+    /* high contrast — flat black/white/yellow palette via CSS vars */
+    html.a11y-contrast {
+        --paper: #000 !important;
+        --white: #000 !important;
+        --navy-glaze: #000 !important;
+        --navy-tint: #111 !important;
+        --hairline: #fff !important;
+        --hairline-2: #fff !important;
+        --ink: #fff !important;
+        --ink-2: #fff !important;
+        --stone: #FFE65A !important;
+        --navy: #FFE65A !important;
+        --navy-deep: #FFE65A !important;
+        --navy-ink: #000 !important;
+        --red: #FFE65A !important;
+        --red-deep: #FFE65A !important;
+        --gold: #FFE65A !important;
+    }
+    html.a11y-contrast body { background: #000 !important; color: #fff !important; }
+    html.a11y-contrast a { color: #FFE65A !important; text-decoration: underline !important; }
+    html.a11y-contrast img,
+    html.a11y-contrast picture,
+    html.a11y-contrast video { filter: contrast(1.2) brightness(1.2); }
+    html.a11y-contrast .a11y-panel,
+    html.a11y-contrast .a11y-launcher,
+    html.a11y-contrast .a11y-toggle .switch {
+        /* Don't apply contrast vars to the a11y widget itself
+           — keep it always readable.
+
+           These four stay literal on purpose and do NOT follow the site's
+           colour scheme (#36): high-contrast mode forces the body to pure
+           black, and the darker schemes paint --navy near-black, so a widget
+           that followed the palette here would disappear into the page
+           exactly when a low-vision visitor needs to find it again. */
+        --navy: #163F8C; --navy-deep: #0C2457; --gold: #E4B23D; --red: #D81F26;
+    }
+
+    /* grayscale — full filter on the body */
+    html.a11y-grayscale body { filter: grayscale(1); }
+    html.a11y-grayscale .a11y-panel,
+    html.a11y-grayscale .a11y-launcher,
+    html.a11y-grayscale .a11y-backdrop {
+        /* Keep the a11y widget colored so users can find it again. */
+        filter: grayscale(0);
+    }
+
+    /* underline all links */
+    html.a11y-links a {
+        text-decoration: underline !important;
+        text-underline-offset: 3px !important;
+    }
+
+    /* pause animations + transitions */
+    html.a11y-no-motion *,
+    html.a11y-no-motion *::before,
+    html.a11y-no-motion *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* readable font — override display/mono with the body font */
+    html.a11y-readable * {
+        font-family: 'Assistant', 'Arial', sans-serif !important;
+        font-style: normal !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+    }
+
+    /* highlight focusable elements */
+    html.a11y-focus :focus-visible {
+        outline: 4px solid #FFE65A !important;
+        outline-offset: 3px !important;
+        box-shadow: 0 0 0 2px #000 !important;
+    }
+    html.a11y-focus a, html.a11y-focus button, html.a11y-focus input,
+    html.a11y-focus select, html.a11y-focus textarea {
+        outline: 1px dashed rgba(216, 31, 38, 0.6);
+        outline-offset: 2px;
+    }
+</style>
+
+<button type="button" class="a11y-launcher" id="a11y-launcher"
+        aria-label="פתיחת תפריט נגישות"
+        aria-haspopup="dialog"
+        aria-controls="a11y-panel">
+    <span class="ring" aria-hidden="true"></span>
+    
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9.6" cy="3.8" r="2.3"/>
+        <circle class="st" cx="11" cy="15.4" r="6.4" stroke-width="1.6"/>
+        <path class="st" d="M8.4 7.6 9.3 14h5.1l3.1 5.6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="st" d="M8.9 10.3h4.3" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+</button>
+
+<div class="a11y-backdrop" id="a11y-backdrop" aria-hidden="true"></div>
+
+<div class="a11y-panel" id="a11y-panel" role="dialog" aria-modal="false"
+     aria-labelledby="a11y-panel-title" aria-hidden="true">
+    <header>
+        <h2 id="a11y-panel-title">תפריט נגישות</h2>
+        <button type="button" class="close" id="a11y-close" aria-label="סגירה">×</button>
+    </header>
+
+    <section>
+        <h3>גודל טקסט</h3>
+        <div class="a11y-size-row" role="radiogroup" aria-label="גודל טקסט">
+            <button type="button" data-size="" aria-pressed="true" aria-label="גודל רגיל">A</button>
+            <button type="button" data-size="l" aria-label="גדול">A+</button>
+            <button type="button" data-size="xl" aria-label="גדול מאוד">A++</button>
+        </div>
+    </section>
+
+    <section>
+        <h3>אופני תצוגה</h3>
+        <label class="a11y-toggle">
+            <span class="label">ניגודיות גבוהה</span>
+            <input type="checkbox" data-mode="contrast">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">גווני אפור</span>
+            <input type="checkbox" data-mode="grayscale">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">קישורים בקו תחתי</span>
+            <input type="checkbox" data-mode="links">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">הדגשת מיקוד מקלדת</span>
+            <input type="checkbox" data-mode="focus">
+            <span class="switch"></span>
+        </label>
+    </section>
+
+    <section>
+        <h3>תנועה וגופן</h3>
+        <label class="a11y-toggle">
+            <span class="label">השהיית אנימציות</span>
+            <input type="checkbox" data-mode="no-motion">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">גופן קריא (ללא קישוט)</span>
+            <input type="checkbox" data-mode="readable">
+            <span class="switch"></span>
+        </label>
+    </section>
+
+    <footer>
+        <button type="button" class="reset" id="a11y-reset">איפוס הגדרות</button>
+        <a href="https://www.realtiming.co.il/accessibility">הצהרת נגישות</a>
+    </footer>
+</div>
+
+<script>
+(function () {
+    const STORAGE_KEY = 'rt_a11y_settings_v1';
+    const root = document.documentElement;
+
+    /**
+     * State shape: { size: ''|'l'|'xl', modes: {contrast:bool, grayscale:bool, ...} }
+     * Saved to localStorage so it persists across pages + visits.
+     */
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : { size: '', modes: {} };
+        } catch { return { size: '', modes: {} }; }
+    }
+    function saveState(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function applyState(state) {
+        // size: removes any size-* class, applies the new one
+        root.classList.remove('a11y-size-l', 'a11y-size-xl');
+        if (state.size) root.classList.add('a11y-size-' + state.size);
+
+        // modes: each becomes html.a11y-{name}
+        const allModes = ['contrast', 'grayscale', 'links', 'focus', 'no-motion', 'readable'];
+        allModes.forEach(m => root.classList.toggle('a11y-' + m, !!state.modes[m]));
+    }
+
+    let state = loadState();
+    applyState(state);
+
+    // Wire UI
+    const launcher = document.getElementById('a11y-launcher');
+    const panel = document.getElementById('a11y-panel');
+    const backdrop = document.getElementById('a11y-backdrop');
+    const closeBtn = document.getElementById('a11y-close');
+    const resetBtn = document.getElementById('a11y-reset');
+    const sizeButtons = panel.querySelectorAll('.a11y-size-row button');
+    const toggles = panel.querySelectorAll('.a11y-toggle input[data-mode]');
+
+    function syncUI() {
+        // Highlight current size button: A / A+ / A++ → '' / 'l' / 'xl'
+        sizeButtons.forEach((btn, i) => {
+            const map = ['', 'l', 'xl'];
+            btn.setAttribute('aria-pressed', String(map[i] === state.size));
+        });
+        toggles.forEach(input => {
+            input.checked = !!state.modes[input.dataset.mode];
+        });
+    }
+    syncUI();
+
+    function openPanel() {
+        panel.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        panel.setAttribute('aria-hidden', 'false');
+        // Move focus into the panel so screen readers announce it
+        closeBtn.focus();
+    }
+    function closePanel() {
+        panel.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        panel.setAttribute('aria-hidden', 'true');
+        launcher.focus();
+    }
+
+    launcher.addEventListener('click', openPanel);
+    closeBtn.addEventListener('click', closePanel);
+    backdrop.addEventListener('click', closePanel);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && panel.classList.contains('is-open')) closePanel();
+    });
+
+    sizeButtons.forEach((btn, i) => {
+        const map = ['', 'l', 'xl'];
+        btn.addEventListener('click', () => {
+            state.size = map[i];
+            applyState(state); saveState(state); syncUI();
+        });
+    });
+
+    toggles.forEach(input => {
+        input.addEventListener('change', () => {
+            state.modes[input.dataset.mode] = input.checked;
+            applyState(state); saveState(state);
+        });
+    });
+
+    resetBtn.addEventListener('click', () => {
+        state = { size: '', modes: {} };
+        applyState(state); saveState(state); syncUI();
+    });
+})();
+</script>
+<style>
+        .cookie-notice {
+            position: fixed;
+            inset-inline: 0;
+            bottom: 0;
+            z-index: 996;
+            background: var(--navy, #163F8C);
+            color: #fff;
+            box-shadow: 0 -4px 16px rgba(8, 26, 63, 0.25);
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .cookie-notice[hidden] { display: none; }
+        .cookie-notice .cn-row {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px 20px;
+            flex-wrap: wrap;
+        }
+        .cookie-notice p { margin: 0; font-size: 15px; line-height: 1.5; text-align: center; }
+        .cookie-notice a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+        .cookie-notice a:focus-visible,
+        .cookie-notice button:focus-visible { outline: 3px solid var(--gold, #E4B23D); outline-offset: 2px; }
+        .cookie-notice button {
+            flex: none;
+            min-width: 96px;
+            min-height: 40px;
+            padding: 6px 20px;
+            border: 0;
+            background: var(--gold, #E4B23D);
+            color: var(--ink, #0C1830);
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        body.has-cookie-notice { padding-bottom: var(--cookie-notice-h, 0px); }
+        body.has-cookie-notice .a11y-launcher { bottom: calc(var(--cookie-notice-h, 0px) + 18px); }
+        body.has-cookie-notice .a11y-panel { bottom: calc(var(--cookie-notice-h, 0px) + 80px); }
+        @media print { .cookie-notice { display: none !important; } }
+    </style>
+    <div class="cookie-notice" id="cookie-notice" role="region" aria-label="הודעה על שימוש בעוגיות" hidden
+         data-cookie="rt_cookie_notice" data-version="b243a5e723">
+        <div class="cn-row">
+            <p>באתר נעשה שימוש בעוגיות, כמפורט ב<a href="/privacy">מדיניות הפרטיות</a>. המשך הגלישה באתר מהווה הסכמה לשימוש זה.</p>
+            <button type="button" id="cookie-notice-ok">אישור</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var box = document.getElementById('cookie-notice');
+        if (! box) return;
+        var name = box.dataset.cookie, version = box.dataset.version;
+        var seen = document.cookie.split('; ').some(function (c) { return c === name + '=' + version; });
+        if (seen) { box.remove(); return; }
+
+        var root = document.documentElement;
+        function lift() { root.style.setProperty('--cookie-notice-h', box.offsetHeight + 'px'); }
+        box.hidden = false;
+        document.body.classList.add('has-cookie-notice');
+        lift();
+        window.addEventListener('resize', lift);
+
+        document.getElementById('cookie-notice-ok').addEventListener('click', function () {
+            try {
+                document.cookie = name + '=' + version + '; max-age=31536000; path=/; SameSite=Lax'
+                    + (location.protocol === 'https:' ? '; Secure' : '');
+            } catch (e) {}
+            window.removeEventListener('resize', lift);
+            document.body.classList.remove('has-cookie-notice');
+            root.style.removeProperty('--cookie-notice-h');
+            box.remove();
+        });
+    })();
+    </script>
+<style>
+    /* A frame around every embed (Dovev, #78, 11 Nov: "שתהיה איזו מסגרת
+       יפה"): a thin band in the site's two colours, the video inset in it
+       with its own rounded corners, and a soft shadow under the whole. The
+       band is the wrapper's background showing around the inset iframe, so
+       it needs no extra markup and reaches every embed already saved; an
+       iframe from old content gets the wrapper at render (BareEmbeds).
+       Dovev asked for "קצת יותר ניראות" (11 Nov): 10px band, deeper shadow. */
+    .rt-embed {
+        --rt-embed-frame: 10px;
+        position: relative;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        /* Centred: an embed is a box of its own, outside any paragraph, so
+           the editor's centre button cannot reach it. A video fills the
+           column anyway; a fixed-size widget (weather, below) sat at the
+           column's start edge until this (#96, 16 Nov). */
+        margin: 1.75rem auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--navy, #163F8C) 0%, var(--red, #D81F26) 100%);
+        /* Downward only, never past the sides: the text column scrolls
+           sideways (.rt-rich below), and that would cut a side shadow off
+           square. */
+        box-shadow: 0 18px 26px -18px rgba(15, 23, 42, 0.75);
+    }
+
+    .rt-embed > iframe {
+        position: absolute;
+        inset: var(--rt-embed-frame);
+        width: calc(100% - 2 * var(--rt-embed-frame));
+        height: calc(100% - 2 * var(--rt-embed-frame));
+        border: 0;
+        border-radius: 9px;
+        background: #0f172a;
+        display: block;
+    }
+
+    @media (max-width: 600px) {
+        .rt-embed { --rt-embed-frame: 6px; border-radius: 12px; margin: 1.25rem auto; }
+        .rt-embed > iframe { border-radius: 7px; }
+    }
+
+    /* Weather2day's widgets (#96) are drawn at a fixed size — a 190×235
+       forecast, a 200×30 strip for one city — so they keep it, frame band
+       included, rather than stretching to the column. Matched on the address
+       because the editor's ratio choice knows nothing of them. */
+    .rt-embed:has(> iframe[src*="weather2day.co.il/widget/forecast/"]) {
+        max-width: calc(190px + 2 * var(--rt-embed-frame));
+        aspect-ratio: 210 / 255 !important;
+    }
+    .rt-embed:has(> iframe[src*="weather2day.co.il/widget/city/"]) {
+        max-width: calc(200px + 2 * var(--rt-embed-frame));
+        aspect-ratio: 220 / 50 !important;
+    }
+
+    /* An embed whose src the sanitizer rejected renders as an empty frame.
+       Say so, rather than leaving an unexplained dark rectangle on the page. */
+    .rt-embed > iframe:not([src])::after {
+        content: 'התוכן המוטמע אינו זמין';
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+    }
+
+    /* ── "מסגרת" — designed frames (#96, Dovev 28 Nov) ─────────────────────
+       A part of a page the editor framed (BoxPlugin): one topic per
+       rectangle. Every colour is a palette token, so inside a mini-site the
+       frame takes the race's own three colours (MinisiteColors sets them on
+       main) and elsewhere the site's. The third colour may be white, so no
+       frame relies on it. The heading that opens a frame is its title, set
+       on a coloured band across the top — the one style since Dovev's
+       choice of 6 Dec 2026. Frames saved earlier as "card" or "soft" draw
+       the same, so these rules key on .rt-box alone, never on the style.
+       The shadow falls downward only: the text column scrolls sideways. */
+    .rt-box {
+        --rt-box-pad: 28px;
+        position: relative;
+        margin: 2rem 0;
+        padding: 0 var(--rt-box-pad) 22px;
+        border: 1px solid var(--navy-tint, #E1E6F0);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 18px 28px -24px rgba(12, 24, 48, 0.6);
+        overflow-x: auto;
+    }
+    .rt-box > :first-child { margin-top: 0 !important; }
+    .rt-box > :last-child { margin-bottom: 0 !important; }
+    .rt-box > :is(h1, h2, h3, h4):first-child {
+        margin: 0 calc(-1 * var(--rt-box-pad)) 20px !important;
+        padding: 16px var(--rt-box-pad) 15px;
+        background: linear-gradient(to left, var(--navy, #163F8C), var(--navy-soft, #395C9D));
+        border-bottom: 5px solid var(--red-fill, var(--red, #D81F26));
+    }
+    /* The band owns its title's colour: a colour picked in the editor for a
+       white page would vanish on it. And the frame is the emphasis now; an
+       underline under its title is one too many. */
+    .rt-box > :is(h1, h2, h3, h4):first-child,
+    .rt-box > :is(h1, h2, h3, h4):first-child * { color: var(--on-navy, #fff) !important; }
+    .rt-box > :is(h1, h2, h3, h4):first-child u { text-decoration: none; }
+    /* A frame that does not open with a heading has no band to carry the
+       colour, so a coloured edge takes its place. */
+    .rt-box:not(:has(> :is(h1, h2, h3, h4):first-child)) {
+        padding-top: 24px;
+        border-top: 6px solid var(--navy, #163F8C);
+    }
+
+    /* A table inside a frame: rounded, light rules, the header row tinted.
+       div.rt-box, one step above the general table rules further down,
+       which would otherwise win on order. */
+    div.rt-box table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--navy-tint, #E1E6F0);
+        border-radius: 12px;
+        overflow: hidden;
+        margin: 14px 0;
+    }
+    div.rt-box table :is(th, td) { border: 0; border-bottom: 1px solid var(--navy-tint, #E1E6F0); }
+    div.rt-box table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--navy-tint, #E1E6F0); }
+    div.rt-box table tr:last-child > :is(th, td) { border-bottom: 0; }
+    div.rt-box table th { background: var(--navy-tint, #E1E6F0); color: var(--navy-ink, #0C234D); }
+    div.rt-box table tr:nth-child(even) td { background: var(--navy-glaze, #F1F3F8); }
+
+    /* A page built of frames stands them on a light tint of the race's main
+       colour, so the white rectangles read as cards rather than as boxes
+       drawn inside another white box. */
+    .rt-rich.event-body:has(> .rt-box) {
+        background: var(--navy-glaze, #F1F3F8);
+        border-color: var(--navy-tint, #E1E6F0);
+    }
+
+    @media (max-width: 640px) {
+        .rt-box { --rt-box-pad: 14px; margin: 1.25rem 0; border-radius: 14px; }
+        /* The frame has its own padding; the page's around it would squeeze
+           a table to a few letters a line on a phone. */
+        .rt-rich.event-body:has(> .rt-box) { padding: 12px 10px; }
+    }
+
+    /* ── Tables inside admin-authored rich text ────────────────────────────
+       A table typed in the editor, or pasted in from the old site, arrived on
+       the public page as bare <table> markup with no styling at all: no
+       borders, no padding, columns collapsed to their content (feedback #11).
+       The editor shows a styled grid, so the result did not match what the
+       admin saw when they wrote it.
+
+       Scoped to .rt-rich rather than applied to every table on the site: the
+       results, roster and price tables are laid out by their own screens and
+       must not inherit this.
+
+*/
+    .rt-rich table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.25rem 0;
+        font-size: 0.95em;
+        background: #fff;
+    }
+    .rt-rich table th,
+    .rt-rich table td {
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        padding: 0.55rem 0.75rem;
+        text-align: start;
+        vertical-align: top;
+    }
+    .rt-rich table th {
+        background: rgba(15, 23, 42, 0.05);
+        font-weight: 700;
+    }
+    .rt-rich table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.02); }
+    .rt-rich table caption {
+        caption-side: top;
+        padding-bottom: 0.4rem;
+        font-weight: 700;
+        text-align: start;
+    }
+    /* Pasted markup routinely carries width="600" / inline pixel widths from
+       whatever editor it came from. Neutralised so the table fits its column
+       instead of deciding the page width. */
+    .rt-rich table[width],
+    .rt-rich table[style*="width"] { width: 100% !important; }
+    .rt-rich table img { max-width: 100%; height: auto; }
+
+    /* The prose block scrolls rather than the document. A table pasted from a
+       desktop site is routinely wider than a phone column, and letting it
+       push the page sideways breaks every other screen too. */
+    .rt-rich {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Images in rich text never exceed their column. */
+    .rt-rich img { max-width: 100%; height: auto; }
+    /* …and keep their shape doing it (#74.14). The editor writes both sizes
+       inline (style="width: 640px; height: 480px"), and an inline height
+       beats the rule above: on a phone the width shrank to the column while
+       the height stayed, and every picture came out squeezed thin. Where a
+       width is given, the height follows it. */
+    .rt-rich img[style*="width"],
+    .rt-rich img[width] { height: auto !important; }
+
+    /* Written text reads as it did in the editor (Dovev, #72.9): Arial by
+       default, headings included; a font picked in the editor still wins,
+       being set on the text itself. */
+    .rt-rich,
+    .rt-rich :is(h1, h2, h3, h4, h5, h6, th, td) { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+
+    /* Bold is bold, never black (Dovev, #78). On Windows, Arial has a third
+       weight: Arial Black, which has no Hebrew letters. Bold text inside a
+       heading asks for one step bolder than the heading's own bold, Windows
+       answered with Arial Black, and every Hebrew letter fell through to
+       some other font. That is why a bold heading looked like another font
+       even with Arial chosen on it in the editor. Capped at plain bold, which
+       is also what the editor shows. */
+    .rt-rich :is(h1, h2, h3, h4, h5, h6, strong, b, th) { font-weight: 700; }
+
+    /* An empty line typed in the editor keeps its height here too, instead of
+       collapsing to nothing (#72.9): the space between paragraphs is the
+       author's to set. */
+    .rt-rich p:empty::before { content: "\00a0"; }
+</style>
+
+
+</body>
+</html>

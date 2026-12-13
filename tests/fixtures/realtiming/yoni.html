@@ -1,0 +1,2439 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="REDACTED">
+        <meta name="robots" content="index, follow">
+    
+            <link rel="canonical" href="https://www.realtiming.co.il/events/yoni-2027">
+        <title>מרוץ יוני בערבה 2027 · ריל טיימינג</title>
+
+    
+    
+            
+                    <meta name="description" content=" מרוץ יוני בערבה - במושב צופר יום שישי, 15.1.2027 רצים יקרים,אנו מזמינים אתכם למרוץ יוני ה- 18 שיתקיים ביום שישי ה- 15.1.2027.המרוץ נערך לזכרו של יוני פרידמן- בן מושב צופר, לוחם פלס&quot;ר 7, שחלה במחלה קש...">
+                        <meta property="og:title" content="מרוץ יוני בערבה 2027">
+        <meta property="og:description" content=" מרוץ יוני בערבה - במושב צופר יום שישי, 15.1.2027 רצים יקרים,אנו מזמינים אתכם למרוץ יוני ה- 18 שיתקיים ביום שישי ה- 15.1.2027.המרוץ נערך לזכרו של יוני פרידמן- בן מושב צופר, לוחם פלס&quot;ר 7, שחלה במחלה קש...">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://www.realtiming.co.il/events/yoni-2027">
+        
+        <meta property="og:image" content="https://www.realtiming.co.il/events/yoni-2027/share.jpg?v=8f83a68bfc">
+        <meta name="twitter:card" content="summary_large_image">
+        
+                <meta name="keywords" content="Running Races in Israel, Running Race production, Chip Timing">
+        <meta property="og:site_name" content="ריל טיימינג">
+    <meta property="og:locale" content="he_IL">
+
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=oswald:400,500,600,700|assistant:300,400,500,600,700,800|jetbrains-mono:400,500,600,700" rel="stylesheet">
+
+    <style>
+        :root {
+            
+            --navy: #163F8C;
+            --navy-deep: #0C2457;
+            --navy-ink: #081A3F;
+            --navy-soft: #2B55A8;
+            --navy-tint: #E1E8F4;
+            --navy-glaze: #F1F4FB;
+            --red: #D81F26;
+            --red-deep: #A91219;
+            --red-ink: #A91219;
+            --red-tint: #FBE3E4;
+            --white: #FFFFFF;
+            --paper: #FAFBFD;
+            --hairline: #D5DBE4;
+            --hairline-2: #ABB5C6;
+            --ink: #0C1830;
+            --ink-2: #2A3654;
+            --stone: #6B7690;
+            --gold: #E4B23D;
+            --link: #155CC4;
+            --shadow-rgb: 12,36,87;
+
+            --font-display: 'Oswald', sans-serif;
+            --font-body:    'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+            --ease:         cubic-bezier(0.22, 1, 0.36, 1);
+            
+            --shadow-sm:    0 2px 4px rgba(var(--shadow-rgb),0.08);
+            --shadow-md:    0 8px 18px rgba(var(--shadow-rgb),0.10), 0 2px 4px rgba(var(--shadow-rgb),0.04);
+            --shadow-lg:    0 20px 40px rgba(var(--shadow-rgb),0.14);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 1.55;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        h1, h2, h3, h4, h5, h6, p { margin: 0; }
+        button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+        ::selection { background: var(--red); color: var(--white); }
+
+        .display {
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+        }
+        .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+        .eyebrow {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--navy);
+        }
+        .eyebrow--red { color: var(--red); }
+        .eyebrow--stone { color: var(--stone); }
+
+        .rig {
+            max-width: 1360px;
+            margin-inline: auto;
+            padding-inline: clamp(20px, 3vw, 40px);
+        }
+
+        /* ===== top panel: logo (right) · menu (centre) · socials + user (left)
+           One blue panel carrying everything, same blue as the footer.
+
+           The page is RTL, so grid column 1 is the RIGHTMOST column and column 3
+           the leftmost. Each child is therefore placed by explicit grid-column
+           rather than by source order: DOM order stays logical for screen
+           readers and keyboard tabbing (brand → menu → account) while the
+           visual order is set below.
+
+           The two flanks were the other way round until feedback #11 — logo
+           left, account right. RealTiming asked for the logo on the right,
+           which is also the side an RTL reader starts from, and for the login
+           and social icons on the left. */
+        .topbar {
+            background: var(--navy-deep);
+            color: var(--white);
+            border-bottom: 2px solid var(--red);
+        }
+        .topbar .rig {
+            position: relative;
+            display: grid;
+            /* Equal 1fr flanks with an auto centre, so the menu is centred on the
+               PAGE rather than in the leftover space between the logo and the
+               account cluster — those two differ in width, which pulled the menu
+               29px off centre when the middle column was the flexible one. */
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px 24px;
+            /* Minimal: the logo's own height is what sets the panel height now,
+               and the row gap only applies on the two-row phone layout. */
+            padding-block: 5px;
+        }
+
+        .ts-brand {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;   /* RTL: the panel's right edge */
+            display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+            text-align: center;
+            transition: transform 160ms var(--ease);
+        }
+        .ts-brand:hover { transform: translateY(-1px); }
+        .ts-logo { position: relative; display: block; }
+        /* #65: a site in its trial run says so beside the logo. Hung off the
+           logo's top-left corner, towards the menu, so it adds no width to
+           the header and does not move anything. A physical side on purpose:
+           the badge is set LTR, and a logical inset would follow that and
+           flip it to the outer edge. Switched off in הגדרות אתר. */
+        .ts-beta {
+            position: absolute;
+            top: 2px;
+            right: calc(100% + 6px);
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            line-height: 1;
+            direction: ltr;
+            padding: 3px 6px 2px;
+            border-radius: 3px;
+            background: var(--gold);
+            color: var(--navy-deep);
+        }
+        .ts-brand img {
+            display: block;
+            height: 66px;
+            width: auto;
+            object-fit: contain;
+        }
+        /* Latin text on an RTL page, so it is pinned LTR — left to inherit, the
+           caret and any punctuation would sit on the wrong side. Set in the
+           display face to read as a brand mark rather than a sentence. */
+        .ts-tagline {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            line-height: 1;
+            direction: ltr;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .ts-social {
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .ts-social a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 50%;
+            color: var(--white);
+            transition: background 140ms var(--ease), border-color 140ms var(--ease);
+        }
+        .ts-social a:hover { background: var(--red); border-color: var(--red); }
+        .ts-social svg { width: 17px; height: 17px; fill: currentColor; display: block; }
+
+        /* burger — mobile only; the desktop menu strip is unchanged */
+        /* Every panel child pins grid-row: 1. Auto row placement walks forward
+           only, so a child left to place itself after one that was pinned to a
+           later column spilled onto a second row — the panel rendered as two
+           stacked rows instead of one. Hence explicit columns on all three. */
+        .burger { grid-column: 1; grid-row: 1; justify-self: start; display: none; }
+        .burger > summary {
+            list-style: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 4px;
+            color: var(--white);
+        }
+        .burger > summary::-webkit-details-marker { display: none; }
+        .burger > summary svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .burger[open] > summary { background: var(--red); border-color: var(--red); }
+        .burger[open] .drawer {
+            position: absolute;
+            top: calc(100% + 12px);
+            inset-inline: 0;
+            z-index: 40;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--red);
+            border-radius: 4px;
+            box-shadow: var(--shadow-lg);
+            padding: 8px;
+            display: flex; flex-direction: column;
+        }
+        .burger .drawer a, .burger .drawer button {
+            text-align: start;
+            padding: 12px 14px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            color: var(--ink-2);
+            border: 0; background: none; width: 100%; cursor: pointer;
+        }
+        .burger .drawer a:hover { background: var(--navy-tint); color: var(--navy); }
+        .burger .drawer .drawer-auth {
+            font-weight: 800;
+            color: var(--navy);
+            border-bottom: 1px dashed var(--hairline);
+            margin-bottom: 4px;
+        }
+        /* The social icons live here on a phone — they were pushed out of the
+           panel when it became one row. Same circles as the desktop panel, but
+           on white, so the border and colour are re-tuned. */
+        .burger .drawer .drawer-social {
+            display: flex; gap: 10px;
+            padding: 12px 14px 6px;
+            margin-top: 4px;
+            border-top: 1px dashed var(--hairline);
+        }
+        .burger .drawer .drawer-social a {
+            width: 36px; height: 36px; padding: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--hairline);
+            border-radius: 50%;
+            color: var(--navy);
+        }
+        .burger .drawer .drawer-social a:hover { background: var(--navy); color: var(--white); }
+        .burger .drawer .drawer-social svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+        /* ===== menu, centred in the panel =====
+           White on the blue panel. The old menu strip was dark ink on white, so
+           every state here is re-tuned for the blue ground: red text would drop
+           below usable contrast on navy, so hover and active keep the text white
+           and signal themselves with a wash and the red underline instead. */
+        .nav {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+        }
+        .nav a {
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: 0;
+            color: var(--white);
+            padding: 10px 18px 8px;
+            position: relative;
+            transition: color 140ms var(--ease), background 140ms var(--ease);
+            display: inline-flex; flex-direction: column; align-items: center; gap: 0;
+            line-height: 1.05;
+        }
+        .nav a:hover { background: rgba(255,255,255,0.14); }
+        .nav a.is-active {
+            color: var(--white);
+            background: rgba(255,255,255,0.10);
+        }
+        .nav a.is-active::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0; bottom: -4px;
+            height: 3px;
+            background: var(--red);
+        }
+
+        /* Left cluster: social icons + the user/auth pill, one flex row.
+           `row-reverse` in an RTL container lays children out left-to-right, so
+           source order [socials, account] renders as facebook · instagram ·
+           user menu reading leftwards-in — the order the brief specifies.
+           The class name is now a misnomer; it is left alone because the
+           burger drawer, the phone layout and three preview themes all key off
+           it, and a rename buys nothing but churn. */
+        .right-stack {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;   /* RTL: the panel's left edge */
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* user pill (logged in) */
+        .user-pill { position: relative; }
+        /* The pill used to be navy on a white strip; on the blue panel that
+           reads as a hole, so it is now a translucent white chip like the
+           social icons beside it. */
+        .user-pill > summary,
+        .user-pill > .pill-link {
+            list-style: none;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.12);
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.35);
+            transition: background 140ms var(--ease), border-color 140ms var(--ease);
+        }
+        .user-pill > summary::-webkit-details-marker { display: none; }
+        .user-pill > summary:hover,
+        .user-pill > .pill-link:hover,
+        .user-pill[open] > summary { background: var(--red); border-color: var(--red); }
+        .user-pill .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--red); color: var(--white);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700; font-size: 12px; letter-spacing: 0.02em;
+        }
+        .user-pill .name {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .user-pill .caret { font-size: 10px; opacity: 0.7; }
+        .user-pill[open] .menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            /* The page is RTL, so `inset-inline-start` resolves to `right` — it
+               anchors the menu's RIGHT edge to the pill and opens it inward.
+               `inset-inline-end` (= left here) pinned the left edge instead and
+               grew the 240px menu off the viewport, because the account pill
+               sits flush with the panel's right edge. */
+            inset-inline-start: 0;
+            min-width: 240px;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--navy);
+            border-radius: 4px;
+            box-shadow: var(--shadow-md);
+            z-index: 30;
+            padding: 6px;
+            display: flex; flex-direction: column;
+        }
+        .user-pill .menu .head {
+            padding: 10px 12px 12px;
+            border-bottom: 1px dashed var(--hairline);
+            margin-bottom: 4px;
+        }
+        .user-pill .menu .head .full {
+            display: block;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        .user-pill .menu .head .email {
+            display: block;
+            font-size: 11px;
+            color: var(--stone);
+            direction: ltr;
+            text-align: start;
+            margin-top: 2px;
+            unicode-bidi: plaintext;
+        }
+        .user-pill .menu .head .role-tag {
+            display: inline-block;
+            margin-top: 6px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border: 1px solid var(--hairline-2);
+            color: var(--ink-2);
+            border-radius: 2px;
+        }
+        .user-pill .menu .role-tag.admin { color: var(--white); background: var(--navy); border-color: var(--navy); }
+        .user-pill .menu .role-tag.client { color: var(--white); background: var(--red); border-color: var(--red); }
+        .user-pill .menu a,
+        .user-pill .menu button {
+            text-align: start;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--ink-2);
+            transition: background 120ms var(--ease), color 120ms var(--ease);
+            border: 0;
+            cursor: pointer;
+            background: transparent;
+            width: 100%;
+            font-family: inherit;
+            font-weight: 500;
+            border-radius: 2px;
+        }
+        .user-pill .menu a:hover,
+        .user-pill .menu button:hover {
+            background: var(--navy-tint);
+            color: var(--navy);
+        }
+        .user-pill .menu form { margin: 0; padding-top: 4px; border-top: 1px dashed var(--hairline); margin-top: 4px; }
+        .user-pill .menu .danger:hover { background: var(--red-tint); color: var(--red-deep); }
+
+        /* guest CTAs */
+        /* Also re-tuned for the blue panel: a navy-on-white button vanished into
+           the ground, so the outline button is now white-on-blue. The red CTA
+           already carried its own colour and is unchanged. */
+        .guest-cta { display: inline-flex; gap: 8px; align-items: stretch; }
+        .guest-cta a {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border: 1.5px solid rgba(255,255,255,0.55);
+            color: var(--white);
+            background: rgba(255,255,255,0.12);
+            transition: background 140ms var(--ease), color 140ms var(--ease);
+        }
+        .guest-cta a:hover { background: var(--white); color: var(--navy-deep); border-color: var(--white); }
+
+        /* Diagonal red slash under header — signature brand mark */
+        .slash-bar {
+            height: 6px;
+            background:
+                linear-gradient(-8deg,
+                    var(--red) 0%, var(--red) 30%,
+                    var(--navy) 30%, var(--navy) 70%,
+                    var(--red) 70%, var(--red) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .slash-bar::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0; inset-block: 0;
+            background: repeating-linear-gradient(-45deg,
+                rgba(0,0,0,0) 0 14px,
+                rgba(255,255,255,0.08) 14px 15px);
+        }
+
+        /* Main banner — authored at 600×100, scales down on narrow screens
+           without cropping. On the home page this sits under the upcoming-events
+           strip; every other page keeps it under the menu. */
+        .main-banner .banner-slot {
+            max-width: 600px;
+            margin-inline: auto;
+            margin-block: 18px 0;
+            /* Shrink the card to its artwork instead of stretching it across
+               the full 600px. Undersized art is no longer upscaled (see below),
+               so a stretched card would draw its border and background well
+               wide of the image and read as a misaligned frame. */
+            justify-items: center;
+        }
+        /* 100px is a hard ceiling on the slot's height. The base .banner-card
+           rule is `width: 100%; height: auto`, so artwork authored taller than
+           the budget at full width rendered at its own height and pushed the
+           page down. Capping max-height and letting the width follow keeps the
+           whole artwork visible — no crop, which is deliberate here: cropping an
+           advertiser's banner would cut their logo or phone number. A squarer
+           image simply ends up narrower than 600 and sits centred.
+
+           `width: auto` also stops the slot UPSCALING art authored smaller than
+           the slot, which is what originally blew the height past its cap: a
+           642×186 upload was being stretched to 970×281 under the old 970×250
+           box. Small art now renders at its own size rather than blurry and
+           oversized. Note 600×100 is a 6:1 letterbox, far wider than the 3.88:1
+           the old box implied, so existing artwork will letterbox to ~600×93
+           rather than fill the slot. */
+        .main-banner .banner-card img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100px;
+        }
+
+        /* ===== main ===== */
+        main {
+            padding-block: clamp(8px, 1.2vw, 16px) clamp(64px, 9vw, 112px);
+        }
+
+        /* The top strip carried <main>'s own top padding AND its own 18px
+           margin above it — 34px measured, against the 18px below it — so it
+           read as floating clear of the page while sitting tight to the
+           content under it (feedback #11). Its own margin is now the entire
+           gap, so above and below match exactly.
+
+           Matched on the three top placements rather than on :first-child:
+           the banner component emits its stylesheet inline as a <style> next
+           to itself (it renders from the body, too late for the head stack),
+           and that element takes first position. Naming the placements is
+           also the more honest test — a page carrying only a BOTTOM strip
+           must keep its top padding, which a positional selector would have
+           got wrong the moment the markup moved. The component emits nothing
+           at all for an empty slot, so these only match a real banner. */
+        main:has(> .rig > .banner-slot.placement-home_top),
+        main:has(> .rig > .banner-slot.placement-internal_top),
+        main:has(> .rig > .banner-slot.placement-minisite_top) { padding-block-start: 0; }
+
+        /* Home only: the top strip is followed directly by the אירועים קרובים
+           heading, and RealTiming asked for that gap to shrink by a line
+           (ticket #48) — so the strip drops its bottom margin there. The
+           `main` prefix outranks the component's own inline rule, which is
+           emitted later in the document at equal specificity. */
+        main .banner-slot.placement-home_top { margin-block-end: 0; }
+
+        /* A hidden (unlisted) event, as the site's staff see it (#79.1). */
+        .hidden-event-strip {
+            background: var(--navy-ink);
+            color: #fff;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 10px 16px;
+            border-bottom: 4px solid var(--red);
+        }
+        .flash-bar {
+            background: var(--red-tint);
+            border: 2px solid var(--red);
+            color: var(--red-deep);
+            padding: 14px 20px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .flash-bar::before {
+            content: '★';
+            color: var(--red);
+            font-size: 15px;
+        }
+        /* Good news (a link went out) — semantic green, deliberately not a palette token. */
+        .flash-bar--success {
+            background: #eef6ee;
+            border-color: #4f9a55;
+            color: #22512a;
+        }
+        .flash-bar--success::before { content: '✓'; color: #2f7a37; }
+
+        /* ===== cards, stamps, buttons ===== */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--navy);
+            border-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stamp {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            background: var(--white);
+            color: var(--ink-2);
+            border: 1.5px solid var(--hairline-2);
+            border-radius: 2px;
+        }
+        .stamp--navy { background: var(--navy); color: var(--on-navy, var(--white)); border-color: var(--navy); }
+        .stamp--red  { background: var(--red); color: var(--on-red, var(--white)); border-color: var(--red); }
+        .stamp--outline-navy { color: var(--navy-text, var(--navy)); border-color: var(--navy); background: var(--white); }
+        .stamp--outline-red  { color: var(--red-text, var(--red)); border-color: var(--red); background: var(--white); }
+        .stamp--live::before {
+            content: ''; width: 6px; height: 6px; border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 0 2px rgba(216,31,38,0.2);
+            animation: beat 1.4s steps(2, end) infinite;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 12px 24px 10px;
+            background: var(--white);
+            color: var(--navy-text, var(--navy));
+            border: 2px solid var(--navy);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
+            position: relative;
+        }
+        .btn:hover { background: var(--navy); color: var(--on-navy, var(--white)); }
+        .btn:active { transform: translateY(1px); }
+        .btn .arrow { font-family: var(--font-mono); font-weight: 500; transition: transform 140ms var(--ease); }
+        .btn:hover .arrow { transform: translateX(-3px); }
+
+        .btn--red {
+            background: var(--red-fill, var(--red));
+            color: var(--on-red-fill, var(--on-red, var(--white)));
+            border-color: var(--red-fill, var(--red));
+        }
+        .btn--red:hover { background: var(--red-fill-deep, var(--red-deep)); border-color: var(--red-fill-deep, var(--red-deep)); color: var(--on-red-fill-deep, var(--on-red-deep, var(--white))); }
+
+        .btn--navy {
+            background: var(--navy);
+            color: var(--on-navy, var(--white));
+            border-color: var(--navy);
+        }
+        .btn--navy:hover { background: var(--navy-deep); border-color: var(--navy-deep); color: var(--on-navy-deep, var(--white)); }
+
+        .btn--ghost {
+            background: transparent;
+            color: var(--ink);
+            border-color: var(--hairline-2);
+        }
+        .btn--ghost:hover { background: var(--navy-tint); border-color: var(--navy); color: var(--navy-text, var(--navy)); }
+
+        /* ===== footer ===== */
+        .stadium {
+            background: var(--navy-deep);
+            color: var(--white);
+            padding-block: 40px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stadium::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0; top: 0;
+            height: 4px;
+            background: var(--red);
+        }
+        .stadium::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0; top: 4px;
+            height: 2px;
+            background: var(--white);
+            opacity: 0.3;
+        }
+        .stadium .rig {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        /* The brand and one or two link columns (ticket #48). The contact
+           column went on 2026-09-29, at RealTiming's request. */
+        .stadium .rig.cols-1 { grid-template-columns: 1fr; }
+        .stadium .rig.cols-3 { grid-template-columns: 2fr 1fr 1fr; }
+        .stadium h4 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+        .stadium p, .stadium a {
+            font-size: 14px;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.75);
+        }
+        .stadium a:hover { color: var(--white); }
+        .stadium .big-brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-style: italic;
+            font-size: 40px;
+            line-height: 0.9;
+            color: var(--white);
+            margin-bottom: 8px;
+            letter-spacing: 0.01em;
+        }
+        /* REAL sits flush LEFT over TIMING (ticket #48): the block shrinks to
+           the width of its longer word, stays at the column's start (right),
+           and lays its own two lines out left-aligned inside that width. */
+        .stadium .big-brand {
+            width: fit-content;
+            direction: ltr;
+            text-align: left;
+        }
+        .stadium .big-brand .r { color: var(--white); }
+        .stadium .big-brand .t { color: var(--red); display: block; }
+        .stadium .copy {
+            grid-column: 1 / -1;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.45);
+        }
+
+        @media (max-width: 900px) {
+            /* ONE row on a phone: burger · logo · account, all on the same
+               baseline, with the panel's two edges as the alignment edges.
+
+               It used to be two rows — burger and logo on the first, the
+               socials+account cluster centred beneath — which measured 162px,
+               20% of a 375x812 viewport, before a single pixel of content. Worse,
+               nothing lined up: an 88px brand block beside a 40px burger, a
+               179px account chip, and a second row that was centred while the
+               burger above it sat hard right.
+
+               What went, and where: the SINCE 2004 tagline (it wrapped to two
+               lines at this width) and the social icons (now in the drawer, which
+               is where a phone visitor looks for secondary links anyway). The
+               account chip drops to its avatar alone. The desktop panel is
+               untouched — this was only ever wrong below 900px. */
+            .burger { display: block; grid-row: 1; }
+            .nav { display: none; }
+            .topbar .rig { gap: 0 10px; padding-block: 6px; }
+
+            .ts-brand { grid-column: 2; grid-row: 1; justify-self: center; }
+            .ts-brand img { height: 40px; }
+            .ts-tagline { display: none; }
+            /* The account chip sits close on the left here; the burger
+               side has the room. */
+            .ts-beta { right: auto; left: calc(100% + 6px); top: 0; font-size: 10px; }
+
+            .right-stack {
+                grid-column: 3;
+                grid-row: 1;
+                justify-self: end;   /* RTL: the panel's left edge */
+                gap: 0;
+            }
+            /* In the drawer instead — see .drawer-social. */
+            .ts-social { display: none; }
+
+            /* Avatar only: the name turned the pill into a 179px block, nearly
+               half the screen, for information the visitor already has. */
+            .user-pill > summary, .user-pill > .pill-link { padding: 5px; gap: 0; }
+            .user-pill .name, .user-pill .caret { display: none; }
+            /* The pill now sits at the panel's LEFT edge, so the menu has to open
+               rightwards — i.e. anchored by its own left edge. On this RTL page
+               that is inset-inline-END. (At desktop width the pill is on the
+               right and the opposite anchor is correct; see .user-pill[open].) */
+            .user-pill[open] .menu {
+                inset-inline-start: auto;
+                inset-inline-end: 0;
+                min-width: min(240px, calc(100vw - 32px));
+            }
+            .guest-cta a { padding: 7px 12px; font-size: 13px; }
+
+            .stadium .rig, .stadium .rig.cols-3 { grid-template-columns: 1fr; gap: 24px; }
+        }
+    </style>
+
+    <style>
+    /* ==== rich content body ==== */
+    .event-body {
+        background: var(--white);
+        border: 1px solid var(--hairline);
+        padding: 32px 36px;
+        margin-bottom: 32px;
+        font-size: 16.5px;
+        line-height: 1.75;
+        color: var(--ink);
+    }
+    .event-body :first-child { margin-top: 0; }
+    .event-body :last-child { margin-bottom: 0; }
+    /* No font here: written content is Arial, headings too, from the shared
+       rich-text styles (#72.9, #78). */
+    .event-body h1, .event-body h2, .event-body h3, .event-body h4 {
+        font-weight: 700;
+        color: var(--navy-text, var(--navy));
+        margin-block: 1.4em 0.5em;
+        line-height: 1.15;
+    }
+    /* No rule under a heading (Dovev, #78): the line read as an <hr> the
+       author never typed, and the editor shows none. */
+    .event-body h2 { font-size: 26px; }
+    .event-body h3 { font-size: 20px; }
+    .event-body p { margin-block: 0 1em; }
+    .event-body ul, .event-body ol { margin: 0 0 1em; padding-inline-start: 1.4em; }
+    .event-body li { margin-block: 0.3em; }
+    .event-body a { color: var(--red-text, var(--red)); text-decoration: underline; text-underline-offset: 3px; }
+    .event-body a:hover { color: var(--red-deep); }
+    .event-body img { max-width: 100%; height: auto; border: 1px solid var(--hairline); margin-block: 12px; }
+    .event-body blockquote {
+        margin: 1em 0;
+        padding: 12px 20px;
+        border-inline-start: 4px solid var(--red);
+        background: var(--navy-glaze);
+        font-style: italic;
+        color: var(--ink-2);
+    }
+    .event-body table { width: 100%; border-collapse: collapse; margin-block: 1em; }
+    .event-body th, .event-body td { border: 1px solid var(--hairline); padding: 8px 12px; text-align: start; }
+    .event-body th { background: var(--navy-glaze); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+
+    /* ==== Waze / Google Maps ==== */
+    .event-nav-links { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 22px; }
+    .event-nav-links .nav-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 10px 18px;
+        font-weight: 700; font-size: 14px;
+        color: var(--white);
+    }
+    .event-nav-links .nav-link--waze { background: var(--navy); color: var(--on-navy, var(--white)); }
+    .event-nav-links .nav-link--maps { background: var(--red); color: var(--on-red, var(--white)); }
+</style>
+<style>
+    .dossier {
+        background: var(--navy);
+        color: var(--on-navy, var(--white));
+        position: relative;
+        overflow: hidden;
+        border: 4px solid var(--navy-ink);
+        /* Set per instance so one panel can run gold (the participant list)
+           while the rest of the mini-site runs red, without a second copy of
+           every rule below. */
+        --dossier-accent: var(--red);
+        --dossier-accent-ink: var(--on-red, var(--white));
+    }
+    .dossier.accent-gold {
+        --dossier-accent: var(--gold);
+        --dossier-accent-ink: var(--on-gold, var(--navy-ink));
+    }
+    /* The countdown's white-on-dark defaults, turned to the text colour of
+       the event's own main colour when it has one (#78). */
+    .dossier .rc {
+        /* The digits in the race name's font (#96, Dror via Dovev). */
+        --rc-mono: var(--font-display, system-ui, sans-serif);
+        --rc-ink: var(--on-navy, var(--white, #ffffff));
+        --rc-muted: rgba(var(--on-navy-rgb, 255,255,255), 0.65);
+        --rc-track: rgba(var(--on-navy-rgb, 255,255,255), 0.16);
+    }
+    .dossier::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(-25deg,
+            transparent 0 60px,
+            rgba(var(--red-rgb, 216,31,38), 0.09) 60px 62px);
+        pointer-events: none;
+    }
+    .dossier.accent-gold::before {
+        background: repeating-linear-gradient(-25deg,
+            transparent 0 60px,
+            rgba(var(--gold-rgb, 228,178,61), 0.10) 60px 62px);
+    }
+    .dossier-banner {
+        background: var(--dossier-accent);
+        color: var(--dossier-accent-ink);
+        padding: 6px 24px;
+        display: flex; align-items: center;
+        gap: 14px; flex-wrap: wrap;
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        position: relative; z-index: 1;
+        min-height: 28px;
+    }
+    .dossier-banner .sep { opacity: 0.55; }
+    .dossier-banner .page-label { font-weight: 700; }
+    /* Pushed to the far end of the strip rather than given a place in the
+       body, which is already the race name, the date and the dials. */
+    .dossier-banner .tally {
+        margin-inline-start: auto;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .dossier-banner .tally .n {
+        font-family: var(--font-mono);
+        letter-spacing: -0.02em;
+        direction: ltr;
+        display: inline-block;
+    }
+
+    /* Name, date and dials share one row: the date right beside the name and
+       the dials at the far end. The graphic that used to sit between the name
+       and the rest is gone (#80.3, #80.6), so the name can run long enough to
+       fit most races on one line and the date sits next to it rather than
+       across the panel. Everything is centred on the row's vertical axis; the
+       dials and the date used to be top-aligned, which left them floating
+       above the name ("כרגע הוא למעלה וזה לא יפה"). */
+    .dossier-body {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 14px 40px;
+        position: relative; z-index: 1;
+    }
+    .dossier h1 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-style: italic;
+        font-size: clamp(17px, 2.7vw, 34px);
+        line-height: 0.95;
+        letter-spacing: 0.008em;
+        text-transform: uppercase;
+        color: var(--on-navy, var(--white));
+        flex: 0 1 auto;
+        min-width: 0;
+        margin: 0;
+    }
+    .dossier h1 a { color: inherit; transition: color 140ms var(--ease); }
+    .dossier h1 a:hover { color: var(--gold-text, var(--gold)); }
+
+    /* To the far (left) end. Physical, not logical: the dials run
+       left-to-right inside, so their own inline start is the left. */
+    .dossier .rc { flex: none; margin-right: auto; }
+
+    /* The date is built like one more countdown cell — digits on the numbers
+       line, caption underneath — so the two line up by construction instead
+       of by hand. Before this the day name pushed the date a row lower and
+       the digits, sized for a 132px column, ran over the divider (#28). */
+    .gun-slate {
+        flex: none;
+        text-align: right;
+        font-family: var(--font-display);
+        border-inline-start: 1px solid rgba(var(--on-navy-rgb, 255,255,255), 0.2);
+        padding-inline-start: 20px;
+        white-space: nowrap;
+    }
+    .gun-slate .d {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        font-size: clamp(16px, 2.1vw, 24px);
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--on-navy, var(--white));
+        direction: ltr;
+    }
+    .gun-slate .d .sep { color: var(--dossier-accent); }
+    .gun-slate .day {
+        display: block;
+        margin-top: 5px;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold-text, var(--gold));
+    }
+    /* Only the phone puts the weekday beside the date, after a comma. */
+    .gun-slate .comma { display: none; }
+
+    /* Flat accent. It used to be a three-colour diagonal gradient with a hatch
+       over it; RealTiming asked for one solid colour (#28). */
+    .dossier-stripe {
+        height: 8px;
+        background: var(--red);
+    }
+    .dossier-stripe.accent-gold { background: var(--gold); }
+
+    @media (max-width: 1080px) {
+        .dossier-body { gap: 18px; }
+    }
+    /* The phone stacks them: the name, the date right under it, then the
+       dials. The date is one line, the weekday first and a comma between them
+       (#80.5); the gap under the name is the smallest that still reads as two
+       lines rather than one block (#80.3). */
+    @media (max-width: 880px) {
+        .dossier-body {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 12px 20px 14px;
+        }
+        .gun-slate {
+            border-inline-start: 0;
+            padding-inline-start: 0;
+            margin-top: -6px;
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .gun-slate .day {
+            display: inline;
+            margin-top: 0;
+            font-size: 15px;
+            letter-spacing: 0.04em;
+        }
+        .gun-slate .comma { display: inline; margin-inline-start: -6px; }
+        .dossier .rc { justify-content: flex-start; margin-right: 0; }
+    }
+</style>
+<style>
+    /* Horizontal, directly under the masthead — it replaced both the
+       right-hand sidebar and the white facts strip (feedback #28).
+
+       One uniform look: navy panel, white text, every tab the same height and
+       the same width. The height came down 30% — 80px to 56px — in feedback
+       #11: at 80 the strip took up as much vertical room as the masthead
+       above it.
+
+       The red "הרשמה" tile and the navy-on-white current-page tile both went
+       in the second pass of #28 — the only thing that still marks the current
+       page is the underline below, which keeps the strip reading as one
+       block. The panel itself is navy, so the empty tracks of a partial last
+       row are invisible. */
+    .minisite-menu {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--navy);
+        margin-bottom: 28px;
+    }
+    .minisite-menu.is-static { position: static; }
+    .minisite-menu ul {
+        list-style: none; padding: 0; margin: 0;
+        display: grid;
+        grid-template-columns: repeat(var(--cols-xl), 1fr);
+        grid-auto-rows: 56px;
+    }
+    .minisite-menu li {
+        border-inline-end: 1px solid rgba(var(--on-navy-rgb, 255,255,255), 0.16);
+        border-bottom: 1px solid rgba(var(--on-navy-rgb, 255,255,255), 0.16);
+    }
+    .minisite-menu li:last-child { border-inline-end: 0; }
+    .minisite-menu a {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 8px 14px;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: 15px;
+        line-height: 1.25;
+        color: var(--on-navy, var(--white));
+        transition: background 140ms var(--ease);
+    }
+    .minisite-menu a:hover { background: var(--navy-deep); color: var(--on-navy-deep, var(--white)); }
+    /* The current-page underline is red (feedback #11). The participants
+       list keeps the gold one: its masthead banner and the 8px stripe
+       directly above the menu are gold, so a red bar there would be the only
+       thing on the page fighting them. */
+    .minisite-menu a.is-active {
+        background: var(--navy-deep);
+        color: var(--on-navy-deep, var(--white));
+        box-shadow: inset 0 -4px 0 var(--red);
+    }
+    .minisite-menu.accent-gold a.is-active { box-shadow: inset 0 -4px 0 var(--gold); }
+
+    @media (max-width: 1100px) { .minisite-menu ul { grid-template-columns: repeat(var(--cols-lg), 1fr); } }
+    @media (max-width: 820px)  { .minisite-menu ul { grid-template-columns: repeat(var(--cols-md), 1fr); } }
+    @media (max-width: 560px) {
+        .minisite-menu ul { grid-template-columns: repeat(var(--cols-sm), 1fr); grid-auto-rows: 48px; }
+        .minisite-menu a { font-size: 14px; padding: 8px 10px; }
+    }
+</style>
+
+    
+        
+    
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsEvent","name":"מרוץ יוני בערבה 2027","description":"מרוץ יוני בערבה - במושב צופר יום שישי, 15.1.2027 רצים יקרים,אנו מזמינים אתכם למרוץ יוני ה- 18 שיתקיים ביום שישי ה- 15.1.2027.המרוץ נערך לזכרו של יוני פרידמן- בן מושב צופר, לוחם פלס\"ר 7, שחלה במחלה קש...","startDate":"2027-01-15","endDate":"2027-01-15","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","url":"https://www.realtiming.co.il/events/yoni-2027","sport":"Running","location":{"@type":"Place","name":"משפחת פרידמן ופינג'אן הפקת ארועים","address":{"@type":"PostalAddress","addressCountry":"IL","addressRegion":"הנגב והערבה"}},"organizer":{"@type":"Organization","name":"משפחת פרידמן ופינג'אן הפקת ארועים","url":"https://www.realtiming.co.il"},"offers":[{"@type":"Offer","name":"10 ק\"מ","price":"80.00","priceCurrency":"ILS","availability":"https://schema.org/InStock","url":"https://www.realtiming.co.il/events/yoni-2027","validThrough":"2027-01-01T09:00:00+02:00"},{"@type":"Offer","name":"5 ק\"מ","price":"80.00","priceCurrency":"ILS","availability":"https://schema.org/InStock","url":"https://www.realtiming.co.il/events/yoni-2027","validThrough":"2027-01-01T09:00:00+02:00"},{"@type":"Offer","name":"2 ק\"מ עממי","price":"50.00","priceCurrency":"ILS","availability":"https://schema.org/InStock","url":"https://www.realtiming.co.il/events/yoni-2027","validThrough":"2027-01-01T09:00:00+02:00"}]}</script>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ריל טיימינג","item":"https://www.realtiming.co.il"},{"@type":"ListItem","position":2,"name":"לוח מרוצים","item":"https://www.realtiming.co.il/events"},{"@type":"ListItem","position":3,"name":"מרוץ יוני בערבה 2027","item":"https://www.realtiming.co.il/events/yoni-2027"}]}</script>
+
+    </head>
+<body>
+<script>
+(function () {
+    var serverMs = 1797159258687;
+    var offset = serverMs - Date.now();            // device clock -> server clock
+    window.rtServerNow = function () { return Date.now() + offset; };
+    window.RT_TZ = "Asia\/Jerusalem";
+
+    window.rtClockParts = function () {
+        var ms = window.rtServerNow();
+        try {
+            var parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: window.RT_TZ,
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).formatToParts(new Date(ms));
+            var o = {};
+            parts.forEach(function (p) { o[p.type] = p.value; });
+            return {
+                h: (parseInt(o.hour, 10) || 0) % 24,   // en-GB gives "00" at midnight; guard anyway
+                m: parseInt(o.minute, 10) || 0,
+                s: parseInt(o.second, 10) || 0,
+                ms: ms % 1000
+            };
+        } catch (e) {
+            // Intl/timeZone unsupported — fall back to device-local parts.
+            var d = new Date(ms);
+            return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), ms: d.getMilliseconds() };
+        }
+    };
+})();
+</script>
+
+
+
+
+
+<header class="topbar">
+    <div class="rig">
+        <details class="burger">
+            <summary aria-label="תפריט" aria-haspopup="menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </summary>
+            <div class="drawer" role="menu">
+                                    <a href="https://www.realtiming.co.il/login" class="drawer-auth">התחברות / הרשמה</a>
+                                                    <a href="https://www.realtiming.co.il"
+                       >דף הבית</a>
+                                    <a href="https://www.realtiming.co.il/events"
+                       >לוח אירועים</a>
+                                    <a href="https://www.realtiming.co.il/results"
+                       >תוצאות</a>
+                                    <a href="https://www.realtiming.co.il/sportiming"
+                       >ספורטיימינג</a>
+                                    <a href="https://www.realtiming.co.il/compare-races"
+                       >השוואת מרוצים</a>
+                                    <a href="https://www.realtiming.co.il/calculators"
+                       >מחשבונים</a>
+                                    <a href="https://www.realtiming.co.il/gallery"
+                       >גלריית תמונות</a>
+                                    <a href="https://www.realtiming.co.il/video"
+                       >גלריית וידאו</a>
+                                    <a href="https://www.realtiming.co.il/about"
+                       >אודות</a>
+                                    <a href="https://www.realtiming.co.il/contact"
+                       >צרו קשר</a>
+                                                
+                                    <div class="drawer-social">
+                        <a href="https://www.instagram.com/real_timing/" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.12C21.33 1.36 20.66.95 19.86.63 19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0z"/><path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+                </a>
+                                        <a href="https://www.facebook.com/RTiming" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                </a>
+                                </div>
+                            </div>
+        </details>
+
+        <a href="https://www.realtiming.co.il" class="ts-brand" aria-label="Real Timing · ריל טיימינג — דף הבית">
+            
+            <span class="ts-logo">
+                <img src="https://www.realtiming.co.il/images/brand/real-timing-onblue.svg" alt="Real Timing · ריל טיימינג">
+                                    <span class="ts-beta">BETA</span>
+                            </span>
+            <span class="ts-tagline">SINCE 2004</span>
+        </a>
+
+        <div class="right-stack">
+        <div class="ts-social">
+            <a href="https://www.instagram.com/real_timing/" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.12C21.33 1.36 20.66.95 19.86.63 19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0z"/><path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+                </a>
+                                        <a href="https://www.facebook.com/RTiming" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                </a>
+                    </div>
+
+                                    
+                    <div class="guest-cta">
+                        <a href="https://www.realtiming.co.il/login">התחברות</a>
+                    </div>
+                        </div>
+
+        <nav class="nav" aria-label="ניווט ראשי">
+                            <a href="https://www.realtiming.co.il" class=""
+                   >דף הבית</a>
+                            <a href="https://www.realtiming.co.il/events" class="is-active"
+                   >לוח אירועים</a>
+                            <a href="https://www.realtiming.co.il/results" class=""
+                   >תוצאות</a>
+                            <a href="https://www.realtiming.co.il/sportiming" class=""
+                   >ספורטיימינג</a>
+                            <a href="https://www.realtiming.co.il/compare-races" class=""
+                   >השוואת מרוצים</a>
+                            <a href="https://www.realtiming.co.il/calculators" class=""
+                   >מחשבונים</a>
+                            <a href="https://www.realtiming.co.il/gallery" class=""
+                   >גלריית תמונות</a>
+                            <a href="https://www.realtiming.co.il/video" class=""
+                   >גלריית וידאו</a>
+                            <a href="https://www.realtiming.co.il/about" class=""
+                   >אודות</a>
+                            <a href="https://www.realtiming.co.il/contact" class=""
+                   >צרו קשר</a>
+                    </nav>
+    </div>
+</header>
+
+<div class="slash-bar" aria-hidden="true"></div>
+
+
+
+<main>
+    <div class="rig">
+        
+        
+                            <style>
+    .banner-slot { display: grid; gap: 14px; margin: 18px 0; }
+    /* Grid items default to min-width:auto, so a banner authored wider than
+       its container (e.g. the 600px main banner on a phone) would size the
+       track to the image's intrinsic width and scroll the whole page
+       sideways. Let the track shrink and cap the artwork instead. */
+    .banner-slot > * { min-width: 0; }
+    .banner-slot.placement-side_right,
+    .banner-slot.placement-side_left { margin: 0; }
+
+    /* The page-top and page-bottom strips are authored at 800×100.
+       Before any of this they had no size at all: the card was `width: 100%`
+       and the image `height: auto`, so a 1400×900 upload rendered 1400px wide
+       and most of a screen tall on the home page, on every internal page and
+       on every mini-site — the "הם ענקיים" report in feedback #11. Capping
+       them at the 970×250 billboard fixed that; RealTiming then looked at it
+       in place and asked for 900×150, looked again and asked for 800×100. The
+       direction has been one-way, so treat this number as theirs to set.
+
+       Capped, centred, and never upscaled — and deliberately not cropped, the
+       same rule the main banner follows: cropping an advertiser's artwork cuts
+       their logo or their phone number. Art that is squarer than 800×100 ends
+       up narrower than the box and sits centred; art smaller than the box
+       renders at its own size rather than blurry. */
+    .banner-slot.is-leaderboard { justify-items: center; }
+    .banner-slot.is-leaderboard .banner-card { max-width: 800px; }
+    .banner-slot.is-leaderboard .banner-card img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100px;
+    }
+
+    .banner-card {
+        background: var(--white);
+        border: 1px solid var(--hairline);
+        overflow: hidden;
+        transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+    }
+    .banner-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .banner-card a, .banner-card .b-link {
+        display: block;
+        color: inherit;
+    }
+    .banner-card img { display: block; width: 100%; max-width: 100%; height: auto; }
+    .banner-card.b-url {
+        padding: 14px 18px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        color: var(--navy);
+        background: var(--navy-glaze);
+        border-inline-start: 4px solid var(--red);
+    }
+    .banner-card.b-url:hover { background: var(--white); color: var(--red); }
+    .banner-card.b-html { padding: 0; }
+    .banner-card.b-html > * { max-width: 100%; }
+</style>
+
+
+<div class="banner-slot placement-minisite_top is-leaderboard" aria-label="פרסום">
+            
+                        <div class="banner-card b-image">
+                                            <a href="https://www.realtiming.co.il/banner/click/17" target="_blank" rel="noopener noreferrer">
+                            <img src="https://www.realtiming.co.il/storage/media/2026/10/99fc1879-57b6-4514-a401-b0b4728b831d.jpg" alt="יוני למעלה" loading="lazy">
+                        </a>
+                                    </div>
+                    </div>
+        
+        <style>main { --navy: #434343; --navy-deep: #343434; --navy-ink: #252525; --navy-soft: #5F5F5F; --navy-tint: #E7E7E7; --navy-glaze: #F4F4F4; --navy-text: #434343; --on-navy: #FFFFFF; --on-navy-rgb: 255,255,255; --on-navy-deep: #FFFFFF; --navy-chart: #434343; --navy-soft-chart: #5F5F5F; --red: #D81F26; --red-deep: #A8181E; --red-ink: #D81F26; --red-tint: #FAE4E5; --red-text: #D81F26; --red-rgb: 216,31,38; --on-red: #FFFFFF; --on-red-deep: #FFFFFF; --red-chart: #D81F26; --red-deep-chart: #A8181E; --red-fill: #D81F26; --on-red-fill: #FFFFFF; --red-fill-deep: #A8181E; --on-red-fill-deep: #FFFFFF; --gold-text: #E4B23D; }</style>
+<section class="dossier">
+    <div class="dossier-banner">
+                                        <span>ריצה</span>
+                     <span class="sep">·</span>             <span>שטח</span>
+                     <span class="sep">·</span>             <span>הנגב והערבה</span>
+                    </div>
+    <div class="dossier-body">
+        <h1>
+                            מרוץ יוני בערבה 2027
+                    </h1>
+
+        
+
+        <div class="gun-slate">
+            <div class="d">15<span class="sep">.</span>1<span class="sep">.</span>27</div>
+            <span class="comma">,</span>
+            <span class="day">שישי</span>
+        </div>
+
+        
+                    
+            <style>
+    /* Every colour and face the dials use is declared here with a fallback,
+       because this renders in two very different places: the public layout,
+       where the theme's custom properties exist, and a Filament page, where
+       none of them do. Without the fallbacks the organizer dashboard drew
+       four invisible rings. */
+    .rc {
+        display: flex;
+        gap: 10px;
+        /* Numerals read left-to-right even on an RTL page, and days-first
+           matches how a clock is read. The captions below each dial are
+           flipped back to RTL individually. */
+        direction: ltr;
+
+        --rc-ink: var(--white, #ffffff);
+        --rc-muted: rgba(255, 255, 255, 0.65);
+        --rc-track: rgba(255, 255, 255, 0.16);
+        --rc-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+        --rc-display: var(--font-display, system-ui, sans-serif);
+        /* The drawn ring. The same as --rc-size except on a phone, where it
+           is 70% of it (#80.7); the captions underneath keep their size. */
+        --rc-dial: var(--rc-size);
+    }
+    /* On a white page the defaults above are invisible. */
+    .rc.tone-light {
+        --rc-ink: #0c2457;
+        --rc-muted: #64748b;
+        --rc-track: rgba(12, 36, 87, 0.12);
+    }
+    .rc-unit { text-align: center; }
+    .rc-dial {
+        position: relative;
+        width: var(--rc-dial);
+        height: var(--rc-dial);
+        margin-inline: auto;
+    }
+    .rc-ring {
+        width: 100%;
+        height: 100%;
+        display: block;
+        /* The seconds arc would otherwise crawl in 60 visible steps. */
+        transition: none;
+    }
+    .rc-track {
+        fill: none;
+        stroke: var(--rc-track);
+        stroke-width: 3;
+    }
+    .rc-fill {
+        fill: none;
+        stroke: var(--rc-accent);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+    .rc-n {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--rc-mono);
+        font-weight: 700;
+        /* Sized off the dial, so the number shrinks with the ring. */
+        font-size: calc(var(--rc-dial) * 0.34);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--rc-ink);
+    }
+    .rc-k {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--rc-display);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: var(--rc-muted);
+        direction: rtl;
+    }
+    /* Past the gun the dials stop meaning anything, so the caller drops the
+       whole component; this only covers the second between the last tick and
+       a reload. */
+    .rc.is-past .rc-fill { stroke: var(--rc-track); }
+    .rc.is-past .rc-n { color: var(--rc-accent); }
+
+    @media (max-width: 880px) {
+        .rc { gap: 8px; --rc-dial: calc(var(--rc-size) * 0.7); }
+    }
+</style>
+
+
+<div
+    style="--rc-size: 56px; --rc-accent: var(--red, #d81f26);" class="rc"
+    data-gun-at="1799989200000"
+        role="timer"
+    aria-label="הזמן שנותר עד הזינוק"
+>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="d" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="d">--</span>
+            </div>
+            <span class="rc-k">ימים</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="h" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="h">--</span>
+            </div>
+            <span class="rc-k">שעות</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="m" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="m">--</span>
+            </div>
+            <span class="rc-k">דקות</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="s" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="s">--</span>
+            </div>
+            <span class="rc-k">שניות</span>
+        </div>
+    </div>
+
+<script>
+(function () {
+    // Every .rc on the page ticks off one interval — the organizer dashboard
+    // shows one dial per event, and four timers each firing their own second
+    // is four times the layout work for the same result. The set is re-read
+    // each tick rather than captured once, so a dial Livewire swaps in after
+    // load keeps running.
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+
+    // How much of each unit's own cycle is still to run. Days have no cycle,
+    // so they drain against a year: a race further out than that pins at a
+    // full ring and starts moving once it comes inside twelve months, which
+    // is the only reading that stays honest for both a race next week and one
+    // announced two years ahead.
+    var SPAN = { d: 365, h: 24, m: 60, s: 60 };
+
+    function paint(el) {
+        var gunAt = parseInt(el.dataset.gunAt, 10);
+        if (! gunAt) return;
+
+        // Server clock, not the device's — see public/_server_time. A skewed
+        // device clock otherwise shows a confidently wrong countdown.
+        var now = (window.rtServerNow ? window.rtServerNow() : Date.now());
+        var left = Math.floor((gunAt - now) / 1000);
+        var past = left <= 0;
+        el.classList.toggle('is-past', past);
+        if (past) left = 0;
+
+        var value = {
+            d: Math.floor(left / 86400),
+            h: Math.floor(left / 3600) % 24,
+            m: Math.floor(left / 60) % 60,
+            s: left % 60,
+        };
+
+        // Days only: whole calendar days to the race day, so the evening
+        // before reads 1, not 0 — gunAt is that day's midnight.
+        if (el.dataset.daysOnly) {
+            value = { d: Math.ceil(left / 86400) };
+            var caption = el.querySelector('.rc-k');
+            if (caption) caption.textContent = value.d === 1 ? 'יום' : 'ימים';
+        }
+
+        Object.keys(value).forEach(function (key) {
+            var n = el.querySelector('[data-cd="' + key + '"]');
+            if (n) n.textContent = pad(value[key]);
+
+            var arc = el.querySelector('[data-ring="' + key + '"]');
+            if (! arc) return;
+            var pct = Math.max(0, Math.min(1, value[key] / SPAN[key])) * 100;
+            arc.setAttribute('stroke-dasharray', pct.toFixed(2) + ', 100');
+        });
+    }
+
+    function tick() {
+        document.querySelectorAll('.rc[data-gun-at]').forEach(paint);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+})();
+</script>
+            </div>
+</section>
+<div class="dossier-stripe" aria-hidden="true"></div>
+<nav class="minisite-menu" aria-label="ניווט האירוע">
+    <ul style="--cols-xl: 6; --cols-lg: 4; --cols-md: 3; --cols-sm: 2;">
+                                <li>
+                                    <a href="https://www.realtiming.co.il/events/yoni-2027" class="is-active">על האירוע</a>
+                            </li>
+                                <li>
+                                    <a href="https://www.realtiming.co.il/events/yoni-2027/heats" class="">הרשמה</a>
+                            </li>
+                                <li>
+                                    <a href="https://www.realtiming.co.il/events/yoni-2027/list" class="">רשימת משתתפים</a>
+                            </li>
+                                <li>
+                                    <a href="https://www.realtiming.co.il/events/yoni-2027/page/%D7%A4%D7%A8%D7%98%D7%99%D7%9D-%D7%9E%D7%9C%D7%90%D7%99%D7%9D-%D7%9E%D7%A8%D7%95%D7%A5-%D7%99%D7%95%D7%A0%D7%99" class="">פרטים מלאים- מרוץ יוני</a>
+                            </li>
+                                <li>
+                                    <a href="https://www.realtiming.co.il/events/yoni-2027/page/%D7%90%D7%95%D7%93%D7%95%D7%AA-%D7%99%D7%95%D7%A0%D7%99" class="">אודות יוני</a>
+                            </li>
+                                <li>
+                                    <a href="https://www.realtiming.co.il/events/yoni-2027/route" class="">מסלול</a>
+                            </li>
+            </ul>
+</nav>
+
+    <article class="event-body rt-rich">
+        <p style="text-align: center;"><strong><span style="font-size: 18pt;">מרוץ יוני בערבה - במושב צופר</span></strong></p><p style="text-align: center;"><strong><span style="font-size: 18pt;">יום שישי, 15.1.2027</span></strong></p><p style="text-align: justify;">רצים יקרים,<br />אנו מזמינים אתכם למרוץ יוני ה- 18 שיתקיים ביום שישי ה- 15.1.2027.<br />המרוץ נערך לזכרו של <a href="/events/%D7%9E%D7%A8%D7%95%D7%A5-%D7%99%D7%95%D7%A0%D7%99-%D7%91%D7%A2%D7%A8%D7%91%D7%94-2025/page/%D7%90%D7%95%D7%93%D7%95%D7%AA-%D7%99%D7%95%D7%A0%D7%99">יוני פרידמן</a>- בן מושב צופר, לוחם פלס&#34;ר 7, שחלה במחלה קשה במהלך שירותו הצבאי ונפטר ב- 2007. <br />המרוץ יתקיים במלוא עוצמתו של המדבר, בנופי הערבה הקדומים, בשבילים חדשים שסומנו במיוחד עבורכם בסביבות צופר.</p><p style="text-align: justify;">מקווים שתהנו,</p><p style="text-align: justify;">מארגני המרוץ-</p><p style="text-align: justify;">משפחת פרידמן ופינג&#039;אן הפקת אירועים</p><p style="text-align: center;"><a href="/events/yoni-2027/page/%D7%90%D7%95%D7%93%D7%95%D7%AA-%D7%99%D7%95%D7%A0%D7%99"><strong><span style="font-size: 18pt; background-color: #fffc0a;">לחצו לפרטים המלאים</span></strong></a></p><h3 style="text-align: center;"><strong>ההרשמה נפתחה!</strong></h3><p style="text-align: center;"></p><p style="text-align: center;"><strong><img src="https://www.winning.co.il/events/2027/yoni/header.jpg" alt="מרוץ יוני בערבה 2027" title="מרוץ יוני בערבה 2027" width="400" style="width: 400px; height: 506px;" height="506" /></strong></p><p style="text-align: center;"></p><p style="text-align: center;"><img src="https://www.winning.co.il/events/2022/yoni/pic2.jpg" alt="מרוץ יוני בערבה 2027" title="מרוץ יוני בערבה 2027" width="500" style="width: 500px; height: 333px;" height="333" /></p><p style="text-align: center;"></p><p></p><table><tbody><tr><td rowspan="1" colspan="1"><p><strong><u>אודות יוני פרידמן</u></strong></p><p>יוני פרידמן נולד ב- 29.5.85 במושב צופר. יוני היה ילד ערבה, ילד מדבר. <br />כמו המדבר, הוא היה שקט, רגוע, אך עם זאת עוצמתי ומרשים.<br />ממש כמו שיטפון במדבר- ברגע שהתרחש אצלו משהו זה היה במלוא העוצמה והמסירות. <br />יוני גדל במושב צופר- מושב רגוע ונעים לגדול בו. הוא היה ילד זריז ושובב, גדל בבית עם הרבה חיות, אח, ואחיות, ואהב מאוד לשחק וליהנות מהחופש והמרחב. פעם הוא ארגן תעלול אחד יותר מדי לכלבה של המשפחה וזכה בעקבות זאת לצלקת על יד הפה לזיכרון עד.<br />כשהגיע הזמן, הלך יוני כמו כל ילדי הערבה לביה&#34;ס שיטים ביישוב ספיר, שם למד במהלך 12 שנות לימודיו. <br />יוני היה תלמיד מבריק וזכה לציונים טובים מאוד, במיוחד במקצועות הריאליים. <br />אחד הדברים האהובים על יוני היה חוג הכדורסל, בו הוא לקח חלק מגיל צעיר ועד סיום ביה&#34;ס. על אף שלא היה גבוה במיוחד, במשחקים יוני תמיד נלחם לעשות את המירב ולנצח. כל משחק בשבילו היה כל העולם, והניצחון היה הדבר החשוב ביותר.<br />בגיל 13 במופע בר מצווה משותף לכל ילדי המושב יוני גילה גם כישורי משחק. את צחוק הגמד ששיחק בטוח שחבריו יוכלו לחקות באוזניכם. <br />לסיכום, ילד שניחן ביכולות גבוהות וכישרונות מרובים.<br />עם סיום ביה&#34;ס החל יוני באימונים אינטנסיביים לקראת הגיוס. הוא ביצע גיבוש ליחידת שלדג ועבר אותו בהצלחה. לצערו, סעיף העיניים והמשקפיים שהרכיב מנעו ממנו בסופו של דבר להגיע לשלדג למרות מלחמה עיקשת, והוא הופנה לבקו&#34;ם להתגייס לשריון. לאחר ששבת בבקו&#34;ם נגד ההחלטה, וקיבל איומים על מחבוש מצד הצבא, התרצה והתגייס לשריון.<br />עם הגיוס עשה גיבוש לפלס&#34;ר 7 והתקבל כמובן. למרות הקשיים בגיוס וההתמודדויות בשירות, יוני נתן את כל כולו.<br />הוא התחבר לצוות וליחידה, והגיבוש והאחווה היו חזקים מאוד. גם בצבא המשיך יוני לשמור על רוח ספורטיבית והשתתף במרוצים שונים של צה&#34;ל.<br />במהלך חורף 2005, בזמן שתפס קו עם היחידה בגזרת הצפון, החל יוני להרגיש לא טוב. בעוד הוא רגיל תמיד להוביל ולרוץ בראש, הוא התקשה וסבל מכאבים. בבדיקות התגלה כי הוא חולה בלוקמיה, סרטן הדם.<br />לאחר שנתיים של מלחמה במחלה, במהלכן עבר גם השתלת מח עצם (תרומת אחותו), נפטר יוני מהמחלה הקשה. <br />לאורך כל התקופה יוני לחם באומץ ובעיקשות, כמו שנהג לעשות בכל דבר בחייו. בסופו של דבר המחלה הכניעה אותו.<br />במודעת האבל בעיתון בחרנו לכתוב &#34;לוחם אמיץ בחייו ובמותו&#34;- משפט שהרגשנו שמייצג אותו בצורה המדויקת ביותר. אנו אוהבים את יוני ולא נשכח אותו לעולם. <br />כחלק מההנצחה של יוני החליט אב המשפחה- יהודה, ליזום את &#34;מרוץ יוני&#34; שמנציח את האהבה והקשר של יוני לערבה ולנופים המדהימים שלה, וגם את אהבתו לספורט, לתחרות ולשאיפה תמיד להגיע הכי גבוה שאפשר.<br />בכל שנה יותר ויותר אנשים מגיעים למרוץ וזוכים להיחשף לאווירה ולנופים המדהימים והייחודיים של הערבה, וכך לזכור את יוני- יקירנו, אהובנו.</p><p></p><p><strong><img src="https://www.winning.co.il/events/2022/yoni/pic3.jpg" alt="מרוץ יוני בערבה 2027" title="מרוץ יוני בערבה 2027" width="640" style="width: 640px; height: 480px;" height="480" /></strong></p><p></p></td></tr></tbody></table><p></p><p style="text-align: center;"></p><p style="text-align: justify;"></p><hr /><p style="text-align: center;"></p><p style="text-align: center;"></p>    </article>
+
+
+                    </div>
+</main>
+
+<footer class="stadium">
+    <div class="rig cols-3">
+        <div>
+            <div class="big-brand">
+                <span class="r">Real</span>
+                <span class="t">Timing</span>
+            </div>
+            <p>ארגון מרוצים ומדידת זמנים מאז 2004</p>
+                            <style>
+    .pay-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 8px 14px 8px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.05);
+        line-height: 1.25;
+    }
+    .pay-badge svg { flex: none; }
+    .pay-badge .t {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: var(--white);
+    }
+    .pay-badge .s {
+        display: block;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: rgba(255, 255, 255, 0.62);
+        margin-top: 3px;
+        direction: ltr;
+        text-align: start;
+    }
+</style>
+
+<div class="pay-badge" role="img" aria-label="תשלום מאובטח בהצפנת SSL">
+    <svg width="26" height="30" viewBox="0 0 26 30" fill="none" aria-hidden="true">
+        
+        <path d="M13 1.2 24.2 5v10.3c0 6.1-4.4 11.4-11.2 13.5C6.2 26.7 1.8 21.4 1.8 15.3V5L13 1.2Z"
+              fill="rgba(255,255,255,0.06)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/>
+        
+        <rect x="8" y="13.4" width="10" height="7.6" rx="1.3" fill="var(--gold)"/>
+        
+        <path d="M10.2 13.4v-2.2a2.8 2.8 0 0 1 5.6 0v2.2"
+              stroke="var(--gold)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="13" cy="16.9" r="1.15" fill="var(--navy)"/>
+    </svg>
+    <span class="t">
+        תשלום מאובטח
+        <span class="s">SSL 256-bit encrypted</span>
+    </span>
+</div>
+                    </div>
+                    <div>
+                <h4>כתבות שונות</h4>
+                
+                <p>
+                                            <a href="https://www.realtiming.co.il/מילון-מושגים-ריל-טיימינג" >מילון מושגים לרצים</a><br>                                            <a href="https://www.realtiming.co.il/צריכת-מים-בעת-ריצה" >צריכת מים במרוץ 10 ק״מ</a><br>                                            <a href="https://www.realtiming.co.il/past-events" >אירועי עבר</a><br>                                            <a href="https://www.realtiming.co.il/הרצים-הפיראטים" >הרצים הפיראטים</a>                                    </p>
+            </div>
+                            <div>
+                <h4>מידע כללי</h4>
+                
+                <p>
+                                            <a href="https://www.realtiming.co.il/מדידת-זמנים-במרוצים" >מדידת זמנים במרוצים</a><br>                                            <a href="https://www.realtiming.co.il/הפקת-תחרויות-ריצה" >הפקת תחרויות ריצה</a><br>                                            <a href="https://www.realtiming.co.il/faq" >שאלות ותשובות נפוצות</a><br>                                            <a href="https://www.realtiming.co.il/accessibility" >הצהרת נגישות</a><br>                                            <a href="https://www.realtiming.co.il/privacy" >מדיניות פרטיות</a><br>                                            <a href="https://www.realtiming.co.il/takanon" >תקנון</a>                                    </p>
+            </div>
+                <div class="copy">
+            <span>© 2026 ריל טיימינג · כל הזכויות שמורות</span>
+            
+            <a href="https://www.realtiming.co.il/results-archive/givat-harakafot-2016" rel="nofollow" tabindex="-1" aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;">ארכיון תוצאות</a>
+                    </div>
+    </div>
+</footer>
+
+<script>
+// Close the user-pill / burger <details> when clicking outside or pressing Escape.
+(function() {
+    const panels = Array.from(document.querySelectorAll('.user-pill, .burger'));
+    if (! panels.length) return;
+    document.addEventListener('click', e => {
+        panels.forEach(p => { if (p.open && !p.contains(e.target)) p.open = false; });
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') panels.forEach(p => { p.open = false; });
+    });
+})();
+</script>
+
+
+<style>
+    /* === floating launcher === */
+    .a11y-launcher {
+        position: fixed;
+        bottom: 18px;
+        inset-inline-start: 18px;
+        z-index: 998;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--navy, #163F8C);
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(8, 26, 63, 0.35), 0 2px 4px rgba(0,0,0,0.15);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: transform 200ms ease, background 160ms ease;
+    }
+    .a11y-launcher:hover { background: var(--navy-deep, #0C2457); transform: scale(1.08); }
+    .a11y-launcher:focus-visible { outline: 3px solid var(--gold, #E4B23D); outline-offset: 3px; }
+    .a11y-launcher svg { width: 28px; height: 28px; fill: currentColor; }
+    /* The wheel, the seat/leg and the arm are strokes; only the head is a
+       filled shape. A CSS rule beats the SVG's own fill attribute, so the
+       stroked parts have to opt out here rather than in the markup. */
+    .a11y-launcher svg .st { fill: none; stroke: currentColor; }
+    .a11y-launcher .ring {
+        position: absolute; inset: -2px;
+        border-radius: 50%;
+        border: 2px solid var(--gold, #E4B23D);
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    @media print {
+        .a11y-launcher, .a11y-panel, .a11y-backdrop { display: none !important; }
+    }
+
+    /* === panel === */
+    .a11y-backdrop {
+        position: fixed; inset: 0;
+        background: rgba(8, 26, 63, 0.35);
+        z-index: 997;
+        opacity: 0; pointer-events: none;
+        transition: opacity 200ms ease;
+    }
+    .a11y-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .a11y-panel {
+        position: fixed;
+        bottom: 80px;
+        inset-inline-start: 18px;
+        z-index: 999;
+        width: min(340px, calc(100vw - 36px));
+        max-height: calc(100vh - 100px);
+        background: #fff;
+        border: 1px solid var(--hairline, #D5DBE4);
+        border-top: 4px solid var(--navy, #163F8C);
+        box-shadow: 0 16px 40px rgba(8, 26, 63, 0.22), 0 4px 8px rgba(0,0,0,0.06);
+        overflow-y: auto;
+        font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: opacity 200ms ease, transform 200ms ease;
+    }
+    .a11y-panel.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .a11y-panel header {
+        background: linear-gradient(180deg, var(--navy-glaze, #F1F4FB), #fff);
+        padding: 14px 18px 12px;
+        border-bottom: 1px solid var(--hairline, #D5DBE4);
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .a11y-panel header h2 {
+        font-family: 'Oswald', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--navy, #163F8C);
+        margin: 0;
+    }
+    .a11y-panel header .close {
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: var(--stone, #6B7690);
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        transition: background 140ms ease;
+    }
+    .a11y-panel header .close:hover { background: var(--red-tint, #FBE3E4); color: var(--red, #D81F26); }
+
+    .a11y-panel section {
+        padding: 12px 16px;
+        border-bottom: 1px dashed var(--hairline, #D5DBE4);
+    }
+    .a11y-panel section:last-of-type { border-bottom: 0; }
+    .a11y-panel section h3 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--stone, #6B7690);
+        margin: 0 0 10px;
+        font-weight: 500;
+    }
+
+    /* size buttons row — 3 levels (default / large / extra large).
+       Button labels use the standard "A / A+ / A++" pattern with
+       progressively larger glyphs to convey the effect at a glance. */
+    .a11y-size-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+    .a11y-size-row button {
+        font-family: 'Assistant', sans-serif;
+        font-weight: 600;
+        padding: 8px 4px;
+        border: 1.5px solid var(--hairline-2, #ABB5C6);
+        background: #fff;
+        color: var(--ink-2, #2A3654);
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background 140ms ease, color 140ms ease;
+    }
+    .a11y-size-row button[aria-pressed="true"] {
+        background: var(--navy, #163F8C);
+        color: #fff;
+        border-color: var(--navy, #163F8C);
+    }
+    .a11y-size-row button:hover:not([aria-pressed="true"]) {
+        background: var(--navy-tint, #E1E8F4);
+        border-color: var(--navy, #163F8C);
+    }
+    .a11y-size-row button:nth-child(1) { font-size: 13px; }
+    .a11y-size-row button:nth-child(2) { font-size: 16px; }
+    .a11y-size-row button:nth-child(3) { font-size: 19px; }
+
+    /* toggle row */
+    .a11y-toggle {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 0;
+        cursor: pointer;
+        gap: 10px;
+    }
+    .a11y-toggle:not(:last-child) { border-bottom: 1px solid var(--navy-glaze, #F1F4FB); }
+    .a11y-toggle .label {
+        font-size: 14.5px;
+        color: var(--ink, #0C1830);
+        line-height: 1.3;
+        font-weight: 500;
+    }
+    .a11y-toggle .switch {
+        flex-shrink: 0;
+        width: 44px; height: 24px;
+        background: var(--hairline-2, #ABB5C6);
+        border-radius: 12px;
+        position: relative;
+        transition: background 200ms ease;
+    }
+    .a11y-toggle .switch::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        inset-inline-start: 3px;
+        width: 18px; height: 18px;
+        background: #fff;
+        border-radius: 50%;
+        transition: inset-inline-start 200ms ease;
+    }
+    .a11y-toggle input:checked + .switch { background: var(--navy, #163F8C); }
+    .a11y-toggle input:checked + .switch::after { inset-inline-start: 23px; }
+    .a11y-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .a11y-toggle input:focus-visible + .switch { outline: 2px solid var(--gold, #E4B23D); outline-offset: 2px; }
+
+    .a11y-panel footer {
+        padding: 14px 16px;
+        background: var(--navy-glaze, #F1F4FB);
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12px;
+    }
+    .a11y-panel footer button.reset {
+        font-family: 'Oswald', sans-serif;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        background: transparent;
+        color: var(--red, #D81F26);
+        border: 1.5px solid var(--red, #D81F26);
+        padding: 6px 12px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .a11y-panel footer button.reset:hover { background: var(--red-tint, #FBE3E4); }
+    .a11y-panel footer a {
+        color: var(--navy, #163F8C);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        font-weight: 600;
+    }
+
+    /* === applied modes (target html.a11y-*) === */
+
+    /* Text size — uses CSS zoom on <html> rather than font-size, because
+       the public layout uses absolute pixel sizes throughout (`font-size:
+       14px`, `clamp(34px, ...)`, etc.) and would not respond to a root
+       font-size change. `zoom` is widely supported in modern browsers
+       and scales the whole document content area, including positioned
+       elements like the a11y widget itself (intentional — admins/users
+       with low vision benefit from the widget growing too). */
+    html.a11y-size-l { zoom: 1.15; }
+    html.a11y-size-xl { zoom: 1.3; }
+
+    /* high contrast — flat black/white/yellow palette via CSS vars */
+    html.a11y-contrast {
+        --paper: #000 !important;
+        --white: #000 !important;
+        --navy-glaze: #000 !important;
+        --navy-tint: #111 !important;
+        --hairline: #fff !important;
+        --hairline-2: #fff !important;
+        --ink: #fff !important;
+        --ink-2: #fff !important;
+        --stone: #FFE65A !important;
+        --navy: #FFE65A !important;
+        --navy-deep: #FFE65A !important;
+        --navy-ink: #000 !important;
+        --red: #FFE65A !important;
+        --red-deep: #FFE65A !important;
+        --gold: #FFE65A !important;
+    }
+    html.a11y-contrast body { background: #000 !important; color: #fff !important; }
+    html.a11y-contrast a { color: #FFE65A !important; text-decoration: underline !important; }
+    html.a11y-contrast img,
+    html.a11y-contrast picture,
+    html.a11y-contrast video { filter: contrast(1.2) brightness(1.2); }
+    html.a11y-contrast .a11y-panel,
+    html.a11y-contrast .a11y-launcher,
+    html.a11y-contrast .a11y-toggle .switch {
+        /* Don't apply contrast vars to the a11y widget itself
+           — keep it always readable.
+
+           These four stay literal on purpose and do NOT follow the site's
+           colour scheme (#36): high-contrast mode forces the body to pure
+           black, and the darker schemes paint --navy near-black, so a widget
+           that followed the palette here would disappear into the page
+           exactly when a low-vision visitor needs to find it again. */
+        --navy: #163F8C; --navy-deep: #0C2457; --gold: #E4B23D; --red: #D81F26;
+    }
+
+    /* grayscale — full filter on the body */
+    html.a11y-grayscale body { filter: grayscale(1); }
+    html.a11y-grayscale .a11y-panel,
+    html.a11y-grayscale .a11y-launcher,
+    html.a11y-grayscale .a11y-backdrop {
+        /* Keep the a11y widget colored so users can find it again. */
+        filter: grayscale(0);
+    }
+
+    /* underline all links */
+    html.a11y-links a {
+        text-decoration: underline !important;
+        text-underline-offset: 3px !important;
+    }
+
+    /* pause animations + transitions */
+    html.a11y-no-motion *,
+    html.a11y-no-motion *::before,
+    html.a11y-no-motion *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* readable font — override display/mono with the body font */
+    html.a11y-readable * {
+        font-family: 'Assistant', 'Arial', sans-serif !important;
+        font-style: normal !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+    }
+
+    /* highlight focusable elements */
+    html.a11y-focus :focus-visible {
+        outline: 4px solid #FFE65A !important;
+        outline-offset: 3px !important;
+        box-shadow: 0 0 0 2px #000 !important;
+    }
+    html.a11y-focus a, html.a11y-focus button, html.a11y-focus input,
+    html.a11y-focus select, html.a11y-focus textarea {
+        outline: 1px dashed rgba(216, 31, 38, 0.6);
+        outline-offset: 2px;
+    }
+</style>
+
+<button type="button" class="a11y-launcher" id="a11y-launcher"
+        aria-label="פתיחת תפריט נגישות"
+        aria-haspopup="dialog"
+        aria-controls="a11y-panel">
+    <span class="ring" aria-hidden="true"></span>
+    
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9.6" cy="3.8" r="2.3"/>
+        <circle class="st" cx="11" cy="15.4" r="6.4" stroke-width="1.6"/>
+        <path class="st" d="M8.4 7.6 9.3 14h5.1l3.1 5.6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="st" d="M8.9 10.3h4.3" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+</button>
+
+<div class="a11y-backdrop" id="a11y-backdrop" aria-hidden="true"></div>
+
+<div class="a11y-panel" id="a11y-panel" role="dialog" aria-modal="false"
+     aria-labelledby="a11y-panel-title" aria-hidden="true">
+    <header>
+        <h2 id="a11y-panel-title">תפריט נגישות</h2>
+        <button type="button" class="close" id="a11y-close" aria-label="סגירה">×</button>
+    </header>
+
+    <section>
+        <h3>גודל טקסט</h3>
+        <div class="a11y-size-row" role="radiogroup" aria-label="גודל טקסט">
+            <button type="button" data-size="" aria-pressed="true" aria-label="גודל רגיל">A</button>
+            <button type="button" data-size="l" aria-label="גדול">A+</button>
+            <button type="button" data-size="xl" aria-label="גדול מאוד">A++</button>
+        </div>
+    </section>
+
+    <section>
+        <h3>אופני תצוגה</h3>
+        <label class="a11y-toggle">
+            <span class="label">ניגודיות גבוהה</span>
+            <input type="checkbox" data-mode="contrast">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">גווני אפור</span>
+            <input type="checkbox" data-mode="grayscale">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">קישורים בקו תחתי</span>
+            <input type="checkbox" data-mode="links">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">הדגשת מיקוד מקלדת</span>
+            <input type="checkbox" data-mode="focus">
+            <span class="switch"></span>
+        </label>
+    </section>
+
+    <section>
+        <h3>תנועה וגופן</h3>
+        <label class="a11y-toggle">
+            <span class="label">השהיית אנימציות</span>
+            <input type="checkbox" data-mode="no-motion">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">גופן קריא (ללא קישוט)</span>
+            <input type="checkbox" data-mode="readable">
+            <span class="switch"></span>
+        </label>
+    </section>
+
+    <footer>
+        <button type="button" class="reset" id="a11y-reset">איפוס הגדרות</button>
+        <a href="https://www.realtiming.co.il/accessibility">הצהרת נגישות</a>
+    </footer>
+</div>
+
+<script>
+(function () {
+    const STORAGE_KEY = 'rt_a11y_settings_v1';
+    const root = document.documentElement;
+
+    /**
+     * State shape: { size: ''|'l'|'xl', modes: {contrast:bool, grayscale:bool, ...} }
+     * Saved to localStorage so it persists across pages + visits.
+     */
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : { size: '', modes: {} };
+        } catch { return { size: '', modes: {} }; }
+    }
+    function saveState(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function applyState(state) {
+        // size: removes any size-* class, applies the new one
+        root.classList.remove('a11y-size-l', 'a11y-size-xl');
+        if (state.size) root.classList.add('a11y-size-' + state.size);
+
+        // modes: each becomes html.a11y-{name}
+        const allModes = ['contrast', 'grayscale', 'links', 'focus', 'no-motion', 'readable'];
+        allModes.forEach(m => root.classList.toggle('a11y-' + m, !!state.modes[m]));
+    }
+
+    let state = loadState();
+    applyState(state);
+
+    // Wire UI
+    const launcher = document.getElementById('a11y-launcher');
+    const panel = document.getElementById('a11y-panel');
+    const backdrop = document.getElementById('a11y-backdrop');
+    const closeBtn = document.getElementById('a11y-close');
+    const resetBtn = document.getElementById('a11y-reset');
+    const sizeButtons = panel.querySelectorAll('.a11y-size-row button');
+    const toggles = panel.querySelectorAll('.a11y-toggle input[data-mode]');
+
+    function syncUI() {
+        // Highlight current size button: A / A+ / A++ → '' / 'l' / 'xl'
+        sizeButtons.forEach((btn, i) => {
+            const map = ['', 'l', 'xl'];
+            btn.setAttribute('aria-pressed', String(map[i] === state.size));
+        });
+        toggles.forEach(input => {
+            input.checked = !!state.modes[input.dataset.mode];
+        });
+    }
+    syncUI();
+
+    function openPanel() {
+        panel.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        panel.setAttribute('aria-hidden', 'false');
+        // Move focus into the panel so screen readers announce it
+        closeBtn.focus();
+    }
+    function closePanel() {
+        panel.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        panel.setAttribute('aria-hidden', 'true');
+        launcher.focus();
+    }
+
+    launcher.addEventListener('click', openPanel);
+    closeBtn.addEventListener('click', closePanel);
+    backdrop.addEventListener('click', closePanel);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && panel.classList.contains('is-open')) closePanel();
+    });
+
+    sizeButtons.forEach((btn, i) => {
+        const map = ['', 'l', 'xl'];
+        btn.addEventListener('click', () => {
+            state.size = map[i];
+            applyState(state); saveState(state); syncUI();
+        });
+    });
+
+    toggles.forEach(input => {
+        input.addEventListener('change', () => {
+            state.modes[input.dataset.mode] = input.checked;
+            applyState(state); saveState(state);
+        });
+    });
+
+    resetBtn.addEventListener('click', () => {
+        state = { size: '', modes: {} };
+        applyState(state); saveState(state); syncUI();
+    });
+})();
+</script>
+<style>
+        .cookie-notice {
+            position: fixed;
+            inset-inline: 0;
+            bottom: 0;
+            z-index: 996;
+            background: var(--navy, #163F8C);
+            color: #fff;
+            box-shadow: 0 -4px 16px rgba(8, 26, 63, 0.25);
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .cookie-notice[hidden] { display: none; }
+        .cookie-notice .cn-row {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px 20px;
+            flex-wrap: wrap;
+        }
+        .cookie-notice p { margin: 0; font-size: 15px; line-height: 1.5; text-align: center; }
+        .cookie-notice a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+        .cookie-notice a:focus-visible,
+        .cookie-notice button:focus-visible { outline: 3px solid var(--gold, #E4B23D); outline-offset: 2px; }
+        .cookie-notice button {
+            flex: none;
+            min-width: 96px;
+            min-height: 40px;
+            padding: 6px 20px;
+            border: 0;
+            background: var(--gold, #E4B23D);
+            color: var(--ink, #0C1830);
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        body.has-cookie-notice { padding-bottom: var(--cookie-notice-h, 0px); }
+        body.has-cookie-notice .a11y-launcher { bottom: calc(var(--cookie-notice-h, 0px) + 18px); }
+        body.has-cookie-notice .a11y-panel { bottom: calc(var(--cookie-notice-h, 0px) + 80px); }
+        @media print { .cookie-notice { display: none !important; } }
+    </style>
+    <div class="cookie-notice" id="cookie-notice" role="region" aria-label="הודעה על שימוש בעוגיות" hidden
+         data-cookie="rt_cookie_notice" data-version="b243a5e723">
+        <div class="cn-row">
+            <p>באתר נעשה שימוש בעוגיות, כמפורט ב<a href="/privacy">מדיניות הפרטיות</a>. המשך הגלישה באתר מהווה הסכמה לשימוש זה.</p>
+            <button type="button" id="cookie-notice-ok">אישור</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var box = document.getElementById('cookie-notice');
+        if (! box) return;
+        var name = box.dataset.cookie, version = box.dataset.version;
+        var seen = document.cookie.split('; ').some(function (c) { return c === name + '=' + version; });
+        if (seen) { box.remove(); return; }
+
+        var root = document.documentElement;
+        function lift() { root.style.setProperty('--cookie-notice-h', box.offsetHeight + 'px'); }
+        box.hidden = false;
+        document.body.classList.add('has-cookie-notice');
+        lift();
+        window.addEventListener('resize', lift);
+
+        document.getElementById('cookie-notice-ok').addEventListener('click', function () {
+            try {
+                document.cookie = name + '=' + version + '; max-age=31536000; path=/; SameSite=Lax'
+                    + (location.protocol === 'https:' ? '; Secure' : '');
+            } catch (e) {}
+            window.removeEventListener('resize', lift);
+            document.body.classList.remove('has-cookie-notice');
+            root.style.removeProperty('--cookie-notice-h');
+            box.remove();
+        });
+    })();
+    </script>
+<style>
+    /* A frame around every embed (Dovev, #78, 11 Nov: "שתהיה איזו מסגרת
+       יפה"): a thin band in the site's two colours, the video inset in it
+       with its own rounded corners, and a soft shadow under the whole. The
+       band is the wrapper's background showing around the inset iframe, so
+       it needs no extra markup and reaches every embed already saved; an
+       iframe from old content gets the wrapper at render (BareEmbeds).
+       Dovev asked for "קצת יותר ניראות" (11 Nov): 10px band, deeper shadow. */
+    .rt-embed {
+        --rt-embed-frame: 10px;
+        position: relative;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        /* Centred: an embed is a box of its own, outside any paragraph, so
+           the editor's centre button cannot reach it. A video fills the
+           column anyway; a fixed-size widget (weather, below) sat at the
+           column's start edge until this (#96, 16 Nov). */
+        margin: 1.75rem auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--navy, #163F8C) 0%, var(--red, #D81F26) 100%);
+        /* Downward only, never past the sides: the text column scrolls
+           sideways (.rt-rich below), and that would cut a side shadow off
+           square. */
+        box-shadow: 0 18px 26px -18px rgba(15, 23, 42, 0.75);
+    }
+
+    .rt-embed > iframe {
+        position: absolute;
+        inset: var(--rt-embed-frame);
+        width: calc(100% - 2 * var(--rt-embed-frame));
+        height: calc(100% - 2 * var(--rt-embed-frame));
+        border: 0;
+        border-radius: 9px;
+        background: #0f172a;
+        display: block;
+    }
+
+    @media (max-width: 600px) {
+        .rt-embed { --rt-embed-frame: 6px; border-radius: 12px; margin: 1.25rem auto; }
+        .rt-embed > iframe { border-radius: 7px; }
+    }
+
+    /* Weather2day's widgets (#96) are drawn at a fixed size — a 190×235
+       forecast, a 200×30 strip for one city — so they keep it, frame band
+       included, rather than stretching to the column. Matched on the address
+       because the editor's ratio choice knows nothing of them. */
+    .rt-embed:has(> iframe[src*="weather2day.co.il/widget/forecast/"]) {
+        max-width: calc(190px + 2 * var(--rt-embed-frame));
+        aspect-ratio: 210 / 255 !important;
+    }
+    .rt-embed:has(> iframe[src*="weather2day.co.il/widget/city/"]) {
+        max-width: calc(200px + 2 * var(--rt-embed-frame));
+        aspect-ratio: 220 / 50 !important;
+    }
+
+    /* An embed whose src the sanitizer rejected renders as an empty frame.
+       Say so, rather than leaving an unexplained dark rectangle on the page. */
+    .rt-embed > iframe:not([src])::after {
+        content: 'התוכן המוטמע אינו זמין';
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+    }
+
+    /* ── "מסגרת" — designed frames (#96, Dovev 28 Nov) ─────────────────────
+       A part of a page the editor framed (BoxPlugin): one topic per
+       rectangle. Every colour is a palette token, so inside a mini-site the
+       frame takes the race's own three colours (MinisiteColors sets them on
+       main) and elsewhere the site's. The third colour may be white, so no
+       frame relies on it. The heading that opens a frame is its title, set
+       on a coloured band across the top — the one style since Dovev's
+       choice of 6 Dec 2026. Frames saved earlier as "card" or "soft" draw
+       the same, so these rules key on .rt-box alone, never on the style.
+       The shadow falls downward only: the text column scrolls sideways. */
+    .rt-box {
+        --rt-box-pad: 28px;
+        position: relative;
+        margin: 2rem 0;
+        padding: 0 var(--rt-box-pad) 22px;
+        border: 1px solid var(--navy-tint, #E1E6F0);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 18px 28px -24px rgba(12, 24, 48, 0.6);
+        overflow-x: auto;
+    }
+    .rt-box > :first-child { margin-top: 0 !important; }
+    .rt-box > :last-child { margin-bottom: 0 !important; }
+    .rt-box > :is(h1, h2, h3, h4):first-child {
+        margin: 0 calc(-1 * var(--rt-box-pad)) 20px !important;
+        padding: 16px var(--rt-box-pad) 15px;
+        background: linear-gradient(to left, var(--navy, #163F8C), var(--navy-soft, #395C9D));
+        border-bottom: 5px solid var(--red-fill, var(--red, #D81F26));
+    }
+    /* The band owns its title's colour: a colour picked in the editor for a
+       white page would vanish on it. And the frame is the emphasis now; an
+       underline under its title is one too many. */
+    .rt-box > :is(h1, h2, h3, h4):first-child,
+    .rt-box > :is(h1, h2, h3, h4):first-child * { color: var(--on-navy, #fff) !important; }
+    .rt-box > :is(h1, h2, h3, h4):first-child u { text-decoration: none; }
+    /* A frame that does not open with a heading has no band to carry the
+       colour, so a coloured edge takes its place. */
+    .rt-box:not(:has(> :is(h1, h2, h3, h4):first-child)) {
+        padding-top: 24px;
+        border-top: 6px solid var(--navy, #163F8C);
+    }
+
+    /* A table inside a frame: rounded, light rules, the header row tinted.
+       div.rt-box, one step above the general table rules further down,
+       which would otherwise win on order. */
+    div.rt-box table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--navy-tint, #E1E6F0);
+        border-radius: 12px;
+        overflow: hidden;
+        margin: 14px 0;
+    }
+    div.rt-box table :is(th, td) { border: 0; border-bottom: 1px solid var(--navy-tint, #E1E6F0); }
+    div.rt-box table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--navy-tint, #E1E6F0); }
+    div.rt-box table tr:last-child > :is(th, td) { border-bottom: 0; }
+    div.rt-box table th { background: var(--navy-tint, #E1E6F0); color: var(--navy-ink, #0C234D); }
+    div.rt-box table tr:nth-child(even) td { background: var(--navy-glaze, #F1F3F8); }
+
+    /* A page built of frames stands them on a light tint of the race's main
+       colour, so the white rectangles read as cards rather than as boxes
+       drawn inside another white box. */
+    .rt-rich.event-body:has(> .rt-box) {
+        background: var(--navy-glaze, #F1F3F8);
+        border-color: var(--navy-tint, #E1E6F0);
+    }
+
+    @media (max-width: 640px) {
+        .rt-box { --rt-box-pad: 14px; margin: 1.25rem 0; border-radius: 14px; }
+        /* The frame has its own padding; the page's around it would squeeze
+           a table to a few letters a line on a phone. */
+        .rt-rich.event-body:has(> .rt-box) { padding: 12px 10px; }
+    }
+
+    /* ── Tables inside admin-authored rich text ────────────────────────────
+       A table typed in the editor, or pasted in from the old site, arrived on
+       the public page as bare <table> markup with no styling at all: no
+       borders, no padding, columns collapsed to their content (feedback #11).
+       The editor shows a styled grid, so the result did not match what the
+       admin saw when they wrote it.
+
+       Scoped to .rt-rich rather than applied to every table on the site: the
+       results, roster and price tables are laid out by their own screens and
+       must not inherit this.
+
+*/
+    .rt-rich table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.25rem 0;
+        font-size: 0.95em;
+        background: #fff;
+    }
+    .rt-rich table th,
+    .rt-rich table td {
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        padding: 0.55rem 0.75rem;
+        text-align: start;
+        vertical-align: top;
+    }
+    .rt-rich table th {
+        background: rgba(15, 23, 42, 0.05);
+        font-weight: 700;
+    }
+    .rt-rich table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.02); }
+    .rt-rich table caption {
+        caption-side: top;
+        padding-bottom: 0.4rem;
+        font-weight: 700;
+        text-align: start;
+    }
+    /* Pasted markup routinely carries width="600" / inline pixel widths from
+       whatever editor it came from. Neutralised so the table fits its column
+       instead of deciding the page width. */
+    .rt-rich table[width],
+    .rt-rich table[style*="width"] { width: 100% !important; }
+    .rt-rich table img { max-width: 100%; height: auto; }
+
+    /* The prose block scrolls rather than the document. A table pasted from a
+       desktop site is routinely wider than a phone column, and letting it
+       push the page sideways breaks every other screen too. */
+    .rt-rich {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Images in rich text never exceed their column. */
+    .rt-rich img { max-width: 100%; height: auto; }
+    /* …and keep their shape doing it (#74.14). The editor writes both sizes
+       inline (style="width: 640px; height: 480px"), and an inline height
+       beats the rule above: on a phone the width shrank to the column while
+       the height stayed, and every picture came out squeezed thin. Where a
+       width is given, the height follows it. */
+    .rt-rich img[style*="width"],
+    .rt-rich img[width] { height: auto !important; }
+
+    /* Written text reads as it did in the editor (Dovev, #72.9): Arial by
+       default, headings included; a font picked in the editor still wins,
+       being set on the text itself. */
+    .rt-rich,
+    .rt-rich :is(h1, h2, h3, h4, h5, h6, th, td) { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+
+    /* Bold is bold, never black (Dovev, #78). On Windows, Arial has a third
+       weight: Arial Black, which has no Hebrew letters. Bold text inside a
+       heading asks for one step bolder than the heading's own bold, Windows
+       answered with Arial Black, and every Hebrew letter fell through to
+       some other font. That is why a bold heading looked like another font
+       even with Arial chosen on it in the editor. Capped at plain bold, which
+       is also what the editor shows. */
+    .rt-rich :is(h1, h2, h3, h4, h5, h6, strong, b, th) { font-weight: 700; }
+
+    /* An empty line typed in the editor keeps its height here too, instead of
+       collapsing to nothing (#72.9): the space between paragraphs is the
+       author's to set. */
+    .rt-rich p:empty::before { content: "\00a0"; }
+</style>
+
+
+</body>
+</html>

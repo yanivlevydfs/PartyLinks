@@ -1,0 +1,2998 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="REDACTED">
+        <meta name="robots" content="index, follow">
+    
+            <link rel="canonical" href="https://www.realtiming.co.il/events/kiryat-ata-2027">
+        <title>מרוץ קרית אתא 2027 · ריל טיימינג</title>
+
+    
+    
+            
+                    <meta name="description" content="שנתו השביעית של מרוץ הכביש המסורתי המהיר בקרית אתא.">
+                        <meta property="og:title" content="מרוץ קרית אתא 2027">
+        <meta property="og:description" content="שנתו השביעית של מרוץ הכביש המסורתי המהיר בקרית אתא.">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://www.realtiming.co.il/events/kiryat-ata-2027">
+        
+        <meta property="og:image" content="https://www.realtiming.co.il/events/kiryat-ata-2027/share.jpg?v=1dff67dc66">
+        <meta name="twitter:card" content="summary_large_image">
+        
+                <meta name="keywords" content="Running Races in Israel, Running Race production, Chip Timing">
+        <meta property="og:site_name" content="ריל טיימינג">
+    <meta property="og:locale" content="he_IL">
+
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=oswald:400,500,600,700|assistant:300,400,500,600,700,800|jetbrains-mono:400,500,600,700" rel="stylesheet">
+
+    <style>
+        :root {
+            
+            --navy: #163F8C;
+            --navy-deep: #0C2457;
+            --navy-ink: #081A3F;
+            --navy-soft: #2B55A8;
+            --navy-tint: #E1E8F4;
+            --navy-glaze: #F1F4FB;
+            --red: #D81F26;
+            --red-deep: #A91219;
+            --red-ink: #A91219;
+            --red-tint: #FBE3E4;
+            --white: #FFFFFF;
+            --paper: #FAFBFD;
+            --hairline: #D5DBE4;
+            --hairline-2: #ABB5C6;
+            --ink: #0C1830;
+            --ink-2: #2A3654;
+            --stone: #6B7690;
+            --gold: #E4B23D;
+            --link: #155CC4;
+            --shadow-rgb: 12,36,87;
+
+            --font-display: 'Oswald', sans-serif;
+            --font-body:    'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+            --ease:         cubic-bezier(0.22, 1, 0.36, 1);
+            
+            --shadow-sm:    0 2px 4px rgba(var(--shadow-rgb),0.08);
+            --shadow-md:    0 8px 18px rgba(var(--shadow-rgb),0.10), 0 2px 4px rgba(var(--shadow-rgb),0.04);
+            --shadow-lg:    0 20px 40px rgba(var(--shadow-rgb),0.14);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 1.55;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        h1, h2, h3, h4, h5, h6, p { margin: 0; }
+        button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+        ::selection { background: var(--red); color: var(--white); }
+
+        .display {
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+        }
+        .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+        .eyebrow {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--navy);
+        }
+        .eyebrow--red { color: var(--red); }
+        .eyebrow--stone { color: var(--stone); }
+
+        .rig {
+            max-width: 1360px;
+            margin-inline: auto;
+            padding-inline: clamp(20px, 3vw, 40px);
+        }
+
+        /* ===== top panel: logo (right) · menu (centre) · socials + user (left)
+           One blue panel carrying everything, same blue as the footer.
+
+           The page is RTL, so grid column 1 is the RIGHTMOST column and column 3
+           the leftmost. Each child is therefore placed by explicit grid-column
+           rather than by source order: DOM order stays logical for screen
+           readers and keyboard tabbing (brand → menu → account) while the
+           visual order is set below.
+
+           The two flanks were the other way round until feedback #11 — logo
+           left, account right. RealTiming asked for the logo on the right,
+           which is also the side an RTL reader starts from, and for the login
+           and social icons on the left. */
+        .topbar {
+            background: var(--navy-deep);
+            color: var(--white);
+            border-bottom: 2px solid var(--red);
+        }
+        .topbar .rig {
+            position: relative;
+            display: grid;
+            /* Equal 1fr flanks with an auto centre, so the menu is centred on the
+               PAGE rather than in the leftover space between the logo and the
+               account cluster — those two differ in width, which pulled the menu
+               29px off centre when the middle column was the flexible one. */
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px 24px;
+            /* Minimal: the logo's own height is what sets the panel height now,
+               and the row gap only applies on the two-row phone layout. */
+            padding-block: 5px;
+        }
+
+        .ts-brand {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;   /* RTL: the panel's right edge */
+            display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+            text-align: center;
+            transition: transform 160ms var(--ease);
+        }
+        .ts-brand:hover { transform: translateY(-1px); }
+        .ts-logo { position: relative; display: block; }
+        /* #65: a site in its trial run says so beside the logo. Hung off the
+           logo's top-left corner, towards the menu, so it adds no width to
+           the header and does not move anything. A physical side on purpose:
+           the badge is set LTR, and a logical inset would follow that and
+           flip it to the outer edge. Switched off in הגדרות אתר. */
+        .ts-beta {
+            position: absolute;
+            top: 2px;
+            right: calc(100% + 6px);
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            line-height: 1;
+            direction: ltr;
+            padding: 3px 6px 2px;
+            border-radius: 3px;
+            background: var(--gold);
+            color: var(--navy-deep);
+        }
+        .ts-brand img {
+            display: block;
+            height: 66px;
+            width: auto;
+            object-fit: contain;
+        }
+        /* Latin text on an RTL page, so it is pinned LTR — left to inherit, the
+           caret and any punctuation would sit on the wrong side. Set in the
+           display face to read as a brand mark rather than a sentence. */
+        .ts-tagline {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            line-height: 1;
+            direction: ltr;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .ts-social {
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .ts-social a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 50%;
+            color: var(--white);
+            transition: background 140ms var(--ease), border-color 140ms var(--ease);
+        }
+        .ts-social a:hover { background: var(--red); border-color: var(--red); }
+        .ts-social svg { width: 17px; height: 17px; fill: currentColor; display: block; }
+
+        /* burger — mobile only; the desktop menu strip is unchanged */
+        /* Every panel child pins grid-row: 1. Auto row placement walks forward
+           only, so a child left to place itself after one that was pinned to a
+           later column spilled onto a second row — the panel rendered as two
+           stacked rows instead of one. Hence explicit columns on all three. */
+        .burger { grid-column: 1; grid-row: 1; justify-self: start; display: none; }
+        .burger > summary {
+            list-style: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 4px;
+            color: var(--white);
+        }
+        .burger > summary::-webkit-details-marker { display: none; }
+        .burger > summary svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .burger[open] > summary { background: var(--red); border-color: var(--red); }
+        .burger[open] .drawer {
+            position: absolute;
+            top: calc(100% + 12px);
+            inset-inline: 0;
+            z-index: 40;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--red);
+            border-radius: 4px;
+            box-shadow: var(--shadow-lg);
+            padding: 8px;
+            display: flex; flex-direction: column;
+        }
+        .burger .drawer a, .burger .drawer button {
+            text-align: start;
+            padding: 12px 14px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            color: var(--ink-2);
+            border: 0; background: none; width: 100%; cursor: pointer;
+        }
+        .burger .drawer a:hover { background: var(--navy-tint); color: var(--navy); }
+        .burger .drawer .drawer-auth {
+            font-weight: 800;
+            color: var(--navy);
+            border-bottom: 1px dashed var(--hairline);
+            margin-bottom: 4px;
+        }
+        /* The social icons live here on a phone — they were pushed out of the
+           panel when it became one row. Same circles as the desktop panel, but
+           on white, so the border and colour are re-tuned. */
+        .burger .drawer .drawer-social {
+            display: flex; gap: 10px;
+            padding: 12px 14px 6px;
+            margin-top: 4px;
+            border-top: 1px dashed var(--hairline);
+        }
+        .burger .drawer .drawer-social a {
+            width: 36px; height: 36px; padding: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--hairline);
+            border-radius: 50%;
+            color: var(--navy);
+        }
+        .burger .drawer .drawer-social a:hover { background: var(--navy); color: var(--white); }
+        .burger .drawer .drawer-social svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+        /* ===== menu, centred in the panel =====
+           White on the blue panel. The old menu strip was dark ink on white, so
+           every state here is re-tuned for the blue ground: red text would drop
+           below usable contrast on navy, so hover and active keep the text white
+           and signal themselves with a wash and the red underline instead. */
+        .nav {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+        }
+        .nav a {
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: 0;
+            color: var(--white);
+            padding: 10px 18px 8px;
+            position: relative;
+            transition: color 140ms var(--ease), background 140ms var(--ease);
+            display: inline-flex; flex-direction: column; align-items: center; gap: 0;
+            line-height: 1.05;
+        }
+        .nav a:hover { background: rgba(255,255,255,0.14); }
+        .nav a.is-active {
+            color: var(--white);
+            background: rgba(255,255,255,0.10);
+        }
+        .nav a.is-active::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0; bottom: -4px;
+            height: 3px;
+            background: var(--red);
+        }
+
+        /* Left cluster: social icons + the user/auth pill, one flex row.
+           `row-reverse` in an RTL container lays children out left-to-right, so
+           source order [socials, account] renders as facebook · instagram ·
+           user menu reading leftwards-in — the order the brief specifies.
+           The class name is now a misnomer; it is left alone because the
+           burger drawer, the phone layout and three preview themes all key off
+           it, and a rename buys nothing but churn. */
+        .right-stack {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;   /* RTL: the panel's left edge */
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* user pill (logged in) */
+        .user-pill { position: relative; }
+        /* The pill used to be navy on a white strip; on the blue panel that
+           reads as a hole, so it is now a translucent white chip like the
+           social icons beside it. */
+        .user-pill > summary,
+        .user-pill > .pill-link {
+            list-style: none;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.12);
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.35);
+            transition: background 140ms var(--ease), border-color 140ms var(--ease);
+        }
+        .user-pill > summary::-webkit-details-marker { display: none; }
+        .user-pill > summary:hover,
+        .user-pill > .pill-link:hover,
+        .user-pill[open] > summary { background: var(--red); border-color: var(--red); }
+        .user-pill .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--red); color: var(--white);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700; font-size: 12px; letter-spacing: 0.02em;
+        }
+        .user-pill .name {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .user-pill .caret { font-size: 10px; opacity: 0.7; }
+        .user-pill[open] .menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            /* The page is RTL, so `inset-inline-start` resolves to `right` — it
+               anchors the menu's RIGHT edge to the pill and opens it inward.
+               `inset-inline-end` (= left here) pinned the left edge instead and
+               grew the 240px menu off the viewport, because the account pill
+               sits flush with the panel's right edge. */
+            inset-inline-start: 0;
+            min-width: 240px;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--navy);
+            border-radius: 4px;
+            box-shadow: var(--shadow-md);
+            z-index: 30;
+            padding: 6px;
+            display: flex; flex-direction: column;
+        }
+        .user-pill .menu .head {
+            padding: 10px 12px 12px;
+            border-bottom: 1px dashed var(--hairline);
+            margin-bottom: 4px;
+        }
+        .user-pill .menu .head .full {
+            display: block;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        .user-pill .menu .head .email {
+            display: block;
+            font-size: 11px;
+            color: var(--stone);
+            direction: ltr;
+            text-align: start;
+            margin-top: 2px;
+            unicode-bidi: plaintext;
+        }
+        .user-pill .menu .head .role-tag {
+            display: inline-block;
+            margin-top: 6px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border: 1px solid var(--hairline-2);
+            color: var(--ink-2);
+            border-radius: 2px;
+        }
+        .user-pill .menu .role-tag.admin { color: var(--white); background: var(--navy); border-color: var(--navy); }
+        .user-pill .menu .role-tag.client { color: var(--white); background: var(--red); border-color: var(--red); }
+        .user-pill .menu a,
+        .user-pill .menu button {
+            text-align: start;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--ink-2);
+            transition: background 120ms var(--ease), color 120ms var(--ease);
+            border: 0;
+            cursor: pointer;
+            background: transparent;
+            width: 100%;
+            font-family: inherit;
+            font-weight: 500;
+            border-radius: 2px;
+        }
+        .user-pill .menu a:hover,
+        .user-pill .menu button:hover {
+            background: var(--navy-tint);
+            color: var(--navy);
+        }
+        .user-pill .menu form { margin: 0; padding-top: 4px; border-top: 1px dashed var(--hairline); margin-top: 4px; }
+        .user-pill .menu .danger:hover { background: var(--red-tint); color: var(--red-deep); }
+
+        /* guest CTAs */
+        /* Also re-tuned for the blue panel: a navy-on-white button vanished into
+           the ground, so the outline button is now white-on-blue. The red CTA
+           already carried its own colour and is unchanged. */
+        .guest-cta { display: inline-flex; gap: 8px; align-items: stretch; }
+        .guest-cta a {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border: 1.5px solid rgba(255,255,255,0.55);
+            color: var(--white);
+            background: rgba(255,255,255,0.12);
+            transition: background 140ms var(--ease), color 140ms var(--ease);
+        }
+        .guest-cta a:hover { background: var(--white); color: var(--navy-deep); border-color: var(--white); }
+
+        /* Diagonal red slash under header — signature brand mark */
+        .slash-bar {
+            height: 6px;
+            background:
+                linear-gradient(-8deg,
+                    var(--red) 0%, var(--red) 30%,
+                    var(--navy) 30%, var(--navy) 70%,
+                    var(--red) 70%, var(--red) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .slash-bar::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0; inset-block: 0;
+            background: repeating-linear-gradient(-45deg,
+                rgba(0,0,0,0) 0 14px,
+                rgba(255,255,255,0.08) 14px 15px);
+        }
+
+        /* Main banner — authored at 600×100, scales down on narrow screens
+           without cropping. On the home page this sits under the upcoming-events
+           strip; every other page keeps it under the menu. */
+        .main-banner .banner-slot {
+            max-width: 600px;
+            margin-inline: auto;
+            margin-block: 18px 0;
+            /* Shrink the card to its artwork instead of stretching it across
+               the full 600px. Undersized art is no longer upscaled (see below),
+               so a stretched card would draw its border and background well
+               wide of the image and read as a misaligned frame. */
+            justify-items: center;
+        }
+        /* 100px is a hard ceiling on the slot's height. The base .banner-card
+           rule is `width: 100%; height: auto`, so artwork authored taller than
+           the budget at full width rendered at its own height and pushed the
+           page down. Capping max-height and letting the width follow keeps the
+           whole artwork visible — no crop, which is deliberate here: cropping an
+           advertiser's banner would cut their logo or phone number. A squarer
+           image simply ends up narrower than 600 and sits centred.
+
+           `width: auto` also stops the slot UPSCALING art authored smaller than
+           the slot, which is what originally blew the height past its cap: a
+           642×186 upload was being stretched to 970×281 under the old 970×250
+           box. Small art now renders at its own size rather than blurry and
+           oversized. Note 600×100 is a 6:1 letterbox, far wider than the 3.88:1
+           the old box implied, so existing artwork will letterbox to ~600×93
+           rather than fill the slot. */
+        .main-banner .banner-card img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100px;
+        }
+
+        /* ===== main ===== */
+        main {
+            padding-block: clamp(8px, 1.2vw, 16px) clamp(64px, 9vw, 112px);
+        }
+
+        /* The top strip carried <main>'s own top padding AND its own 18px
+           margin above it — 34px measured, against the 18px below it — so it
+           read as floating clear of the page while sitting tight to the
+           content under it (feedback #11). Its own margin is now the entire
+           gap, so above and below match exactly.
+
+           Matched on the three top placements rather than on :first-child:
+           the banner component emits its stylesheet inline as a <style> next
+           to itself (it renders from the body, too late for the head stack),
+           and that element takes first position. Naming the placements is
+           also the more honest test — a page carrying only a BOTTOM strip
+           must keep its top padding, which a positional selector would have
+           got wrong the moment the markup moved. The component emits nothing
+           at all for an empty slot, so these only match a real banner. */
+        main:has(> .rig > .banner-slot.placement-home_top),
+        main:has(> .rig > .banner-slot.placement-internal_top),
+        main:has(> .rig > .banner-slot.placement-minisite_top) { padding-block-start: 0; }
+
+        /* Home only: the top strip is followed directly by the אירועים קרובים
+           heading, and RealTiming asked for that gap to shrink by a line
+           (ticket #48) — so the strip drops its bottom margin there. The
+           `main` prefix outranks the component's own inline rule, which is
+           emitted later in the document at equal specificity. */
+        main .banner-slot.placement-home_top { margin-block-end: 0; }
+
+        /* A hidden (unlisted) event, as the site's staff see it (#79.1). */
+        .hidden-event-strip {
+            background: var(--navy-ink);
+            color: #fff;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 10px 16px;
+            border-bottom: 4px solid var(--red);
+        }
+        .flash-bar {
+            background: var(--red-tint);
+            border: 2px solid var(--red);
+            color: var(--red-deep);
+            padding: 14px 20px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .flash-bar::before {
+            content: '★';
+            color: var(--red);
+            font-size: 15px;
+        }
+        /* Good news (a link went out) — semantic green, deliberately not a palette token. */
+        .flash-bar--success {
+            background: #eef6ee;
+            border-color: #4f9a55;
+            color: #22512a;
+        }
+        .flash-bar--success::before { content: '✓'; color: #2f7a37; }
+
+        /* ===== cards, stamps, buttons ===== */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-top: 4px solid var(--navy);
+            border-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stamp {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            background: var(--white);
+            color: var(--ink-2);
+            border: 1.5px solid var(--hairline-2);
+            border-radius: 2px;
+        }
+        .stamp--navy { background: var(--navy); color: var(--on-navy, var(--white)); border-color: var(--navy); }
+        .stamp--red  { background: var(--red); color: var(--on-red, var(--white)); border-color: var(--red); }
+        .stamp--outline-navy { color: var(--navy-text, var(--navy)); border-color: var(--navy); background: var(--white); }
+        .stamp--outline-red  { color: var(--red-text, var(--red)); border-color: var(--red); background: var(--white); }
+        .stamp--live::before {
+            content: ''; width: 6px; height: 6px; border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 0 2px rgba(216,31,38,0.2);
+            animation: beat 1.4s steps(2, end) infinite;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 12px 24px 10px;
+            background: var(--white);
+            color: var(--navy-text, var(--navy));
+            border: 2px solid var(--navy);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
+            position: relative;
+        }
+        .btn:hover { background: var(--navy); color: var(--on-navy, var(--white)); }
+        .btn:active { transform: translateY(1px); }
+        .btn .arrow { font-family: var(--font-mono); font-weight: 500; transition: transform 140ms var(--ease); }
+        .btn:hover .arrow { transform: translateX(-3px); }
+
+        .btn--red {
+            background: var(--red-fill, var(--red));
+            color: var(--on-red-fill, var(--on-red, var(--white)));
+            border-color: var(--red-fill, var(--red));
+        }
+        .btn--red:hover { background: var(--red-fill-deep, var(--red-deep)); border-color: var(--red-fill-deep, var(--red-deep)); color: var(--on-red-fill-deep, var(--on-red-deep, var(--white))); }
+
+        .btn--navy {
+            background: var(--navy);
+            color: var(--on-navy, var(--white));
+            border-color: var(--navy);
+        }
+        .btn--navy:hover { background: var(--navy-deep); border-color: var(--navy-deep); color: var(--on-navy-deep, var(--white)); }
+
+        .btn--ghost {
+            background: transparent;
+            color: var(--ink);
+            border-color: var(--hairline-2);
+        }
+        .btn--ghost:hover { background: var(--navy-tint); border-color: var(--navy); color: var(--navy-text, var(--navy)); }
+
+        /* ===== footer ===== */
+        .stadium {
+            background: var(--navy-deep);
+            color: var(--white);
+            padding-block: 40px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stadium::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0; top: 0;
+            height: 4px;
+            background: var(--red);
+        }
+        .stadium::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0; top: 4px;
+            height: 2px;
+            background: var(--white);
+            opacity: 0.3;
+        }
+        .stadium .rig {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        /* The brand and one or two link columns (ticket #48). The contact
+           column went on 2026-09-29, at RealTiming's request. */
+        .stadium .rig.cols-1 { grid-template-columns: 1fr; }
+        .stadium .rig.cols-3 { grid-template-columns: 2fr 1fr 1fr; }
+        .stadium h4 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+        .stadium p, .stadium a {
+            font-size: 14px;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.75);
+        }
+        .stadium a:hover { color: var(--white); }
+        .stadium .big-brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-style: italic;
+            font-size: 40px;
+            line-height: 0.9;
+            color: var(--white);
+            margin-bottom: 8px;
+            letter-spacing: 0.01em;
+        }
+        /* REAL sits flush LEFT over TIMING (ticket #48): the block shrinks to
+           the width of its longer word, stays at the column's start (right),
+           and lays its own two lines out left-aligned inside that width. */
+        .stadium .big-brand {
+            width: fit-content;
+            direction: ltr;
+            text-align: left;
+        }
+        .stadium .big-brand .r { color: var(--white); }
+        .stadium .big-brand .t { color: var(--red); display: block; }
+        .stadium .copy {
+            grid-column: 1 / -1;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.45);
+        }
+
+        @media (max-width: 900px) {
+            /* ONE row on a phone: burger · logo · account, all on the same
+               baseline, with the panel's two edges as the alignment edges.
+
+               It used to be two rows — burger and logo on the first, the
+               socials+account cluster centred beneath — which measured 162px,
+               20% of a 375x812 viewport, before a single pixel of content. Worse,
+               nothing lined up: an 88px brand block beside a 40px burger, a
+               179px account chip, and a second row that was centred while the
+               burger above it sat hard right.
+
+               What went, and where: the SINCE 2004 tagline (it wrapped to two
+               lines at this width) and the social icons (now in the drawer, which
+               is where a phone visitor looks for secondary links anyway). The
+               account chip drops to its avatar alone. The desktop panel is
+               untouched — this was only ever wrong below 900px. */
+            .burger { display: block; grid-row: 1; }
+            .nav { display: none; }
+            .topbar .rig { gap: 0 10px; padding-block: 6px; }
+
+            .ts-brand { grid-column: 2; grid-row: 1; justify-self: center; }
+            .ts-brand img { height: 40px; }
+            .ts-tagline { display: none; }
+            /* The account chip sits close on the left here; the burger
+               side has the room. */
+            .ts-beta { right: auto; left: calc(100% + 6px); top: 0; font-size: 10px; }
+
+            .right-stack {
+                grid-column: 3;
+                grid-row: 1;
+                justify-self: end;   /* RTL: the panel's left edge */
+                gap: 0;
+            }
+            /* In the drawer instead — see .drawer-social. */
+            .ts-social { display: none; }
+
+            /* Avatar only: the name turned the pill into a 179px block, nearly
+               half the screen, for information the visitor already has. */
+            .user-pill > summary, .user-pill > .pill-link { padding: 5px; gap: 0; }
+            .user-pill .name, .user-pill .caret { display: none; }
+            /* The pill now sits at the panel's LEFT edge, so the menu has to open
+               rightwards — i.e. anchored by its own left edge. On this RTL page
+               that is inset-inline-END. (At desktop width the pill is on the
+               right and the opposite anchor is correct; see .user-pill[open].) */
+            .user-pill[open] .menu {
+                inset-inline-start: auto;
+                inset-inline-end: 0;
+                min-width: min(240px, calc(100vw - 32px));
+            }
+            .guest-cta a { padding: 7px 12px; font-size: 13px; }
+
+            .stadium .rig, .stadium .rig.cols-3 { grid-template-columns: 1fr; gap: 24px; }
+        }
+    </style>
+
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=karantina:400,700&display=swap">
+<style>
+    /* Room for the full-width bands: the page column is the layout's .rig,
+       and the bands step out of it to the window edges. clip, not hidden,
+       so the sticky race bar keeps working. */
+    body:has(.msx) { overflow-x: clip; }
+
+    .msx {
+        --m: var(--navy);
+        --m-deep: var(--navy-deep);
+        --m-text: var(--navy-text, var(--navy));
+        --m-tint: var(--navy-tint);
+        --m-glaze: var(--navy-glaze);
+        --on-m: var(--on-navy, var(--white));
+        --on-m-rgb: var(--on-navy-rgb, 255,255,255);
+        --a: var(--red);
+        --a-deep: var(--red-deep);
+        --a-text: var(--red-text, var(--red-ink, var(--red)));
+        --on-a: var(--on-red, var(--white));
+        --a-rgb: var(--red-rgb, 216,31,38);
+        --g: var(--gold);
+        --g-text: var(--gold-text, var(--gold));
+        --on-g: var(--on-gold, var(--navy-ink));
+        --g-rgb: var(--gold-rgb, 228,178,61);
+        --poster: 'Karantina', 'Assistant', sans-serif;
+        --bleed: calc(50% - 50vw);
+        --gutter: clamp(16px, 4vw, 48px);
+        --inner: 1240px;
+        color: var(--ink);
+        font-family: var(--font-body);
+    }
+    .msx *:focus-visible { outline: 3px solid var(--a); outline-offset: 3px; border-radius: 4px; }
+    .msx-i { width: 1em; height: 1em; flex: none; }
+
+    /* A band that spans the window, its content back in a centred column. */
+    .msx-band {
+        margin-inline: var(--bleed);
+        padding-inline: var(--gutter);
+    }
+    .msx-wrap { max-width: var(--inner); margin-inline: auto; }
+
+    /* The layout pads main's top; the masthead sits straight under the
+       site header unless a mini-site banner is there first. */
+    main:not(:has(.banner-slot.placement-minisite_top)) .msx > :is(.msx-preview, .msx-hero):first-child {
+        margin-top: calc(-1 * clamp(8px, 1.2vw, 16px));
+    }
+
+    /* ── staff preview strip ───────────────────────────────────────── */
+    .msx-preview {
+        margin-inline: var(--bleed);
+        padding: 9px var(--gutter);
+        background: repeating-linear-gradient(-45deg, #fff6d6 0 14px, #fdeeb4 14px 28px);
+        color: #3d2c00;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        border-bottom: 1px solid #e9cf7a;
+    }
+    .msx-preview a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ── masthead ───────────────────────────────────────────────────── */
+    .msx-hero {
+        position: relative;
+        margin-inline: var(--bleed);
+        background: var(--m);
+        color: var(--on-m);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        /* #96 (Dovev): tighter, so the race is seen without scrolling. */
+        min-height: clamp(400px, 48vh, 520px);
+        isolation: isolate;
+        overflow: hidden;
+    }
+    .msx-hero-copy {
+        position: relative;
+        z-index: 2;
+        padding: clamp(20px, 2.6vw, 36px) var(--gutter) clamp(24px, 3vw, 40px);
+        padding-inline-start: max(var(--gutter), calc((100vw - var(--inner)) / 2));
+        /* With no picture beside it the copy keeps to the page column on
+           both sides. */
+        padding-inline-end: max(var(--gutter), calc((100vw - var(--inner)) / 2));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+    }
+    /* Fine diagonal hatch over the main colour — the site's own slash. */
+    .msx-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(-62deg, transparent 0 46px, rgba(var(--on-m-rgb), 0.045) 46px 47px);
+        pointer-events: none;
+        z-index: 1;
+    }
+    .msx-kicker {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        opacity: 0.92;
+    }
+    .msx-kicker::before {
+        content: '';
+        width: 34px; height: 5px;
+        background: var(--a);
+        box-shadow: 9px 0 0 var(--g);
+        border-radius: 3px;
+        margin-inline-end: 10px;
+    }
+    .msx-kicker .dot { opacity: 0.5; }
+    .msx-title {
+        margin: 0;
+        font-family: var(--poster);
+        font-weight: 700;
+        font-size: calc(clamp(60px, 8.6vw, 136px) * var(--poster-k, 1));
+        line-height: calc(0.84 + var(--poster-lead, 0));
+        letter-spacing: -0.005em;
+        color: var(--on-m);
+        text-wrap: balance;
+    }
+    .msx-title .yr { color: var(--g-text); }
+    .msx-title a { color: inherit; }
+    .msx-meta {
+        display: flex; flex-wrap: wrap; gap: 8px 22px;
+        font-size: 17px;
+        font-weight: 600;
+    }
+    .msx-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .msx-meta .msx-i { font-size: 20px; color: var(--g-text); }
+    .msx-meta .ltr { direction: ltr; unicode-bidi: isolate; }
+
+    /* The distances, poster-size, longest first. */
+    .msx-rail {
+        display: flex; flex-wrap: wrap; align-items: baseline;
+        gap: 2px 0;
+        margin-top: 4px;
+        font-family: var(--poster);
+        font-weight: 700;
+        line-height: calc(0.9 + var(--poster-lead, 0));
+    }
+    .msx-rail .d { display: inline-flex; align-items: baseline; gap: 4px; }
+    .msx-rail .n { font-size: calc(clamp(38px, 4.4vw, 60px) * var(--poster-k, 1)); }
+    .msx-rail .u { font-size: calc(clamp(18px, 1.8vw, 24px) * var(--poster-k, 1)); font-weight: 400; opacity: 0.75; }
+    .msx-rail .sl {
+        display: inline-block;
+        width: 2px; height: clamp(30px, 3.4vw, 46px);
+        background: var(--a);
+        transform: skewX(-18deg);
+        margin-inline: 14px;
+        align-self: center;
+    }
+
+    .msx-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; margin-top: 8px; }
+    .msx-hero .rc {
+        /* The digits in the race name's font, as the distances under it
+           (#96, Dror via Dovev, 13 Nov 2026). Mini-site only; the organizer
+           dashboard keeps its own. */
+        --rc-mono: var(--poster);
+        --rc-ink: var(--on-m);
+        --rc-muted: rgba(var(--on-m-rgb), 0.7);
+        --rc-track: rgba(var(--on-m-rgb), 0.18);
+    }
+    /* The poster face is narrow, so its digits fill more of the ring than
+       the monospace ones did. */
+    .msx-hero .rc .rc-n { font-size: calc(var(--rc-dial) * 0.46); font-weight: 700; letter-spacing: 0; }
+    .msx-cd-label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; opacity: 0.8; margin-bottom: 8px; }
+
+    .msx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+    .msx-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 54px;
+        padding: 0 28px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 18px;
+        line-height: 1;
+        text-decoration: none;
+        transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background 180ms var(--ease);
+        white-space: nowrap;
+    }
+    .msx-btn .msx-i { font-size: 20px; transition: transform 180ms var(--ease); }
+    .msx-btn:hover .msx-i { transform: translateX(-4px); }
+    .msx-btn--go {
+        background: var(--a);
+        color: var(--on-a);
+        box-shadow: 0 10px 24px -10px rgba(var(--a-rgb), 0.9), inset 0 -3px 0 rgba(0,0,0,0.18);
+    }
+    .msx-btn--go:hover { transform: translateY(-2px); background: var(--a-deep); color: var(--on-red-deep, var(--on-a)); }
+    .msx-btn--ghost {
+        color: var(--on-m);
+        box-shadow: inset 0 0 0 2px rgba(var(--on-m-rgb), 0.5);
+    }
+    .msx-btn--ghost:hover { box-shadow: inset 0 0 0 2px var(--on-m); }
+    .msx-from { font-size: 15px; font-weight: 600; opacity: 0.85; }
+    .msx-from b { font-family: var(--poster); font-size: calc(28px * var(--poster-k, 1)); font-weight: 700; color: var(--g-text); margin-inline-start: 2px; }
+
+    /* After the race: the numbers that matter now. */
+    .msx-stats { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+    .msx-stat .n { display: block; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(54px, 6vw, 84px) * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--g-text); }
+    .msx-stat .k { font-size: 15px; font-weight: 700; opacity: 0.85; }
+
+    /* The picture side (#78 §6, Dovev 1 Nov 2026): the admin's pictures,
+       one or up to five in a slow crossfade. Computers only — on a phone or
+       a tablet the column is not there at all, and as the pictures are
+       backgrounds set inside this query, they are not downloaded there
+       either. From the second picture on they load once the page has. */
+    .msx-art { display: none; }
+    @media (min-width: 1081px) and (hover: hover) and (pointer: fine) {
+        .msx-hero.has-art { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+        .msx-hero.has-art .msx-hero-copy { padding-inline-end: var(--gutter); }
+        .msx-hero--page.has-art { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+        .msx-art {
+            display: block;
+            position: relative;
+            z-index: 0;
+            clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+            background: var(--m-deep);
+            overflow: hidden;
+        }
+        .msx-slide:first-child,
+        .msx-art.is-rolling .msx-slide { background-image: var(--img); }
+    }
+    .msx-slide {
+        position: absolute; inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 1.4s var(--ease);
+    }
+    .msx-slide.is-on { opacity: 1; }
+    .msx-draw {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: msx-draw 2.6s 0.25s var(--ease) forwards;
+    }
+    @keyframes msx-draw { to { stroke-dashoffset: 0; } }
+    @keyframes msx-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .msx-hero-copy > * { animation: msx-rise 700ms var(--ease) both; }
+    .msx-hero-copy > *:nth-child(2) { animation-delay: 70ms; }
+    .msx-hero-copy > *:nth-child(3) { animation-delay: 140ms; }
+    .msx-hero-copy > *:nth-child(4) { animation-delay: 210ms; }
+    .msx-hero-copy > *:nth-child(5) { animation-delay: 280ms; }
+    .msx-hero-copy > *:nth-child(6) { animation-delay: 350ms; }
+
+    /* The ticker under the masthead: the next price rise, or why there is
+       no button. */
+    .msx-ticker {
+        margin-inline: var(--bleed);
+        padding: 12px var(--gutter);
+        background: var(--g);
+        color: var(--on-g);
+        font-weight: 700;
+        font-size: 16px;
+        display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+        text-align: center;
+    }
+    .msx-ticker .msx-i { font-size: 20px; }
+    .msx-ticker b { font-family: var(--poster); font-size: calc(24px * var(--poster-k, 1)); line-height: calc(1 + var(--poster-lead, 0)); }
+    .msx-ticker--quiet { background: var(--m-deep); color: var(--on-navy-deep, var(--on-m)); }
+
+    /* ── race bar ───────────────────────────────────────────────────── */
+    .msx-bar {
+        position: sticky; top: 0; z-index: 30;
+        margin-inline: var(--bleed);
+        background: var(--white);
+        box-shadow: 0 1px 0 var(--hairline), 0 10px 24px -18px rgba(var(--shadow-rgb), 0.5);
+    }
+    .msx-bar-in {
+        max-width: var(--inner);
+        margin-inline: auto;
+        display: flex; align-items: center; gap: 4px;
+        padding-inline: var(--gutter);
+        min-height: 60px;
+    }
+    .msx-bar nav { flex: 1; min-width: 0; }
+    /* A long bar breaks onto a second row rather than scrolling sideways
+       (#96, Dovev 16 Nov 2026: past the edge nobody sees the links). */
+    .msx-bar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 2px; }
+    .msx-bar a.lnk {
+        display: inline-flex; align-items: center;
+        height: 60px;
+        padding: 0 14px;
+        font-weight: 700;
+        font-size: 15.5px;
+        color: var(--m-text);
+        white-space: nowrap;
+        text-decoration: none;
+        box-shadow: inset 0 -3px 0 transparent;
+        transition: box-shadow 160ms var(--ease), color 160ms var(--ease);
+    }
+    .msx-bar a.lnk:hover { box-shadow: inset 0 -3px 0 var(--m-tint); }
+    .msx-bar a.lnk.is-on { box-shadow: inset 0 -3px 0 var(--a); color: var(--ink); }
+    .msx-bar .msx-btn { min-height: 42px; font-size: 15.5px; padding: 0 20px; flex: none; }
+
+    /* ── sections ───────────────────────────────────────────────────── */
+    .msx-sec { padding-block: clamp(32px, 4vw, 56px); }
+    .msx-sec + .msx-sec { padding-top: 0; }
+    /* "מידע למשתתפים" jumps here; clear the sticky race bar. */
+    .msx-sec[id] { scroll-margin-top: 64px; }
+    .msx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 30px; flex-wrap: wrap; margin-bottom: clamp(16px, 2vw, 26px); }
+    .msx-eyebrow {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-size: 14px; font-weight: 800; letter-spacing: 0.08em;
+        color: var(--a-text);
+    }
+    .msx-eyebrow .no { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0; color: var(--stone); }
+    .msx-h2 {
+        margin: 6px 0 0;
+        font-family: var(--poster);
+        font-weight: 700;
+        font-size: calc(clamp(46px, 5.4vw, 78px) * var(--poster-k, 1));
+        line-height: calc(0.88 + var(--poster-lead, 0));
+        color: var(--m-text);
+    }
+    .msx-lede { margin: 10px 0 0; font-size: 18px; color: var(--ink-2); max-width: 54ch; }
+
+    /* ── heats as race bibs ─────────────────────────────────────────── */
+    /* Half the size they first had (Dovev, 1 Nov 2026): twice as many to a
+       row, and the type inside scaled to the bib's own width (cqi), with a
+       fixed size first for a browser without container units. */
+    .msx-bibs {
+        display: grid;
+        gap: 16px;
+    }
+    /* Desktop: twice the old number per row, a short last row centred. */
+    @media (min-width: 1081px) {
+        .msx-bibs { display: flex; flex-wrap: wrap; justify-content: center; }
+        .msx-bibs > .bib { flex: 0 0 calc((100% - (var(--bib-cols, 3) * 2 - 1) * 16px) / (var(--bib-cols, 3) * 2)); }
+    }
+    .bib {
+        --pin: radial-gradient(circle, var(--paper) 0 3px, rgba(0,0,0,0.18) 3.5px, transparent 4.5px);
+        container-type: inline-size;
+        position: relative;
+        display: flex; flex-direction: column;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 1px 0 var(--hairline), 0 14px 26px -20px rgba(var(--shadow-rgb), 0.55);
+        color: var(--ink);
+        text-decoration: none;
+        overflow: hidden;
+        transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+        animation: msx-rise 600ms var(--ease) both;
+    }
+    .bib:nth-child(2) { animation-delay: 60ms; }
+    .bib:nth-child(3) { animation-delay: 120ms; }
+    .bib:nth-child(4) { animation-delay: 180ms; }
+    .bib:nth-child(5) { animation-delay: 240ms; }
+    a.bib:hover { transform: translateY(-4px) rotate(-0.8deg); box-shadow: 0 1px 0 var(--hairline), 0 22px 32px -22px rgba(var(--shadow-rgb), 0.7); }
+    .bib-top {
+        position: relative;
+        background: var(--m);
+        color: var(--on-m);
+        padding: 8px 28px 7px;
+        display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    /* Safety pins: four punched holes, as on a real bib. */
+    .bib::before, .bib::after {
+        content: '';
+        position: absolute; z-index: 2;
+        width: 100%; height: 10px;
+        inset-inline: 0;
+        background: var(--pin) 10px 50% / 10px 10px no-repeat, var(--pin) calc(100% - 10px) 50% / 10px 10px no-repeat;
+        pointer-events: none;
+    }
+    .bib::before { top: 7px; }
+    .bib::after { bottom: 7px; }
+    .bib-top .tag { opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .bib-top .chip { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--a); color: var(--on-a); }
+    .bib-body { position: relative; padding: 10px 12px 10px; flex: 1; }
+    .bib-num {
+        display: flex; align-items: baseline; gap: 5px;
+        font-family: var(--poster);
+        font-weight: 700;
+        color: var(--m-text);
+        line-height: calc(0.8 + var(--poster-lead, 0));
+    }
+    .bib-num .n { font-size: calc(56px * var(--poster-k, 1)); font-size: calc(clamp(44px, 30cqi, 96px) * var(--poster-k, 1)); letter-spacing: -0.01em; }
+    .bib-num .u { font-size: calc(17px * var(--poster-k, 1)); font-size: calc(clamp(14px, 8cqi, 24px) * var(--poster-k, 1)); font-weight: 400; color: var(--ink-2); }
+    .bib-name { font-family: var(--poster); font-weight: 700; font-size: calc(26px * var(--poster-k, 1)); font-size: calc(clamp(22px, 14cqi, 40px) * var(--poster-k, 1)); line-height: calc(0.95 + var(--poster-lead, 0)); color: var(--m-text); }
+    .bib-cap { margin-top: 5px; font-size: 13.5px; font-size: clamp(12px, 8cqi, 16px); font-weight: 700; color: var(--ink); }
+    .bib-facts { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 7px 0 0; font-size: 12px; color: var(--ink-2); }
+    .bib-facts span { display: inline-flex; align-items: center; gap: 4px; }
+    .bib-facts .msx-i { font-size: 14px; color: var(--a-text); }
+    .bib-facts .ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--font-mono); font-weight: 600; }
+    /* The tear line: perforation with a notch on each side. */
+    .bib-tear {
+        position: relative;
+        height: 0;
+        border-top: 2px dashed var(--hairline);
+        margin-inline: 8px;
+    }
+    .bib-tear::before, .bib-tear::after {
+        content: '';
+        position: absolute; top: -8px;
+        width: 14px; height: 14px; border-radius: 50%;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+    .bib-tear::before { inset-inline-start: -16px; }
+    .bib-tear::after { inset-inline-end: -16px; }
+    .bib-foot {
+        padding: 10px 12px 18px;
+        display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px;
+    }
+    .bib-price .p { display: block; font-family: var(--poster); font-weight: 700; font-size: calc(28px * var(--poster-k, 1)); font-size: calc(clamp(24px, 16cqi, 40px) * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--ink); }
+    .bib-price .w { display: block; margin-top: 4px; font-size: 11.5px; color: var(--stone); font-weight: 600; }
+    .bib-price .up { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--a-text); }
+    .bib-go {
+        flex: none;
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 34px; padding: 0 12px;
+        border-radius: 999px;
+        background: var(--a); color: var(--on-a);
+        font-weight: 800; font-size: 13px;
+    }
+    .bib-go .msx-i { font-size: 14px; transition: transform 180ms var(--ease); }
+    a.bib:hover .bib-go .msx-i { transform: translateX(-4px); }
+    .bib-left { margin-top: 6px; display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--a-text); }
+    /* Not open: greyed, with a rubber stamp across the number. */
+    .bib.is-shut .bib-top { background: var(--stone); color: #fff; }
+    .bib.is-shut .bib-top .chip { background: rgba(255,255,255,0.22); color: #fff; }
+    .bib.is-shut .bib-num, .bib.is-shut .bib-name { color: var(--hairline-2); }
+    .bib-stamp {
+        position: absolute;
+        top: 18px; inset-inline-end: 8px;
+        padding: 3px 8px;
+        border: 2px solid var(--a-text);
+        border-radius: 6px;
+        color: var(--a-text);
+        font-family: var(--poster);
+        font-weight: 700;
+        font-size: calc(19px * var(--poster-k, 1));
+        font-size: calc(clamp(16px, 11cqi, 26px) * var(--poster-k, 1));
+        line-height: calc(1 + var(--poster-lead, 0));
+        transform: rotate(-9deg);
+        background: rgba(255,255,255,0.86);
+        mix-blend-mode: multiply;
+    }
+    .bib.is-soon .bib-stamp { border-color: var(--m-text); color: var(--m-text); }
+    /* A narrow bib keeps the heat's number on top and the button whole. */
+    @container (max-width: 200px) {
+        .bib-top { justify-content: center; }
+        .bib-top .tag { display: none; }
+        .bib-go { flex: 1 1 100%; justify-content: center; }
+    }
+
+    /* ── after the race ─────────────────────────────────────────────── */
+    .msx-after { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 22px; }
+    .msx-tile {
+        position: relative;
+        display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+        min-height: 260px;
+        padding: 28px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--m);
+        color: var(--on-m);
+        text-decoration: none;
+        isolation: isolate;
+    }
+    .msx-tile .ic { position: absolute; top: 24px; inset-inline-start: 26px; font-size: 40px; color: var(--g-text); }
+    .msx-tile .n { font-family: var(--poster); font-weight: 700; font-size: calc(84px * var(--poster-k, 1)); line-height: calc(0.8 + var(--poster-lead, 0)); }
+    .msx-tile .k { font-size: 18px; font-weight: 700; }
+    .msx-tile .go { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 800; }
+    .msx-tile--photo { background: #111; color: #fff; }
+    .msx-tile--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 600ms var(--ease); }
+    .msx-tile--photo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,0.78), rgba(0,0,0,0.1) 70%); }
+    .msx-tile--photo .ic { color: #fff; }
+    .msx-tile:hover img { transform: scale(1.04); }
+    .msx-tile--quiet { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); }
+    .msx-tile--quiet .ic { color: var(--a-text); }
+    .msx-tile--quiet .n { color: var(--m-text); }
+
+    /* ── the guide: inner pages in stages ───────────────────────────── */
+    .msx-guide { display: grid; grid-template-columns: repeat(var(--stages, 3), minmax(0, 1fr)); gap: 0 26px; position: relative; }
+    .msx-stage { min-width: 0; }
+    .msx-stage-head { position: relative; padding-top: 34px; margin-bottom: 16px; }
+    /* One line through every stage, a checkpoint on it for each — the
+       timing strip from start to finish. */
+    .msx-guide.is-staged::before {
+        content: '';
+        position: absolute; top: 10px; inset-inline: 0;
+        height: 3px;
+        background: repeating-linear-gradient(90deg, var(--m-tint) 0 10px, transparent 10px 16px);
+    }
+    .msx-stage-head::before {
+        content: '';
+        position: absolute; top: 2px; inset-inline-start: 0;
+        width: 19px; height: 19px; border-radius: 50%;
+        background: var(--white);
+        border: 5px solid var(--a);
+        box-sizing: border-box;
+    }
+    .msx-stage:last-child .msx-stage-head::before { border-color: var(--m); }
+    .msx-stage-head .no { font-family: var(--font-mono); font-size: 13px; color: var(--stone); font-weight: 600; }
+    .msx-stage-head h3 { margin: 2px 0 0; font-family: var(--poster); font-weight: 700; font-size: calc(38px * var(--poster-k, 1)); line-height: calc(0.95 + var(--poster-lead, 0)); color: var(--m-text); }
+    .msx-stage-head p { margin: 4px 0 0; font-size: 14.5px; color: var(--stone); }
+    .msx-cards { display: grid; gap: 10px; }
+    /* The race bar's other links, under the guide (#96). */
+    .msx-more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+    .msx-more a {
+        display: inline-flex; align-items: center; gap: 9px;
+        min-height: 46px; padding: 0 18px; border-radius: 999px;
+        background: var(--white); box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none;
+        transition: box-shadow 160ms var(--ease);
+    }
+    .msx-more a .msx-i { font-size: 19px; color: var(--m-text); }
+    .msx-more a:hover { box-shadow: inset 0 0 0 2px var(--m); }
+    .msx-card {
+        display: flex; align-items: center; gap: 14px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--white);
+        color: var(--ink);
+        text-decoration: none;
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), background 200ms var(--ease);
+    }
+    .msx-card .ic {
+        flex: none;
+        display: grid; place-items: center;
+        width: 46px; height: 46px; border-radius: 12px;
+        background: var(--m-glaze);
+        color: var(--m-text);
+        font-size: 24px;
+        transition: background 200ms var(--ease), color 200ms var(--ease);
+    }
+    .msx-card .t { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; line-height: 1.25; }
+    .msx-card .ar { flex: none; font-size: 18px; color: var(--hairline-2); transition: transform 200ms var(--ease), color 200ms var(--ease); }
+    .msx-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--m-tint), 0 14px 26px -20px rgba(var(--shadow-rgb), 0.6); }
+    .msx-card:hover .ic { background: var(--m); color: var(--on-m); }
+    .msx-card:hover .ar { transform: translateX(-4px); color: var(--a-text); }
+    .msx-card.is-on { box-shadow: inset 0 0 0 2px var(--m); }
+    .msx-card.is-on .ic { background: var(--m); color: var(--on-m); }
+
+    /* ── about ──────────────────────────────────────────────────────── */
+    .msx-about { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px 56px; align-items: start; }
+    .msx-prose {
+        background: var(--white);
+        border-radius: 18px;
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        padding: clamp(22px, 3.4vw, 44px);
+        font-size: 17px;
+        line-height: 1.75;
+        color: var(--ink);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .msx-prose > :first-child { margin-top: 0; }
+    .msx-prose > :last-child { margin-bottom: 0; }
+    .msx-prose h1, .msx-prose h2, .msx-prose h3, .msx-prose h4 { color: var(--m-text); line-height: 1.2; margin-block: 1.3em 0.5em; }
+    .msx-prose h2 { font-size: 26px; }
+    .msx-prose h3 { font-size: 21px; }
+    .msx-prose p { margin-block: 0 1em; }
+    .msx-prose a { color: var(--a-text); text-decoration: underline; text-underline-offset: 3px; }
+    .msx-prose img { max-width: 100%; height: auto; border-radius: 10px; }
+    .msx-prose table { width: 100% !important; }
+    .msx-prose blockquote { margin: 1em 0; padding: 12px 20px; border-inline-start: 4px solid var(--a); background: var(--m-glaze); border-radius: 0 10px 10px 0; }
+    .msx-prose iframe { max-width: 100%; }
+    /* ── the course ─────────────────────────────────────────────────── */
+    .msx-course {
+        margin-inline: var(--bleed);
+        padding: clamp(48px, 7vw, 96px) var(--gutter);
+        background: var(--m);
+        color: var(--on-m);
+        position: relative;
+        overflow: hidden;
+    }
+    .msx-course .msx-h2 { color: var(--on-m); }
+    .msx-course .msx-eyebrow { color: var(--g-text); }
+    .msx-course .msx-eyebrow .no { color: rgba(var(--on-m-rgb), 0.6); }
+    /* Half the size they first had (Dovev, 1 Nov 2026): the same grid in
+       half the width, centred. */
+    .msx-routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 16px; max-width: 50%; margin-inline: auto; }
+    .msx-route {
+        position: relative;
+        border-radius: 14px;
+        background: rgba(var(--on-m-rgb), 0.06);
+        box-shadow: inset 0 0 0 1px rgba(var(--on-m-rgb), 0.14);
+        padding: 14px;
+        display: flex; flex-direction: column; gap: 10px;
+        min-width: 0;
+    }
+    .msx-route.is-solo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 22px; align-items: center; }
+    .msx-route h3 { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(26px * var(--poster-k, 1)); line-height: calc(0.95 + var(--poster-lead, 0)); }
+    .msx-route .shape { width: 100%; height: auto; max-height: 220px; display: block; }
+    .msx-route .facts { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .msx-route .facts .n { display: block; font-family: var(--poster); font-weight: 700; font-size: calc(32px * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--g-text); }
+    .msx-route .facts .k { font-size: 12px; font-weight: 700; opacity: 0.8; }
+    .msx-route .profile { width: 100%; height: 50px; display: block; }
+    .msx-route .profile-k { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; opacity: 0.75; margin-top: -2px; }
+    .msx-route .desc { margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.9; white-space: pre-line; }
+    .msx-route .msx-btn { align-self: flex-start; }
+    .msx-course .msx-btn--ghost { color: var(--on-m); }
+
+    .msx-getthere {
+        margin-top: 26px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px;
+        padding: 20px 24px;
+        border-radius: 18px;
+        background: var(--white);
+        color: var(--ink);
+    }
+    .msx-getthere .where { flex: 1; min-width: min(100%, 240px); display: grid; gap: 4px; }
+    .msx-getthere .where b { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; }
+    .msx-getthere .where b .msx-i { color: var(--a-text); font-size: 20px; }
+    .msx-getthere .where span { color: var(--ink-2); font-size: 15px; }
+    .msx-getthere .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .msx-chipbtn {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 44px; padding: 0 18px; border-radius: 999px;
+        font-weight: 800; font-size: 15px;
+        background: var(--m); color: var(--on-m); text-decoration: none;
+    }
+    .msx-chipbtn--alt { background: var(--white); color: var(--m-text); box-shadow: inset 0 0 0 2px var(--m-text); }
+
+    /* ── sponsors ───────────────────────────────────────────────────── */
+    .msx-sponsors { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    .msx-sponsor {
+        display: grid; place-items: center;
+        width: 180px; height: 104px; padding: 16px;
+        border-radius: 14px;
+        background: var(--white);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+    .msx-sponsor img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(1); opacity: 0.8; transition: filter 200ms, opacity 200ms; }
+    .msx-sponsor:hover img { filter: none; opacity: 1; }
+
+    /* ── the last word ──────────────────────────────────────────────── */
+    .msx-bar + .msx-final { margin-top: clamp(32px, 5vw, 64px); }
+    .msx-final {
+        position: relative;
+        margin-inline: var(--bleed);
+        padding: clamp(56px, 8vw, 110px) var(--gutter) clamp(52px, 7vw, 96px);
+        background: var(--a);
+        color: var(--on-a);
+        text-align: center;
+        overflow: hidden;
+        isolation: isolate;
+    }
+    /* A finish line along the top edge. */
+    .msx-final::before {
+        content: '';
+        position: absolute; inset-inline: 0; top: 0;
+        height: 24px;
+        background: repeating-conic-gradient(rgba(0,0,0,0.85) 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+        opacity: 0.9;
+    }
+    .msx-final .ghost {
+        position: absolute; inset-inline: 0; bottom: -0.2em;
+        z-index: -1;
+        font-family: var(--poster); font-weight: 700;
+        font-size: calc(clamp(140px, 24vw, 360px) * var(--poster-k, 1));
+        line-height: calc(0.8 + var(--poster-lead, 0));
+        color: transparent;
+        -webkit-text-stroke: 2px rgba(255,255,255,0.13);
+        white-space: nowrap;
+        pointer-events: none;
+    }
+    .msx-final h2 { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(64px, 9vw, 140px) * var(--poster-k, 1)); line-height: calc(0.82 + var(--poster-lead, 0)); }
+    .msx-final p { margin: 16px auto 0; max-width: 46ch; font-size: 19px; font-weight: 600; }
+    .msx-final .msx-ctas { justify-content: center; margin-top: 28px; }
+    .msx-final .msx-btn--solid { background: var(--m); color: var(--on-m); box-shadow: 0 0 0 3px var(--on-a); }
+    .msx-final .msx-btn--solid:hover { transform: translateY(-2px); }
+    .msx-final .msx-btn--line { color: var(--on-a); box-shadow: inset 0 0 0 2px var(--on-a); }
+
+
+    /* ── inner page ─────────────────────────────────────────────────── */
+    .msx-hero--page { min-height: 0; }
+    .msx-hero--page .msx-hero-copy { padding-block: clamp(20px, 2.6vw, 36px); gap: 12px; }
+    .msx-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; font-weight: 700; }
+    .msx-crumbs a { color: var(--on-m); opacity: 0.85; text-decoration: none; }
+    .msx-crumbs a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+    .msx-crumbs .msx-i { font-size: 14px; opacity: 0.6; }
+    .msx-crumbs .here { color: var(--g-text); }
+    .msx-page-title { display: flex; align-items: center; gap: 18px; }
+    .msx-page-title .ic {
+        flex: none;
+        display: grid; place-items: center;
+        width: clamp(56px, 6vw, 76px); height: clamp(56px, 6vw, 76px);
+        border-radius: 18px;
+        background: var(--a); color: var(--on-a);
+        font-size: clamp(30px, 3.2vw, 40px);
+    }
+    .msx-page-title h1 { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(54px, 7vw, 108px) * var(--poster-k, 1)); line-height: calc(0.85 + var(--poster-lead, 0)); color: var(--on-m); }
+    .msx-hero--page .msx-art { min-height: 220px; }
+
+    .msx-read { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 80px); align-items: start; }
+    .msx-side { position: sticky; top: 80px; display: grid; gap: 18px; }
+    .msx-side-box { background: var(--white); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--hairline); padding: 18px; }
+    .msx-side-box h2 { margin: 0 0 4px; font-family: var(--poster); font-weight: 700; font-size: calc(32px * var(--poster-k, 1)); color: var(--m-text); line-height: calc(1 + var(--poster-lead, 0)); }
+    .msx-side-group { margin-top: 14px; }
+    .msx-side-group > span { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--a-text); margin-bottom: 6px; }
+    .msx-side-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .msx-side-group a {
+        display: flex; align-items: center; gap: 10px;
+        padding: 8px 10px; border-radius: 10px;
+        color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15.5px;
+    }
+    .msx-side-group a .msx-i { font-size: 19px; color: var(--m-text); }
+    .msx-side-group a:hover { background: var(--m-glaze); }
+    .msx-side-group a.is-on { background: var(--m); color: var(--on-m); }
+    .msx-side-group a.is-on .msx-i { color: var(--on-m); }
+    .msx-reg {
+        border-radius: 18px;
+        padding: 20px;
+        background: var(--m); color: var(--on-m);
+        display: grid; gap: 10px;
+    }
+    .msx-reg .big { font-family: var(--poster); font-weight: 700; font-size: 40px; line-height: 0.9; }
+    .msx-reg .big b { color: var(--g-text); }
+    .msx-reg .msx-btn { width: 100%; }
+
+    .msx-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+    .msx-pager a {
+        display: grid; gap: 4px;
+        padding: 16px 18px; border-radius: 14px;
+        background: var(--white); box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--ink); text-decoration: none;
+    }
+    .msx-pager a:hover { box-shadow: inset 0 0 0 2px var(--m); }
+    .msx-pager .k { font-size: 13px; font-weight: 800; color: var(--a-text); }
+    .msx-pager .t { font-weight: 700; font-size: 17px; }
+    .msx-pager .next { text-align: end; grid-column: 2; }
+    .msx-chips { display: none; }
+    .msx-empty { padding: 48px 20px; text-align: center; color: var(--stone); font-size: 18px; font-weight: 600; }
+
+    /* ── on the pages that are not the mini-site's own ─────────────── */
+    /* (heat chooser, registration form, participant list …: _masthead and
+       _chrome_bar). No box of its own, so the bands bleed from the page
+       column and the race bar stays sticky down the whole page. */
+    .msx-chrome { display: contents; }
+    .msx-bar.is-static { position: relative; }
+    .msx-hero--chrome .msx-hero-copy { padding-block: clamp(22px, 3vw, 40px); gap: 10px; }
+    .msx-chrome-title { margin: 0; font-family: var(--poster); font-weight: 700; font-size: calc(clamp(44px, 5.6vw, 84px) * var(--poster-k, 1)); line-height: calc(0.88 + var(--poster-lead, 0)); color: var(--on-m); text-wrap: balance; }
+    .msx-chrome-title a { color: inherit; text-decoration: none; }
+    .msx-chrome-title a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+    /* ── narrower screens ───────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+        .msx-bibs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); }
+        .msx-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; }
+        .msx-guide.is-staged::before { display: none; }
+        .msx-read { grid-template-columns: minmax(0, 1fr) 280px; }
+    }
+    @media (max-width: 880px) {
+        .msx-hero, .msx-hero--page { min-height: 0; }
+        .msx-hero-copy { padding: 18px var(--gutter) 34px; gap: 14px; }
+        .msx-title { font-size: calc(clamp(56px, 15.5vw, 96px) * var(--poster-k, 1)); }
+        .msx-meta { font-size: 15.5px; gap: 6px 16px; }
+        .msx-hero .rc { --rc-dial: var(--rc-size); }
+        .msx-about { grid-template-columns: 1fr; }
+        .msx-route.is-solo { grid-template-columns: 1fr; }
+        .msx-routes { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
+        .msx-route .shape { max-height: 140px; }
+        .msx-read { grid-template-columns: 1fr; }
+        .msx-side { position: static; }
+        /* Wrapped onto as many rows as they need, never a row to swipe
+           sideways: nobody finds the pages past the edge (#96, Dovev
+           16 Nov 2026). */
+        .msx-chips {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            padding: 14px 0 4px;
+        }
+        .msx-chips a {
+            flex: none; max-width: 100%;
+            display: inline-flex; align-items: center; gap: 7px;
+            min-height: 40px; padding: 0 14px; border-radius: 999px;
+            background: var(--white); box-shadow: inset 0 0 0 1px var(--hairline);
+            color: var(--ink); font-weight: 700; font-size: 14.5px; text-decoration: none;
+        }
+        .msx-chips a .msx-i { font-size: 17px; color: var(--m-text); }
+        .msx-chips a.is-on { background: var(--m); color: var(--on-m); box-shadow: none; }
+        .msx-chips a.is-on .msx-i { color: var(--on-m); }
+    }
+    @media (max-width: 640px) {
+        .msx-bar-in { min-height: 54px; gap: 6px; padding-inline: 10px; }
+        .msx-bar a.lnk { height: 54px; padding: 0 10px; font-size: 14.5px; }
+        .msx-bar .msx-btn { min-height: 38px; padding: 0 14px; font-size: 14.5px; }
+        .msx-ctas .msx-btn { flex: 1 1 auto; }
+        .msx-rail .sl { margin-inline: 9px; }
+        /* The bibs become a row to swipe through, the next one peeking in. */
+        .msx-bibs.is-many {
+            display: flex;
+            gap: 14px;
+            margin-inline: calc(-1 * var(--gutter));
+            padding: 6px var(--gutter) 22px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-padding-inline: var(--gutter);
+            scrollbar-width: none;
+        }
+        .msx-bibs.is-many::-webkit-scrollbar { display: none; }
+        .msx-bibs.is-many .bib { flex: 0 0 41%; scroll-snap-align: start; }
+        .msx-swipe { display: inline-flex !important; }
+        .msx-guide { grid-template-columns: 1fr; }
+        .msx-stage-head { padding-top: 0; padding-inline-start: 30px; }
+        .msx-stage-head::before { top: 6px; }
+        .msx-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .msx-card { gap: 10px; padding: 10px; min-height: 60px; border-radius: 12px; }
+        .msx-card .ic { width: 38px; height: 38px; border-radius: 10px; font-size: 21px; }
+        .msx-card .ar { display: none; }
+        .msx-card .t { font-size: 15px; }
+        .msx-stage + .msx-stage { margin-top: 18px; }
+        .msx-stage-head { margin-bottom: 12px; }
+        .msx-stage-head h3 { font-size: calc(34px * var(--poster-k, 1)); }
+        .msx-tile { min-height: 200px; }
+        .msx-pager { grid-template-columns: 1fr; }
+        .msx-pager .next { grid-column: auto; }
+        .msx-sponsor { width: calc(50% - 8px); height: 88px; }
+    }
+    .msx-swipe { display: none; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--stone); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .msx *, .msx *::before, .msx *::after { animation: none !important; transition: none !important; }
+        .msx-draw { stroke-dashoffset: 0; }
+    }
+</style>
+
+    
+        
+    
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsEvent","name":"מרוץ קרית אתא 2027","description":"שנתו השביעית של מרוץ הכביש המסורתי המהיר בקרית אתא.","startDate":"2027-09-17","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","url":"https://www.realtiming.co.il/events/kiryat-ata-2027","sport":"Running","location":{"@type":"Place","name":"צפון","address":{"@type":"PostalAddress","addressCountry":"IL","addressRegion":"צפון"}},"organizer":{"@type":"Organization","name":"RealTiming","url":"https://www.realtiming.co.il"}}</script>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ריל טיימינג","item":"https://www.realtiming.co.il"},{"@type":"ListItem","position":2,"name":"לוח מרוצים","item":"https://www.realtiming.co.il/events"},{"@type":"ListItem","position":3,"name":"מרוץ קרית אתא 2027","item":"https://www.realtiming.co.il/events/kiryat-ata-2027"}]}</script>
+
+    </head>
+<body>
+<script>
+(function () {
+    var serverMs = 1797159236105;
+    var offset = serverMs - Date.now();            // device clock -> server clock
+    window.rtServerNow = function () { return Date.now() + offset; };
+    window.RT_TZ = "Asia\/Jerusalem";
+
+    window.rtClockParts = function () {
+        var ms = window.rtServerNow();
+        try {
+            var parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: window.RT_TZ,
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).formatToParts(new Date(ms));
+            var o = {};
+            parts.forEach(function (p) { o[p.type] = p.value; });
+            return {
+                h: (parseInt(o.hour, 10) || 0) % 24,   // en-GB gives "00" at midnight; guard anyway
+                m: parseInt(o.minute, 10) || 0,
+                s: parseInt(o.second, 10) || 0,
+                ms: ms % 1000
+            };
+        } catch (e) {
+            // Intl/timeZone unsupported — fall back to device-local parts.
+            var d = new Date(ms);
+            return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), ms: d.getMilliseconds() };
+        }
+    };
+})();
+</script>
+
+
+
+
+
+<header class="topbar">
+    <div class="rig">
+        <details class="burger">
+            <summary aria-label="תפריט" aria-haspopup="menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </summary>
+            <div class="drawer" role="menu">
+                                    <a href="https://www.realtiming.co.il/login" class="drawer-auth">התחברות / הרשמה</a>
+                                                    <a href="https://www.realtiming.co.il"
+                       >דף הבית</a>
+                                    <a href="https://www.realtiming.co.il/events"
+                       >לוח אירועים</a>
+                                    <a href="https://www.realtiming.co.il/results"
+                       >תוצאות</a>
+                                    <a href="https://www.realtiming.co.il/sportiming"
+                       >ספורטיימינג</a>
+                                    <a href="https://www.realtiming.co.il/compare-races"
+                       >השוואת מרוצים</a>
+                                    <a href="https://www.realtiming.co.il/calculators"
+                       >מחשבונים</a>
+                                    <a href="https://www.realtiming.co.il/gallery"
+                       >גלריית תמונות</a>
+                                    <a href="https://www.realtiming.co.il/video"
+                       >גלריית וידאו</a>
+                                    <a href="https://www.realtiming.co.il/about"
+                       >אודות</a>
+                                    <a href="https://www.realtiming.co.il/contact"
+                       >צרו קשר</a>
+                                                
+                                    <div class="drawer-social">
+                        <a href="https://www.instagram.com/real_timing/" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.12C21.33 1.36 20.66.95 19.86.63 19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0z"/><path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+                </a>
+                                        <a href="https://www.facebook.com/RTiming" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                </a>
+                                </div>
+                            </div>
+        </details>
+
+        <a href="https://www.realtiming.co.il" class="ts-brand" aria-label="Real Timing · ריל טיימינג — דף הבית">
+            
+            <span class="ts-logo">
+                <img src="https://www.realtiming.co.il/images/brand/real-timing-onblue.svg" alt="Real Timing · ריל טיימינג">
+                                    <span class="ts-beta">BETA</span>
+                            </span>
+            <span class="ts-tagline">SINCE 2004</span>
+        </a>
+
+        <div class="right-stack">
+        <div class="ts-social">
+            <a href="https://www.instagram.com/real_timing/" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.12C21.33 1.36 20.66.95 19.86.63 19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0z"/><path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+                </a>
+                                        <a href="https://www.facebook.com/RTiming" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                </a>
+                    </div>
+
+                                    
+                    <div class="guest-cta">
+                        <a href="https://www.realtiming.co.il/login">התחברות</a>
+                    </div>
+                        </div>
+
+        <nav class="nav" aria-label="ניווט ראשי">
+                            <a href="https://www.realtiming.co.il" class=""
+                   >דף הבית</a>
+                            <a href="https://www.realtiming.co.il/events" class="is-active"
+                   >לוח אירועים</a>
+                            <a href="https://www.realtiming.co.il/results" class=""
+                   >תוצאות</a>
+                            <a href="https://www.realtiming.co.il/sportiming" class=""
+                   >ספורטיימינג</a>
+                            <a href="https://www.realtiming.co.il/compare-races" class=""
+                   >השוואת מרוצים</a>
+                            <a href="https://www.realtiming.co.il/calculators" class=""
+                   >מחשבונים</a>
+                            <a href="https://www.realtiming.co.il/gallery" class=""
+                   >גלריית תמונות</a>
+                            <a href="https://www.realtiming.co.il/video" class=""
+                   >גלריית וידאו</a>
+                            <a href="https://www.realtiming.co.il/about" class=""
+                   >אודות</a>
+                            <a href="https://www.realtiming.co.il/contact" class=""
+                   >צרו קשר</a>
+                    </nav>
+    </div>
+</header>
+
+<div class="slash-bar" aria-hidden="true"></div>
+
+
+
+<main>
+    <div class="rig">
+        
+        
+                
+        <style>main { --navy: #163F8C; --navy-deep: #11316D; --navy-ink: #0C234D; --navy-soft: #395C9D; --navy-tint: #E1E6F0; --navy-glaze: #F1F3F8; --navy-text: #163F8C; --on-navy: #FFFFFF; --on-navy-rgb: 255,255,255; --on-navy-deep: #FFFFFF; --navy-chart: #163F8C; --navy-soft-chart: #395C9D; --red: #3D8FE0; --red-deep: #3070AF; --red-ink: #3172B3; --red-tint: #E8F2FB; --red-text: #3172B3; --red-rgb: 61,143,224; --on-red: #0C1830; --on-red-deep: #FFFFFF; --red-chart: #3D8FE0; --red-deep-chart: #3070AF; --red-fill: #3D8FE0; --on-red-fill: #0C1830; --red-fill-deep: #3070AF; --on-red-fill-deep: #FFFFFF; --gold: #D81F26; --gold-rgb: 216,31,38; --on-gold: #FFFFFF; --gold-chart: #D81F26; --gold-text: #FFFFFF; }</style>
+<div class="msx">
+        
+    <header class="msx-hero has-art">
+        <div class="msx-hero-copy">
+                            <div class="msx-kicker">
+                                                                    <span>ריצה</span>
+                                             <span class="dot">·</span>                         <span>כביש</span>
+                                             <span class="dot">·</span>                         <span>צפון</span>
+                                    </div>
+            
+            <h1 class="msx-title">מרוץ קרית אתא <span class="yr">2027</span></h1>
+
+            <div class="msx-meta">
+                                    <span><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+ יום שישי, <span class="ltr">17.9.2027</span></span>
+                                
+                                    <span><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+ פארק הספורט העירוני, רחוב נתן שפריצר 10, קרית אתא</span>
+                            </div>
+
+            
+                            <div class="msx-hero-row">
+                                            <div>
+                            <div class="msx-cd-label">עד הזינוק</div>
+                            <style>
+    /* Every colour and face the dials use is declared here with a fallback,
+       because this renders in two very different places: the public layout,
+       where the theme's custom properties exist, and a Filament page, where
+       none of them do. Without the fallbacks the organizer dashboard drew
+       four invisible rings. */
+    .rc {
+        display: flex;
+        gap: 10px;
+        /* Numerals read left-to-right even on an RTL page, and days-first
+           matches how a clock is read. The captions below each dial are
+           flipped back to RTL individually. */
+        direction: ltr;
+
+        --rc-ink: var(--white, #ffffff);
+        --rc-muted: rgba(255, 255, 255, 0.65);
+        --rc-track: rgba(255, 255, 255, 0.16);
+        --rc-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+        --rc-display: var(--font-display, system-ui, sans-serif);
+        /* The drawn ring. The same as --rc-size except on a phone, where it
+           is 70% of it (#80.7); the captions underneath keep their size. */
+        --rc-dial: var(--rc-size);
+    }
+    /* On a white page the defaults above are invisible. */
+    .rc.tone-light {
+        --rc-ink: #0c2457;
+        --rc-muted: #64748b;
+        --rc-track: rgba(12, 36, 87, 0.12);
+    }
+    .rc-unit { text-align: center; }
+    .rc-dial {
+        position: relative;
+        width: var(--rc-dial);
+        height: var(--rc-dial);
+        margin-inline: auto;
+    }
+    .rc-ring {
+        width: 100%;
+        height: 100%;
+        display: block;
+        /* The seconds arc would otherwise crawl in 60 visible steps. */
+        transition: none;
+    }
+    .rc-track {
+        fill: none;
+        stroke: var(--rc-track);
+        stroke-width: 3;
+    }
+    .rc-fill {
+        fill: none;
+        stroke: var(--rc-accent);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+    .rc-n {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--rc-mono);
+        font-weight: 700;
+        /* Sized off the dial, so the number shrinks with the ring. */
+        font-size: calc(var(--rc-dial) * 0.34);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--rc-ink);
+    }
+    .rc-k {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--rc-display);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: var(--rc-muted);
+        direction: rtl;
+    }
+    /* Past the gun the dials stop meaning anything, so the caller drops the
+       whole component; this only covers the second between the last tick and
+       a reload. */
+    .rc.is-past .rc-fill { stroke: var(--rc-track); }
+    .rc.is-past .rc-n { color: var(--rc-accent); }
+
+    @media (max-width: 880px) {
+        .rc { gap: 8px; --rc-dial: calc(var(--rc-size) * 0.7); }
+    }
+</style>
+
+
+<div
+    style="--rc-size: 62px; --rc-accent: var(--gold, #e4b23d);" class="rc"
+    data-gun-at="1821152400000"
+        role="timer"
+    aria-label="הזמן שנותר עד הזינוק"
+>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="d" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="d">--</span>
+            </div>
+            <span class="rc-k">ימים</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="h" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="h">--</span>
+            </div>
+            <span class="rc-k">שעות</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="m" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="m">--</span>
+            </div>
+            <span class="rc-k">דקות</span>
+        </div>
+            <div class="rc-unit">
+            <div class="rc-dial">
+                <svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <path class="rc-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                    
+                    <path class="rc-fill" data-ring="s" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                </svg>
+                <span class="rc-n" data-cd="s">--</span>
+            </div>
+            <span class="rc-k">שניות</span>
+        </div>
+    </div>
+
+<script>
+(function () {
+    // Every .rc on the page ticks off one interval — the organizer dashboard
+    // shows one dial per event, and four timers each firing their own second
+    // is four times the layout work for the same result. The set is re-read
+    // each tick rather than captured once, so a dial Livewire swaps in after
+    // load keeps running.
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+
+    // How much of each unit's own cycle is still to run. Days have no cycle,
+    // so they drain against a year: a race further out than that pins at a
+    // full ring and starts moving once it comes inside twelve months, which
+    // is the only reading that stays honest for both a race next week and one
+    // announced two years ahead.
+    var SPAN = { d: 365, h: 24, m: 60, s: 60 };
+
+    function paint(el) {
+        var gunAt = parseInt(el.dataset.gunAt, 10);
+        if (! gunAt) return;
+
+        // Server clock, not the device's — see public/_server_time. A skewed
+        // device clock otherwise shows a confidently wrong countdown.
+        var now = (window.rtServerNow ? window.rtServerNow() : Date.now());
+        var left = Math.floor((gunAt - now) / 1000);
+        var past = left <= 0;
+        el.classList.toggle('is-past', past);
+        if (past) left = 0;
+
+        var value = {
+            d: Math.floor(left / 86400),
+            h: Math.floor(left / 3600) % 24,
+            m: Math.floor(left / 60) % 60,
+            s: left % 60,
+        };
+
+        // Days only: whole calendar days to the race day, so the evening
+        // before reads 1, not 0 — gunAt is that day's midnight.
+        if (el.dataset.daysOnly) {
+            value = { d: Math.ceil(left / 86400) };
+            var caption = el.querySelector('.rc-k');
+            if (caption) caption.textContent = value.d === 1 ? 'יום' : 'ימים';
+        }
+
+        Object.keys(value).forEach(function (key) {
+            var n = el.querySelector('[data-cd="' + key + '"]');
+            if (n) n.textContent = pad(value[key]);
+
+            var arc = el.querySelector('[data-ring="' + key + '"]');
+            if (! arc) return;
+            var pct = Math.max(0, Math.min(1, value[key] / SPAN[key])) * 100;
+            arc.setAttribute('stroke-dasharray', pct.toFixed(2) + ', 100');
+        });
+    }
+
+    function tick() {
+        document.querySelectorAll('.rc[data-gun-at]').forEach(paint);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+})();
+</script>
+                        </div>
+                                    </div>
+                
+                <div class="msx-ctas">
+                                                                            </div>
+                    </div>
+                    <div class="msx-art" aria-hidden="true" >
+            <div class="msx-slide is-on" style="--img: url('https://www.realtiming.co.il/storage/media/2026/11/d096700e-a0e5-4e9b-a61f-0c21cd918474.jpg')"></div>
+    </div>
+            </header>
+
+    
+                
+    <div class="msx-bar">
+    <div class="msx-bar-in">
+        <nav aria-label="ניווט האירוע">
+            <ul>
+                                                        <li>
+                        <a href="https://www.realtiming.co.il/events/kiryat-ata-2027" class="lnk is-on"
+                            aria-current="page" >ראשי</a>
+                    </li>
+                                                        <li>
+                        <a href="https://www.realtiming.co.il/events/kiryat-ata-2027/route" class="lnk"
+                           >מסלול</a>
+                    </li>
+                            </ul>
+        </nav>
+            </div>
+</div>
+
+    
+    
+    
+    
+    
+    
+    
+            <section class="msx-sec" aria-labelledby="msx-about-h">
+            <div class="msx-about">
+                <div>
+                    <span class="msx-eyebrow"><span class="no">01</span> הכירו את המרוץ</span>
+                    <h2 class="msx-h2" id="msx-about-h">על המרוץ</h2>
+                </div>
+                
+                <article class="msx-prose rt-rich">
+                    <h2 style="text-align: center;">מרוץ קרית אתא ה- 7</h2><h3 style="text-align: center;">יום שישי, 17.9.2027</h3><p style="text-align: center;"><img src="https://www.realtiming.co.il/storage/media/2026/11/3c92b2a4-ddd5-4964-82bf-575bd7e18667.jpg" alt="מרוץ קרית אתא 2027" data-id="media/2026/11/3c92b2a4-ddd5-4964-82bf-575bd7e18667.jpg" /></p><p style="text-align: center;"></p><p style="text-align: center;"><strong>פרטים מלאים והרשמה יעלו בהמשך :)</strong></p><p style="text-align: center;"></p><h3 style="text-align: center;"><u>סרטון מרוץ קרית אתא אשתקד (2026)</u></h3><div class="rt-embed" data-embed="www.youtube.com" style="aspect-ratio: 560 / 315"><iframe src="https://www.youtube.com/embed/vVpSb3mKgRs?si&#61;wprKdMsKqRD-UwmN" title="YouTube video player" loading="lazy" allowfullscreen="true" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div><p style="text-align: center;"></p>                </article>
+            </div>
+        </section>
+    
+    
+            <section class="msx-course" aria-labelledby="msx-course-h">
+            <div class="msx-wrap">
+                <div class="msx-head">
+                    <div>
+                        <span class="msx-eyebrow"><span class="no">02</span> המסלול</span>
+                        <h2 class="msx-h2" id="msx-course-h">המסלולים</h2>
+                    </div>
+                    <a class="msx-btn msx-btn--ghost" href="https://www.realtiming.co.il/events/kiryat-ata-2027/route">למפה המלאה <svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+</a>
+                </div>
+                <div class="msx-routes">
+                                                                    <div class="msx-route">
+                            <svg class="shape" viewBox="-36 -36 867 1073" role="img" aria-label="צורת המסלול מסלול 10 ק&quot;מ">
+                                <path d="M310.3 312.1 L325.6 312 L342.3 312.4 L346 312.9 L355.3 315.2 L361.6 315.1 L368.4 314.6 L372.2 314.8 L380.9 316.4 L402.3 322.3 L414.2 326.6 L420.3 329.1 L426.4 331.8 L438.8 338.1 L445 341.6 L457 349.3 L462.9 353.5 L474.3 362.6 L490.3 378 L511.7 400.5 L527.9 418.1 L560.1 452 L570.5 463.4 L575.5 469.2 L584.6 481.2 L588.9 487.2 L596.7 499.6 L606.9 519.6 L609.9 526.5 L615 539.9 L618.8 551.9 L621.7 565.7 L623.1 572.9 L623.2 575.9 L621.5 583.6 L622 587.7 L626.4 597.5 L627.2 600.9 L629.7 613.6 L632 623.7 L638.6 646.7 L640.6 653 L644.8 665.8 L649.6 678.6 L655.1 690.4 L660.6 700.9 L672.3 721.3 L675.9 729.3 L677.2 731.2 L678.7 732.7 L682.5 735.4 L686.7 739.4 L694.5 747.4 L697.6 750.5 L708.9 760.1 L717.6 767 L747.4 788.9 L756.2 796.7 L759.7 800.9 L765.4 809.8 L767.5 814.6 L770.3 824.7 L771 829.9 L770.8 840.8 L770.1 846.5 L767.2 864.6 L765.5 877.4 L764.8 884 L764.1 890.8 L763.4 904.5 L763.1 918.8 L763.7 933.4 L766.3 959.2 L767.5 964.6 L771 974.1 L773 978.1 L777.3 985.3 L782.1 991.2 L789.2 997.9 L791.1 999.2 L792.6 1000 L794.3 997.6 L793.4 996.7 L790.2 994.3 L785.9 990.8 L781.3 986 L776 979.7 L771.1 972.8 L767.8 965.2 L764.8 952.1 L763.7 943.3 L762.7 927.7 L762.3 915.6 L762.1 903.5 L762.3 891.9 L762.6 886.4 L763.5 875.9 L768.2 843.3 L769.5 827.8 L769.2 823 L767.4 813.8 L766 809.4 L764.1 805.2 L761.9 800.9 L759.2 796.9 L752.9 789.4 L745.8 782.9 L705.6 752.6 L700.8 748.3 L695.2 743 L688.8 736.2 L686.1 732.9 L683.6 729.6 L677.9 720.4 L667.4 706.1 L661.4 697 L652.8 681.6 L647.9 670.9 L643.9 660.4 L640.5 650.5 L637.5 640.4 L633 623.5 L630.6 612 L629.6 606.7 L627.6 593.2 L627.2 585.1 L628.2 579.4 L628 577.6 L627.2 575.6 L624.9 571.6 L624 569.2 L623.5 566.5 L622.4 557.9 L622.2 555.4 L620.8 543.4 L613.5 524.6 L611.4 519.6 L606.5 508.7 L603.6 503 L600.5 497.1 L597.1 491.1 L589.6 479 L585.3 472.9 L576 460.8 L570.9 454.8 L565.6 448.9 L560.1 443 L542.8 425.1 L495.2 376.3 L486 367.3 L476.5 358.5 L466 350.1 L448.4 338.6 L435.6 331.2 L429 327.7 L415.7 321.4 L403 316.2 L396.7 314.1 L384.5 310.7 L378.7 309.4 L349.7 303.8 L346.7 303.5 L345.2 303.5 L344.6 303.7 L345.1 304.3 L346.1 305 L343.7 305.4 L335 304.8 L301.4 305.9 L262.2 305.5 L248.7 303.2 L241.8 301.3 L228 296.2 L221.6 293.2 L210 286 L199.3 277.5 L189.4 267.5 L174 250.5 L134.6 208.3 L117.9 189.6 L103 173.4 L93.5 164.2 L83.2 156.1 L72.1 148.8 L60.8 142.7 L49.5 138.4 L38.3 135.3 L14.5 132 L11.3 131.5 L8.8 130.8 L7.2 129.9 L6.2 129 L5.6 128.1 L5.3 124.6 L6.8 121.8 L8.4 120.2 L32.1 103.3 L40.8 97.4 L48.9 92.3 L53.2 90 L62.4 85.4 L72.9 80.9 L78.6 78.9 L90.8 75.1 L117.6 67.6 L206.3 42.4 L213.1 40.8 L226.2 38.6 L239.2 38 L252.8 38.1 L288.6 38.9 L303 39.4 L317.6 39.8 L325.1 39.6 L340.4 38.2 L348.1 36.9 L355.7 35.3 L362.9 33.2 L376.9 27.5 L383.8 24 L398 16.7 L405.4 13.2 L412.8 10 L434.3 3.7 L447.9 2.1 L460.8 1.8 L507.7 3 L524.3 3.2 L531.9 3.5 L530.7 1.9 L528 2.2 L507.3 1.1 L449.3 0 L442.1 0.4 L427.6 2.4 L420.3 4.1 L405.9 8.7 L392 14.3 L367 25.5 L354.6 30.3 L341.9 33.6 L329 35 L315.5 35.3 L283.2 34.8 L257.6 33.4 L246.3 32.5 L245.2 32.5 L244.7 32.6 L244.9 32.7 L243 32.5 L235.4 33.4 L227 34.1 L222.2 34.8 L211.5 36.9 L199.6 40.1 L186.5 43.8 L172.6 48.1 L127.3 61.5 L79.4 75.5 L72.1 77.9 L65.2 80.4 L58.7 83.1 L52.7 85.9 L47.3 88.8 L42.3 91.8 L37.8 94.8 L33.9 97.8 L9.8 117.4 L0.7 123.8 L0.1 124.4 L0 124.8 L0.8 124.8 L0.7 124.9 L1 125 L0.2 125.9 L0.8 126.1 L0.6 127.6 L0.4 130.6 L0.9 132.7 L2 134.8 L5.9 138.3 L11.5 140.5 L14.8 141 L31.4 142 L42 143.4 L53.3 146.4 L59.2 148.7 L65.2 151.3 L71.3 154.4 L83.3 161.9 L94.7 171.2 L100.2 176.3 L110.7 187.3 L126.8 204.7 L193.8 275.5 L204.3 285.5 L209.5 289.9 L219.9 297.2 L225.2 300.3 L235.9 305.3 L247.6 309.2 L260 312.1 L272.3 313.5 L294 313.3 L310.6 313.2 L332.2 312.5 L342.2 312.4 L344.5 312.4 L346.7 313.5 L346.6 314.3 L342 316.9 L341.6 317.6 L338.1 321.4 L334.7 323 L334.5 322.9 L334.2 322.4 L333.7 323.1 L331.7 323.1 L329.2 322.4 L326.6 322.1 L326.4 322" fill="none" stroke="rgba(var(--on-navy-rgb, 255,255,255), 0.12)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <path class="msx-draw" pathLength="1" d="M310.3 312.1 L325.6 312 L342.3 312.4 L346 312.9 L355.3 315.2 L361.6 315.1 L368.4 314.6 L372.2 314.8 L380.9 316.4 L402.3 322.3 L414.2 326.6 L420.3 329.1 L426.4 331.8 L438.8 338.1 L445 341.6 L457 349.3 L462.9 353.5 L474.3 362.6 L490.3 378 L511.7 400.5 L527.9 418.1 L560.1 452 L570.5 463.4 L575.5 469.2 L584.6 481.2 L588.9 487.2 L596.7 499.6 L606.9 519.6 L609.9 526.5 L615 539.9 L618.8 551.9 L621.7 565.7 L623.1 572.9 L623.2 575.9 L621.5 583.6 L622 587.7 L626.4 597.5 L627.2 600.9 L629.7 613.6 L632 623.7 L638.6 646.7 L640.6 653 L644.8 665.8 L649.6 678.6 L655.1 690.4 L660.6 700.9 L672.3 721.3 L675.9 729.3 L677.2 731.2 L678.7 732.7 L682.5 735.4 L686.7 739.4 L694.5 747.4 L697.6 750.5 L708.9 760.1 L717.6 767 L747.4 788.9 L756.2 796.7 L759.7 800.9 L765.4 809.8 L767.5 814.6 L770.3 824.7 L771 829.9 L770.8 840.8 L770.1 846.5 L767.2 864.6 L765.5 877.4 L764.8 884 L764.1 890.8 L763.4 904.5 L763.1 918.8 L763.7 933.4 L766.3 959.2 L767.5 964.6 L771 974.1 L773 978.1 L777.3 985.3 L782.1 991.2 L789.2 997.9 L791.1 999.2 L792.6 1000 L794.3 997.6 L793.4 996.7 L790.2 994.3 L785.9 990.8 L781.3 986 L776 979.7 L771.1 972.8 L767.8 965.2 L764.8 952.1 L763.7 943.3 L762.7 927.7 L762.3 915.6 L762.1 903.5 L762.3 891.9 L762.6 886.4 L763.5 875.9 L768.2 843.3 L769.5 827.8 L769.2 823 L767.4 813.8 L766 809.4 L764.1 805.2 L761.9 800.9 L759.2 796.9 L752.9 789.4 L745.8 782.9 L705.6 752.6 L700.8 748.3 L695.2 743 L688.8 736.2 L686.1 732.9 L683.6 729.6 L677.9 720.4 L667.4 706.1 L661.4 697 L652.8 681.6 L647.9 670.9 L643.9 660.4 L640.5 650.5 L637.5 640.4 L633 623.5 L630.6 612 L629.6 606.7 L627.6 593.2 L627.2 585.1 L628.2 579.4 L628 577.6 L627.2 575.6 L624.9 571.6 L624 569.2 L623.5 566.5 L622.4 557.9 L622.2 555.4 L620.8 543.4 L613.5 524.6 L611.4 519.6 L606.5 508.7 L603.6 503 L600.5 497.1 L597.1 491.1 L589.6 479 L585.3 472.9 L576 460.8 L570.9 454.8 L565.6 448.9 L560.1 443 L542.8 425.1 L495.2 376.3 L486 367.3 L476.5 358.5 L466 350.1 L448.4 338.6 L435.6 331.2 L429 327.7 L415.7 321.4 L403 316.2 L396.7 314.1 L384.5 310.7 L378.7 309.4 L349.7 303.8 L346.7 303.5 L345.2 303.5 L344.6 303.7 L345.1 304.3 L346.1 305 L343.7 305.4 L335 304.8 L301.4 305.9 L262.2 305.5 L248.7 303.2 L241.8 301.3 L228 296.2 L221.6 293.2 L210 286 L199.3 277.5 L189.4 267.5 L174 250.5 L134.6 208.3 L117.9 189.6 L103 173.4 L93.5 164.2 L83.2 156.1 L72.1 148.8 L60.8 142.7 L49.5 138.4 L38.3 135.3 L14.5 132 L11.3 131.5 L8.8 130.8 L7.2 129.9 L6.2 129 L5.6 128.1 L5.3 124.6 L6.8 121.8 L8.4 120.2 L32.1 103.3 L40.8 97.4 L48.9 92.3 L53.2 90 L62.4 85.4 L72.9 80.9 L78.6 78.9 L90.8 75.1 L117.6 67.6 L206.3 42.4 L213.1 40.8 L226.2 38.6 L239.2 38 L252.8 38.1 L288.6 38.9 L303 39.4 L317.6 39.8 L325.1 39.6 L340.4 38.2 L348.1 36.9 L355.7 35.3 L362.9 33.2 L376.9 27.5 L383.8 24 L398 16.7 L405.4 13.2 L412.8 10 L434.3 3.7 L447.9 2.1 L460.8 1.8 L507.7 3 L524.3 3.2 L531.9 3.5 L530.7 1.9 L528 2.2 L507.3 1.1 L449.3 0 L442.1 0.4 L427.6 2.4 L420.3 4.1 L405.9 8.7 L392 14.3 L367 25.5 L354.6 30.3 L341.9 33.6 L329 35 L315.5 35.3 L283.2 34.8 L257.6 33.4 L246.3 32.5 L245.2 32.5 L244.7 32.6 L244.9 32.7 L243 32.5 L235.4 33.4 L227 34.1 L222.2 34.8 L211.5 36.9 L199.6 40.1 L186.5 43.8 L172.6 48.1 L127.3 61.5 L79.4 75.5 L72.1 77.9 L65.2 80.4 L58.7 83.1 L52.7 85.9 L47.3 88.8 L42.3 91.8 L37.8 94.8 L33.9 97.8 L9.8 117.4 L0.7 123.8 L0.1 124.4 L0 124.8 L0.8 124.8 L0.7 124.9 L1 125 L0.2 125.9 L0.8 126.1 L0.6 127.6 L0.4 130.6 L0.9 132.7 L2 134.8 L5.9 138.3 L11.5 140.5 L14.8 141 L31.4 142 L42 143.4 L53.3 146.4 L59.2 148.7 L65.2 151.3 L71.3 154.4 L83.3 161.9 L94.7 171.2 L100.2 176.3 L110.7 187.3 L126.8 204.7 L193.8 275.5 L204.3 285.5 L209.5 289.9 L219.9 297.2 L225.2 300.3 L235.9 305.3 L247.6 309.2 L260 312.1 L272.3 313.5 L294 313.3 L310.6 313.2 L332.2 312.5 L342.2 312.4 L344.5 312.4 L346.7 313.5 L346.6 314.3 L342 316.9 L341.6 317.6 L338.1 321.4 L334.7 323 L334.5 322.9 L334.2 322.4 L333.7 323.1 L331.7 323.1 L329.2 322.4 L326.6 322.1 L326.4 322" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <circle cx="310.3" cy="312.1" r="12" fill="var(--red)" stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                                                            </svg>
+                            <div style="display: grid; gap: 14px;">
+                                <h3>מסלול 10 ק&quot;מ</h3>
+                                <div class="facts">
+                                                                            <div><span class="n">10.01</span><span class="k">ק״מ</span></div>
+                                                                                                                <div><span class="n">98</span><span class="k">מ׳ טיפוס מצטבר</span></div>
+                                                                        <div><span class="n">הקפה</span><span class="k">זינוק וסיום באותה נקודה</span></div>
+                                </div>
+                                                                    <div>
+                                        <svg class="profile" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="פרופיל הגובה">
+                                            <path d="M0 129.4 L4 127.5 L8.4 125.6 L9.4 125.6 L11.9 125.6 L13.6 125.6 L15.4 125.6 L16.4 125.6 L18.7 125.6 L24.5 125.6 L27.9 123.8 L29.6 123.8 L31.4 121.9 L35 121.9 L36.9 121.9 L40.6 123.8 L42.5 121.9 L46.4 120 L52.2 118.1 L60.4 114.4 L66.7 114.4 L79 106.9 L83 106.9 L85.1 108.8 L89 108.8 L91 108.8 L94.8 108.8 L100.7 108.8 L102.7 108.8 L106.5 106.9 L109.8 106.9 L113.5 106.9 L115.4 106.9 L116.2 106.9 L118.3 105 L119.4 105 L122.2 103.1 L123.1 103.1 L126.5 101.3 L129.3 99.4 L135.6 95.6 L137.3 93.8 L140.8 90 L144.4 88.1 L147.9 88.1 L151 88.1 L157.2 82.5 L159.5 82.5 L160.1 80.6 L160.6 80.6 L161.9 80.6 L163.4 80.6 L166.3 75 L167.5 73.1 L171.4 67.5 L174.3 65.6 L184.1 63.8 L187.1 61.9 L188.6 61.9 L191.4 61.9 L192.7 61.9 L195.5 61.9 L196.9 60 L199.8 56.3 L201.3 56.3 L206.1 52.5 L209.5 52.5 L211.2 50.6 L213 48.8 L216.6 45 L220.4 41.3 L224.2 37.5 L231.1 31.9 L232.5 30 L235.2 30 L236.4 30 L238.6 30 L240.6 30 L243.1 30 L243.7 30 L244.2 30 L244.9 31.9 L245.3 31.9 L246.3 31.9 L247.8 31.9 L249.6 31.9 L251.7 30 L253.9 30 L256.1 30 L259.6 31.9 L262 33.8 L266.1 37.5 L269.3 41.3 L272.5 43.1 L275.5 46.9 L277 48.8 L279.7 50.6 L288.4 54.4 L292.5 60 L293.8 60 L296.2 61.9 L297.4 61.9 L298.7 61.9 L299.9 63.8 L301.2 63.8 L303.8 67.5 L306.3 67.5 L319.5 73.1 L321.2 75 L323.3 78.8 L325.7 82.5 L326.9 82.5 L327.9 82.5 L330.8 82.5 L335.5 86.3 L338.3 88.1 L343 88.1 L346.1 90 L349 91.9 L351.8 93.8 L354.5 97.5 L359.1 99.4 L362.2 101.3 L363.7 103.1 L367.2 105 L369.4 105 L370.9 106.9 L371.4 106.9 L371.9 106.9 L373.1 106.9 L373.8 106.9 L374.5 106.9 L376.8 106.9 L377.5 106.9 L380.7 106.9 L386 106.9 L387.4 106.9 L390.5 106.9 L392.2 106.9 L394 108.8 L395.8 108.8 L399.5 106.9 L401.5 106.9 L405.5 106.9 L407.6 106.9 L409.7 105 L411.8 105 L418.3 112.5 L436.3 116.3 L439.7 118.1 L443.1 120 L446.6 121.9 L452.1 121.9 L456 121.9 L458 121.9 L461.9 123.8 L465.5 127.5 L467.2 127.5 L470.6 127.5 L472.1 125.6 L479.9 127.5 L480.7 127.5 L481.1 127.5 L481.3 127.5 L481.5 127.5 L481.8 127.5 L482.4 127.5 L484.7 127.5 L493.5 129.4 L503.9 129.4 L507.5 129.4 L509.4 129.4 L513.2 131.3 L515.1 131.3 L518.7 135 L522.2 136.9 L526 138.8 L532 138.8 L547.2 140.6 L553.8 138.8 L559.6 140.6 L563.1 142.5 L566.5 146.3 L570 148.1 L573.4 146.3 L576.6 144.4 L579.6 144.4 L585.9 148.1 L586.8 148.1 L587.5 148.1 L588 148.1 L588.3 148.1 L588.6 148.1 L589.5 148.1 L590.4 148.1 L591 148.1 L598.6 146.3 L601.4 144.4 L603.9 144.4 L605.2 144.4 L607.9 142.5 L610.9 142.5 L612.5 142.5 L615.9 140.6 L623.2 140.6 L647.4 131.3 L649.3 131.3 L652.8 131.3 L656.2 129.4 L659.8 129.4 L669.2 127.5 L673 127.5 L676.8 127.5 L678.8 127.5 L682.8 127.5 L684.9 127.5 L686.9 127.5 L688.9 127.5 L692.9 127.5 L694.9 127.5 L699.1 127.5 L701.3 127.5 L703.4 127.5 L709.3 129.4 L712.9 129.4 L716.3 131.3 L728.6 125.6 L733 123.8 L735 123.8 L735.5 123.8 L736.2 123.8 L741.7 127.5 L756.9 131.3 L758.8 129.4 L762.7 129.4 L764.7 129.4 L768.7 127.5 L772.6 127.5 L779.8 129.4 L783.3 129.4 L786.7 129.4 L790.2 129.4 L793.7 131.3 L802.2 129.4 L809 131.3 L811.9 133.1 L812.2 133.1 L812.4 133.1 L812.4 133.1 L812.9 133.1 L815 133.1 L817.2 135 L818.4 135 L821.3 133.1 L824.6 133.1 L828.1 133.1 L832 133.1 L844.4 140.6 L857.5 142.5 L859.5 142.5 L861.5 142.5 L863.3 142.5 L865.1 144.4 L866.7 144.4 L868.2 144.4 L869.6 144.4 L870.9 146.3 L879.1 148.1 L882 150 L882.2 150 L882.4 150 L882.6 150 L882.6 150 L882.7 150 L883 150 L883.1 150 L883.5 150 L884.3 150 L884.9 150 L885.5 148.1 L886.9 148.1 L888.5 148.1 L889.4 148.1 L893.8 146.3 L896.6 144.4 L899.6 146.3 L901.3 146.3 L903 148.1 L904.8 148.1 L908.6 146.3 L912.4 142.5 L914.4 142.5 L918.4 138.8 L924.6 138.8 L950.3 138.8 L954.1 135 L955.9 133.1 L959.2 131.3 L960.8 131.3 L963.9 129.4 L967.2 129.4 L970.5 129.4 L973.8 129.4 L979.5 129.4 L983.9 129.4 L989.6 127.5 L992.2 125.6 L992.8 125.6 L993.4 125.6 L993.7 125.6 L995 125.6 L995.2 125.6 L996.6 123.8 L997.6 123.8 L997.7 123.8 L997.8 123.8 L998 123.8 L998.6 123.8 L999.3 125.6 L999.9 125.6 L1000 125.6 L1000 160 L0 160 Z" fill="rgba(var(--gold-rgb, 228,178,61), 0.22)"/>
+                                            <path d="M0 129.4 L4 127.5 L8.4 125.6 L9.4 125.6 L11.9 125.6 L13.6 125.6 L15.4 125.6 L16.4 125.6 L18.7 125.6 L24.5 125.6 L27.9 123.8 L29.6 123.8 L31.4 121.9 L35 121.9 L36.9 121.9 L40.6 123.8 L42.5 121.9 L46.4 120 L52.2 118.1 L60.4 114.4 L66.7 114.4 L79 106.9 L83 106.9 L85.1 108.8 L89 108.8 L91 108.8 L94.8 108.8 L100.7 108.8 L102.7 108.8 L106.5 106.9 L109.8 106.9 L113.5 106.9 L115.4 106.9 L116.2 106.9 L118.3 105 L119.4 105 L122.2 103.1 L123.1 103.1 L126.5 101.3 L129.3 99.4 L135.6 95.6 L137.3 93.8 L140.8 90 L144.4 88.1 L147.9 88.1 L151 88.1 L157.2 82.5 L159.5 82.5 L160.1 80.6 L160.6 80.6 L161.9 80.6 L163.4 80.6 L166.3 75 L167.5 73.1 L171.4 67.5 L174.3 65.6 L184.1 63.8 L187.1 61.9 L188.6 61.9 L191.4 61.9 L192.7 61.9 L195.5 61.9 L196.9 60 L199.8 56.3 L201.3 56.3 L206.1 52.5 L209.5 52.5 L211.2 50.6 L213 48.8 L216.6 45 L220.4 41.3 L224.2 37.5 L231.1 31.9 L232.5 30 L235.2 30 L236.4 30 L238.6 30 L240.6 30 L243.1 30 L243.7 30 L244.2 30 L244.9 31.9 L245.3 31.9 L246.3 31.9 L247.8 31.9 L249.6 31.9 L251.7 30 L253.9 30 L256.1 30 L259.6 31.9 L262 33.8 L266.1 37.5 L269.3 41.3 L272.5 43.1 L275.5 46.9 L277 48.8 L279.7 50.6 L288.4 54.4 L292.5 60 L293.8 60 L296.2 61.9 L297.4 61.9 L298.7 61.9 L299.9 63.8 L301.2 63.8 L303.8 67.5 L306.3 67.5 L319.5 73.1 L321.2 75 L323.3 78.8 L325.7 82.5 L326.9 82.5 L327.9 82.5 L330.8 82.5 L335.5 86.3 L338.3 88.1 L343 88.1 L346.1 90 L349 91.9 L351.8 93.8 L354.5 97.5 L359.1 99.4 L362.2 101.3 L363.7 103.1 L367.2 105 L369.4 105 L370.9 106.9 L371.4 106.9 L371.9 106.9 L373.1 106.9 L373.8 106.9 L374.5 106.9 L376.8 106.9 L377.5 106.9 L380.7 106.9 L386 106.9 L387.4 106.9 L390.5 106.9 L392.2 106.9 L394 108.8 L395.8 108.8 L399.5 106.9 L401.5 106.9 L405.5 106.9 L407.6 106.9 L409.7 105 L411.8 105 L418.3 112.5 L436.3 116.3 L439.7 118.1 L443.1 120 L446.6 121.9 L452.1 121.9 L456 121.9 L458 121.9 L461.9 123.8 L465.5 127.5 L467.2 127.5 L470.6 127.5 L472.1 125.6 L479.9 127.5 L480.7 127.5 L481.1 127.5 L481.3 127.5 L481.5 127.5 L481.8 127.5 L482.4 127.5 L484.7 127.5 L493.5 129.4 L503.9 129.4 L507.5 129.4 L509.4 129.4 L513.2 131.3 L515.1 131.3 L518.7 135 L522.2 136.9 L526 138.8 L532 138.8 L547.2 140.6 L553.8 138.8 L559.6 140.6 L563.1 142.5 L566.5 146.3 L570 148.1 L573.4 146.3 L576.6 144.4 L579.6 144.4 L585.9 148.1 L586.8 148.1 L587.5 148.1 L588 148.1 L588.3 148.1 L588.6 148.1 L589.5 148.1 L590.4 148.1 L591 148.1 L598.6 146.3 L601.4 144.4 L603.9 144.4 L605.2 144.4 L607.9 142.5 L610.9 142.5 L612.5 142.5 L615.9 140.6 L623.2 140.6 L647.4 131.3 L649.3 131.3 L652.8 131.3 L656.2 129.4 L659.8 129.4 L669.2 127.5 L673 127.5 L676.8 127.5 L678.8 127.5 L682.8 127.5 L684.9 127.5 L686.9 127.5 L688.9 127.5 L692.9 127.5 L694.9 127.5 L699.1 127.5 L701.3 127.5 L703.4 127.5 L709.3 129.4 L712.9 129.4 L716.3 131.3 L728.6 125.6 L733 123.8 L735 123.8 L735.5 123.8 L736.2 123.8 L741.7 127.5 L756.9 131.3 L758.8 129.4 L762.7 129.4 L764.7 129.4 L768.7 127.5 L772.6 127.5 L779.8 129.4 L783.3 129.4 L786.7 129.4 L790.2 129.4 L793.7 131.3 L802.2 129.4 L809 131.3 L811.9 133.1 L812.2 133.1 L812.4 133.1 L812.4 133.1 L812.9 133.1 L815 133.1 L817.2 135 L818.4 135 L821.3 133.1 L824.6 133.1 L828.1 133.1 L832 133.1 L844.4 140.6 L857.5 142.5 L859.5 142.5 L861.5 142.5 L863.3 142.5 L865.1 144.4 L866.7 144.4 L868.2 144.4 L869.6 144.4 L870.9 146.3 L879.1 148.1 L882 150 L882.2 150 L882.4 150 L882.6 150 L882.6 150 L882.7 150 L883 150 L883.1 150 L883.5 150 L884.3 150 L884.9 150 L885.5 148.1 L886.9 148.1 L888.5 148.1 L889.4 148.1 L893.8 146.3 L896.6 144.4 L899.6 146.3 L901.3 146.3 L903 148.1 L904.8 148.1 L908.6 146.3 L912.4 142.5 L914.4 142.5 L918.4 138.8 L924.6 138.8 L950.3 138.8 L954.1 135 L955.9 133.1 L959.2 131.3 L960.8 131.3 L963.9 129.4 L967.2 129.4 L970.5 129.4 L973.8 129.4 L979.5 129.4 L983.9 129.4 L989.6 127.5 L992.2 125.6 L992.8 125.6 L993.4 125.6 L993.7 125.6 L995 125.6 L995.2 125.6 L996.6 123.8 L997.6 123.8 L997.7 123.8 L997.8 123.8 L998 123.8 L998.6 123.8 L999.3 125.6 L999.9 125.6 L1000 125.6" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                                        </svg>
+                                        <div class="profile-k"><span>גובה 22–86 מ׳</span><span>10.01 ק״מ</span></div>
+                                    </div>
+                                                                                            </div>
+                        </div>
+                                                                    <div class="msx-route">
+                            <svg class="shape" viewBox="-36 -36 835 1072" role="img" aria-label="צורת המסלול מסלול 5 ק&quot;מ">
+                                <path d="M67.4 12.2 L74.7 10.7 L82.7 9.7 L109.9 8.9 L117 10.8 L123.4 14.5 L130.8 15.3 L139.6 12.9 L144.9 12.2 L151 13.1 L164.6 16 L172 17.8 L179.5 20.1 L187.4 22.2 L195.4 24.9 L227.2 37.3 L235.2 41.5 L243.7 45.5 L252.2 50 L269.4 60.1 L285.9 72.4 L302 86.1 L309.8 93.6 L325.3 109.3 L354 139.5 L360.7 146.9 L367.8 154.1 L374.6 161.9 L381.7 169.6 L389.2 177.1 L411.2 200.3 L417.9 208.2 L425.2 215.5 L432.1 222.9 L438.8 230.2 L445 237.7 L450.8 245.3 L456.3 253 L461.8 260.8 L466.4 269.1 L477.4 285.6 L482.7 294 L491.3 311.5 L495.2 320.2 L498.7 329 L501.7 337.7 L508.1 361.1 L509.6 367.7 L510.6 373.5 L511 378.6 L511.9 386.4 L511 392.9 L509.4 399.2 L512.3 404.9 L516.3 410.9 L517.5 419.5 L522 444.2 L528.4 466 L530.2 473.4 L533 481.2 L535.7 489.3 L543.1 512.8 L549.5 528.2 L553.5 535.7 L563.4 556.7 L566.8 563 L576.8 579.7 L583.3 588.8 L587 595.8 L588.4 603.5 L592.7 608.8 L600 613.1 L610.3 626.9 L614.6 632.3 L619.7 637.4 L625.1 642.5 L642.9 658.3 L649.2 663.6 L655.9 668.6 L675.2 682 L681.2 686.5 L687.3 690.3 L692.8 694.4 L698.2 698.8 L703.5 703.7 L708.6 708.9 L713.1 714.8 L716.4 721.3 L718.7 727.8 L720.6 734.4 L722.2 741.4 L723.6 749 L724.3 756.9 L724.6 765 L723.9 773.1 L719.8 798.1 L717.3 815.4 L714.7 850.9 L714.5 869.4 L715.2 888.5 L718.8 933.5 L720.1 941.5 L721.9 949.2 L724.7 956.2 L727.9 962.4 L738.1 976.7 L743.9 984.1 L749.5 990 L754.4 995.7 L758.7 1000 L762.8 997.2 L758.6 992.9 L751.2 986.7 L743.8 978.1 L737.9 971 L734.9 966.8 L732.3 962.1 L729.7 956.6 L727.2 950.6 L725.5 944.6 L723.3 937.9 L722.3 931 L722.3 924.5 L722.7 917.3 L723.9 910.2 L722.1 900.4 L717.9 881.1 L716.7 871.5 L715.3 851.9 L715.4 841.9 L716 831.9 L717 821.9 L718.2 811.9 L721.2 792.5 L724.7 765.5 L724.8 757.1 L724 748.7 L722.1 740.6 L719.3 732.9 L715.9 725.4 L711.9 718.5 L708 710.4 L697.7 696.7 L691.6 690.7 L685.3 685.1 L672 674.9 L659.1 664.4 L651.6 660.5 L644.6 655.6 L638 650.3 L627 638.2 L621.5 633.2 L616 628.7 L611.9 624.1 L598.8 607.2 L595.7 599.4 L590.4 592.4 L587.2 588.6 L583.9 583.9 L579.5 579 L576 572.9 L571.7 566.8 L568 559.9 L563.9 553.1 L559.1 546.6 L555 539.1 L551.3 531.3 L548.1 523.3 L544.9 515 L539.4 498.4 L534.4 482 L528.2 458.1 L526.4 450.5 L523.1 430.1 L522.4 418.8 L522.1 406.1 L522.6 400.4 L524.3 396.2 L514.5 377.3 L512.2 371.4 L510.1 362.4 L507.7 350.7 L506.2 344.5 L501.6 331 L499.4 323.4 L496.7 315.3 L493.8 307.1 L487.3 290.4 L483.4 282 L474.5 264.9 L469.6 256.6 L464.5 248.6 L458.8 240.4 L452.5 232.6 L445.8 224.7 L438.8 217 L431.6 209.3 L409.2 186.2 L402.5 178.4 L395.7 170.7 L375.6 148.9 L349.9 121.4 L337.3 108.7 L325.3 96.1 L312.9 83.7 L306.4 77.6 L299.5 71.6 L292.4 65.7 L285 60.1 L269.2 49.6 L261.2 44.6 L245 36 L236.6 32.1 L210.9 22.2 L202.3 19.1 L193.7 16.2 L176.6 11.1 L168.6 8.9 L155.4 6.5 L138.4 4.6 L128 0 L122.2 0.2 L120 1.5 L122.8 2.2 L119.2 5.1 L115.7 9.9 L110.7 12.7 L106.6 15.4 L103.5 21.1 L99.7 25 L94.3 25.6 L80.5 23.7 L72.1 23.4 L62.9 24.3 L53 25.6 L43.3 25.6 L34.8 23.7 L27.3 21.4 L20.7 20.8 L15.6 21.2 L10.9 25.3 L6.2 31.5 L2.6 39 L0 44.6 L2.1 49.5 L5.2 50.3" fill="none" stroke="rgba(var(--on-navy-rgb, 255,255,255), 0.12)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <path class="msx-draw" pathLength="1" d="M67.4 12.2 L74.7 10.7 L82.7 9.7 L109.9 8.9 L117 10.8 L123.4 14.5 L130.8 15.3 L139.6 12.9 L144.9 12.2 L151 13.1 L164.6 16 L172 17.8 L179.5 20.1 L187.4 22.2 L195.4 24.9 L227.2 37.3 L235.2 41.5 L243.7 45.5 L252.2 50 L269.4 60.1 L285.9 72.4 L302 86.1 L309.8 93.6 L325.3 109.3 L354 139.5 L360.7 146.9 L367.8 154.1 L374.6 161.9 L381.7 169.6 L389.2 177.1 L411.2 200.3 L417.9 208.2 L425.2 215.5 L432.1 222.9 L438.8 230.2 L445 237.7 L450.8 245.3 L456.3 253 L461.8 260.8 L466.4 269.1 L477.4 285.6 L482.7 294 L491.3 311.5 L495.2 320.2 L498.7 329 L501.7 337.7 L508.1 361.1 L509.6 367.7 L510.6 373.5 L511 378.6 L511.9 386.4 L511 392.9 L509.4 399.2 L512.3 404.9 L516.3 410.9 L517.5 419.5 L522 444.2 L528.4 466 L530.2 473.4 L533 481.2 L535.7 489.3 L543.1 512.8 L549.5 528.2 L553.5 535.7 L563.4 556.7 L566.8 563 L576.8 579.7 L583.3 588.8 L587 595.8 L588.4 603.5 L592.7 608.8 L600 613.1 L610.3 626.9 L614.6 632.3 L619.7 637.4 L625.1 642.5 L642.9 658.3 L649.2 663.6 L655.9 668.6 L675.2 682 L681.2 686.5 L687.3 690.3 L692.8 694.4 L698.2 698.8 L703.5 703.7 L708.6 708.9 L713.1 714.8 L716.4 721.3 L718.7 727.8 L720.6 734.4 L722.2 741.4 L723.6 749 L724.3 756.9 L724.6 765 L723.9 773.1 L719.8 798.1 L717.3 815.4 L714.7 850.9 L714.5 869.4 L715.2 888.5 L718.8 933.5 L720.1 941.5 L721.9 949.2 L724.7 956.2 L727.9 962.4 L738.1 976.7 L743.9 984.1 L749.5 990 L754.4 995.7 L758.7 1000 L762.8 997.2 L758.6 992.9 L751.2 986.7 L743.8 978.1 L737.9 971 L734.9 966.8 L732.3 962.1 L729.7 956.6 L727.2 950.6 L725.5 944.6 L723.3 937.9 L722.3 931 L722.3 924.5 L722.7 917.3 L723.9 910.2 L722.1 900.4 L717.9 881.1 L716.7 871.5 L715.3 851.9 L715.4 841.9 L716 831.9 L717 821.9 L718.2 811.9 L721.2 792.5 L724.7 765.5 L724.8 757.1 L724 748.7 L722.1 740.6 L719.3 732.9 L715.9 725.4 L711.9 718.5 L708 710.4 L697.7 696.7 L691.6 690.7 L685.3 685.1 L672 674.9 L659.1 664.4 L651.6 660.5 L644.6 655.6 L638 650.3 L627 638.2 L621.5 633.2 L616 628.7 L611.9 624.1 L598.8 607.2 L595.7 599.4 L590.4 592.4 L587.2 588.6 L583.9 583.9 L579.5 579 L576 572.9 L571.7 566.8 L568 559.9 L563.9 553.1 L559.1 546.6 L555 539.1 L551.3 531.3 L548.1 523.3 L544.9 515 L539.4 498.4 L534.4 482 L528.2 458.1 L526.4 450.5 L523.1 430.1 L522.4 418.8 L522.1 406.1 L522.6 400.4 L524.3 396.2 L514.5 377.3 L512.2 371.4 L510.1 362.4 L507.7 350.7 L506.2 344.5 L501.6 331 L499.4 323.4 L496.7 315.3 L493.8 307.1 L487.3 290.4 L483.4 282 L474.5 264.9 L469.6 256.6 L464.5 248.6 L458.8 240.4 L452.5 232.6 L445.8 224.7 L438.8 217 L431.6 209.3 L409.2 186.2 L402.5 178.4 L395.7 170.7 L375.6 148.9 L349.9 121.4 L337.3 108.7 L325.3 96.1 L312.9 83.7 L306.4 77.6 L299.5 71.6 L292.4 65.7 L285 60.1 L269.2 49.6 L261.2 44.6 L245 36 L236.6 32.1 L210.9 22.2 L202.3 19.1 L193.7 16.2 L176.6 11.1 L168.6 8.9 L155.4 6.5 L138.4 4.6 L128 0 L122.2 0.2 L120 1.5 L122.8 2.2 L119.2 5.1 L115.7 9.9 L110.7 12.7 L106.6 15.4 L103.5 21.1 L99.7 25 L94.3 25.6 L80.5 23.7 L72.1 23.4 L62.9 24.3 L53 25.6 L43.3 25.6 L34.8 23.7 L27.3 21.4 L20.7 20.8 L15.6 21.2 L10.9 25.3 L6.2 31.5 L2.6 39 L0 44.6 L2.1 49.5 L5.2 50.3" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                <circle cx="67.4" cy="12.2" r="12" fill="var(--red)" stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                                                                    <circle cx="5.2" cy="50.3" r="12" fill="#fff" stroke="var(--gold)" stroke-width="5" vector-effect="non-scaling-stroke"/>
+                                                            </svg>
+                            <div style="display: grid; gap: 14px;">
+                                <h3>מסלול 5 ק&quot;מ</h3>
+                                <div class="facts">
+                                                                            <div><span class="n">5.08</span><span class="k">ק״מ</span></div>
+                                                                                                                <div><span class="n">65</span><span class="k">מ׳ טיפוס מצטבר</span></div>
+                                                                        <div><span class="n">קווי</span><span class="k">הזינוק והסיום בנקודות שונות</span></div>
+                                </div>
+                                                                    <div>
+                                        <svg class="profile" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="פרופיל הגובה">
+                                            <path d="M0 150 L2.7 147.7 L5.6 147.7 L15.4 145.5 L18 145.5 L20.7 145.5 L23.3 145.5 L26.6 145.5 L28.6 145.5 L30.8 145.5 L35.8 145.5 L38.5 145.5 L41.3 145.5 L44.2 145.5 L47.3 145.5 L59.6 140.9 L62.8 140.9 L66.2 140.9 L69.7 140.9 L76.8 140.9 L84.2 140.9 L91.8 138.7 L95.7 136.4 L103.7 136.4 L118.6 131.9 L122.2 131.9 L125.9 131.9 L129.6 131.9 L133.4 131.9 L137.2 129.6 L148.7 125.1 L152.4 122.8 L156.1 122.8 L159.8 122.8 L163.3 122.8 L166.8 125.1 L170.3 125.1 L173.6 125.1 L177.1 125.1 L180.5 125.1 L187.6 125.1 L191.2 125.1 L198.2 125.1 L201.7 125.1 L205 122.8 L208.3 122.8 L217.1 122.8 L219.5 122.8 L221.6 122.8 L223.5 122.8 L226.3 122.8 L228.7 120.6 L231 120.6 L233.3 120.6 L235.9 120.6 L239 120.6 L248 116 L256.2 113.8 L258.9 113.8 L261.9 111.5 L265 109.2 L273.8 104.7 L279.9 102.5 L282.9 102.5 L291.2 100.2 L293.8 100.2 L300.8 97.9 L304.9 95.7 L307.7 95.7 L310.5 93.4 L313 93.4 L316 93.4 L322.2 91.1 L324.7 88.9 L327.3 84.3 L330 82.1 L338.5 75.3 L341.5 75.3 L344.5 73 L352.9 73 L355.6 73 L358.2 73 L360.7 73 L363.2 73 L365.8 73 L368.4 70.8 L371.1 70.8 L373.7 68.5 L376.2 68.5 L378.7 68.5 L381.2 68.5 L384 66.2 L386.9 66.2 L389.8 64 L392.7 61.7 L401.8 57.2 L408.1 57.2 L420.9 50.4 L427.6 45.8 L434.4 43.6 L450.7 34.5 L453.6 32.3 L456.4 30 L459.1 30 L461.7 30 L468 32.3 L471.3 34.5 L474.3 32.3 L477 32.3 L479.2 30 L481 32.3 L483.1 32.3 L486.6 34.5 L490.7 34.5 L494 34.5 L495.9 32.3 L497.8 32.3 L500 32.3 L502.3 34.5 L504.6 34.5 L507.1 34.5 L509.6 36.8 L512 36.8 L514.5 39.1 L517.1 41.3 L520.7 43.6 L527.8 45.8 L531.3 48.1 L538.4 50.4 L542 52.6 L545.6 54.9 L549.2 57.2 L552.8 57.2 L559.8 59.4 L569.6 64 L572.7 66.2 L575.7 68.5 L578.7 68.5 L581.6 68.5 L584.6 68.5 L587.5 68.5 L590.7 70.8 L596.9 75.3 L600 75.3 L603 75.3 L609 77.5 L615 75.3 L618.1 75.3 L621.1 77.5 L624.1 79.8 L630 84.3 L632.7 88.9 L635.2 91.1 L637.5 93.4 L645.2 93.4 L648.2 93.4 L651.3 95.7 L653.1 95.7 L655.2 97.9 L657.6 97.9 L660.1 100.2 L662.8 100.2 L665.6 100.2 L668.4 100.2 L671.4 100.2 L674.4 102.5 L677.5 102.5 L680.6 102.5 L683.8 104.7 L690.1 107 L696.3 111.5 L705.2 116 L708 116 L715.4 118.3 L719.5 120.6 L724.1 122.8 L726.1 122.8 L727.7 122.8 L735.4 122.8 L737.6 125.1 L741 122.8 L745.3 122.8 L747.6 122.8 L752.7 122.8 L755.6 122.8 L758.6 122.8 L761.7 122.8 L768.2 122.8 L771.5 122.8 L778.4 122.8 L781.9 122.8 L785.3 120.6 L788.9 120.6 L792.5 122.8 L796.2 122.8 L800 122.8 L803.8 120.6 L815.3 125.1 L819.1 129.6 L822.7 129.6 L833.4 129.6 L847 131.9 L853.4 131.9 L859.6 134.2 L865.9 136.4 L869.2 136.4 L872.4 138.7 L875.8 138.7 L879.1 138.7 L885.9 138.7 L889.3 138.7 L895.9 140.9 L899.2 140.9 L909.1 143.2 L912.4 145.5 L915.7 147.7 L922.1 147.7 L925.1 147.7 L929.9 145.5 L936.1 145.5 L940.2 147.7 L942.2 147.7 L943.2 147.7 L944.2 147.7 L945.9 145.5 L948 145.5 L950.1 145.5 L951.8 145.5 L954.2 143.2 L956.1 143.2 L958 143.2 L963.1 145.5 L966.1 147.7 L969.4 147.7 L973 147.7 L976.5 150 L979.6 150 L982.5 150 L984.8 150 L986.7 150 L988.9 150 L991.7 150 L994.7 150 L996.9 147.7 L998.9 147.7 L1000 147.7 L1000 160 L0 160 Z" fill="rgba(var(--gold-rgb, 228,178,61), 0.22)"/>
+                                            <path d="M0 150 L2.7 147.7 L5.6 147.7 L15.4 145.5 L18 145.5 L20.7 145.5 L23.3 145.5 L26.6 145.5 L28.6 145.5 L30.8 145.5 L35.8 145.5 L38.5 145.5 L41.3 145.5 L44.2 145.5 L47.3 145.5 L59.6 140.9 L62.8 140.9 L66.2 140.9 L69.7 140.9 L76.8 140.9 L84.2 140.9 L91.8 138.7 L95.7 136.4 L103.7 136.4 L118.6 131.9 L122.2 131.9 L125.9 131.9 L129.6 131.9 L133.4 131.9 L137.2 129.6 L148.7 125.1 L152.4 122.8 L156.1 122.8 L159.8 122.8 L163.3 122.8 L166.8 125.1 L170.3 125.1 L173.6 125.1 L177.1 125.1 L180.5 125.1 L187.6 125.1 L191.2 125.1 L198.2 125.1 L201.7 125.1 L205 122.8 L208.3 122.8 L217.1 122.8 L219.5 122.8 L221.6 122.8 L223.5 122.8 L226.3 122.8 L228.7 120.6 L231 120.6 L233.3 120.6 L235.9 120.6 L239 120.6 L248 116 L256.2 113.8 L258.9 113.8 L261.9 111.5 L265 109.2 L273.8 104.7 L279.9 102.5 L282.9 102.5 L291.2 100.2 L293.8 100.2 L300.8 97.9 L304.9 95.7 L307.7 95.7 L310.5 93.4 L313 93.4 L316 93.4 L322.2 91.1 L324.7 88.9 L327.3 84.3 L330 82.1 L338.5 75.3 L341.5 75.3 L344.5 73 L352.9 73 L355.6 73 L358.2 73 L360.7 73 L363.2 73 L365.8 73 L368.4 70.8 L371.1 70.8 L373.7 68.5 L376.2 68.5 L378.7 68.5 L381.2 68.5 L384 66.2 L386.9 66.2 L389.8 64 L392.7 61.7 L401.8 57.2 L408.1 57.2 L420.9 50.4 L427.6 45.8 L434.4 43.6 L450.7 34.5 L453.6 32.3 L456.4 30 L459.1 30 L461.7 30 L468 32.3 L471.3 34.5 L474.3 32.3 L477 32.3 L479.2 30 L481 32.3 L483.1 32.3 L486.6 34.5 L490.7 34.5 L494 34.5 L495.9 32.3 L497.8 32.3 L500 32.3 L502.3 34.5 L504.6 34.5 L507.1 34.5 L509.6 36.8 L512 36.8 L514.5 39.1 L517.1 41.3 L520.7 43.6 L527.8 45.8 L531.3 48.1 L538.4 50.4 L542 52.6 L545.6 54.9 L549.2 57.2 L552.8 57.2 L559.8 59.4 L569.6 64 L572.7 66.2 L575.7 68.5 L578.7 68.5 L581.6 68.5 L584.6 68.5 L587.5 68.5 L590.7 70.8 L596.9 75.3 L600 75.3 L603 75.3 L609 77.5 L615 75.3 L618.1 75.3 L621.1 77.5 L624.1 79.8 L630 84.3 L632.7 88.9 L635.2 91.1 L637.5 93.4 L645.2 93.4 L648.2 93.4 L651.3 95.7 L653.1 95.7 L655.2 97.9 L657.6 97.9 L660.1 100.2 L662.8 100.2 L665.6 100.2 L668.4 100.2 L671.4 100.2 L674.4 102.5 L677.5 102.5 L680.6 102.5 L683.8 104.7 L690.1 107 L696.3 111.5 L705.2 116 L708 116 L715.4 118.3 L719.5 120.6 L724.1 122.8 L726.1 122.8 L727.7 122.8 L735.4 122.8 L737.6 125.1 L741 122.8 L745.3 122.8 L747.6 122.8 L752.7 122.8 L755.6 122.8 L758.6 122.8 L761.7 122.8 L768.2 122.8 L771.5 122.8 L778.4 122.8 L781.9 122.8 L785.3 120.6 L788.9 120.6 L792.5 122.8 L796.2 122.8 L800 122.8 L803.8 120.6 L815.3 125.1 L819.1 129.6 L822.7 129.6 L833.4 129.6 L847 131.9 L853.4 131.9 L859.6 134.2 L865.9 136.4 L869.2 136.4 L872.4 138.7 L875.8 138.7 L879.1 138.7 L885.9 138.7 L889.3 138.7 L895.9 140.9 L899.2 140.9 L909.1 143.2 L912.4 145.5 L915.7 147.7 L922.1 147.7 L925.1 147.7 L929.9 145.5 L936.1 145.5 L940.2 147.7 L942.2 147.7 L943.2 147.7 L944.2 147.7 L945.9 145.5 L948 145.5 L950.1 145.5 L951.8 145.5 L954.2 143.2 L956.1 143.2 L958 143.2 L963.1 145.5 L966.1 147.7 L969.4 147.7 L973 147.7 L976.5 150 L979.6 150 L982.5 150 L984.8 150 L986.7 150 L988.9 150 L991.7 150 L994.7 150 L996.9 147.7 L998.9 147.7 L1000 147.7" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                                        </svg>
+                                        <div class="profile-k"><span>גובה 33–86 מ׳</span><span>5.08 ק״מ</span></div>
+                                    </div>
+                                                                                            </div>
+                        </div>
+                                    </div>
+                                    <div class="msx-getthere">
+    <div class="where">
+        <b><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+ איך מגיעים</b>
+                    <span>מקום הכינוס: פארק הספורט העירוני, רחוב נתן שפריצר 10, קרית אתא</span>
+                    </div>
+            <div class="links">
+                            <a class="msx-chipbtn" href="https://ul.waze.com/ul?from=place.ChIJr_UgdKG2HRURGL-vwvdAyO8&amp;utm_campaign=live_map&amp;utm_source=waze_website&amp;utm_medium=lm_share_location" target="_blank" rel="noopener"><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M5 5.5h11l3 2.5-3 2.5H5z"/><path d="M19 13H8l-3 2.5L8 18h11z"/></svg>
+ ניווט ב-Waze</a>
+                                        <a class="msx-chipbtn msx-chipbtn--alt" href="https://maps.app.goo.gl/WxVCC7oSi2jehDy76" target="_blank" rel="noopener"><svg class="msx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+ Google Maps</a>
+                    </div>
+    </div>
+                            </div>
+        </section>
+    
+    
+    
+    
+    <section class="msx-final" aria-labelledby="msx-final-h">
+        <span class="ghost" aria-hidden="true">יאללה</span>
+                    <h2 id="msx-final-h">פרטים נוספים בקרוב</h2>
+            <p>המקצים והמחירים יפורסמו כאן.</p>
+            </section>
+
+</div>
+
+                    </div>
+</main>
+
+<footer class="stadium">
+    <div class="rig cols-3">
+        <div>
+            <div class="big-brand">
+                <span class="r">Real</span>
+                <span class="t">Timing</span>
+            </div>
+            <p>ארגון מרוצים ומדידת זמנים מאז 2004</p>
+                            <style>
+    .pay-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 8px 14px 8px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.05);
+        line-height: 1.25;
+    }
+    .pay-badge svg { flex: none; }
+    .pay-badge .t {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: var(--white);
+    }
+    .pay-badge .s {
+        display: block;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: rgba(255, 255, 255, 0.62);
+        margin-top: 3px;
+        direction: ltr;
+        text-align: start;
+    }
+</style>
+
+<div class="pay-badge" role="img" aria-label="תשלום מאובטח בהצפנת SSL">
+    <svg width="26" height="30" viewBox="0 0 26 30" fill="none" aria-hidden="true">
+        
+        <path d="M13 1.2 24.2 5v10.3c0 6.1-4.4 11.4-11.2 13.5C6.2 26.7 1.8 21.4 1.8 15.3V5L13 1.2Z"
+              fill="rgba(255,255,255,0.06)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/>
+        
+        <rect x="8" y="13.4" width="10" height="7.6" rx="1.3" fill="var(--gold)"/>
+        
+        <path d="M10.2 13.4v-2.2a2.8 2.8 0 0 1 5.6 0v2.2"
+              stroke="var(--gold)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="13" cy="16.9" r="1.15" fill="var(--navy)"/>
+    </svg>
+    <span class="t">
+        תשלום מאובטח
+        <span class="s">SSL 256-bit encrypted</span>
+    </span>
+</div>
+                    </div>
+                    <div>
+                <h4>כתבות שונות</h4>
+                
+                <p>
+                                            <a href="https://www.realtiming.co.il/מילון-מושגים-ריל-טיימינג" >מילון מושגים לרצים</a><br>                                            <a href="https://www.realtiming.co.il/צריכת-מים-בעת-ריצה" >צריכת מים במרוץ 10 ק״מ</a><br>                                            <a href="https://www.realtiming.co.il/past-events" >אירועי עבר</a><br>                                            <a href="https://www.realtiming.co.il/הרצים-הפיראטים" >הרצים הפיראטים</a>                                    </p>
+            </div>
+                            <div>
+                <h4>מידע כללי</h4>
+                
+                <p>
+                                            <a href="https://www.realtiming.co.il/מדידת-זמנים-במרוצים" >מדידת זמנים במרוצים</a><br>                                            <a href="https://www.realtiming.co.il/הפקת-תחרויות-ריצה" >הפקת תחרויות ריצה</a><br>                                            <a href="https://www.realtiming.co.il/faq" >שאלות ותשובות נפוצות</a><br>                                            <a href="https://www.realtiming.co.il/accessibility" >הצהרת נגישות</a><br>                                            <a href="https://www.realtiming.co.il/privacy" >מדיניות פרטיות</a><br>                                            <a href="https://www.realtiming.co.il/takanon" >תקנון</a>                                    </p>
+            </div>
+                <div class="copy">
+            <span>© 2026 ריל טיימינג · כל הזכויות שמורות</span>
+            
+            <a href="https://www.realtiming.co.il/results-archive/givat-harakafot-2016" rel="nofollow" tabindex="-1" aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;">ארכיון תוצאות</a>
+                    </div>
+    </div>
+</footer>
+
+<script>
+// Close the user-pill / burger <details> when clicking outside or pressing Escape.
+(function() {
+    const panels = Array.from(document.querySelectorAll('.user-pill, .burger'));
+    if (! panels.length) return;
+    document.addEventListener('click', e => {
+        panels.forEach(p => { if (p.open && !p.contains(e.target)) p.open = false; });
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') panels.forEach(p => { p.open = false; });
+    });
+})();
+</script>
+
+
+<style>
+    /* === floating launcher === */
+    .a11y-launcher {
+        position: fixed;
+        bottom: 18px;
+        inset-inline-start: 18px;
+        z-index: 998;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--navy, #163F8C);
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(8, 26, 63, 0.35), 0 2px 4px rgba(0,0,0,0.15);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: transform 200ms ease, background 160ms ease;
+    }
+    .a11y-launcher:hover { background: var(--navy-deep, #0C2457); transform: scale(1.08); }
+    .a11y-launcher:focus-visible { outline: 3px solid var(--gold, #E4B23D); outline-offset: 3px; }
+    .a11y-launcher svg { width: 28px; height: 28px; fill: currentColor; }
+    /* The wheel, the seat/leg and the arm are strokes; only the head is a
+       filled shape. A CSS rule beats the SVG's own fill attribute, so the
+       stroked parts have to opt out here rather than in the markup. */
+    .a11y-launcher svg .st { fill: none; stroke: currentColor; }
+    .a11y-launcher .ring {
+        position: absolute; inset: -2px;
+        border-radius: 50%;
+        border: 2px solid var(--gold, #E4B23D);
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    @media print {
+        .a11y-launcher, .a11y-panel, .a11y-backdrop { display: none !important; }
+    }
+
+    /* === panel === */
+    .a11y-backdrop {
+        position: fixed; inset: 0;
+        background: rgba(8, 26, 63, 0.35);
+        z-index: 997;
+        opacity: 0; pointer-events: none;
+        transition: opacity 200ms ease;
+    }
+    .a11y-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .a11y-panel {
+        position: fixed;
+        bottom: 80px;
+        inset-inline-start: 18px;
+        z-index: 999;
+        width: min(340px, calc(100vw - 36px));
+        max-height: calc(100vh - 100px);
+        background: #fff;
+        border: 1px solid var(--hairline, #D5DBE4);
+        border-top: 4px solid var(--navy, #163F8C);
+        box-shadow: 0 16px 40px rgba(8, 26, 63, 0.22), 0 4px 8px rgba(0,0,0,0.06);
+        overflow-y: auto;
+        font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: opacity 200ms ease, transform 200ms ease;
+    }
+    .a11y-panel.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .a11y-panel header {
+        background: linear-gradient(180deg, var(--navy-glaze, #F1F4FB), #fff);
+        padding: 14px 18px 12px;
+        border-bottom: 1px solid var(--hairline, #D5DBE4);
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .a11y-panel header h2 {
+        font-family: 'Oswald', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--navy, #163F8C);
+        margin: 0;
+    }
+    .a11y-panel header .close {
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: var(--stone, #6B7690);
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        transition: background 140ms ease;
+    }
+    .a11y-panel header .close:hover { background: var(--red-tint, #FBE3E4); color: var(--red, #D81F26); }
+
+    .a11y-panel section {
+        padding: 12px 16px;
+        border-bottom: 1px dashed var(--hairline, #D5DBE4);
+    }
+    .a11y-panel section:last-of-type { border-bottom: 0; }
+    .a11y-panel section h3 {
+        font-family: 'Oswald', sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--stone, #6B7690);
+        margin: 0 0 10px;
+        font-weight: 500;
+    }
+
+    /* size buttons row — 3 levels (default / large / extra large).
+       Button labels use the standard "A / A+ / A++" pattern with
+       progressively larger glyphs to convey the effect at a glance. */
+    .a11y-size-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+    .a11y-size-row button {
+        font-family: 'Assistant', sans-serif;
+        font-weight: 600;
+        padding: 8px 4px;
+        border: 1.5px solid var(--hairline-2, #ABB5C6);
+        background: #fff;
+        color: var(--ink-2, #2A3654);
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background 140ms ease, color 140ms ease;
+    }
+    .a11y-size-row button[aria-pressed="true"] {
+        background: var(--navy, #163F8C);
+        color: #fff;
+        border-color: var(--navy, #163F8C);
+    }
+    .a11y-size-row button:hover:not([aria-pressed="true"]) {
+        background: var(--navy-tint, #E1E8F4);
+        border-color: var(--navy, #163F8C);
+    }
+    .a11y-size-row button:nth-child(1) { font-size: 13px; }
+    .a11y-size-row button:nth-child(2) { font-size: 16px; }
+    .a11y-size-row button:nth-child(3) { font-size: 19px; }
+
+    /* toggle row */
+    .a11y-toggle {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 0;
+        cursor: pointer;
+        gap: 10px;
+    }
+    .a11y-toggle:not(:last-child) { border-bottom: 1px solid var(--navy-glaze, #F1F4FB); }
+    .a11y-toggle .label {
+        font-size: 14.5px;
+        color: var(--ink, #0C1830);
+        line-height: 1.3;
+        font-weight: 500;
+    }
+    .a11y-toggle .switch {
+        flex-shrink: 0;
+        width: 44px; height: 24px;
+        background: var(--hairline-2, #ABB5C6);
+        border-radius: 12px;
+        position: relative;
+        transition: background 200ms ease;
+    }
+    .a11y-toggle .switch::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        inset-inline-start: 3px;
+        width: 18px; height: 18px;
+        background: #fff;
+        border-radius: 50%;
+        transition: inset-inline-start 200ms ease;
+    }
+    .a11y-toggle input:checked + .switch { background: var(--navy, #163F8C); }
+    .a11y-toggle input:checked + .switch::after { inset-inline-start: 23px; }
+    .a11y-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .a11y-toggle input:focus-visible + .switch { outline: 2px solid var(--gold, #E4B23D); outline-offset: 2px; }
+
+    .a11y-panel footer {
+        padding: 14px 16px;
+        background: var(--navy-glaze, #F1F4FB);
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12px;
+    }
+    .a11y-panel footer button.reset {
+        font-family: 'Oswald', sans-serif;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        background: transparent;
+        color: var(--red, #D81F26);
+        border: 1.5px solid var(--red, #D81F26);
+        padding: 6px 12px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .a11y-panel footer button.reset:hover { background: var(--red-tint, #FBE3E4); }
+    .a11y-panel footer a {
+        color: var(--navy, #163F8C);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        font-weight: 600;
+    }
+
+    /* === applied modes (target html.a11y-*) === */
+
+    /* Text size — uses CSS zoom on <html> rather than font-size, because
+       the public layout uses absolute pixel sizes throughout (`font-size:
+       14px`, `clamp(34px, ...)`, etc.) and would not respond to a root
+       font-size change. `zoom` is widely supported in modern browsers
+       and scales the whole document content area, including positioned
+       elements like the a11y widget itself (intentional — admins/users
+       with low vision benefit from the widget growing too). */
+    html.a11y-size-l { zoom: 1.15; }
+    html.a11y-size-xl { zoom: 1.3; }
+
+    /* high contrast — flat black/white/yellow palette via CSS vars */
+    html.a11y-contrast {
+        --paper: #000 !important;
+        --white: #000 !important;
+        --navy-glaze: #000 !important;
+        --navy-tint: #111 !important;
+        --hairline: #fff !important;
+        --hairline-2: #fff !important;
+        --ink: #fff !important;
+        --ink-2: #fff !important;
+        --stone: #FFE65A !important;
+        --navy: #FFE65A !important;
+        --navy-deep: #FFE65A !important;
+        --navy-ink: #000 !important;
+        --red: #FFE65A !important;
+        --red-deep: #FFE65A !important;
+        --gold: #FFE65A !important;
+    }
+    html.a11y-contrast body { background: #000 !important; color: #fff !important; }
+    html.a11y-contrast a { color: #FFE65A !important; text-decoration: underline !important; }
+    html.a11y-contrast img,
+    html.a11y-contrast picture,
+    html.a11y-contrast video { filter: contrast(1.2) brightness(1.2); }
+    html.a11y-contrast .a11y-panel,
+    html.a11y-contrast .a11y-launcher,
+    html.a11y-contrast .a11y-toggle .switch {
+        /* Don't apply contrast vars to the a11y widget itself
+           — keep it always readable.
+
+           These four stay literal on purpose and do NOT follow the site's
+           colour scheme (#36): high-contrast mode forces the body to pure
+           black, and the darker schemes paint --navy near-black, so a widget
+           that followed the palette here would disappear into the page
+           exactly when a low-vision visitor needs to find it again. */
+        --navy: #163F8C; --navy-deep: #0C2457; --gold: #E4B23D; --red: #D81F26;
+    }
+
+    /* grayscale — full filter on the body */
+    html.a11y-grayscale body { filter: grayscale(1); }
+    html.a11y-grayscale .a11y-panel,
+    html.a11y-grayscale .a11y-launcher,
+    html.a11y-grayscale .a11y-backdrop {
+        /* Keep the a11y widget colored so users can find it again. */
+        filter: grayscale(0);
+    }
+
+    /* underline all links */
+    html.a11y-links a {
+        text-decoration: underline !important;
+        text-underline-offset: 3px !important;
+    }
+
+    /* pause animations + transitions */
+    html.a11y-no-motion *,
+    html.a11y-no-motion *::before,
+    html.a11y-no-motion *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* readable font — override display/mono with the body font */
+    html.a11y-readable * {
+        font-family: 'Assistant', 'Arial', sans-serif !important;
+        font-style: normal !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+    }
+
+    /* highlight focusable elements */
+    html.a11y-focus :focus-visible {
+        outline: 4px solid #FFE65A !important;
+        outline-offset: 3px !important;
+        box-shadow: 0 0 0 2px #000 !important;
+    }
+    html.a11y-focus a, html.a11y-focus button, html.a11y-focus input,
+    html.a11y-focus select, html.a11y-focus textarea {
+        outline: 1px dashed rgba(216, 31, 38, 0.6);
+        outline-offset: 2px;
+    }
+</style>
+
+<button type="button" class="a11y-launcher" id="a11y-launcher"
+        aria-label="פתיחת תפריט נגישות"
+        aria-haspopup="dialog"
+        aria-controls="a11y-panel">
+    <span class="ring" aria-hidden="true"></span>
+    
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9.6" cy="3.8" r="2.3"/>
+        <circle class="st" cx="11" cy="15.4" r="6.4" stroke-width="1.6"/>
+        <path class="st" d="M8.4 7.6 9.3 14h5.1l3.1 5.6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="st" d="M8.9 10.3h4.3" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+</button>
+
+<div class="a11y-backdrop" id="a11y-backdrop" aria-hidden="true"></div>
+
+<div class="a11y-panel" id="a11y-panel" role="dialog" aria-modal="false"
+     aria-labelledby="a11y-panel-title" aria-hidden="true">
+    <header>
+        <h2 id="a11y-panel-title">תפריט נגישות</h2>
+        <button type="button" class="close" id="a11y-close" aria-label="סגירה">×</button>
+    </header>
+
+    <section>
+        <h3>גודל טקסט</h3>
+        <div class="a11y-size-row" role="radiogroup" aria-label="גודל טקסט">
+            <button type="button" data-size="" aria-pressed="true" aria-label="גודל רגיל">A</button>
+            <button type="button" data-size="l" aria-label="גדול">A+</button>
+            <button type="button" data-size="xl" aria-label="גדול מאוד">A++</button>
+        </div>
+    </section>
+
+    <section>
+        <h3>אופני תצוגה</h3>
+        <label class="a11y-toggle">
+            <span class="label">ניגודיות גבוהה</span>
+            <input type="checkbox" data-mode="contrast">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">גווני אפור</span>
+            <input type="checkbox" data-mode="grayscale">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">קישורים בקו תחתי</span>
+            <input type="checkbox" data-mode="links">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">הדגשת מיקוד מקלדת</span>
+            <input type="checkbox" data-mode="focus">
+            <span class="switch"></span>
+        </label>
+    </section>
+
+    <section>
+        <h3>תנועה וגופן</h3>
+        <label class="a11y-toggle">
+            <span class="label">השהיית אנימציות</span>
+            <input type="checkbox" data-mode="no-motion">
+            <span class="switch"></span>
+        </label>
+        <label class="a11y-toggle">
+            <span class="label">גופן קריא (ללא קישוט)</span>
+            <input type="checkbox" data-mode="readable">
+            <span class="switch"></span>
+        </label>
+    </section>
+
+    <footer>
+        <button type="button" class="reset" id="a11y-reset">איפוס הגדרות</button>
+        <a href="https://www.realtiming.co.il/accessibility">הצהרת נגישות</a>
+    </footer>
+</div>
+
+<script>
+(function () {
+    const STORAGE_KEY = 'rt_a11y_settings_v1';
+    const root = document.documentElement;
+
+    /**
+     * State shape: { size: ''|'l'|'xl', modes: {contrast:bool, grayscale:bool, ...} }
+     * Saved to localStorage so it persists across pages + visits.
+     */
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : { size: '', modes: {} };
+        } catch { return { size: '', modes: {} }; }
+    }
+    function saveState(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function applyState(state) {
+        // size: removes any size-* class, applies the new one
+        root.classList.remove('a11y-size-l', 'a11y-size-xl');
+        if (state.size) root.classList.add('a11y-size-' + state.size);
+
+        // modes: each becomes html.a11y-{name}
+        const allModes = ['contrast', 'grayscale', 'links', 'focus', 'no-motion', 'readable'];
+        allModes.forEach(m => root.classList.toggle('a11y-' + m, !!state.modes[m]));
+    }
+
+    let state = loadState();
+    applyState(state);
+
+    // Wire UI
+    const launcher = document.getElementById('a11y-launcher');
+    const panel = document.getElementById('a11y-panel');
+    const backdrop = document.getElementById('a11y-backdrop');
+    const closeBtn = document.getElementById('a11y-close');
+    const resetBtn = document.getElementById('a11y-reset');
+    const sizeButtons = panel.querySelectorAll('.a11y-size-row button');
+    const toggles = panel.querySelectorAll('.a11y-toggle input[data-mode]');
+
+    function syncUI() {
+        // Highlight current size button: A / A+ / A++ → '' / 'l' / 'xl'
+        sizeButtons.forEach((btn, i) => {
+            const map = ['', 'l', 'xl'];
+            btn.setAttribute('aria-pressed', String(map[i] === state.size));
+        });
+        toggles.forEach(input => {
+            input.checked = !!state.modes[input.dataset.mode];
+        });
+    }
+    syncUI();
+
+    function openPanel() {
+        panel.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        panel.setAttribute('aria-hidden', 'false');
+        // Move focus into the panel so screen readers announce it
+        closeBtn.focus();
+    }
+    function closePanel() {
+        panel.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        panel.setAttribute('aria-hidden', 'true');
+        launcher.focus();
+    }
+
+    launcher.addEventListener('click', openPanel);
+    closeBtn.addEventListener('click', closePanel);
+    backdrop.addEventListener('click', closePanel);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && panel.classList.contains('is-open')) closePanel();
+    });
+
+    sizeButtons.forEach((btn, i) => {
+        const map = ['', 'l', 'xl'];
+        btn.addEventListener('click', () => {
+            state.size = map[i];
+            applyState(state); saveState(state); syncUI();
+        });
+    });
+
+    toggles.forEach(input => {
+        input.addEventListener('change', () => {
+            state.modes[input.dataset.mode] = input.checked;
+            applyState(state); saveState(state);
+        });
+    });
+
+    resetBtn.addEventListener('click', () => {
+        state = { size: '', modes: {} };
+        applyState(state); saveState(state); syncUI();
+    });
+})();
+</script>
+<style>
+        .cookie-notice {
+            position: fixed;
+            inset-inline: 0;
+            bottom: 0;
+            z-index: 996;
+            background: var(--navy, #163F8C);
+            color: #fff;
+            box-shadow: 0 -4px 16px rgba(8, 26, 63, 0.25);
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .cookie-notice[hidden] { display: none; }
+        .cookie-notice .cn-row {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px 20px;
+            flex-wrap: wrap;
+        }
+        .cookie-notice p { margin: 0; font-size: 15px; line-height: 1.5; text-align: center; }
+        .cookie-notice a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+        .cookie-notice a:focus-visible,
+        .cookie-notice button:focus-visible { outline: 3px solid var(--gold, #E4B23D); outline-offset: 2px; }
+        .cookie-notice button {
+            flex: none;
+            min-width: 96px;
+            min-height: 40px;
+            padding: 6px 20px;
+            border: 0;
+            background: var(--gold, #E4B23D);
+            color: var(--ink, #0C1830);
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        body.has-cookie-notice { padding-bottom: var(--cookie-notice-h, 0px); }
+        body.has-cookie-notice .a11y-launcher { bottom: calc(var(--cookie-notice-h, 0px) + 18px); }
+        body.has-cookie-notice .a11y-panel { bottom: calc(var(--cookie-notice-h, 0px) + 80px); }
+        @media print { .cookie-notice { display: none !important; } }
+    </style>
+    <div class="cookie-notice" id="cookie-notice" role="region" aria-label="הודעה על שימוש בעוגיות" hidden
+         data-cookie="rt_cookie_notice" data-version="b243a5e723">
+        <div class="cn-row">
+            <p>באתר נעשה שימוש בעוגיות, כמפורט ב<a href="/privacy">מדיניות הפרטיות</a>. המשך הגלישה באתר מהווה הסכמה לשימוש זה.</p>
+            <button type="button" id="cookie-notice-ok">אישור</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var box = document.getElementById('cookie-notice');
+        if (! box) return;
+        var name = box.dataset.cookie, version = box.dataset.version;
+        var seen = document.cookie.split('; ').some(function (c) { return c === name + '=' + version; });
+        if (seen) { box.remove(); return; }
+
+        var root = document.documentElement;
+        function lift() { root.style.setProperty('--cookie-notice-h', box.offsetHeight + 'px'); }
+        box.hidden = false;
+        document.body.classList.add('has-cookie-notice');
+        lift();
+        window.addEventListener('resize', lift);
+
+        document.getElementById('cookie-notice-ok').addEventListener('click', function () {
+            try {
+                document.cookie = name + '=' + version + '; max-age=31536000; path=/; SameSite=Lax'
+                    + (location.protocol === 'https:' ? '; Secure' : '');
+            } catch (e) {}
+            window.removeEventListener('resize', lift);
+            document.body.classList.remove('has-cookie-notice');
+            root.style.removeProperty('--cookie-notice-h');
+            box.remove();
+        });
+    })();
+    </script>
+<style>
+    /* A frame around every embed (Dovev, #78, 11 Nov: "שתהיה איזו מסגרת
+       יפה"): a thin band in the site's two colours, the video inset in it
+       with its own rounded corners, and a soft shadow under the whole. The
+       band is the wrapper's background showing around the inset iframe, so
+       it needs no extra markup and reaches every embed already saved; an
+       iframe from old content gets the wrapper at render (BareEmbeds).
+       Dovev asked for "קצת יותר ניראות" (11 Nov): 10px band, deeper shadow. */
+    .rt-embed {
+        --rt-embed-frame: 10px;
+        position: relative;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        /* Centred: an embed is a box of its own, outside any paragraph, so
+           the editor's centre button cannot reach it. A video fills the
+           column anyway; a fixed-size widget (weather, below) sat at the
+           column's start edge until this (#96, 16 Nov). */
+        margin: 1.75rem auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--navy, #163F8C) 0%, var(--red, #D81F26) 100%);
+        /* Downward only, never past the sides: the text column scrolls
+           sideways (.rt-rich below), and that would cut a side shadow off
+           square. */
+        box-shadow: 0 18px 26px -18px rgba(15, 23, 42, 0.75);
+    }
+
+    .rt-embed > iframe {
+        position: absolute;
+        inset: var(--rt-embed-frame);
+        width: calc(100% - 2 * var(--rt-embed-frame));
+        height: calc(100% - 2 * var(--rt-embed-frame));
+        border: 0;
+        border-radius: 9px;
+        background: #0f172a;
+        display: block;
+    }
+
+    @media (max-width: 600px) {
+        .rt-embed { --rt-embed-frame: 6px; border-radius: 12px; margin: 1.25rem auto; }
+        .rt-embed > iframe { border-radius: 7px; }
+    }
+
+    /* Weather2day's widgets (#96) are drawn at a fixed size — a 190×235
+       forecast, a 200×30 strip for one city — so they keep it, frame band
+       included, rather than stretching to the column. Matched on the address
+       because the editor's ratio choice knows nothing of them. */
+    .rt-embed:has(> iframe[src*="weather2day.co.il/widget/forecast/"]) {
+        max-width: calc(190px + 2 * var(--rt-embed-frame));
+        aspect-ratio: 210 / 255 !important;
+    }
+    .rt-embed:has(> iframe[src*="weather2day.co.il/widget/city/"]) {
+        max-width: calc(200px + 2 * var(--rt-embed-frame));
+        aspect-ratio: 220 / 50 !important;
+    }
+
+    /* An embed whose src the sanitizer rejected renders as an empty frame.
+       Say so, rather than leaving an unexplained dark rectangle on the page. */
+    .rt-embed > iframe:not([src])::after {
+        content: 'התוכן המוטמע אינו זמין';
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+    }
+
+    /* ── "מסגרת" — designed frames (#96, Dovev 28 Nov) ─────────────────────
+       A part of a page the editor framed (BoxPlugin): one topic per
+       rectangle. Every colour is a palette token, so inside a mini-site the
+       frame takes the race's own three colours (MinisiteColors sets them on
+       main) and elsewhere the site's. The third colour may be white, so no
+       frame relies on it. The heading that opens a frame is its title, set
+       on a coloured band across the top — the one style since Dovev's
+       choice of 6 Dec 2026. Frames saved earlier as "card" or "soft" draw
+       the same, so these rules key on .rt-box alone, never on the style.
+       The shadow falls downward only: the text column scrolls sideways. */
+    .rt-box {
+        --rt-box-pad: 28px;
+        position: relative;
+        margin: 2rem 0;
+        padding: 0 var(--rt-box-pad) 22px;
+        border: 1px solid var(--navy-tint, #E1E6F0);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 18px 28px -24px rgba(12, 24, 48, 0.6);
+        overflow-x: auto;
+    }
+    .rt-box > :first-child { margin-top: 0 !important; }
+    .rt-box > :last-child { margin-bottom: 0 !important; }
+    .rt-box > :is(h1, h2, h3, h4):first-child {
+        margin: 0 calc(-1 * var(--rt-box-pad)) 20px !important;
+        padding: 16px var(--rt-box-pad) 15px;
+        background: linear-gradient(to left, var(--navy, #163F8C), var(--navy-soft, #395C9D));
+        border-bottom: 5px solid var(--red-fill, var(--red, #D81F26));
+    }
+    /* The band owns its title's colour: a colour picked in the editor for a
+       white page would vanish on it. And the frame is the emphasis now; an
+       underline under its title is one too many. */
+    .rt-box > :is(h1, h2, h3, h4):first-child,
+    .rt-box > :is(h1, h2, h3, h4):first-child * { color: var(--on-navy, #fff) !important; }
+    .rt-box > :is(h1, h2, h3, h4):first-child u { text-decoration: none; }
+    /* A frame that does not open with a heading has no band to carry the
+       colour, so a coloured edge takes its place. */
+    .rt-box:not(:has(> :is(h1, h2, h3, h4):first-child)) {
+        padding-top: 24px;
+        border-top: 6px solid var(--navy, #163F8C);
+    }
+
+    /* A table inside a frame: rounded, light rules, the header row tinted.
+       div.rt-box, one step above the general table rules further down,
+       which would otherwise win on order. */
+    div.rt-box table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--navy-tint, #E1E6F0);
+        border-radius: 12px;
+        overflow: hidden;
+        margin: 14px 0;
+    }
+    div.rt-box table :is(th, td) { border: 0; border-bottom: 1px solid var(--navy-tint, #E1E6F0); }
+    div.rt-box table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--navy-tint, #E1E6F0); }
+    div.rt-box table tr:last-child > :is(th, td) { border-bottom: 0; }
+    div.rt-box table th { background: var(--navy-tint, #E1E6F0); color: var(--navy-ink, #0C234D); }
+    div.rt-box table tr:nth-child(even) td { background: var(--navy-glaze, #F1F3F8); }
+
+    /* A page built of frames stands them on a light tint of the race's main
+       colour, so the white rectangles read as cards rather than as boxes
+       drawn inside another white box. */
+    .rt-rich.event-body:has(> .rt-box) {
+        background: var(--navy-glaze, #F1F3F8);
+        border-color: var(--navy-tint, #E1E6F0);
+    }
+
+    @media (max-width: 640px) {
+        .rt-box { --rt-box-pad: 14px; margin: 1.25rem 0; border-radius: 14px; }
+        /* The frame has its own padding; the page's around it would squeeze
+           a table to a few letters a line on a phone. */
+        .rt-rich.event-body:has(> .rt-box) { padding: 12px 10px; }
+    }
+
+    /* ── Tables inside admin-authored rich text ────────────────────────────
+       A table typed in the editor, or pasted in from the old site, arrived on
+       the public page as bare <table> markup with no styling at all: no
+       borders, no padding, columns collapsed to their content (feedback #11).
+       The editor shows a styled grid, so the result did not match what the
+       admin saw when they wrote it.
+
+       Scoped to .rt-rich rather than applied to every table on the site: the
+       results, roster and price tables are laid out by their own screens and
+       must not inherit this.
+
+*/
+    .rt-rich table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.25rem 0;
+        font-size: 0.95em;
+        background: #fff;
+    }
+    .rt-rich table th,
+    .rt-rich table td {
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        padding: 0.55rem 0.75rem;
+        text-align: start;
+        vertical-align: top;
+    }
+    .rt-rich table th {
+        background: rgba(15, 23, 42, 0.05);
+        font-weight: 700;
+    }
+    .rt-rich table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.02); }
+    .rt-rich table caption {
+        caption-side: top;
+        padding-bottom: 0.4rem;
+        font-weight: 700;
+        text-align: start;
+    }
+    /* Pasted markup routinely carries width="600" / inline pixel widths from
+       whatever editor it came from. Neutralised so the table fits its column
+       instead of deciding the page width. */
+    .rt-rich table[width],
+    .rt-rich table[style*="width"] { width: 100% !important; }
+    .rt-rich table img { max-width: 100%; height: auto; }
+
+    /* The prose block scrolls rather than the document. A table pasted from a
+       desktop site is routinely wider than a phone column, and letting it
+       push the page sideways breaks every other screen too. */
+    .rt-rich {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Images in rich text never exceed their column. */
+    .rt-rich img { max-width: 100%; height: auto; }
+    /* …and keep their shape doing it (#74.14). The editor writes both sizes
+       inline (style="width: 640px; height: 480px"), and an inline height
+       beats the rule above: on a phone the width shrank to the column while
+       the height stayed, and every picture came out squeezed thin. Where a
+       width is given, the height follows it. */
+    .rt-rich img[style*="width"],
+    .rt-rich img[width] { height: auto !important; }
+
+    /* Written text reads as it did in the editor (Dovev, #72.9): Arial by
+       default, headings included; a font picked in the editor still wins,
+       being set on the text itself. */
+    .rt-rich,
+    .rt-rich :is(h1, h2, h3, h4, h5, h6, th, td) { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+
+    /* Bold is bold, never black (Dovev, #78). On Windows, Arial has a third
+       weight: Arial Black, which has no Hebrew letters. Bold text inside a
+       heading asks for one step bolder than the heading's own bold, Windows
+       answered with Arial Black, and every Hebrew letter fell through to
+       some other font. That is why a bold heading looked like another font
+       even with Arial chosen on it in the editor. Capped at plain bold, which
+       is also what the editor shows. */
+    .rt-rich :is(h1, h2, h3, h4, h5, h6, strong, b, th) { font-weight: 700; }
+
+    /* An empty line typed in the editor keeps its height here too, instead of
+       collapsing to nothing (#72.9): the space between paragraphs is the
+       author's to set. */
+    .rt-rich p:empty::before { content: "\00a0"; }
+</style>
+
+
+</body>
+</html>

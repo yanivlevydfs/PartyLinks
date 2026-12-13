@@ -166,6 +166,7 @@ from partylinks.scrapers.radical import RadicalScraper
 from partylinks.scrapers.ramatganmuni import RamatGanMuniScraper
 from partylinks.scrapers.ramathanadiv import RamatHanadivScraper
 from partylinks.scrapers.reading3 import Reading3Scraper
+from partylinks.scrapers.realtiming import RealTimingScraper
 from partylinks.scrapers.salsavida import SalsaVidaScraper
 from partylinks.scrapers.secrettelaviv import SecretTelAvivScraper
 from partylinks.scrapers.secrettelavivapp import SecretTelAvivAppScraper
@@ -446,6 +447,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BguScraper,
         EcstaticDanceScraper,
         TourGolanScraper,
+        RealTimingScraper,
         DesertableScraper,
         TevaScraper,
         BotanicScraper,

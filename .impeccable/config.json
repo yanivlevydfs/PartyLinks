@@ -791,6 +791,339 @@
         ],
         "createdAt": "2026-12-13T11:07:34.227Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/events.html"
+        ],
+        "createdAt": "2026-12-13T11:10:28.526Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/events.html"
+        ],
+        "createdAt": "2026-12-13T11:10:28.650Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/events.html"
+        ],
+        "createdAt": "2026-12-13T11:10:28.774Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/events.html"
+        ],
+        "createdAt": "2026-12-13T11:10:28.892Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/events.html"
+        ],
+        "createdAt": "2026-12-13T11:10:29.016Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/eyal.html"
+        ],
+        "createdAt": "2026-12-13T11:10:29.703Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/eyal.html"
+        ],
+        "createdAt": "2026-12-13T11:10:29.854Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/eyal.html"
+        ],
+        "createdAt": "2026-12-13T11:10:30.007Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/eyal.html"
+        ],
+        "createdAt": "2026-12-13T11:10:30.176Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/eyal.html"
+        ],
+        "createdAt": "2026-12-13T11:10:30.323Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/kiryat_ata.html"
+        ],
+        "createdAt": "2026-12-13T11:10:31.003Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/kiryat_ata.html"
+        ],
+        "createdAt": "2026-12-13T11:10:31.195Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/kiryat_ata.html"
+        ],
+        "createdAt": "2026-12-13T11:10:31.358Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/kiryat_ata.html"
+        ],
+        "createdAt": "2026-12-13T11:10:31.546Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/kiryat_ata.html"
+        ],
+        "createdAt": "2026-12-13T11:10:31.713Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory.html"
+        ],
+        "createdAt": "2026-12-13T11:10:32.389Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory.html"
+        ],
+        "createdAt": "2026-12-13T11:10:32.565Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory.html"
+        ],
+        "createdAt": "2026-12-13T11:10:32.784Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory.html"
+        ],
+        "createdAt": "2026-12-13T11:10:32.958Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory.html"
+        ],
+        "createdAt": "2026-12-13T11:10:33.149Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:33.704Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:33.856Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:33.996Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:34.174Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:34.295Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/ory_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:34.424Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni.html"
+        ],
+        "createdAt": "2026-12-13T11:10:34.921Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni.html"
+        ],
+        "createdAt": "2026-12-13T11:10:35.037Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni.html"
+        ],
+        "createdAt": "2026-12-13T11:10:35.158Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni.html"
+        ],
+        "createdAt": "2026-12-13T11:10:35.281Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni.html"
+        ],
+        "createdAt": "2026-12-13T11:10:35.403Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni.html"
+        ],
+        "createdAt": "2026-12-13T11:10:35.526Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:35.971Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:36.088Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:36.213Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:36.340Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "tests/fixtures/realtiming/yoni_details.html"
+        ],
+        "createdAt": "2026-12-13T11:10:36.458Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
