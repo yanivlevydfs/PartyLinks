@@ -131,3 +131,12 @@ def test_timna_park_without_a_waze_point_gets_its_pin_and_council() -> None:
     assert event is not None and event.venue_name == "פארק תמנע"
     assert (event.latitude, event.longitude) == (29.7804083, 34.9801308)
     assert event.city == "מועצה אזורית חבל אילות"  # the park is in the Eilot council, though the card says Eilat
+
+
+def test_timna_park_with_its_own_waze_point_keeps_the_point_and_the_council() -> None:
+    # The card's own point is in Timna; with the city left as Eilat the enrichment dropped it (13.12.2026).
+    html = _read("event_59681").replace("פארק כושר כיכר העוגן - דרך הרים | שחמון", "פארק תמנע - אילת")
+    html = html.replace("waze.com/ul?ll=29.5545546%2C34.9294746", "waze.com/ul?ll=29.787887%2C34.9883095")
+    event = parse_event(html, _card("59681", ["ספורט"], True), SETTINGS, TZ)
+    assert event is not None and (event.latitude, event.longitude) == (29.787887, 34.9883095)
+    assert event.city == "מועצה אזורית חבל אילות"

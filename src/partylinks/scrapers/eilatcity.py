@@ -252,8 +252,10 @@ def parse_event(html: str, card: Card, s: EilatCitySettings, timezone: str) -> S
     lon = float(waze.group(2)) if waze else None
     if venue is None or (lat is not None and lon is not None and not (29.0 < lat < 33.6 and 34.0 < lon < 36.0)):
         lat = lon = None  # no meeting point named ("sent to registrants"): the pin is no place; or a blank pin
-    known = s.places.get(venue or "") if lat is None else None
-    if known is not None:
+    # A known place outside the city keeps its council even when the card has its own Waze point: with the city
+    # left as Eilat, the enrichment dropped Timna's point as too far from Eilat (13.12.2026: 62 events off the map).
+    known = s.places.get(venue or "")
+    if known is not None and lat is None:
         lat, lon = known[0], known[1]
     images = [
         u
