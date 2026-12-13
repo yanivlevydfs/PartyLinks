@@ -214,6 +214,15 @@ def title_numbers(title: str | None) -> frozenset[str]:
 
 
 _EVENTER_EVENT = re.compile(r"/events?/([^/]+)")
+_EVENTBUZZ_SHORT = re.compile(r"/([a-z0-9][a-z0-9_-]*)")
+# Smarticket box offices under a venue's own host: "tickets.friends-hist.co.il/<name>?id=19990" (OGO's link) is its
+# "/event/19990" (the `friendshist` listing, 13.12.2026).
+_SMARTICKET_WHITE_LABELS = frozenset({"tickets.friends-hist.co.il"})
+
+
+def _smarticket(host: str) -> bool:
+    """A Smarticket box office's host: "<tenant>.smarticket.co.il" or a venue's own white label."""
+    return host.endswith(".smarticket.co.il") or host in _SMARTICKET_WHITE_LABELS
 
 
 def url_key(url: str | None) -> str:
@@ -233,8 +242,12 @@ def url_key(url: str | None) -> str:
     host, path = parsed.netloc.lower().removeprefix("www."), parsed.path.rstrip("/").lower()
     # One page under other spellings: a Smarticket show is "/event/4833" and "/<name>?id=4833"; Bravo's
     # white labels (ru.kupatbravo.co.il, makore.kartisim.co.il) sell one seance id under their own hosts.
-    if host.endswith(".smarticket.co.il") and (show := dict(parse_qsl(parsed.query)).get("id", "")).isdigit():
+    if _smarticket(host) and (show := dict(parse_qsl(parsed.query)).get("id", "")).isdigit():
         return f"{host}/event/{show}"
+    # An Eventbuzz page is "/lp/event/<slug>" and its short link "/<slug>" (Bonire's and OGO's links to Hasimta's
+    # "מעגל שני" seances, 13.12.2026).
+    if host == "eventbuzz.co.il" and (short := _EVENTBUZZ_SHORT.fullmatch(path)):
+        return f"{host}/lp/event/{short.group(1)}"
     # An Eventer event is "eventer.co.il/<code>" and "eventer.co.il/events/<code>" (OGO's link to RISING DUST's
     # "yxs4f", 29.11.2026).
     if host == "eventer.co.il" and (eventer := _EVENTER_EVENT.match(path)):
@@ -266,7 +279,7 @@ def named_link(url: str | None, stopwords: set[str]) -> tuple[str, str] | None:
     except ValueError:
         return None
     host, path = parsed.netloc.lower().removeprefix("www."), unquote(parsed.path).strip("/")
-    if not host.endswith(".smarticket.co.il") or not path or "/" in path or "id" in dict(parse_qsl(parsed.query)):
+    if not _smarticket(host) or not path or "/" in path or "id" in dict(parse_qsl(parsed.query)):
         return None
     name = title_key(path.replace("_", " "), stopwords)
     return (host, name) if len(name.split()) >= 3 else None

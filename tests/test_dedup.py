@@ -896,6 +896,41 @@ def test_url_key_pres_booking_link_is_its_order_page() -> None:
     assert url_key(booking) == url_key("https://tickets.kupat.co.il/order/56872") == "tickets.kupat.co.il/order/56872"
 
 
+def test_url_key_a_smarticket_white_labels_show_by_name_and_id_is_its_event_page() -> None:
+    """OGO links FRIENDS' Smarticket box office by name and id; the `friendshist` listing is its "/event/<id>"."""
+    from partylinks.dedup import url_key
+
+    ogo = "https://tickets.friends-hist.co.il/%D7%92%D7%91%D7%A8%D7%AA_%D7%A8%D7%91%D7%99%D7%A2?id=21250"
+    assert url_key(ogo) == url_key("https://tickets.friends-hist.co.il/event/21250") == "tickets.friends-hist.co.il/event/21250"
+    # Another host keeps its id query: only Smarticket's hosts name one show page both ways.
+    assert url_key("https://tickets.example.co.il/show?id=21250") == "tickets.example.co.il/show?id=21250"
+
+
+def test_url_key_an_eventbuzz_short_link_is_its_event_page() -> None:
+    """Bonire and OGO link Hasimta's seances as "eventbuzz.co.il/7f7k8"; Eventbuzz's page is "/lp/event/7f7k8"."""
+    from partylinks.dedup import url_key
+
+    assert url_key("https://eventbuzz.co.il/7f7k8") == url_key("https://eventbuzz.co.il/lp/event/7f7k8/")
+    assert url_key("https://eventbuzz.co.il/lp/event/7f7k8") == "eventbuzz.co.il/lp/event/7f7k8"
+    assert url_key("https://eventbuzz.co.il/events/") == "eventbuzz.co.il/lp/event/events"  # no event has that slug
+    assert url_key("https://eventbuzz.co.il/a/b") == "eventbuzz.co.il/a/b"
+
+
+def test_a_guides_link_to_a_white_label_seance_joins_the_venues_listing(tmp_path: Path) -> None:
+    """OGO's "מחפש עוזרת בית — קומדיה" links FRIENDS' seance of "דרושה עוזרת - קומדיה מטורפת" by name and id
+    (Kfar Yona, 17.12.2026): another title, one seance."""
+    _, groups = grouped(tmp_path, [
+        listing("friendshist", "20000", "דרושה עוזרת - קומדיה מטורפת", city="כפר יונה",
+                url="https://tickets.friends-hist.co.il/event/20000"),
+        listing("ogo", "a", "מחפש עוזרת בית — קומדיה", city="כפר יונה",
+                extra={"purchase_url": "https://tickets.friends-hist.co.il/%D7%93%D7%A8%D7%95%D7%A9%D7%94?id=20000"}),
+        listing("ogo", "b", "מחפש עוזרת בית — קומדיה", city="כפר יונה", start=START + timedelta(days=1),
+                extra={"purchase_url": "https://tickets.friends-hist.co.il/%D7%93%D7%A8%D7%95%D7%A9%D7%94?id=20001"}),
+    ])  # fmt: skip
+    assert groups["ogo:a"][0] == groups["friendshist:20000"][0]
+    assert groups["ogo:b"][0] != groups["friendshist:20000"][0]
+
+
 def test_a_guides_free_is_not_the_price_while_a_seller_sells_it(tmp_path: Path) -> None:
     """OGO listed a Mitchell College lecture as free; the city's box office sells it at ₪125 (29.11.2026)."""
     free = [TicketTier(name="Ticket", price=Decimal(0), is_free=True)]

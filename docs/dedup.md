@@ -151,6 +151,25 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
   95988 ("... בראי הקולנוע", 22.2.2027) is filed under its "קולנוע" category, so it is cinema and OGO's copy a
   lecture (other kinds): the title's "הרצאת" is dropped beside a declared cinema (`enrichment._detect_genres`:
   "הרצאת" is no `talk_keywords` word), the only such row in production.
+- **A seller's page under another address** (13.12.2026): `url_key` reads FRIENDS' Smarticket box office under its
+  own host (`tickets.friends-hist.co.il/<name>?id=<n>`, OGO's link) as its `/event/<n>` (the `friendshist`
+  listing), as it reads `*.smarticket.co.il`, and an Eventbuzz short link (`eventbuzz.co.il/<slug>`, Bonire's and
+  OGO's) as its `/lp/event/<slug>`; `named_link` reads the FRIENDS host too. Before, the guide's link named no
+  listing, so OGO's copy of a FRIENDS seance under its own title ("מחפש עוזרת בית — קומדיה" / "דרושה עוזרת - קומדיה
+  מטורפת") stood alone. Production (13.12.2026, the 149 coming days with such a link, regrouped in memory): 94
+  groups join (81 FRIENDS seances, 13 Eventbuzz ones; 88 at one minute, the others within 30-60 minutes or a group
+  that already spanned them; each checked by hand: one seance), 5 groups are reshuffled with the same number of
+  cards (OGO's second page of a show now with FRIENDS' seller, its first page with the others). Upcoming groups of
+  guides only around FRIENDS: 318 -> 237; around Hasimta: 40 -> 35. What still splits them, measured: Hasimta,
+  Bonire's two pages of one seance ("מעגל שני" at JAR's pin, its /show/ copy "\"מעגל שני\" – הצגת אנסמבל" at
+  "8 מזל דגים", 90 m off) are its sessions; Clipa, the guides place the company's shows at its theatre in Tel Aviv
+  while Smarticket sells them in other halls (Tau, Herzliya: other cities); Gray, Tarbut lists Gray's doors hour
+  (20:00, show 22:00) and a second hour on one page, two listings linking one Gray page (a shared page), and Comy
+  keeps Gray's page as its own address (two listings are that page); FRIENDS, most other guide-only groups are
+  seances FRIENDS does not sell (Bonire's /show/ link names one seance of every town). Tests:
+  `test_url_key_a_smarticket_white_labels_show_by_name_and_id_is_its_event_page`,
+  `test_url_key_an_eventbuzz_short_link_is_its_event_page`,
+  `test_a_guides_link_to_a_white_label_seance_joins_the_venues_listing`.
 - **A club's "open today" card joins the night's party** (fb75f69, 29.11.2026): HappyTLV's all-day "Reading 3" card
   on a date with "Sixx Paxx" at "רידינג" (one pin) is that night's party. The party must be at the club's spot and
   name the club in its venue or title; the card joins the one group most sites list. Bars' happy hours never match
