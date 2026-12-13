@@ -1767,7 +1767,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -2097,7 +2097,7 @@ dedup:
                   gototlv, happeningnext, happytlv, hypd, inperson, itraveljerusalem, kaspit, kolsadna, kzattarbut,
                   liveisrael, makore, meety, mugics, music80s, intrance, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty, ra,
                   salsavida, secrettelaviv, secrettelavivapp, secrettelavivplaces, stayhappening, tarbut, tickster,
-                  tiuli, tourgolan, yotzim]
+                  tiuli, tourgolan, westgalil, yotzim]
   # Broad kinds of event: two listings whose genres share no kind (a kids' show and a lecture) are
   # different events unless their titles are near-identical (strong_title_similarity; genre tags are
   # noisy). Ambiguous tags (israeli, lgbt, culture...) belong to no kind.
@@ -3248,6 +3248,7 @@ search:
     desertable: ["שולחן במדבר", "desertable", "desert table"]
     teva: ["החברה להגנת הטבע", "teva.org.il", "spni"]
     botanic: ["הגן הבוטני ירושלים", "הגן הבוטני האוניברסיטאי", "botanic.co.il", "jerusalem botanical garden"]
+    westgalil: ["זמן גליל מערבי", "westgalil", "west galil", "westgalil.org.il"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
@@ -10239,6 +10240,39 @@ sources:
       "16+": []
       "18+": []
     skip_title_words: ["курс", "мастер-класс по", "абонемент"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  westgalil:
+    # Western Galilee Now (westgalil.org.il, "זמן גליל מערבי"), the Western Galilee tourism association: winery
+    # evenings, farm and studio workshops, Christmas tours, artist talks, home-hospitality meals and its seasonal
+    # festivals (winterfestival.westgalil.org.il) in the kibbutzim, moshavim and villages of the Western Galilee.
+    # Read: the events list's own JSON route (/api/events?locale=he&page=N, 12 a page, 33 events on 13.12.2026,
+    # 3 requests), the list page once (its facets name the location and evt-type terms), each event page (its text
+    # and its dates' sold-out mark; a festival event's page on its festival host), ~37 requests a run.
+    # sections (13.12.2026): read: /list?things-to-do=events (every event, festival ones too: 33 of 33; the facets
+    #   evt-type אוכל וקולינריה / תרבות ואמנות / סדנאות / סיורים וטיולים / מפגשי אומן / מוזיקה והופעות חיות filter
+    #   the same list), the festival site's lists (/list, the Christmas season, its category pages: the same 28
+    #   events), sitemaps/upcoming-events-he.xml (5 slugs, all in the list; a slug only it names is read from its
+    #   page's JSON-LD). Not read: attractions, restaurants, lodging, itineraries, articles and operators (places,
+    #   no dates), the events-he sitemap (the same 5), /en (translations).
+    # Places: every card carries the business's own point (the site's map pin) and a location term (the village).
+    # Overlap (prod DB, title + date, 13.12.2026): 1 of 33 listed elsewhere (the Gaaton dance village's winter
+    #   evening: makore, eventer, bonire); bgalil links 3 and tiuli 1 of the site's pages. The rest are in no source.
+    enabled: true
+    proxied: false
+    cron: "20 10,22 * * *"
+    run_priority: mid
+    may_be_empty: true       # a small calendar: between festivals it may hold no event
+    skip_title_words: ["קורס", "חוג ", "סדנה שבועית", "מפגשים שבועיים"]
+    labels:                  # the site's category / evt-type name -> the words our genres read
+      אוכל וקולינריה: [food]
+      סדנאות: [workshop]
+      סיורים וטיולים: [tour]
+      מפגשי אומן: [lecture]
+      מוזיקה והופעות חיות: [concert]
+      תרבות ואמנות: [culture]  # dance evenings, artist talks, art workshops: no one kind beyond culture
+    label_only: [תרבות ואמנות]  # "אמנות" in the name read as exhibitions on 14 workshops and dinners (13.12.2026)
     http:
       concurrency: 2
       request_delay_seconds: 1.0

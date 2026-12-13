@@ -115,6 +115,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   desertable: ["https://desertable.co.il/", "culture"],
   teva: ["https://www.teva.org.il/activities", "culture"],
   botanic: ["https://www.botanic.co.il/events/", "culture"],
+  westgalil: ["https://www.westgalil.org.il/list?things-to-do=events", "guide"],
   ra: ["https://ra.co/events/il/telaviv", "guide"],
   yehudmuni: ["https://yehud-monosson.muni.il/all-events/", "city"],
   showman: ["https://showman.co.il/", "tickets"],
