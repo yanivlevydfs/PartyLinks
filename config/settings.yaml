@@ -1661,6 +1661,7 @@ enrichment:
     ecstaticdance: [yoga_wellness]  # ecstatic dance nights only (its "אקסטטיק דאנס" label maps there too)
     hamiffal: [culture]  # HaMiffal art house: workshops, meetups, fairs, concerts; no categories
     hansen: [culture]  # Hansen House: fairs, parties, study days; exhibitions are labelled "תערוכה"; no categories
+    jprint: [exhibitions]  # Jerusalem Print Workshop: openings, gallery talks, print sales in its gallery; no categories
     rabincenter: [culture]  # Israeli-culture shows and artist meetings; no categories
     ybz: [lectures]  # Yad Ben-Zvi: lectures, book evenings and study days; the type tag maps the rest (labels)
     kfarsabamuseum: [culture]  # Kfar Saba Museum: concerts, family days and workshops; categories map the rest
@@ -3060,6 +3061,7 @@ search:
     blackowl: ["בית הינשוף השחור", "הינשוף השחור", "black owl house", "blackowlhouse", "дом черной совы", "дом чёрной совы"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     hansen: ["בית הנסן", "hansen house", "hansen.co.il"]
+    jprint: ["סדנת ההדפס ירושלים", "סדנת ההדפס", "jerusalem print workshop", "jprint"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
     kfarsabamuseum: ["מוזאון כפר סבא", "מוזיאון כפר סבא", "kfar saba museum", "בית הבאר כפר סבא"]
@@ -9168,6 +9170,31 @@ sources:
     proxied: false
     http:
       concurrency: 2
+      request_delay_seconds: 1.0
+
+  jprint:
+    # The Jerusalem Print Workshop (jerusalemprintworkshop.org, סדנת ההדפס ירושלים), Shivtei Israel 38: exhibition
+    # openings, guided tours and gallery talks, print-buying evenings in its gallery. One wp-json call lists every
+    # `events` post with its picture (5 on 13.12.2026: the site deletes old ones); the date and hour are in the title
+    # ("שלישי | 15.12.26 | 18:00 | ..."), a title without a date is no event (a course note). Each coming event's
+    # page gives the text. No price written so far (free only when the text says so), no end (the end rule).
+    # sections (13.12.2026): read: תערוכות ואירועים > אירועים (= the `events` type, category "אירוע"). Not read:
+    # תערוכות (the `exhibitions` type: no dates on posts or pages), the shop (prints, artists' books, catalogues),
+    # המרכז ללימודי הדפס / `workshops` (courses), אוסף וארכיון, the English copies (`lang=en`, the same events).
+    # robots.txt allows all. Overlap (prod DB, title + date / venue, 13.12.2026): no source lists the workshop.
+    enabled: true
+    cron: "27 11,23 * * *"
+    run_priority: mid
+    venue_name: סדנת ההדפס ירושלים
+    address: "שבטי ישראל 38, ירושלים"
+    city: ירושלים
+    latitude: 31.7842181    # OSM address node 2670833654, Shivtei Israel 38 (Nominatim 13.12.2026)
+    longitude: 35.2248652
+    may_be_empty: true      # one event a month or so: weeks with nothing coming
+    skip_title_words: ["קורס", "סדנת הדפס", "השתלמות"]
+    proxied: false
+    http:
+      concurrency: 1
       request_delay_seconds: 1.0
 
   rabincenter:

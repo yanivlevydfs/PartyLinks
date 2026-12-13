@@ -2006,6 +2006,15 @@
         ],
         "createdAt": "2026-12-13T16:41:19.101Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/jprint/event.html"
+        ],
+        "createdAt": "2026-12-13T16:52:31.108Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
