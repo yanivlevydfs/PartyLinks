@@ -498,3 +498,18 @@ and speaks as Chrome (`http.impersonate: chrome`); on 23.11.2026 it read all 43 
 | Maccabi Haifa box office (tickets.mhaifafc.com) | Roboticket: robots.txt bars every page but the home page, which listed no product on 13.12.2026. The club's fixtures are read from mhaifafc.com (`mhaifafc`) |
 | Beitar Jerusalem (beitarfc.co.il) | Its tickets sell on Leaan (leaan.co.il/BJ/), read by `leaan`; its home games are in Leaan and OGO (13.12.2026) |
 | Hapoel Tel Aviv FC (hapoelta-fc.co.il) | A plain Python TLS request fails (UNEXPECTED_EOF; curl: 200); not pursued: its games at Bloomfield are in Leaan and OGO (13.12.2026) |
+| Kuli Alma, Tel Aviv (kulialma.com) | the site has no line-up, only a table-booking form (13.12.2026) |
+| The Block, Tel Aviv (block-club.com) | a dead Blogger page, last post 2021 (13.12.2026) |
+| Alphabet, Haoman 17, Sputnik, Toy Bar (Tel Aviv) | no own site with a line-up found; Alphabet is listed as closed (13.12.2026) |
+| Breakfast Club, Tel Aviv | breakfastclub.co.il is an unrelated catering site; no club site found (13.12.2026) |
+| Video, Jerusalem | the Video pub closed (Times of Israel, June 2026); videoclub.co.il is unrelated (13.12.2026) |
+| Hamazkeka, Jerusalem (hamazkeka.com) | robots.txt bars ClaudeBot / anthropic-ai from the whole site; its Eventer user `mazkeka` is already read (13.12.2026) |
+| Duplex Club (duplexclub.co.il) | all 12 coming parties sell on Vibez and are already in prod (13.12.2026) |
+| Wunderbar, Haifa (wunderbar.co.il) | Wix: all 16 coming events already in prod (Eventer / Tickchak / goshow / OGO / Makore) (13.12.2026) |
+| Birman, Jerusalem | its site answers an Incapsula block page (13.12.2026) |
+| Beit HaAmudim, Tel Aviv | Wix page with no event data (WOLT / WhatsApp links only) (13.12.2026) |
+| Cappella, Tel Aviv (cappellatlv.com) | no event listing (13.12.2026) |
+| Lauter, Tel Aviv (lauter.co.il) | a Shopify craft-beer shop; its events already come through Secret Tel Aviv (13.12.2026) |
+| The Unicorn (theunicorn.co.il) | answers 403 (13.12.2026) |
+| Forum / Barka, Be'er Sheva | already read: Eventer user `forumclub`, the `barka` source (13.12.2026) |
+| Stalker's Social Club, Be'er Sheva (stalkers.co.il) | a clean JSON API (stalkers-bar.onrender.com/api/events, 5 coming nights); 4 of the 5 already in Bonire with the address (Beit Eshel 17), only one (24.12) missing: not built in this round, a candidate (13.12.2026) |
