@@ -2711,7 +2711,7 @@ geocoding:
     "משתלות אייל": [31.9157850, 34.8499267]  # Eyal nurseries, Yashresh (OSM village point)
     "אודיטוריום ראשל\"צ": [31.9627740, 34.8005569]  # the 250-seat auditorium in Rishon LeZion's culture hall, Jabotinsky 16 (htrl.co.il; OSM arts centre)
     "היכל התרבות שדות נגב": [31.4315932, 34.5935445]  # Sdot Negev culture hall, the council compound by Netivot (council's directions page; OSM townhall)
-    "היכל התרבות נהריה": [33.0110789, 35.1010060]  # Nahariya culture hall, Derekh HaAtsmaut 7 (tickchak; OSM street by no. 1)
+    "היכל התרבות נהריה": [33.0103228, 35.1003377]  # Nahariya culture hall, Derekh HaAtsmaut 7 (tickchak, westgalil.org.il; GovMap address point, 13.12.2026)
     "מוביילנד בת ים": [32.0150262, 34.7561933]  # Movieland Bat Yam, Yoseftal 92, Bat Yam mall (bonire's spelling; OSM cinema, still tagged Rav-Hen)
     "אצטדיון דוחא": [32.8666966, 35.3108427]  # Doha Stadium, Sakhnin (OSM pitch)
     "היכל התרבות עפולה": [32.6122447, 35.2879219]  # Afula culture hall, Hativa Tesha 9 (tickchak; OSM street)
@@ -2883,6 +2883,24 @@ geocoding:
       "אשכול הפיס": [31.8889401, 34.9165448]  # Beit Hashmonai (OSM village point)
     "נהריה":
       "ספרייה עירונית": [33.0135647, 35.1030032]  # city library, HaTavor / Derekh HaAtsmaut corner (OSM street)
+      # matnasnet (mkn.org.il), addresses from its branches page and event pages; points from GovMap (13.12.2026).
+      "מרכז לגיל הרך": [33.0140705, 35.1012953]  # the network's early-childhood centre, Shimon Peres quarter, Derekh HaShalom 10 (GovMap address)
+      "מרכז קהילתי אלון": [33.0207490, 35.0970153]  # Alon community centre, HaHagana 22 (GovMap address)
+      "מידעטק": [33.0135647, 35.1030032]  # the Medatek = the city library, HaAtsmaut / Har Tavor corner (library site; its pin above)
+    "קיסריה":
+      # The development company's culture centre: "מרכז קיסריה שכ' 3 ליד טיב טעם, קומת כניסה" (caesarea.com, 13.12.2026);
+      # OSM building "מרכז מסחרי וקהילתי" holding Tiv Taam, neighbourhood 3 shopping centre (its hall, "אולם מרכז קיסריה CR סנטר").
+      "מרכז קיסריה": [32.5128212, 34.9048842]
+    "באר יעקב":
+      "מתנ\"ס באר יעקב": [31.9427141, 34.8379193]  # matnas, HaRav Uziel 13 (pnay-b-y.org.il contact page; GovMap address = GovMap POI "מתנ\"ס - לב הבאר")
+    "בקעת הירדן":
+      # matnasnet (mjv.org.il) names only "מתנ\"ס" / "היכל התרבות". The association "מרכז קהילתי בקעת הירדן" (580213924) is
+      # registered at Masua (registrar of associations, data.gov.il, 13.12.2026): Masua's village point (GovMap), not a building.
+      "מתנ\"ס": [32.1128099, 35.4906789]
+      "מתנס בקעת הירדן": [32.1128099, 35.4906789]
+      "היכל התרבות": [32.1128099, 35.4906789]
+      "היכל תרבות בקעת הירדן": [32.1128099, 35.4906789]
+      "גיא לי קפה": [31.9080415, 35.4672861]  # Gai Li cafe, its address "מושב נעמה" (mjv event page): Na'ama's village point (GovMap)
     "גני תיקווה":
       "דרך הים 9": [32.0641901, 34.8738161]  # Meitar high school sports hall, Derekh HaYam 9 (OSM school)
     "יקום":
