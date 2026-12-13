@@ -16,6 +16,11 @@ fails only leaves that event without artwork. Sold-out rows have no page to fetc
 Only events that will be kept (``wanted``: e.g. in the target city) and have no stored
 artwork are fetched (``refetch_artwork`` forces every page). Fetching every listed event
 each hour got the source to answer 429 Too Many Requests.
+Box office pages no listing names: the box office (tickets.mevalim.co.il) has no listing, sitemap or page by id, so
+the pages other sources link to (``linked_urls``) are read: the page's RSC state holds the event (id, status, start
+as Israel's wall clock written in UTC, hall, tickets). Only a page on sale to the public (``status`` active,
+``canCheckout.public``) is an event: of 89 linked pages no table listed (13.12.2026), 5 were on sale; 55 on hold,
+22 cancelled, 5 closed, 1 postponed.
 Artists: mevalim.co.il keeps an artist page per performer (``/shows/<name>/`` singers,
 ``/stand-up/<name>/`` comedians), child pages of one parent each. They are listed through the
 WordPress REST API (100 per request) and their photos resolved in one batched media request
@@ -47,6 +52,9 @@ _PRICE = re.compile(r"\d+(?:\.\d+)?")
 # Load-more buttons (data-table-id) and the rows / carousel items of every table (data-mvlm-table-id).
 _TABLE_ID = re.compile(r'data-(?:mvlm-)?table-id="(\d+)"')
 _ROWS = "tr[data-mvlm-event-id], a[data-mvlm-event-id]"
+_BOX_OFFICE_PAGE = re.compile(r"^https://tickets\.mevalim\.co\.il/(?:[a-z]{2}/)?event/([\w-]+)/?$")
+_FLIGHT = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
+_FLIGHT_ROW = re.compile(r"^([0-9a-f]+):([\[{].*)$", re.MULTILINE)
 
 
 class MevalimRegion(BaseModel):
@@ -84,6 +92,8 @@ class MevalimSettings(SourceSettings):
 class MevalimScraper(BaseScraper[MevalimSettings]):
     name = "mevalim"
     settings_model = MevalimSettings
+    reads_linked_urls = True
+    link_hosts = ("tickets.mevalim.co.il",)
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         events: dict[str, ScrapedEvent] = {}
@@ -92,6 +102,14 @@ class MevalimScraper(BaseScraper[MevalimSettings]):
             if known is None or (not known.venue_name and event.venue_name):  # a table row over a carousel item
                 events[event.source_event_id] = event
         self.log.debug("listed %d events", len(events))
+        # Box office pages other sources link to that no table lists (an event the site does not show yet or any
+        # more): the page says whether it is on sale.
+        listed = {str(e.url).rstrip("/") for e in events.values()}
+        linked = (u.split("?")[0].rstrip("/") for u in self.linked_urls)
+        pages = [u for u in dict.fromkeys(linked) if _BOX_OFFICE_PAGE.match(u) and u not in listed]
+        async for event in self.stream_isolated(pages, self._box_office_page, label=str):
+            if event is not None and event.source_event_id not in events:
+                events[event.source_event_id] = event
         for catalog in self.settings.artist_catalogs:
             self.artist_profiles += await self.optional(f"artists {catalog.kind}", self._list_artists(catalog)) or []
         if self.settings.artist_catalogs:
@@ -173,6 +191,9 @@ class MevalimScraper(BaseScraper[MevalimSettings]):
             if not is_past(event):
                 events[event.source_event_id] = event  # pages overlap by a row or two
         return list(events.values())
+
+    async def _box_office_page(self, url: str) -> ScrapedEvent | None:
+        return parse_box_office_page(await self.get_text(url), url, self.timezone)
 
     async def _with_artwork(self, event: ScrapedEvent) -> ScrapedEvent:
         known = self.known_images.get(event.source_event_id)
@@ -304,6 +325,63 @@ def parse_row(row: LexborNode, region_url: str, timezone: str) -> ScrapedEvent:
             "original_price": float(original) if original is not None and original != price else None,
             "ticket_site": clean_str(attrs.get("data-mvlm-event-domain")),
         },
+    )
+
+
+def parse_box_office_page(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
+    """The event of a box office page (its RSC state); None unless on sale to the public."""
+    payload = "".join(json.loads(row) for row in _FLIGHT.findall(page_html))
+    rows: dict[str, Any] = {}
+    for key, value in _FLIGHT_ROW.findall(payload):
+        try:
+            rows[key] = json.loads(value)
+        except ValueError:
+            continue
+
+    def ref(value: Any) -> Any:  # "$23" -> row 23
+        return rows.get(value[1:]) if isinstance(value, str) and value.startswith("$") else value
+
+    found = [v for v in rows.values() if isinstance(v, dict) and "startTime" in v and "uuid" in v and "status" in v]
+    if not found:
+        raise ParseError(f"{url}: no event in the page state")
+    event = found[0]
+    checkout = ref(event.get("canCheckout"))
+    if event.get("status") != "active" or not (isinstance(checkout, dict) and checkout.get("public")):
+        return None  # on hold, cancelled, closed, postponed: not on sale
+    # The wall clock in Israel written as UTC: 1797456600 is 21:30 on the page's "16.12.2026 21:30".
+    wall = datetime.fromtimestamp(int(event["startTime"]), UTC).replace(tzinfo=None)
+    location = ref(event.get("location"))
+    place = clean_str(location.get("name")) if isinstance(location, dict) else None
+    venue, _, city = (place or "").rpartition(", ")
+    categories = [clean_str(c.get("name")) for c in map(ref, ref(event.get("category")) or []) if isinstance(c, dict)]
+    tickets = [
+        t for t in map(ref, ref(event.get("tickets")) or []) if isinstance(t, dict) and not t.get("forPrivateAreaOnly")
+    ]
+    tiers = [
+        TicketTier(
+            name=clean_str(t.get("title")) or "כרטיס", price=price, is_free=bool(t.get("isFree")) and price == 0,
+            status=TierStatus.SOLD_OUT if t.get("showSoldOut") else TierStatus.ON_SALE,
+        )
+        for t in tickets
+        if (price := to_decimal(t.get("salePrice") or t.get("price"))) is not None
+    ]  # fmt: skip
+    prices = [t.price for t in tiers if t.price is not None]
+    image = clean_str(event.get("mainImage"))
+    return ScrapedEvent(
+        source=MevalimScraper.name,
+        source_event_id=str(event["id"]),
+        url=url,
+        title=clean_str(event.get("title")) or "",
+        start_at=wall.replace(tzinfo=ZoneInfo(timezone)),
+        venue_name=(venue or place) or None,
+        city=city or None,
+        address=clean_str(location.get("address")) if isinstance(location, dict) else None,
+        event_types=[c for c in categories if c],
+        min_price=min(prices, default=None),
+        max_price=max(prices, default=None),
+        tickets=tiers,
+        images=[image] if image else [],
+        extra={"ticket_site": "tickets.mevalim.co.il"},
     )
 
 
