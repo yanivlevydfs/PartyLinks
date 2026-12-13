@@ -199,8 +199,8 @@ from partylinks.scrapers.tamuseum import TaMuseumScraper
 from partylinks.scrapers.tarbut import TarbutScraper
 from partylinks.scrapers.tarbuta import TarbutaScraper
 from partylinks.scrapers.tarbutnz import TarbutNzScraper
-from partylinks.scrapers.technoda import TechnodaScraper
 from partylinks.scrapers.tauevents import TauEventsScraper
+from partylinks.scrapers.technoda import TechnodaScraper
 from partylinks.scrapers.teder import TederScraper
 from partylinks.scrapers.telaviv import TelAvivScraper
 from partylinks.scrapers.teva import TevaScraper
@@ -464,8 +464,8 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         LiveIsraelScraper,
         EilatCityScraper,
         BguScraper,
-        EcstaticDanceScraper,
         TauEventsScraper,
+        EcstaticDanceScraper,
         TourGolanScraper,
         RealTimingScraper,
         FourSportScraper,

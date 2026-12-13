@@ -9962,7 +9962,6 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 1.5
-  ecstaticdance:
   tauevents:
     # Tel Aviv University (tau.ac.il), the events board ("אירועים", /main-event, under "קהל רחב > תרבות ופנאי"): the
     # Institute for Advanced Studies' lectures open to the public ("הציבור מוזמן"), book forums, conferences,
@@ -9995,6 +9994,7 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 10.0
+  ecstaticdance:
     # Ecstatic Dance Israel (ecstaticdance.co.il, "אקסטטיק דאנס ישראל"): ecstatic dance nights (free dance to a DJ, no
     # talking / alcohol / phones) at its centres: Tel Aviv (Suzanne Dellal), Pardes Hanna-Karkur (being Wellness), Haifa
     # (Yutoni), Hod HaSharon (Silo Tarbut), Ma'ayan Tzvi (HaMa'ayan, Hof HaCarmel), Mikhmoret, Beit Lehem HaGlilit,
