@@ -1727,6 +1727,123 @@
         ],
         "createdAt": "2026-12-13T14:51:44.660Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/bodyways.html"
+        ],
+        "createdAt": "2026-12-13T14:55:53.607Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/bodyways.html"
+        ],
+        "createdAt": "2026-12-13T14:55:53.699Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/bodyways.html"
+        ],
+        "createdAt": "2026-12-13T14:55:53.783Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/chomer_afor.html"
+        ],
+        "createdAt": "2026-12-13T14:55:53.877Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/chomer_afor.html"
+        ],
+        "createdAt": "2026-12-13T14:55:53.969Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/chomer_afor.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.054Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/ended.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.143Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/ended.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.232Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/ended.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.317Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/home_no_hour.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.406Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/home_no_hour.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.493Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/ina_class.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.600Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/choreographers/ina_class.html"
+        ],
+        "createdAt": "2026-12-13T14:55:54.692Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

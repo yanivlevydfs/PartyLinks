@@ -33,6 +33,7 @@ from partylinks.scrapers.bonire import BonireScraper
 from partylinks.scrapers.botanic import BotanicScraper
 from partylinks.scrapers.buki import BukiScraper
 from partylinks.scrapers.chillz import ChillzScraper
+from partylinks.scrapers.choreographers import ChoreographersScraper
 from partylinks.scrapers.cinemacity import CinemaCityScraper
 from partylinks.scrapers.cinematheque_tlv import JerusalemCinemathequeScraper, TelAvivCinemathequeScraper
 from partylinks.scrapers.cluberim import CluberimScraper
@@ -397,6 +398,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BeitBerlScraper,
         LieblingScraper,
         BatshevaScraper,
+        ChoreographersScraper,
         OldAkkoScraper,
         CuckooScraper,
         ITravelJerusalemScraper,

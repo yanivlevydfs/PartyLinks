@@ -1764,7 +1764,7 @@ enrichment:
   # Sources whose own categories are precise: their text is not read for genres.
   # Ticketeams: "יוטה ג'אז" in a title is the Utah Jazz, not jazz.
   # Israel Music Festival: a concert's text is its programme, and piece names ("מדיטציה ראשונה", "Nostalgia") read as genres.
-  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta, davai]  # tzavta: its own categories (its texts named sports for a comedian); davai: theatre (+ kids by the title's age mark): a show's text names a concert, a war
+  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta, davai, choreographers]  # tzavta: its own categories (its texts named sports for a comedian); davai: theatre (+ kids by the title's age mark): a show's text names a concert, a war; choreographers: dance (+ kids / festival by the title), its texts tell of wars, violence, light and sound
   # Only the title read for genres: New Acropolis' page text (since 4.12.2026) holds a teacher's bio ("הורים וילדים"
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
@@ -3271,6 +3271,7 @@ search:
     technoda: ["טכנודע", "technoda", "מוזיאון הרפואה", "technoda.org.il"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
+    choreographers: ["עמותת הכוריאוגרפים", "choreographers.org.il", "israeli choreographers association"]
 
 sources:
   goout:
@@ -10698,6 +10699,72 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 0.3
+  choreographers:
+    # The Israeli Choreographers Association (choreographers.org.il, עמותת הכוריאוגרפים): the box office of its member
+    # choreographers' dance works (premieres, repertory evenings, children's dance shows, festival days) at its own
+    # Studio Alfa (Beit Alfa 13, Tel Aviv), Kelim (Bat Yam), Beit Fresco, the Dance Archive (Jerusalem), Suzanne
+    # Dellal and halls elsewhere. WordPress + WooCommerce: admin-ajax get_calendar_events (one month a request, from
+    # this one) names the performance pages; each page's ticket picker gives every date / hour / place / address /
+    # price / sold-out row. ~45 requests a run.
+    # sections (13.12.2026): read: the monthly calendar (status 0.. until 4 empty months: Dec 2026 - Jul 2027, 26
+    #   performance pages + 15 workshop pages), the catalogue "המופעים" (get_wp_performances, 10 pages, 686 works:
+    #   19 marked "זמין לרכישה", all 19 also in the calendar), other sources' links to /performance/ pages. Not read:
+    #   /workshop/ pages (classes and courses: "שיעורי רליס", "סדנת חורף"), the INA practice classes sold as
+    #   performances (rows naming "שיעור"), "לוח מופעים" (a hand-made list of members' shows sold elsewhere: tinyurl
+    #   links to Suzanne Dellal / Tmuna / Smarticket, which are read), the shop (product-sitemap: the same tickets),
+    #   projects / news / the members' and choreographers' pages, the English pages (the same works).
+    # Overlap (prod DB, 13.12.2026, rows linking choreographers.org.il): 46 coming rows, all in guides only (bonire /
+    #   makore, no seller); of ~20 coming performance dates, 7 are in no source (Netaf 18.12, Ness Ziona 26.12,
+    #   Jerusalem 7.1 / 14.1 / 21.1, Suzanne Dellal 8.1, Haifa 6.5). Adds the seller's price and sold-out flag.
+    enabled: true
+    proxied: false  # direct: plain requests answer (13.12.2026)
+    cron: "29 6,18 * * *"
+    run_priority: mid
+    skip_title_words: ["שיעור", "סדנת", "סדנה", "קורס", "מסלול יצירה", "מנוי", "סדרה של"]
+    title_words:  # a word of the title -> more words our genres read (the source's genres are its own: dance)
+      "ילדים": [ילדים]
+      "פסטיבל": [פסטיבל]
+    towns:  # a town's spelling in an address -> the official locality, for a place not listed below
+      "תל אביב": תל אביב
+      "תל אביב-יפו": תל אביב
+      "תל אביב יפו": תל אביב
+      "ת\"א": תל אביב
+      "יפו": תל אביב
+      "ירושלים": ירושלים
+      "בת ים": בת ים
+      "חיפה": חיפה
+      "נס ציונה": נס ציונה
+      "רמת גן": רמת גן
+      "גבעתיים": גבעתיים
+      "הרצליה": הרצליה
+      "באר שבע": באר שבע
+      "פרדס חנה": פרדס חנה-כרכור
+    places:  # every word of match in the row's place + address -> the place (points measured 13.12.2026)
+      # OSM node 2078983351 (Beit Alfa 13): the association's studio, the Alfa Theatre's building
+      - {match: ["בית אלפא 13"], venue: סטודיו אלפא, address: "בית אלפא 13", city: תל אביב, latitude: 32.065572, longitude: 34.789141}
+      # OSM node 2079035184 (Ravnitski 3)
+      - {match: ["Ravnitsky 3"], venue: סטודיו SAS, address: "רבניצקי 3", city: תל אביב, latitude: 32.065798, longitude: 34.789603}
+      - {match: ["רבניצקי 3"], venue: סטודיו SAS, address: "רבניצקי 3", city: תל אביב, latitude: 32.065798, longitude: 34.789603}
+      # geocoding.venues' Beit Fresco (Nominatim house, HaBarzel 31)
+      - {match: ["הברזל 31"], venue: בית פרסקו, address: "הברזל 31", city: תל אביב, latitude: 32.1102870, longitude: 34.8411160}
+      # OSM nodes 1246986071 / 1246986124: Yitzhak Nafcha meets HaKomemiyut (the centre's own "corner of Komemiyut")
+      - {match: ["נפחא", "בת ים"], venue: מרכז כלים לכוריאוגרפיה, address: "יצחק נפחא 2", city: בת ים, latitude: 32.0053049, longitude: 34.7446771}
+      # OSM way 121168932: "המרחב החברתי (הספרייה הלאומית הישנה)", Givat Ram
+      - {match: ["הארכיון בית למחול"], venue: הארכיון בית למחול, address: "הספרייה הלאומית הישנה, גבעת רם", city: ירושלים, latitude: 31.7758618, longitude: 35.1967016}
+      # OSM way 85839698: HaUzrar street, Netaf (no house numbers in OSM; the village's only street of that name)
+      - {match: ["העוזרר", "נטף"], venue: המרחב נטף, address: "העוזרר 17", city: נטף, latitude: 31.8324051, longitude: 35.0685995}
+      # geocoding.venues' Suzanne Dellal Centre
+      - {match: ["סוזן דלל"], venue: מרכז סוזן דלל, city: תל אביב, latitude: 32.0602817, longitude: 34.7643775}
+      # OSM way 124774194
+      - {match: ["אודיטוריום חיפה"], venue: אודיטוריום חיפה, address: "שדרות הנשיא 138", city: חיפה, latitude: 32.8034907, longitude: 34.9850623}
+      # The International Dance Village, Kibbutz Ga'aton: the point of its own box office (the Kibbutz Contemporary
+      # Dance Company's Eventer events there); no OSM element
+      - {match: ["געתון"], venue: כפר המחול הבינלאומי, city: געתון, latitude: 33.006075, longitude: 35.213831}
+      # Not in OSM or Nominatim (13.12.2026): the street, geocoded
+      - {match: ["ב.מ.ה"], venue: תיאטרון ב.מ.ה, address: "משה בקר 1", city: נס ציונה}
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.7
   westgalil:
     # Western Galilee Now (westgalil.org.il, "זמן גליל מערבי"), the Western Galilee tourism association: winery
     # evenings, farm and studio workshops, Christmas tours, artist talks, home-hospitality meals and its seasonal

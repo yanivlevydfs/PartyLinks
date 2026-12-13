@@ -46,6 +46,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   tarbuta: ["https://tarbuta.com", "culture"],
   jerusalemarts: ["https://jerusalemarts.co.il", "culture"], glatticket: ["https://home.glatticket.co.il", "tickets"],
   bimot: ["https://bimotglobal.co.il", "culture"],
+  choreographers: ["https://www.choreographers.org.il/%d7%94%d7%9e%d7%95%d7%a4%d7%a2%d7%99%d7%9d/", "tickets"],
   israelshow: ["https://israelshow.co.il", "tickets"],
   cultureuniverse: ["https://www.cu-cultureuniverse.co.il", "tickets"],
   kzattarbut: ["https://www.kzat-tarbut.com", "guide"],
