@@ -136,6 +136,7 @@ from partylinks.scrapers.megaevents import MegaeventsScraper
 from partylinks.scrapers.megatickets import MegaticketsScraper
 from partylinks.scrapers.mekirimaheret import MekirimAheretScraper
 from partylinks.scrapers.mevalim import MevalimScraper
+from partylinks.scrapers.mhaifafc import MHaifaScraper
 from partylinks.scrapers.milgammuni import MilgamMuniScraper
 from partylinks.scrapers.mjc import MjcScraper
 from partylinks.scrapers.motj import MotjScraper
@@ -477,6 +478,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BaliScraper,
         SafariScraper,
         TechnodaScraper,
+        MHaifaScraper,
     )
 }
 
