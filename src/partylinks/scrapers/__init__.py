@@ -178,6 +178,7 @@ from partylinks.scrapers.ramatganmuni import RamatGanMuniScraper
 from partylinks.scrapers.ramathanadiv import RamatHanadivScraper
 from partylinks.scrapers.reading3 import Reading3Scraper
 from partylinks.scrapers.realtiming import RealTimingScraper
+from partylinks.scrapers.rodeohaifa import RodeoHaifaScraper
 from partylinks.scrapers.safari import SafariScraper
 from partylinks.scrapers.salsavida import SalsaVidaScraper
 from partylinks.scrapers.secrettelaviv import SecretTelAvivScraper
@@ -451,6 +452,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         LewinsohnScraper,
         EthosScraper,
         HamiflezetScraper,
+        RodeoHaifaScraper,
         DavaiScraper,
         BlackOwlScraper,
         HamiffalScraper,

@@ -78,6 +78,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   aspaklaria: ["https://www.aspaklaria.org/event-list", "venue"],
   ethos: ["https://www.ethos.co.il", "venue"],
   hamiflezet: ["https://www.hamiflezet.org/%D7%90%D7%99%D7%A8%D7%95%D7%A2%D7%99%D7%9D", "venue"],
+  rodeohaifa: ["https://rodeohaifa.com/", "venue"],
   davai: ["https://davai-group.org/events/", "venue"],
   blackowl: ["https://www.blackowlhouse.com/afisha", "venue"],
   hamiffal: ["https://hamiffal.com/events/", "venue"],

@@ -3052,6 +3052,7 @@ search:
     aspaklaria: ["אספקלריא", "תיאטרון אספקלריא", "aspaklaria"]
     ethos: ["ethos.co.il", "www.ethos.co.il"]   # not "אתוס": the Smarticket tenant sells most Ethos shows
     hamiflezet: ["פאב המפלצת", "המפלצת", "hamiflezet"]
+    rodeohaifa: ["רודיאו חיפה", "פאב רודיאו", "rodeo haifa", "rodeohaifa"]   # not "רודיאו" alone: Rodeo Truck, Rodeo bars abroad
     davai: ["תיאטרון דוואי", "דוואי", "davai theatre", "davai-group"]
     blackowl: ["בית הינשוף השחור", "הינשוף השחור", "black owl house", "blackowlhouse", "дом черной совы", "дом чёрной совы"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
@@ -8989,6 +8990,46 @@ sources:
     proxied: false          # direct: every page answers a plain request (13.12.2026)
     http:
       concurrency: 2
+      request_delay_seconds: 1.0
+
+  rodeohaifa:
+    # Rodeo Haifa (rodeohaifa.com, רודיאו), Balfour 23, Hadar: Haifa's oldest pub (since 1977), live music every night
+    # (jazz, blues, rock and tribute bands, folk, jams, Russian bard / rock nights, blues and swing dance parties).
+    # One JSON call a run: /api/events/, which the site's own pages read (every coming night, ~a week ahead: 7 on
+    # 13.12.2026): start and doors, title, text, poster, price ("cost"), cancelled / sold out, the site's genres.
+    # sections (13.12.2026): read: /api/events/ (= the home page's "UPCOMING" cards). Not read: the home page's
+    # ARCHIVE (past nights), /afisha/ (the month's posters as images only), /menu/, /map/ (the hall's seat map),
+    # /me/ (sign-in). No sitemap (404), no robots.txt (404).
+    # Overlap (prod DB, title + date, 13.12.2026): all 7 coming nights already in guides (Bonire 7, StayHappening 2,
+    # OGO 2), none from a seller; the source adds the pub's own price (₪70-95), free entry, doors and genres.
+    enabled: true
+    cron: "14 10,22 * * *"
+    run_priority: mid
+    venue_name: רודיאו
+    address: "בלפור 23, חיפה"
+    city: חיפה
+    latitude: 32.8081649    # OSM: the pub "רודיאו", Balfour 23 (Hadar)
+    longitude: 34.9955343
+    # The site's 41 genre chips (home page filter, 13.12.2026); these name no genre of ours alone (the rest do:
+    # rock, country, blues, dance, party, jazz, pop, punk, soul, folk, funk, open mic, balkan, flamenco, latino...).
+    labels:
+      jam: ["live music"]
+      irish: ["celtic"]
+      bard: ["singer-songwriter"]
+      poetry: ["literature"]
+      creative evening: ["live music"]
+      game: ["board games"]
+      celebration: ["culture"]
+      books and stories: ["literature"]
+      fusion: ["jazz fusion"]
+      bossanova: ["bossa nova"]
+      classic: ["live music"]
+      tango: ["live music"]   # tango bands; not the dance (latin_dance wants "טנגו ארגנטינאי" / "מילונגה")
+    may_be_empty: true      # a week ahead only: a quiet week can list nothing
+    skip_title_words: ["קורס", "סדנת", "חוג "]
+    proxied: false          # direct: the API answers a plain request (13.12.2026)
+    http:
+      concurrency: 1
       request_delay_seconds: 1.0
 
   ethos:
