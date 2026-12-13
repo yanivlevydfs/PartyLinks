@@ -340,11 +340,12 @@ def national_kickoff(game_html: str, day: date) -> time | None:
 
 
 def full_name(team: str, abbreviations: dict[str, str], team_names: dict[str, str] | None = None) -> str:
-    """'הפועל ת"א' -> "הפועל תל אביב": the config's name for the whole team, else each whole word spelled out."""
+    """'הפועל ת"א' -> "הפועל תל אביב": each whole word spelled out; the config's name for the whole team when it
+    has one, as the site writes it ('הפועל ק"ש') or spelled out ("עירוני דורות טבריה")."""
     key = " ".join(team.split())
-    if team_names and key in team_names:
-        return team_names[key]
-    return " ".join(abbreviations.get(w, w) for w in key.split()) or team
+    spelled = " ".join(abbreviations.get(w, w) for w in key.split()) or team
+    names = team_names or {}
+    return names.get(key) or names.get(spelled) or spelled
 
 
 def build_event(game: Game, competition: str, suffix: str, s: IfaSettings, tz: str) -> ScrapedEvent | None:

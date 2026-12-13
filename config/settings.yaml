@@ -9657,8 +9657,12 @@ sources:
       'כפ"ס': כפר סבא
       'ראשל"צ': ראשון לציון
       "הפ'": הפועל
-    team_names:   # the whole team as the clubs' sites and OGO name it (measured 13.12.2026), so dedup joins the games
+    team_names:   # the whole team as the clubs' sites and OGO name it (measured 13.12.2026), so dedup joins the games; as the site writes it or spelled out
       'הפועל ק"ש': עירוני קריית שמונה   # mhaifafc, maccabitlvfc, OGO ("עירוני קרית שמונה")
+      עירוני דורות טבריה: עירוני טבריה   # OGO, maccabitlvfc (prod 13.12.2026)
+      מכבי הרצליה דיוויד יחזקאל: מכבי הרצליה   # OGO, Leaan (the sponsor's name dropped)
+      בני יהודה תל אביב: בני יהודה   # OGO, Leaan: 'בני יהודה "נתנאל" ת"א' (the subset rule joins them)
+      מ.ס. כפר קאסם סוהיב: מ.ס. כפר קאסם   # Leaan ("מ.ס כפר קאסם")
     stadiums:   # the grounds as the site writes them; OSM pins measured 13.12.2026 (a new ground fails that game until added)
       - {match: פתח תקוה אצטדיון שלמה ביטוח, venue_name: אצטדיון המושבה, address: "יצחק שמיר", city: פתח תקווה, latitude: 32.1041751, longitude: 34.8650703}   # OSM way 294682290
       - {match: נתניה אצטדיון מרים, venue_name: אצטדיון נתניה, address: "המכביה", city: נתניה, latitude: 32.2944249, longitude: 34.8644703}   # OSM way 167449892

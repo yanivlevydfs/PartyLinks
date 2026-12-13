@@ -110,6 +110,12 @@ def test_team_named_as_the_clubs_name_it() -> None:
     assert full_name('הפועל ק"ש', s.abbreviations, s.team_names) == "עירוני קריית שמונה"
     assert full_name('מכבי  פ"ת', s.abbreviations, s.team_names) == "מכבי פתח תקווה"
     assert full_name("הפ' קטמון ים", s.abbreviations, s.team_names) == "הפועל קטמון ים"
+    # The official name with its sponsor or town as OGO, Leaan and the clubs write it (prod, 13.12.2026).
+    assert full_name("עירוני דורות טבריה", s.abbreviations, s.team_names) == "עירוני טבריה"
+    assert full_name("מכבי הרצליה דיוויד יחזקאל", s.abbreviations, s.team_names) == "מכבי הרצליה"
+    assert full_name("מ.ס. כפר קאסם סוהיב", s.abbreviations, s.team_names) == "מ.ס. כפר קאסם"
+    # Matched spelled out as well: the site's 'ת"א' is "תל אביב" first.
+    assert full_name('בני יהודה ת"א', s.abbreviations, s.team_names) == "בני יהודה"
 
 
 def test_round_not_scheduled_has_no_ground() -> None:
