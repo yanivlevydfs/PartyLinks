@@ -1636,6 +1636,7 @@ enrichment:
     eilatcity: [culture]  # Eilat's tourism calendar: "שונות" (fountain shows, beach evenings) names no kind
     yehudmuni: [culture]  # Yehud-Monosson's calendar: "מבוגרים" / "מרכז צעירים" evenings name no kind
     showman: [culture]  # Showman: a few shows carry no tag (Filippenko's evening, 13.12.2026)
+    bali: [culture]  # Ba-Li: a show page whose category id is not mapped
     pres_il: [culture]  # IPO chamber series ("מיוחד קאמרי") and Lessin specials name no genre
     onecity: [culture]  # municipal community events tagged only by audience ("גיל שלישי", "סטודנטים")
     paykal: [culture]  # councils' shops: events filed under "אירועים" alone (a lecture, a show, a happening)
@@ -1768,7 +1769,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3261,6 +3262,7 @@ search:
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
     showman: ["שואומן", "showman", "showman.co.il", "шоумен", "шоуман"]
+    bali: ["ba-li", "ba-li.co.il", "ba-li israel"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
 
@@ -10512,6 +10514,126 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+  bali:
+    # Ba-Li (ba-li.co.il, "Ba-li Israel"): a Russian-language box office and producer selling its own seats to the
+    # tours of Russian-speaking artists (concerts, plays, stand-up, children's shows, film festivals, New Year nights)
+    # in culture halls nationwide. Its own PHP platform: one server-rendered page per show (/ru/event/<id>: title,
+    # category, text, every performance's day / weekday / hour / town / hall / session / lowest price / sold out). No
+    # year on the site: the year whose date falls on the row's weekday. robots.txt disallows /assets/ (its AJAX
+    # endpoints), /sbadmin/ and /storage/ (its pictures): neither is read, so no artwork. ~400 requests a run (most
+    # ids of the scan answer a bare 302).
+    # sections (13.12.2026): read: the home page (/ru/home: 22 shows on sale, every category's cards: קונצרטים 1,
+    #   תיאטרון 2, בידור 3, פסטיבל 5; the calendar and "soon" blocks are the same shows), an id scan /ru/event/1000
+    #   to 30 past the highest known (29 ids with a schedule: 7 shows the home page does not list, e.g. 1090
+    #   Filippenko, 1221, 1313, 1325, 1338, 1365), other sources' links (ogo / makore / bonire link ~80 dates). Not
+    #   read: the /he/ pages (the same shows; machine-translated hall names), /assets/php/*.php (robots), 1310 (the
+    #   Dead Sea New Year festival's hotel-room packages: no performance), the partner / account pages, /subscribe.
+    # Overlap (prod DB, 13.12.2026, a Ba-Li date's start + a row linking ba-li.co.il, then that row's group): of 83
+    #   dates, 68 only in the guides (ogo / makore / bonire, no seller), 13 also sold elsewhere (kupatbravo,
+    #   friendshist, tarbutnz, eventim, grayclub), 2 new. What it adds: the seller's own lowest price and sold-out
+    #   flag per performance (dedup merges through the guides' purchase links).
+    enabled: true
+    cron: "17 11,23 * * *"
+    run_priority: mid
+    genres:  # the page's category id (input#genre) -> the words our genres read
+      "1": [הופעה]       # קונצרטים / Концерты
+      "2": [תיאטרון]     # תיאטרון / Театры
+      "3": [מופע]        # בידור / Развлечения: stand-up evenings, shows, a New Year party
+      "5": [פסטיבל]      # פסטיבל / Фестивали: film and animation festivals
+    title_words:  # a word of the title -> more words our genres read
+      "стендап": [סטנדאפ]
+      "спектакл": [תיאטרון]
+      "кино": [קולנוע]
+      "анимаци": [קולנוע]
+      "джаз": [ג'אז]
+      "ночь года": [מסיבה, סילבסטר]   # "Главная ночь года": a New Year's Eve party on 31.12
+    cities:  # the site's town -> the official locality (spellings with "-" / " " and "э" / "е" are one town)
+      "Тель-Авив": תל אביב
+      "Хайфа": חיפה
+      "Кирьят-Хаим": חיפה   # a Haifa neighbourhood
+      "Ашдод": אשדוד
+      "Ришон-ле-Цион": ראשון לציון
+      "Нетания": נתניה
+      "Ашкелон": אשקלון
+      "Петах-Тиква": פתח תקווה
+      "Кармиэль": כרמיאל
+      "Беэр-Шева": באר שבע
+      "Иерусалим": ירושלים
+      "Хадера": חדרה
+      "Кирьят-Моцкин": קריית מוצקין
+      "Нес-Циона": נס ציונה
+      "Лод": לוד
+      "Бат-Ям": בת ים
+      "Кирьят-Бялик": קריית ביאליק
+      "Реховот": רחובות
+      "Холон": חולון
+      "Рамат-Ган": רמת גן
+      "Герцлия": הרצליה
+      "Раанана": רעננה
+      "Кфар-Саба": כפר סבא
+      "Модиин": מודיעין
+      "Эйлат": אילת
+      "Афула": עפולה
+      "Нагария": נהריה
+      "Акко": עכו
+      "Кирьят-Ата": קריית אתא
+      "Кирьят-Гат": קריית גת
+      "Димона": דימונה
+      "Ариэль": אריאל
+      "Явне": יבנה
+      "Рамла": רמלה
+      "Тверия": טבריה
+      "Гиватаим": גבעתיים
+      "Бейт-Шемеш": בית שמש
+    halls:  # OpenStreetMap points (Nominatim, 13.12.2026; the same points as showman's halls / geocoding.venues)
+      - {town: "Ришон-ле-Цион", match: ["Мофет"], venue: "תיאטרון מופ\"ת ראשון לציון", latitude: 31.9644208, longitude: 34.79927}
+      - {town: "Ришон-ле-Цион", match: ["Меир ле-Тарбут"], venue: היכל התרבות ראשון לציון, latitude: 31.962774, longitude: 34.8005569}
+      - {town: "Ришон-ле-Цион", match: ["LAGO"], venue: לאגו ראשון לציון, latitude: 31.9792716, longitude: 34.7485177}  # OSM "לאגו אירועים", HaMea VeEsrim 6
+      - {town: "Нетания", match: ["Гехаль а-Тарбут"], venue: היכל התרבות נתניה, latitude: 32.3281532, longitude: 34.8624359}
+      - {town: "Нетания", match: ["Айнштейна"], venue: מרכז תרבות וקהילה אריק איינשטיין, latitude: 32.281329, longitude: 34.8448092}
+      - {town: "Кармиэль", match: ["Гехаль а-Тарбут"], venue: היכל התרבות כרמיאל, latitude: 32.9151303, longitude: 35.3032382}
+      - {town: "Ашдод", match: ["Яд ле-Баним"], venue: בית יד לבנים אשדוד, latitude: 31.7925953, longitude: 34.6372901}
+      - {town: "Хайфа", match: ["Аудиториум"], venue: אודיטוריום חיפה, latitude: 32.8034907, longitude: 34.9850623}
+      - {town: "Хайфа", match: ["Раппопорт"], venue: אודיטוריום חיפה, latitude: 32.8034907, longitude: 34.9850623}
+      - {town: "Хайфа", match: ["Кригер"], venue: מרכז קריגר, latitude: 32.820231, longitude: 34.9721533}
+      - {town: "Хайфа", match: ["Тикотин"], venue: מוזיאון טיקוטין, latitude: 32.8093487, longitude: 34.985385}
+      - {town: "Хайфа", match: ["POstudio"], venue: POstudio, latitude: 32.8075624, longitude: 34.9998961}  # OSM, Nordau 34
+      - {town: "Хайфа", match: ["Матнас Адар"], venue: "מתנ\"ס הדר", latitude: 32.8042959, longitude: 35.000338}  # OSM, Beitar 8
+      - {town: "Кирьят Хаим", match: ["ХаЦафон"], venue: תיאטרון הצפון, city: חיפה, latitude: 32.8218116, longitude: 35.0740132}
+      - {town: "Кирьят Хаим", match: ["Наглер"], venue: בית נגלר, city: חיפה, latitude: 32.8190337, longitude: 35.066423}
+      - {town: "Тель-Авив", match: ["Beit Ha-Hayal"], venue: בית החייל, latitude: 32.0905525, longitude: 34.7910485}
+      - {town: "Тель-Авив", match: ["Смоларш"], venue: אודיטוריום סמולרש, latitude: 32.1103063, longitude: 34.8042096}
+      - {town: "Тель-Авив", match: ["Эрец Исраэль"], venue: מוזיאון ארץ ישראל, latitude: 32.102116, longitude: 34.7960141}
+      - {town: "Тель-Авив", match: ["Тель-Авивский музей"], venue: מוזיאון תל אביב לאמנות, latitude: 32.0775956, longitude: 34.7866422}
+      - {town: "Тель-Авив", match: ["Рав Хен Дизингоф"], venue: רב חן דיזינגוף, latitude: 32.0780861, longitude: 34.7734776}  # OSM cinema
+      - {town: "Тель-Авив", match: ["EXPO"], venue: אקספו תל אביב, latitude: 32.1054141, longitude: 34.8084224}  # OSM conference centre
+      - {town: "Беэр-Шева", match: ["Центр сценических искусств"], venue: המשכן לאמנויות הבמה באר שבע, latitude: 31.2518416, longitude: 34.7973116}
+      - {town: "Беэр-Шева", match: ["Тамуз"], venue: תמוז בית המוזיקה, latitude: 31.2402043, longitude: 34.7884438}
+      - {town: "Ашкелон", match: ["Гехаль а-Тарбут"], venue: היכל התרבות אשקלון, latitude: 31.6647673, longitude: 34.5620223}
+      - {town: "Ашкелон", match: ["Вальденберг"], venue: מרכז קהילתי וולדנברג, latitude: 31.6610387, longitude: 34.5650294}  # OSM community centre
+      - {town: "Кирьят Моцкин", match: ["Кирьят Моцкин"], venue: היכל התיאטרון קריית מוצקין, latitude: 32.8447546, longitude: 35.0798714}
+      - {town: "Нес-Циона", match: ["Гехаль а-Тарбут"], venue: היכל התרבות נס ציונה, latitude: 31.9307476, longitude: 34.7962655}
+      - {town: "Иерусалим", match: ["Театр Иеру"], venue: תיאטרון ירושלים, latitude: 31.7689181, longitude: 35.2155172}
+      - {town: "Петах-Тиква", match: ["Гехаль а-Тарбут"], venue: היכל התרבות פתח תקווה, latitude: 32.09518, longitude: 34.888604}
+      - {town: "Хадера", match: ["Рене Шени"], venue: אולם רנה שני, latitude: 32.4392438, longitude: 34.9139189}
+      # No OpenStreetMap point for these: the street in Hebrew, geocoded
+      - {town: "Ашдод", match: ["Центр исполнительских искусств"], venue: המשכן לאמנויות הבמה אשדוד, address: "דרך ארץ 1, אשדוד"}
+      - {town: "Ашдод", match: ["Дюна"], venue: "מתנ\"ס דיונה", address: "קרן קיימת לישראל 90, אשדוד"}
+      - {town: "Петах-Тиква", match: ["Бейт Гольда"], venue: תיאטרון בית גולדה, address: "אריה בראון 3, פתח תקווה"}
+      - {town: "Петах-Тиква", match: ["Аль-Дупан"], venue: תיאטרון אל-דופן, address: "ארלוזורוב 30, פתח תקווה"}  # in Kiryat HaMuseonim (the site's Hebrew page)
+      - {town: "Ашкелон", match: ["Центр Конгрессов"], venue: מרכז הקונגרסים אשקלון, address: "בן צבי פינת אלי כהן, אשקלון"}
+      - {town: "Тель-Авив", match: ["Ционей Америка"], venue: בית ציוני אמריקה, address: "דניאל פריש 1, תל אביב"}
+      # No OSM point and no street on the site: the Hebrew name other sources' events already carry (their stored
+      # point, matched by name and city), one date each on 13.12.2026.
+      - {town: "Тель-Авив", match: ["Gray Club"], venue: גריי תל אביב}
+      - {town: "Нетания", match: ["Rubiz"], venue: רוביז 1929}
+      - {town: "Нетания", match: ["Эшколь Пайс"], venue: אשכול פיס נתניה}
+      - {town: "Беэр-Шева", match: ["Stalker"], venue: סטוקרס סושיאל קלאב}
+    skip_title_words: ["курс", "мастер-класс по", "абонемент"]
+    proxied: false          # direct: every page answers a plain request (13.12.2026)
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.3
   westgalil:
     # Western Galilee Now (westgalil.org.il, "זמן גליל מערבי"), the Western Galilee tourism association: winery
     # evenings, farm and studio workshops, Christmas tours, artist talks, home-hospitality meals and its seasonal

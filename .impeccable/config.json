@@ -1556,6 +1556,105 @@
         ],
         "createdAt": "2026-12-13T11:56:07.602Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_ended.html"
+        ],
+        "createdAt": "2026-12-13T12:39:14.457Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_jazz.html"
+        ],
+        "createdAt": "2026-12-13T12:39:14.733Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_jazz.html"
+        ],
+        "createdAt": "2026-12-13T12:39:14.829Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_packages.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.161Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_packages.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.247Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_packages.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.334Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_packages.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.410Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_packages.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.505Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_standup.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.807Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/event_standup.html"
+        ],
+        "createdAt": "2026-12-13T12:39:15.884Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/bali/home.html"
+        ],
+        "createdAt": "2026-12-13T12:39:16.178Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
