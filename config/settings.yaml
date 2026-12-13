@@ -2508,7 +2508,7 @@ geocoding:
     "פסטורל": [33.174834, 35.61115]  # מלון פסטורל, כפר בלום (OSM tourism/hotel)
     "בית העם כפר בלום": [33.172366, 35.610122]  # כפר בלום, the kibbutz's own point
     "מארג, צומת כח": [33.120421, 35.57014]  # מארג, מתחם העסקים צומת כ"ח
-    "agamon hula": [33.0511117, 35.6091616]  # אגמון החולה, חולתה
+    "agamon hula": [33.1108943, 35.5854976]  # KKL Agamon HaHula visitor centre, OSM way 1527819814 (was 33.0511, 35.6092: ~6 km south, in fields by the nature reserve; measured 13.12.2026)
     "asper-huji innovate — מרכז היזמות של האוניברסיטה העברית": [31.7787414, 35.1969438]  # ASPER-HUJI Innovate - ספריית הרמן, קמפוס אדמונד י. ספרא, ירושלים
     "be'er milhan": [29.5812438, 34.962663]  # באר מילחן, אילות
     "beer point beer sheva": [31.4507041, 35.3850162]  # Beer Point באר שבע, שדרות יצחק רגר 59, באר שבע
