@@ -10,7 +10,8 @@ Slider items already carry venue, artists, price range and provider link, so no
 per-event request is needed. Ticket tiers live on the upstream provider; an item without a price
 ("0 / 0") gets the tiers its provider's page states, when it does (seller_page).
 Events whose seller set no category are on no category page: the event sitemap adds them
-(``tickchak_sitemap``, one page request each).
+(``tickchak_sitemap``, one page request each). Seller pages (``tickchak.co.il/<id>``) that other sources link to and
+no LIVE item names are read last, one request each (``tickchak_linked``: ``linked_urls``).
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from partylinks.retention import is_current
 from partylinks.scrapers.base import BaseScraper, SourceBlockedError, SourceSettings
 from partylinks.scrapers.matnasnet import covered_smarticket_hosts
 from partylinks.scrapers.seller_page import fetch_seller_page, seller_tiers
+from partylinks.scrapers.tickchak_linked import linked_pages, page_id, parse_linked_page
 from partylinks.scrapers.tickchak_sitemap import unlisted_items
 
 SLIDER_SECTION = "eventSlider"
@@ -58,11 +60,18 @@ class TickchakSettings(SourceSettings):
     event_sitemap_path: str = ""
     # The label of sitemap events whose seller set no category (as `categories` labels a page's events).
     uncategorized_label: str = ""
+    # Read the seller pages (tickchak.co.il/<id>) other sources' upcoming events link to (tickchak_linked).
+    linked_pages: bool = False
+    # Whole words of a linked page's title that make it a course, not an event (the guides link courses too).
+    linked_skip_words: list[str] = Field(default_factory=list)
 
 
 class TickchakScraper(BaseScraper[TickchakSettings]):
     name = "tickchak"
     settings_model = TickchakSettings
+    # Seller pages on no LIVE page, linked from other sources (tickchak_linked; only with ``linked_pages``).
+    reads_linked_urls = True
+    link_hosts = ("tickchak.co.il",)
 
     def default_headers(self) -> dict[str, str]:
         return {"Origin": self.settings.site_url, "Referer": self.settings.site_url + "/"}
@@ -101,8 +110,8 @@ class TickchakScraper(BaseScraper[TickchakSettings]):
         # a run a deploy cuts there already holds every listed event.
         for event in self._events(items, labels, skip, missing):
             yield event
+        unlisted: dict[Any, dict[str, Any]] = {}
         if s.event_sitemap_path:
-            unlisted: dict[Any, dict[str, Any]] = {}
             sitemap = unlisted_items(self, s.site_url + s.event_sitemap_path, set(items))
             for item in await self.optional("event sitemap", sitemap) or []:
                 slug = item.get("categorySlug")
@@ -129,6 +138,31 @@ class TickchakScraper(BaseScraper[TickchakSettings]):
         await asyncio.gather(*(self._provider_page(e, link, gate) for e, link in looked_up))
         for event in soonest_first([e for e, _ in looked_up]):
             yield event
+        if s.linked_pages:
+            # A seller page a LIVE item already sells (its link) is that item: not read twice.
+            known = {
+                eid
+                for item in [*items.values(), *unlisted.values()]
+                if (eid := page_id(item.get("link") or item.get("pageUrl")))
+            }
+            async for event in self.linked_events(known):
+                yield event
+
+    async def linked_events(self, known: set[str]) -> AsyncIterator[ScrapedEvent]:
+        """The events of the seller pages other sources link to (``linked_urls``) whose id is not in ``known``."""
+        s = self.settings
+        pages = linked_pages(self.linked_urls, known)
+        self.log.debug("%d linked seller pages", len(pages))
+
+        async def read(page: tuple[str, str]) -> ScrapedEvent | None:
+            eid, url = page
+            return parse_linked_page(await self.get_text(url), url, eid, s.uncategorized_label, s.linked_skip_words)
+
+        async for event in self.stream_isolated(pages, read, lambda page: f"linked page {page[0]}"):
+            if is_current(
+                event.start_at, event.end_at, RetentionSettings(), self.timezone, time_known=event.time_known
+            ):
+                yield event
 
     def _events(
         self, items: dict[Any, dict[str, Any]], labels: dict[Any, set[str]], skip: frozenset[str],
@@ -367,6 +401,8 @@ class ArenasScraper(TickchakScraper):
 
     name = "arenas"
     settings_model = ArenasSettings  # type: ignore[assignment]
+    reads_linked_urls = False  # its venue pages only; the tickchak source reads the linked seller pages
+    link_hosts = ()
     use_preloaded = False
     use_loops = False
 

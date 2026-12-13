@@ -3358,6 +3358,13 @@ sources:
     # ~320 events on no category page (municipal halls, museums): one page each from the event sitemap.
     event_sitemap_path: /api/sitemap/event.xml
     uncategorized_label: culture   # their seller set no category: a general culture event
+    # + the seller pages (tickchak.co.il/<id>, white labels <seller>.tickchak.co.il/<id>) other sources' upcoming
+    # events link to (purchase_url / text) and no LIVE item names: Tickchak LIVE lists ~70 of the events Tickchak
+    # sells; a link on a public page is the public signal (an id scan would read private pages too). Measured
+    # 13.12.2026 (prod DB): 265 linked ids, 206 not a tickchak row (ogo 154, bonire 92, makore 30, desertable 20...),
+    # one request each; a removed page redirects home (skipped). Courses the guides link are skipped by title.
+    linked_pages: true
+    linked_skip_words: ["קורס", "קורסים", "השתלמות", "חוג", "חוגים"]
     skip_title_words: ["כניסה למוזאון", "כניסה למוזיאון"]   # a museum's daily admission slot, not an event
 
   selector:

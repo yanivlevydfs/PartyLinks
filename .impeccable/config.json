@@ -449,6 +449,96 @@
         ],
         "createdAt": "2026-12-12T22:50:16.192Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t106523.html"
+        ],
+        "createdAt": "2026-12-13T00:04:08.857Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t112819.html"
+        ],
+        "createdAt": "2026-12-13T00:04:08.991Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t115111.html"
+        ],
+        "createdAt": "2026-12-13T00:04:09.135Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t115593.html"
+        ],
+        "createdAt": "2026-12-13T00:04:09.290Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t106523.html"
+        ],
+        "createdAt": "2026-12-13T00:04:23.550Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t112819.html"
+        ],
+        "createdAt": "2026-12-13T00:04:23.739Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t115111.html"
+        ],
+        "createdAt": "2026-12-13T00:04:23.904Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t115593.html"
+        ],
+        "createdAt": "2026-12-13T00:04:24.034Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t106523.html"
+        ],
+        "createdAt": "2026-12-13T00:04:24.172Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/tickchak_linked/t112819.html"
+        ],
+        "createdAt": "2026-12-13T00:04:24.318Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

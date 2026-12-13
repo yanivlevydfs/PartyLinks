@@ -1061,4 +1061,7 @@ def test_only_scrapers_that_read_linked_urls_get_them_loaded() -> None:
             for k in cls.__mro__
             if isinstance(k, type) and issubclass(k, BaseScraper) and k is not BaseScraper
         )
+        # A subclass that opts out in its own body (arenas: its parent tickchak reads them only with linked_pages on).
+        if vars(cls).get("reads_linked_urls") is False:
+            uses = False
         assert cls.reads_linked_urls == uses, name
