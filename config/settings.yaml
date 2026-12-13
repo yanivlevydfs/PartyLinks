@@ -3251,6 +3251,7 @@ search:
     teva: ["החברה להגנת הטבע", "teva.org.il", "spni"]
     botanic: ["הגן הבוטני ירושלים", "הגן הבוטני האוניברסיטאי", "botanic.co.il", "jerusalem botanical garden"]
     westgalil: ["זמן גליל מערבי", "westgalil", "west galil", "westgalil.org.il"]
+    wineroute: ["דרך היין", "wineroute", "wineroute.co.il"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
@@ -10358,5 +10359,40 @@ sources:
     # The owner's rule (13.12.2026): no events in Arab-society towns. 10 of 33 events on 13.12.2026; Akko (mixed) stays.
     skip_towns: [פסוטה, מעיליא, "ג'וליס", חורפיש, יאנוח, "יאנוח-ג'ת", כמאנה]
     http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  wineroute:
+    # Wine Route (wineroute.co.il, דרך היין): the wine shop chain's tasting evenings in its 11 shops (Tel Aviv area,
+    # Savyon, Ra'anana, Ness Ziona, Modi'in), each one a ticket in the WooCommerce shop. Cloudflare refuses a plain
+    # client (403; Chrome's TLS answers) and the Store API (403): pages are read. ~25 requests a run.
+    # sections: read: the "ארועים" category (the menu's "אירועים וערבי טעימה": 14 coming tastings on 13.12.2026,
+    # one page), the 4 "סוג אירוע" attribute pages (pa_event-type-sitemap: the same 14), the 6 product sitemaps (a
+    # slug naming a tasting: the same 14, none beyond the category). Not read: the bottle categories (shop), the gift
+    # card, the club, the magazine (blog), the "tc_events" Tickera pages (4 past ones from 2025, an index), the
+    # branches pages (addresses: below).
+    # Overlap (prod DB, title + date, 13.12.2026): 0 of 14 (no source lists the chain's tastings).
+    # Branches: the site's own address (branches page) and its Waze point there; BIG Glilot's link has no point,
+    # so OSM's mall (way 905064877). Givatayim's link points elsewhere (HaLa"h 62 in OSM, not Weizmann 26): no
+    # point, its address is geocoded (no tasting there on 13.12.2026).
+    enabled: true
+    cron: "34 10,22 * * *"
+    run_priority: mid
+    may_be_empty: true      # between the seasons' tasting rounds the category can be empty
+    skip_title_words: ["קורס", "גיפט", "שובר"]   # a course, a gift card or voucher is no dated evening
+    branches:
+      - {words: ["גלילות", "ביג פאשן", "big fashion"], venue_name: "דרך היין ביג פאשן גלילות", address: "ביג פאשן גלילות", city: רמת השרון, latitude: 32.1491660, longitude: 34.8053616}
+      - {words: ["דרך השלום", "השלום"], venue_name: "דרך היין דרך השלום", address: "דרך השלום 9", city: תל אביב, latitude: 32.07199, longitude: 34.79677}
+      - {words: ["חשמונאים", "חשמו"], venue_name: "דרך היין החשמונאים", address: "החשמונאים 93", city: תל אביב, latitude: 32.07005, longitude: 34.78511}
+      - {words: ["דיזנגוף", "דיזינגוף"], venue_name: "דרך היין דיזנגוף", address: "דיזנגוף 73", city: תל אביב, latitude: 32.07477, longitude: 34.77503}
+      - {words: ["צמרת"], venue_name: "דרך היין G צמרת", address: "ניסים אלוני 10", city: תל אביב, latitude: 32.08882, longitude: 34.79766}
+      - {words: ["סביון"], venue_name: "דרך היין צומת סביון", address: "מרכז מסחרי צומת סביון, כביש 461", city: סביון, latitude: 32.03373, longitude: 34.86669}
+      - {words: ["רעננה"], venue_name: "דרך היין רעננה", address: "המלאכה 2", city: רעננה, latitude: 32.19721, longitude: 34.87826}
+      - {words: ["נס ציונה"], venue_name: "דרך היין נס ציונה", address: "הפטיש 6", city: נס ציונה, latitude: 31.92226, longitude: 34.79391}
+      - {words: ["מודיעין"], venue_name: "דרך היין מודיעין", address: "שדרות המלאכות 121", city: מודיעין, latitude: 31.88959, longitude: 34.96425}
+      - {words: ["רמת השרון", "רמהש"], venue_name: "דרך היין רמת השרון", address: "סוקולוב 32", city: רמת השרון, latitude: 32.14188, longitude: 34.83691}
+      - {words: ["גבעתיים"], venue_name: "דרך היין גבעתיים", address: "ויצמן 26", city: גבעתיים}
+    http:
+      impersonate: chrome
       concurrency: 2
       request_delay_seconds: 1.0

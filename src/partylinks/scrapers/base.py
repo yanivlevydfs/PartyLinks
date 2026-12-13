@@ -896,7 +896,10 @@ class _ImpersonatingTransport(httpx.AsyncBaseTransport):
             raise httpx.ConnectError(str(exc), request=request) from exc
         if r.status_code < 200:
             raise httpx.ConnectError(f"{r.status_code} informational answer only", request=request)
-        kept = [(k, v) for k, v in r.headers.multi_items() if v is not None and k.lower() not in self._DROP_RESPONSE]
+        # A value in UTF-8 passes as bytes: httpx encodes str values as ASCII, and a Hebrew one (wineroute's
+        # "x-cache-key: ...product-category/ארועים/", 13.12.2026) failed every request.
+        kept = [(k, v if v.isascii() else v.encode()) for k, v in r.headers.multi_items()
+                if v is not None and k.lower() not in self._DROP_RESPONSE]
         return httpx.Response(r.status_code, headers=kept, content=r.content, request=request)
 
     async def aclose(self) -> None:

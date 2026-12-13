@@ -215,6 +215,7 @@ from partylinks.scrapers.undertheradar import UndertheradarScraper
 from partylinks.scrapers.viagogo import ViagogoScraper
 from partylinks.scrapers.vibez import VibezScraper
 from partylinks.scrapers.westgalil import WestGalilScraper
+from partylinks.scrapers.wineroute import WineRouteScraper
 from partylinks.scrapers.xceed import XceedScraper
 from partylinks.scrapers.xplorer import XplorerScraper
 from partylinks.scrapers.yadvashem import YadVashemScraper
@@ -455,6 +456,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         YehudMuniScraper,
         ShowmanScraper,
         WestGalilScraper,
+        WineRouteScraper,
     )
 }
 

@@ -1124,6 +1124,33 @@
         ],
         "createdAt": "2026-12-13T11:10:36.458Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/wineroute/whisky.html"
+        ],
+        "createdAt": "2026-12-13T11:35:18.670Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/wineroute/whisky.html"
+        ],
+        "createdAt": "2026-12-13T11:35:18.839Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/wineroute/whisky.html"
+        ],
+        "createdAt": "2026-12-13T11:35:18.999Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
