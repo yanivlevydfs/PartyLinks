@@ -148,3 +148,15 @@ def test_run_reads_the_listing_to_its_end_and_skips_zoo_cards() -> None:
     assert all(t in ("מרתון ההרכבים של החצר", "מיכאיל לבקובסקי | Михаил Лабковский") for t in titles)
     assert len(titles) <= 2  # the tenant's show never; past ones drop once their day is gone
     assert all(e.min_price in (None, Decimal(0)) for e in events)
+
+
+def test_a_lecture_naming_k_pop_as_its_subject_is_a_lecture() -> None:
+    """ "יפן, קוריאה, סין" (13.12.2026): its text's "מה-K-pop ועד מערכת החינוך" read kpop / pop."""
+    settings = Settings()
+    event = ScrapedEvent(
+        source="ethos", source_event_id="x", url="https://ethos.co.il/x", title="יפן, קוריאה, סין – הכי מוזר, הכי שונה",
+        description="תמר פול כהן בסדרת הרצאות מבית תרבותא. מפגש 2: דרום קוריאה. מה-K-pop ועד מערכת החינוך הקשוחה",
+        start_at=datetime(2027, 1, 6, 20, tzinfo=ZoneInfo("Asia/Jerusalem")), city="חיפה",
+    )  # fmt: skip
+    enriched = Enricher(settings.enrichment, settings.timezone).enrich(event)
+    assert enriched is not None and enriched.genres == ["lectures"]
