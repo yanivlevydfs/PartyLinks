@@ -2069,6 +2069,60 @@
         ],
         "createdAt": "2026-12-13T21:02:32.027Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/handballisr/boards.html"
+        ],
+        "createdAt": "2026-12-13T21:56:23.155Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/handballisr/leumit_r7.html"
+        ],
+        "createdAt": "2026-12-13T21:56:23.586Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/handballisr/state_cup_leumit_r20.html"
+        ],
+        "createdAt": "2026-12-13T21:56:23.959Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/handballisr/state_cup_winner_r19.html"
+        ],
+        "createdAt": "2026-12-13T21:56:24.337Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/handballisr/winner_r14.html"
+        ],
+        "createdAt": "2026-12-13T21:56:24.739Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/handballisr/women_r11.html"
+        ],
+        "createdAt": "2026-12-13T21:56:25.135Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

@@ -1474,7 +1474,7 @@ enrichment:
     circus_magic: ["קרקס", "קסמים וקרקס", "שובו של הקרקס", "zirkus", "circus", "magia", "magic"]
     meditation: ["meditation", "מדיטציה", "spirituality", "רוחניות", "mindfulness"]
     sports_matches: ["wrestling", "eishockey", "motorsport", "צ׳מפיונשיפ", "יורו 2028", "nba", "football", "soccer",
-                     "basketball", "כדורגל", "כדורסל", "ליגה", "ליגת"]
+                     "basketball", "כדורגל", "כדורסל", "כדוריד", "handball", "ליגה", "ליגת"]
     running: ["ריצה", "מרוץ", "running"]
     tastings: ["טעימות יין", "טעימות בירה", "tastings"]
     cooking_class: ["בישול ואפייה", "cooking", "baking"]
@@ -1520,7 +1520,7 @@ enrichment:
                "thanksgiving", "חנוכה", "פורים", "סילבסטר", "weihnachten", "silvester", "silvester & neujahr", "karneval",
                "fasching", "ostern", "valentinstag", "navidad", "kerst", "holiday"]
     lgbt: ["pride", "הקהילה הגאה"]
-    sport: ["nba", "ליגה", "ליגת", "יורוליג", "טניס", "צ׳מפיונשיפ", "כושר גופני", "sport", "sports", "fussball", "kampfsport", "soccer", "football", "basketball", "tennis", "ספורט", "כדורגל", "כדורסל", "ריצה",
+    sport: ["nba", "ליגה", "ליגת", "יורוליג", "טניס", "צ׳מפיונשיפ", "כושר גופני", "sport", "sports", "fussball", "kampfsport", "soccer", "football", "basketball", "tennis", "ספורט", "כדורגל", "כדורסל", "כדוריד", "ריצה",
             "מרוץ", "אופניים", "אימוני כושר", "קבוצת הליכה", "פוצ'יוולי", "footvolley", "urheilu", "אקסטרים"]
     yoga_wellness: ["wellness", "health", "בריאות", "פילאטיס", "עיסוי"]
     classical_opera: ["oper & operette", "oper", "operette", "klassik", "classical", "קלאסי", "música clásica", "opéra", "opérette", "קלאסית", "קאמרית"]
@@ -3077,6 +3077,7 @@ search:
     maccabitlvfc: ["maccabi-tlv.co.il", "maccabitlvfc", "אתר מכבי תל אביב"]   # never the team name (see mhaifafc)
     ifa: ["football.org.il", "ההתאחדות לכדורגל", "התאחדות הכדורגל", "אתר ההתאחדות לכדורגל"]   # never a team or competition name
     ibba: ["ibasketball.co.il", "איגוד הכדורסל", "אתר איגוד הכדורסל"]   # never a team or competition name
+    handballisr: ["handballisr.co.il", "איגוד הכדוריד", "אתר איגוד הכדוריד"]   # never a team or competition name
     lewinsohn: ["יקב לוינסון", "lewinsohn", "lewinsohn winery"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
@@ -9885,6 +9886,61 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 1.0
+
+  handballisr:
+    # The Israel Handball Association (handballisr.co.il, איגוד הכדוריד בישראל): the coming games of the senior
+    # competitions, each with its hall and throw-off. Classic ASP: /boards.asp lists the season's competitions by level
+    # (rows) and men / women (columns); each competition page names its rounds or stages (SelectedGN) and every one is
+    # League.asp?LeagueId&cYear&SelectedGN=<value> (date, hour, host, guest, result "0-0" until played, hall
+    # "name- town"), every round of every stage read, to the end of each fixture list (WINNER to round 26, 26.3.2027).
+    # ~100 requests a run. robots.txt bars only /mgmt/ and /upload/. No price, no ticket link, no game page.
+    # An empty hour is not set: the game is dated only. A cup tie not drawn ("-") or with no hall yet ("-",
+    # "טרם נקבע") is not stored until the site names it.
+    # Sections (boards.asp, 13.12.2026, competition: coming games): read: על: WINNER (78, to round 26), גביע winner
+    # שופטים (0, played in September), גביע המדינה WINNER (9: the round of 16 on 14.12, the quarter-final partly
+    # drawn); women's column: גביע הליגה ע"ש רונית שטייגר (0, September), ליגת על אתנה נשים (6, the fixture list's
+    # first stage ends 17.12); לאומית: לאומית גברים (66, to round 18), גביע המדינה ע"ש ישראל ברנר (7); ארצית:
+    # ליגה ארצית (61, to round 19); גביע הליגה: the WINNER cup's groups א'-ד' (0, September). Not read: the youth
+    # and children's rows (נוער, נערות, ילדים / ילדות ז' / ח', נערים / נערות ט' / י' and their cups: 26
+    # competitions of minors' games). Not events: news, the association's pages, tables, national teams' pages
+    # (no fixture list), clubs.
+    # Overlap (prod DB, 13.12.2026): no handball game of an Israeli club in any source. Route: the default.
+    enabled: true
+    cron: "56 11,23 * * *"
+    run_priority: mid
+    may_be_empty: true   # between seasons no competition has coming games
+    skip_title_words: ["קורס"]
+    levels: [על, לאומית, ארצית, גביע הליגה]   # the boards page's senior rows; the youth rows are not read
+    venues:   # the halls as the site writes them ("name- town", 13.12.2026); pins measured in OSM (13.12.2026), else the town only, no pin
+      - {match: "קציר- חולון", venue_name: "היכל הספורט קציר", city: "חולון", latitude: 32.0021785, longitude: 34.7708279}   # OSM way 861125011
+      - {match: "אולם חדש (יעקב כהן)- קרית אונו", venue_name: "אולם ספורט ביה\"ס יעקב כהן", city: "קריית אונו", latitude: 32.066712, longitude: 34.8667249}   # OSM relation 21416043
+      - {match: "תיכון אביב- רעננה", venue_name: "תיכון אביב", city: "רעננה", latitude: 32.1770836, longitude: 34.8606174}   # OSM way 263148201 (the school; ibba's היכל אביב, הפרחים 1)
+      - {match: "היכל הספורט (קציר)- רחובות", venue_name: "היכל הספורט קציר", city: "רחובות", latitude: 31.8919602, longitude: 34.7993638}   # OSM way 154096533 (the Katzir school)
+      - {match: "מאירי (בי\"ס גולדה)- פ\"ת", venue_name: "אולם מאירי (בי\"ס גולדה)", city: "פתח תקווה", latitude: 32.0872499, longitude: 34.8767449}   # OSM way 209749833 (the Golda school)
+      - {match: "גושן- קרית מוצקין", venue_name: "היכל הספורט משה גושן", city: "קריית מוצקין", latitude: 32.8395979, longitude: 35.0833268}   # OSM way 472422844
+      - {match: "הראשונים- הרצליה", venue_name: "אולם ספורט הראשונים", city: "הרצליה", latitude: 32.1620114, longitude: 34.8390226}   # OSM way 383525905
+      - {match: "אוהל שם- רמת גן", venue_name: "תיכון אוהל שם", city: "רמת גן", latitude: 32.0961224, longitude: 34.8164583}   # OSM way 669929404 (the school)
+      - {match: "בית מכבי- ראשל\"צ", venue_name: "בית מכבי", city: "ראשון לציון", latitude: 31.9692821, longitude: 34.7864691}   # OSM way 121445744 (Golda Meir 21)
+      - {match: "נחלת יהודה 360- ראשל\"צ", venue_name: "מרכז הספורט 360 נחלת יהודה", city: "ראשון לציון", latitude: 31.9814762, longitude: 34.8005564}   # OSM way 553909132 (HaAtzmaut 37)
+      - {match: "אורנים- רמה\"ש", venue_name: "אולם אורנים", city: "רמת השרון", latitude: 32.1370144, longitude: 34.8505339}   # OSM way 1562196379 (the Oranim school)
+      - {match: "נוף אדום- יטבתה", venue_name: "אולם נוף אדום", city: "יטבתה", latitude: 29.8900861, longitude: 35.0629264}   # OSM way 842386562 (the Nof Adom school, Yotvata)
+      - {match: "תיכונט- ת\"א", venue_name: "תיכונט", city: "תל אביב", latitude: 32.1332226, longitude: 34.7941667}   # OSM way 1056659670 (the school)
+      - {match: "חורב- טכניון חיפה", venue_name: "היכל הספורט ע\"ש עמוס חורב, הטכניון", city: "חיפה", latitude: 32.7792307, longitude: 35.0195741}   # OSM way 101686724
+      - {match: "מלחה (גולדנברג)- ירושלים", venue_name: "היכל הספורט מלחה", city: "ירושלים", latitude: 31.7564834, longitude: 35.1810344}   # OSM way 131473359 (ibba's pin for it)
+      - {match: "בית צחי (חט\"ב זאב)- הרצליה", venue_name: "בית צחי", city: "הרצליה", latitude: 32.1516915, longitude: 34.8473389}   # OSM way 1553631276
+      - {match: "צימרמן החדש- נס ציונה", venue_name: "אולם צימרמן החדש", city: "נס ציונה"}   # not in OSM (13.12.2026): town only, no pin
+      - {match: "סביון", city: "סביון"}   # no hall in OSM in Savyon (13.12.2026): town only, no pin
+      - {match: "מקיף י\"א חדש אשדוד", venue_name: "מקיף י\"א החדש", city: "אשדוד"}   # not in OSM (13.12.2026): town only, no pin
+      - {match: "אולם הפועל- ערד", venue_name: "אולם הפועל ערד", city: "ערד"}   # OSM names only "היכל הספורט ערד", not this hall (13.12.2026): town only, no pin
+      - {match: "רמות (אולם חדש)- ב\"ש", venue_name: "אולם רמות החדש", city: "באר שבע"}   # not in OSM (13.12.2026): town only, no pin
+      - {match: "בראל- באר יעקב", venue_name: "אולם בראל", city: "באר יעקב"}   # not in OSM (13.12.2026): town only, no pin
+      - {match: "נעם חיים דימונה", venue_name: "אולם נועם חיים", city: "דימונה"}   # OSM has only a bus stop named for the school (13.12.2026): town only, no pin
+      - {match: "אמסטרדם (עירוני) - פ\"ת", venue_name: "אולם אמסטרדם", city: "פתח תקווה"}   # not in OSM (13.12.2026): town only, no pin
+      - {match: "אשלים ע\"ש רוזנשטיין- ראשל\"צ", venue_name: "אולם אשלים ע\"ש רוזנשטיין", city: "ראשון לציון"}   # not in OSM by this name (13.12.2026): town only, no pin
+      - {match: "מרכז פיס גולדה- בית ספר נעמי שמר", venue_name: "מרכז פיס גולדה - בית ספר נעמי שמר", city: "נתניה"}   # מ.כ. נתניה's home hall; OSM's Naomi Shemer school (north Netanya) and Neot Golda (south) disagree: town only, no pin
+    http:
+      concurrency: 1
+      request_delay_seconds: 0.5
 
   buki:
     # Buki Naeh (buki.co.il, בוקי נאה): the crime reporter's night tours of Tel Aviv's back yard. WordPress +
