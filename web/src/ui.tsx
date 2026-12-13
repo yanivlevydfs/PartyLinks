@@ -7,6 +7,7 @@ import { CITIES, STRINGS, genreLabel, type Lang, type Strings } from "./i18n";
 import { CookieConsent, useConsent } from "./consent";
 import { InstallBanner } from "./Install";
 import { TelegramFab } from "./bot/TelegramFab";
+import { ScrollTopFab } from "./bot/ScrollTopFab";
 import { INFO_LINKS } from "./pages/Info";
 import { AdLabel, hit, SponsoredFrame, SponsoredStrip, useAdView } from "./ads/Sponsored";
 import { forecastAt, Weather } from "./Weather";
@@ -169,6 +170,7 @@ export function Layout() {
       <CookieConsent />
       <InstallBanner />
       <TelegramFab />
+      <ScrollTopFab />
       <header className="top">
         <div className="wrap top-row">
           {/* The logo is a fresh start: a full page load (new data, filters and quiz reset), not the router's same-page no-op. */}
