@@ -1764,7 +1764,7 @@ enrichment:
   # Sources whose own categories are precise: their text is not read for genres.
   # Ticketeams: "יוטה ג'אז" in a title is the Utah Jazz, not jazz.
   # Israel Music Festival: a concert's text is its programme, and piece names ("מדיטציה ראשונה", "Nostalgia") read as genres.
-  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta]  # tzavta: its own categories (its texts named sports for a comedian)
+  declared_genres_only: [secrettelavivplaces, eshkolot, fournature, funzing, ticketeams, standupist, israelmusicfest, concertevents, salsavida, bimot, tzavta, tarbuta, davai]  # tzavta: its own categories (its texts named sports for a comedian); davai: theatre (+ kids by the title's age mark): a show's text names a concert, a war
   # Only the title read for genres: New Acropolis' page text (since 4.12.2026) holds a teacher's bio ("הורים וילדים"
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
@@ -3048,6 +3048,7 @@ search:
     aspaklaria: ["אספקלריא", "תיאטרון אספקלריא", "aspaklaria"]
     ethos: ["ethos.co.il", "www.ethos.co.il"]   # not "אתוס": the Smarticket tenant sells most Ethos shows
     hamiflezet: ["פאב המפלצת", "המפלצת", "hamiflezet"]
+    davai: ["תיאטרון דוואי", "דוואי", "davai theatre", "davai-group"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
@@ -10703,4 +10704,48 @@ sources:
     http:
       impersonate: chrome
       concurrency: 2
+      request_delay_seconds: 1.0
+
+  davai:
+    # DAVAI Theatre (davai-group.org, תיאטרון דוואי): an independent clown / physical theatre group with its own studio in
+    # Jaffa (Franzos 12), selling its own seats (WooCommerce tickets) at the studio and on tour, and hosting guest shows.
+    # WordPress + The Events Calendar: one call to /wp-json/tribe/events/v1/events from Israel's today (29 coming dates
+    # on 13.12.2026, one page): start / end, price, artwork, text, the date's venue. The site's venue id -> our venue
+    # (Hebrew name, locality, measured point): the site's own points are not trusted (its Jerusalem hall's lies in the
+    # West Bank); an unknown venue keeps the site's name / address / town and is geocoded.
+    # sections (13.12.2026): read: the events API (= /events/ and its month / list views, the home page's dates, the
+    # tribe_events sitemap: its 21 pages changed since November that the API does not list are all past dates).
+    # Not read: /our-shows/ (portfolio: show pages, no dates), /davai-shop/ + product sitemap (merch: shirts, hoodies,
+    # 282 products), /balance/ (gift balance), /meet-us/, /contact-us/, the venue / organizer sitemaps (no dates), the
+    # one event category (festival-davaichik, a past festival), the recurring-events sitemap (empty).
+    # Overlap (prod DB, title + date + hour, 13.12.2026): of 29 dates 21 also sold by Kupat Bravo / its white labels /
+    # Smarticket / Eventer, 5 only in Bonire, 3 new (Haifa 15.12, a guest show, a second matinee); it adds the own price.
+    # Plain clients get 403 (a firewall rule); Chrome's TLS passes, direct.
+    enabled: true
+    cron: "03 9,21 * * *"
+    run_priority: mid
+    proxied: false
+    skip_title_words: ["סדנה", "סדנת", "קורס", "חוג "]
+    venues:
+      "4244": {venue_name: תיאטרון דוואי, address: "פרנצויז 12, תל אביב-יפו", city: תל אביב-יפו,
+               latitude: 32.0556060, longitude: 34.7636290, names: ["סטודיו דוואי", "דוואי"]}   # Nominatim: Franzos 12, Jaffa
+      "5538": {venue_name: בית הגפן, address: "הגפן 2, חיפה", city: חיפה,
+               latitude: 32.8159280, longitude: 34.9926260}   # OSM way 190304539, Beit HaGefen
+      "38316": {venue_name: סטודיו למשחק ניסן נתיב ירושלים, address: "מנורה 3, ירושלים", city: ירושלים,
+                latitude: 31.7800690, longitude: 35.2129220}  # OSM node 560665667 (the site's point is in the West Bank)
+      "34019": {venue_name: בית העם גדרות, address: "הרימון 8, עשרת", city: עשרת,
+                latitude: 31.8259927, longitude: 34.7469573}  # geocoding.venues "בית העם גדרות" (Nominatim: HaRimon 8, Aseret)
+      "34596": {venue_name: בית ניר שרייבמן (בית התותחן), address: "דרך אהרון 3, זכרון יעקב", city: זכרון יעקב,
+                latitude: 32.5644575, longitude: 34.9534413}  # geocoding.venues "בית התותחן" (OSM site)
+      "29708": {venue_name: בית העם כפר ויתקין, city: כפר ויתקין,
+                latitude: 32.3828052, longitude: 34.8754166}  # the site's venue point (Nominatim reverse: Mul HaYam St, Kfar Vitkin)
+      "25422": {venue_name: מוזיאון תל אביב לאמנות, address: "שדרות שאול המלך 27, תל אביב", city: תל אביב,
+                latitude: 32.0775956, longitude: 34.7866422}  # as the museum's entry in the venues config
+      "25448": {venue_name: האולם - בית תרבות מקומי פרדס חנה כרכור, address: "ההגנה פינת הצנחנים, פרדס חנה-כרכור",
+                city: פרדס חנה-כרכור, latitude: 32.4751214, longitude: 34.9792533}  # the site's point (Nominatim reverse: HaHagana St)
+      "31100": {venue_name: מרכז הבמה גני תקווה, address: "הכרמל, גני תקווה", city: גני תקווה,
+                latitude: 32.0589649, longitude: 34.8800730}  # geocoding.venues "מרכז הבמה גני תקווה"
+    http:
+      impersonate: chrome
+      concurrency: 1
       request_delay_seconds: 1.0

@@ -23,7 +23,7 @@ stored events when the genre config changes (`ScrapeService.recompute_genres`, a
    a declared `disco_funk` beside techno / house / trance / hardstyle is dropped when the title and text never
    name it (Go-Out producers tick "דיסקו" on techno nights, 27.11.2026).
 2. **Text** (title + description), when `detect_genres_from_text` is on and the source is not in
-   `declared_genres_only` (sources whose own categories are precise: tzavta, funzing, ticketeams, tarbuta...).
+   `declared_genres_only` (sources whose own categories are precise: tzavta, funzing, ticketeams, tarbuta, davai: theatre + kids by its age mark...).
    `text_dropped_beside`: a genre only the description names (not the title, not the source's labels) is dropped
    beside a declared show kind: `sports_matches` beside stand-up, theatre, lectures... ("גיא הוכמן במופע בידור"
    was a sports match for "נמלט מהמונדיאל בקטאר" in its text, 10.12.2026; 142 such events in production then).
