@@ -1598,6 +1598,7 @@ enrichment:
     eventimlight: [culture]  # small organisers; most declare only "sonstiges" / "freizeit"
     issta: [live_show]  # concert trips abroad
     hangar11: [live_show]  # a concert hall: every night is a show; its CATEGORIES are the site's ~50 tags
+    hamiflezet: [culture]  # a community pub, no categories: gigs named by the artist alone, jams, a literary evening (13.12.2026)
     ticket4u: [kids]  # Shefa's products without a category are its Hanukkah kids' shows (Nov 2026)
     tickster: [culture]  # no category on the site (its app's API is off limits): a quartet or a tarot evening names none
     parties247: [nightclubs]  # a party guide: a party on no genre list is a club night
@@ -3045,6 +3046,7 @@ search:
     mots: ["מוזיאון על התפר", "museum on the seam", "mots"]
     aspaklaria: ["אספקלריא", "תיאטרון אספקלריא", "aspaklaria"]
     ethos: ["ethos.co.il", "www.ethos.co.il"]   # not "אתוס": the Smarticket tenant sells most Ethos shows
+    hamiflezet: ["פאב המפלצת", "המפלצת", "hamiflezet"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
@@ -8899,6 +8901,33 @@ sources:
     longitude: 35.2227054
     may_be_empty: true      # a small repertory: between seasons the widget can list nothing
     skip_title_words: ["קורס", "ניסיון"]   # the acting school's courses; "ניסיון הצגת ילדים" (a test page, 3.12.2027)
+    proxied: false          # direct: every page answers a plain request (13.12.2026)
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  hamiflezet:
+    # Pub HaMiflezet (hamiflezet.org, פאב המפלצת), Jerusalem: a community pub in Kiryat HaYovel (Chile 8) with its own
+    # nightly line-up: singer-songwriters and bands, jam nights, open mic, stand-up and improv, karaoke, pub quiz, a
+    # neighbourhood cinema club, talks. A Wix site with Wix Events, read like aspaklaria: /אירועים (the widget's JSON,
+    # 39 coming events on 13.12.2026) and /event-pages-sitemap.xml (690 pages back to 2021; slugs without a year, so
+    # pages changed within sitemap_days), then each event's page (start, ₪40-85 tiers, sold out, full text). ~55
+    # requests a run. Every event at the pub (the config's place and point); free only when the page says so.
+    # sections (13.12.2026): read: /אירועים + every changed page of event-pages-sitemap.xml (adds the monthly karaoke
+    # and jam dates past the widget's, to July 2027). Not read: store-products (bartending and sound courses, a bag,
+    # memberships), pricing-plans / membership / memberpay (members' plans), menus, book-online, event-booking
+    # (private bookings), /indieflezet/<band> (band profiles, no dates), about / contact / donation pages.
+    # Overlap (prod DB, title + date, 13.12.2026): of 49 coming events 39 only in guides (OGO / Makore / Bonire),
+    # 1 also elsewhere, 9 new (monthly karaoke / jam dates); the source adds the pub's own price and free entry.
+    enabled: true
+    cron: "51 9,21 * * *"
+    run_priority: mid
+    venue_name: פאב המפלצת
+    address: "צ'ילה 8, ירושלים"
+    city: ירושלים
+    latitude: 31.7601302    # OSM: the building "פאב המפלצת", Chile 8 (Kiryat HaYovel)
+    longitude: 35.1698762
+    skip_title_words: ["קורס", "סדנת", "חוג "]
     proxied: false          # direct: every page answers a plain request (13.12.2026)
     http:
       concurrency: 2
