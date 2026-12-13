@@ -1766,7 +1766,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, botanic]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3225,6 +3225,7 @@ search:
     tourgolan: ["תיירות גולן", "tourgolan", "tour golan"]
     desertable: ["שולחן במדבר", "desertable", "desert table"]
     teva: ["החברה להגנת הטבע", "teva.org.il", "spni"]
+    botanic: ["הגן הבוטני ירושלים", "הגן הבוטני האוניברסיטאי", "botanic.co.il", "jerusalem botanical garden"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
@@ -9889,6 +9890,112 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+  botanic:
+    # The Jerusalem Botanical Garden (botanic.co.il, "הגן הבוטני האוניברסיטאי ירושלים"), Givat Ram: the garden's own
+    # workshops, botanical tours (in the garden and around the country), the monthly bloom tours with its curators,
+    # study days, the bonsai conference and exhibition. WordPress + WooCommerce + JetEngine; robots.txt blocks only
+    # some bots. ~25 requests a run.
+    # sections (13.12.2026): read: the WooCommerce Store API (/wp-json/wc/store/v1/products: all 200 products, 2 pages;
+    #   the date is in each name) + each upcoming product's page (date, "יום ושעות", "מיקום", price): 10 from today on,
+    #   = the /events/ products grid (JetEngine, 6 pages of 12); the /events/ "מה קורה בגן" grid (6 event posts) +
+    #   each post's page (its sessions: the bloom tours). Left out: instalment products ("תשלום |"), courses ("קורס":
+    #   multi-meeting, sold whole), guide trainings ("השתלמות": licensed guides only), the Zoom lecture, the all-year
+    #   tours card (no date), Winter Dreams (17.11-31.1, sold by Kupat Bravo / Ticketsi / Israel Show / Bonire...: 9
+    #   sources carry it), courses / seed-store / plant-database / magazine sections (no dated events), the
+    #   events REST type (68 posts, no dates in REST; the current ones are the grid's), tickets.botanic.co.il (day
+    #   tickets).
+    # Overlap (prod DB title + date, 13.12.2026): none of the garden's own workshops / tours / study day / bloom
+    #   tours is in (only Winter Dreams and an OGO copy of a course).
+    enabled: true
+    proxied: false  # direct: plain requests answer (13.12.2026)
+    cron: "49 9,21 * * *"
+    run_priority: mid
+    venue_name: הגן הבוטני האוניברסיטאי ירושלים
+    address: הגן הבוטני, גבעת רם, ירושלים
+    city: ירושלים
+    # Nominatim "Jerusalem Botanical Gardens": OSM way 44139577 (leisure=garden "הגן הבוטני").
+    latitude: 31.7700532
+    longitude: 35.1999687
+    skip_title_words: ["תשלום", "קורס", "השתלמות", "WINTER DREAMS"]
+    kinds:                   # title word -> the word our genres read (first match wins)
+      - ["סדנ", "סדנה"]
+      - ["סיור", "guided tour"]
+      - ["כנס", "כנס"]
+      - ["יום עיון", "הרצאה"]
+      - ["הרצא", "הרצאה"]
+      - ["תערוכ", "exhibition"]
+    default_kind: סדנה       # the garden's untitled-kind products ("חורף נדיב") are its workshops
+    places:
+      # Vidor Center, Yair Station (the Central Arava R&D), by Hatzeva: the study day "צמחים בסכנה במדבר";
+      # the point of "תחנת יאיר" in geocoding.venues.
+      - {match: ["מרכז ויידור", "תחנת יאיר"], venue_name: "מרכז ויידור, תחנת יאיר", city: חצבה, latitude: 30.7677164, longitude: 35.2796246}
+      # A day tour of Ein Gedi and the northern Dead Sea: the meeting point is sent on WhatsApp (no pin).
+      - {match: ["עין גדי"], venue_name: עין גדי וצפון ים המלח, city: עין גדי}
+      # Ramat Hanadiv's gardens (the "חורף נדיב" tour): the point of the ramathanadiv block (Nominatim, the gardens).
+      - {match: ["רמת הנדיב"], venue_name: רמת הנדיב, city: זכרון יעקב, latitude: 32.5544052, longitude: 34.946476}
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  yehudmuni:
+    # Yehud-Monosson municipality (yehud-monosson.muni.il), "לוח אירועים": the community centre's shows, lectures and
+    # evenings, the city library's children's shows, the culture hall's "ליין חורף" concerts, the early-childhood
+    # centre's family events, MakeLab, seniors' and youth events. WordPress REST /wp-json/wp/v2/events (custom
+    # type, ACF event_date / event_hours / location, ecat categories, Yoast og:image): ~37 pages of 100 a run (3,606
+    # posts since 2023; the API cannot filter on the event's date, so all are read; 227 upcoming on 13.12.2026).
+    # No end hour on the site: enrichment's end rule. The JSON carries unescaped nonce="..." attributes: cut first.
+    # sections: read: /wp-json/wp/v2/events (= /all-events/ and every ecat category page: the audience / series
+    #   pages are filters of the same posts), /wp-json/wp/v2/ecat (category names). Not read: events_archive
+    #   (past events), the municipal service pages, tenders, forms (no events); the sitemap's events entries are
+    #   the same posts.
+    # Skipped: "חינוך" (a schools' Bible quiz), "מילואימניקים ומשפחותיהם" (reservists and their families only);
+    #   weekly groups (parent-and-baby mornings, choirs, a Parkinson's support group) by skip_title_words.
+    # Overlap (prod DB, title + date, 13.12.2026): 52 of 227 already in, all MakeLab workshops / talks (ogo 27,
+    #   makore 21, basalon 3, meetup 1); 175 new. MakeLab shares its venue name and pin with them: dedup merges.
+    enabled: true
+    # Direct: the site answers Railway's own IP (prod dry run, 13.12.2026).
+    proxied: false
+    cron: "31 10,22 * * *"
+    run_priority: mid
+    places:  # OpenStreetMap points (Overpass / Nominatim, 13.12.2026); no point = the street, geocoded
+      - {match: ["רם כהן 5", "המתנ\"ס העירוני", "מת\"נס עירוני"], venue: "מתנ\"ס יהוד-מונוסון", address: "רם כהן 5, יהוד-מונוסון", latitude: 32.0405624, longitude: 34.892639}
+      - {match: ["אשכול פיס"], venue: אשכול פיס יהוד, address: "רם כהן 1, יהוד-מונוסון", latitude: 32.0395505, longitude: 34.8918028}
+      - {match: ["כותר פיס", "מקיף"], venue: תיכון מקיף יהוד, address: "רם כהן, יהוד-מונוסון", latitude: 32.039744, longitude: 34.8924017}
+      - {match: ["היכל התרבות יהוד", "היכל תרבות יהוד"], venue: היכל התרבות יהוד, address: יהוד-מונוסון, latitude: 32.03051, longitude: 34.8881499}
+      - {match: ["פנינים 2"], venue: בית תרבות מונוסון, address: "הפנינים 2, יהוד-מונוסון", latitude: 32.030767, longitude: 34.8735396}
+      - {match: ["היובל"], venue: אולם ספורט היובל, address: "משה דיין 20, יהוד-מונוסון", latitude: 32.0330599, longitude: 34.8780799}
+      - {match: ["מייקלאב"], venue: MakeLab, address: "אברהם גירון 3, יהוד-מונוסון", latitude: 32.0272196, longitude: 34.8950077}
+      - {match: ["הספרייה העירונית"], venue: הספרייה העירונית יהוד, address: "יוסף טלבי, יהוד-מונוסון"}
+      - {match: ["התחל\"ה"], venue: "מרכז התחל\"ה", address: "הדגנים 54, יהוד-מונוסון"}
+      - {match: ["יהודה הלוי"], venue: אולם ספורט יהודה הלוי, address: "ביאקובסקי 18, יהוד-מונוסון"}
+      - {match: ["מוהליבר", "שי\"ל"], venue: אגף שירותים חברתיים יהוד, address: "מוהליבר 1, יהוד-מונוסון"}
+      - {match: ["מקלב"], venue: מרכז צעירים יהוד, address: "אורי מקלב 2, יהוד-מונוסון"}
+      - {match: ["מופת"], venue: "מועדון מופ\"ת", address: "ביאליק 20, יהוד-מונוסון"}
+      - {match: ["קיבוץ כרמים"], venue: אירוח כפרי קיבוץ כרמים, address: כרמים, city: כרמים}  # a seniors' day trip
+    labels:                  # the site's category -> the words our genres read
+      "ארועי חנוכה 2026": [חנוכה]
+      "ארועי קיץ": [תרבות]
+      "חודש הספורט": [ספורט]
+      "חודש הספר והקולנוע העברי": [ספרות]
+      "חודש האזרח הותיק": [ותיקים]
+      "לאזרח הותיק": [ותיקים]
+      "התחדשות עירונית": [הרצאה]
+      "מרכז צעירים NEXTדור": []
+      "רובע מונוסון": [תרבות]
+      "אירועים לכל המשפחה": [משפחה]
+      "הורים ותינוקות": [הורים ותינוקות]
+      "הורים וילדים": [ילדים]
+      "אירועים לנוער": [נוער]
+      "מבוגרים": []
+      "אירועי ספורט": [ספורט]
+      "מייקלאב": []
+      "תרבות תורנית": [יהדות]
+      "אירועים לעסקים": [כנס]
+    skip_categories: ["חינוך", "מילואימניקים ומשפחותיהם"]
+    skip_text_words: ["עלות הקורס", "להירשם לקורס", "מיועדת למתנדבי", "מיועד למתנדבי"]  # a course; volunteers only
+    skip_title_words: ["קורס", "חוג ", "גן עם הורה", "Sensory Journey", "פותחים שבוע", "מקהלה", "מקהלת", "מתמודדי"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.5
   yehudmuni:
     # Yehud-Monosson municipality (yehud-monosson.muni.il), "לוח אירועים": the community centre's shows, lectures and
     # evenings, the city library's children's shows, the culture hall's "ליין חורף" concerts, the early-childhood

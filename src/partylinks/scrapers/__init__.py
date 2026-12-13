@@ -26,6 +26,7 @@ from partylinks.scrapers.bgalil import BgalilScraper
 from partylinks.scrapers.bgu import BguScraper
 from partylinks.scrapers.bimot import BimotScraper
 from partylinks.scrapers.bonire import BonireScraper
+from partylinks.scrapers.botanic import BotanicScraper
 from partylinks.scrapers.buki import BukiScraper
 from partylinks.scrapers.chillz import ChillzScraper
 from partylinks.scrapers.cinemacity import CinemaCityScraper
@@ -441,6 +442,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         TourGolanScraper,
         DesertableScraper,
         TevaScraper,
+        BotanicScraper,
         RaScraper,
         YehudMuniScraper,
     )

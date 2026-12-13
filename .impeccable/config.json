@@ -539,6 +539,87 @@
         ],
         "createdAt": "2026-12-13T00:04:24.318Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/events.html"
+        ],
+        "createdAt": "2026-12-13T00:07:04.301Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/post_bloom_tours.html"
+        ],
+        "createdAt": "2026-12-13T00:07:04.444Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/post_bonsai_exhibition.html"
+        ],
+        "createdAt": "2026-12-13T00:07:04.570Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/post_study_day.html"
+        ],
+        "createdAt": "2026-12-13T00:07:04.695Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/product_bonsai.html"
+        ],
+        "createdAt": "2026-12-13T00:07:04.821Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/product_kintsugi.html"
+        ],
+        "createdAt": "2026-12-13T00:07:04.946Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/product_ramat_hanadiv.html"
+        ],
+        "createdAt": "2026-12-13T00:07:05.078Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/product_tour.html"
+        ],
+        "createdAt": "2026-12-13T00:07:05.209Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/product_zoom.html"
+        ],
+        "createdAt": "2026-12-13T00:07:05.353Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
