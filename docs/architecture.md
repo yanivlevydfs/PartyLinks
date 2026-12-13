@@ -234,7 +234,8 @@ change is stored in `deal_changes`: `new`, `price_down`, `price_up`, `free_entry
 Only current events are kept. An hourly job purges events that are over, with their tickets,
 artwork and change history. An event of today whose end has passed is over too (a 08:00-10:00 show
 is not listed in the evening). A party that started last night and is still running stays until it
-ends (`in_progress_max_hours`). An event with no end time is over `assumed_duration_hours` (3) after it
+ends (`in_progress_max_hours`), if it is one night long (`in_progress_max_length_hours`, 12: a market or
+season spanning days started yesterday is over at midnight, 13.12.2026). An event with no end time is over `assumed_duration_hours` (3) after it
 starts, by then nobody is still arriving, and never after its own calendar day (a 23:00 show with no end is
 gone at midnight; an end equal to the start counts as none). Enrichment stores that end on every event
 (`Enricher._fill_end`): no event is saved without an end. That estimate is flagged `end_known = false`: it

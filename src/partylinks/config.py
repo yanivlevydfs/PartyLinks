@@ -722,6 +722,10 @@ class RetentionSettings(BaseModel):
     # (only if it started within this many hours, so multi-week "season" listings don't).
     keep_in_progress: bool = True
     in_progress_max_hours: float = Field(16, gt=0)
+    # ...and only a one-night event: start to end at most this long. A span of days (a market "12.12 20:00 ->
+    # 14.12 03:00", a season "12.12 -> 8.4") is no party still going: 37 such rows of the day before still showed
+    # under yesterday's date at 11:30 the next morning (13.12.2026, the owner's screenshot).
+    in_progress_max_length_hours: float = Field(12, gt=0)
     # An event with no end time is over this many hours after it starts (nobody arrives later). An all-day
     # listing (no hour: time_known false, or a 00:00 start) stays until the day ends instead.
     assumed_duration_hours: float = Field(3, gt=0)

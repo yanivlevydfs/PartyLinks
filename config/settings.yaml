@@ -2902,6 +2902,7 @@ retention:
   keep_days_back: 0
   keep_in_progress: true
   in_progress_max_hours: 16
+  in_progress_max_length_hours: 12  # one night only: a market or season spanning days is not shown under yesterday
   # No end time: over (hidden and purged) this many hours after the start. All-day listings (no hour, or a 00:00
   # start) stay until midnight.
   assumed_duration_hours: 3

@@ -30,8 +30,8 @@ def retention_cutoff(settings: RetentionSettings, timezone: str, now: datetime |
 # --------------------------------------------------------------------------- the one rule
 # An event is current when it starts on/after the cutoff (today, local) and has not ended yet
 # (a morning show that ended at 10:00 is gone by the evening), or when it
-# started within the last `in_progress_max_hours` and its end is still ahead (a party
-# that began last night and is still going). An event with no end time ends
+# started within the last `in_progress_max_hours`, lasts at most `in_progress_max_length_hours` and its end
+# is still ahead (a party that began last night and is still going; a span of days is no such party). An event with no end time ends
 # `assumed_duration_hours` after its start (nobody arrives three hours late) and never after its own
 # calendar day: a 23:00 show with no end is gone at midnight, not at 02:00 (owner's rule, 10.12.2026: no
 # event without an end, a missing end is the same calendar day); an all-day listing
@@ -64,7 +64,12 @@ def is_current(
 
 
 def _in_progress(start: datetime, end: datetime, settings: RetentionSettings, now: datetime) -> bool:
-    return settings.keep_in_progress and end > now and start >= now - timedelta(hours=settings.in_progress_max_hours)
+    return (
+        settings.keep_in_progress
+        and end > now
+        and start >= now - timedelta(hours=settings.in_progress_max_hours)
+        and end - start <= timedelta(hours=settings.in_progress_max_length_hours)
+    )
 
 
 def current_clause(settings: RetentionSettings, timezone: str, now: datetime | None = None) -> ColumnElement[bool]:
@@ -84,6 +89,7 @@ def _current_until(settings: RetentionSettings, timezone: str, now: datetime) ->
             EventRow.end_at.is_not(None),
             EventRow.end_at > now,
             EventRow.start_at >= now - timedelta(hours=settings.in_progress_max_hours),
+            EventRow.end_at - EventRow.start_at <= timedelta(hours=settings.in_progress_max_length_hours),
         )
         if settings.keep_in_progress
         else false()

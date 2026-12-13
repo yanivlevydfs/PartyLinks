@@ -251,6 +251,8 @@ def test_current_event_rule_at_2am() -> None:
     assert is_current(at(19, 23), at(20, 5), s, tz, now)  # last night's party still going: kept until 05:00
     assert not is_current(at(19, 23), at(20, 5), s, tz, at(20, 6))  # ...and gone after it ends
     assert not is_current(at(1, 22), at(30, 4), s, tz, now)  # "season" listing that started weeks ago
+    assert not is_current(at(19, 20), at(21, 3), s, tz, now)  # a market spanning days, started last night: over
+    assert not is_current(at(19, 21), at(20, 12), s, tz, now)  # 15 h "from 21:00 to noon": no one-night party
     assert is_current(at(20, 22), None, s, tz, now)  # tonight
     assert is_current(at(20, 8), at(20, 10), s, tz, at(20, 9))  # this morning's show, still on
     assert not is_current(at(20, 8), at(20, 10), s, tz, at(20, 21))  # ...ended at 10:00: over by the evening
