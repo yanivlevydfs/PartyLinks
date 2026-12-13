@@ -2201,6 +2201,7 @@ geocoding:
     "מוזיאון העם היהודי": [32.1139956, 34.8053575]       # ANU, Tel Aviv University campus
     "מוזיאון ארץ ישראל": [32.1021160, 34.7960141]        # Eretz Israel Museum (MUZA), Haim Levanon 2
     "הספרייה הלאומית": [31.7766154, 35.2032665]          # National Library of Israel, Rupin 36, Jerusalem
+    "הקונסרבטוריון הישראלי למוזיקה": [32.0928895, 34.7875856]  # Israel Conservatory of Music, Louis Marshall 25, Tel Aviv (OSM house, 13.12.2026)
     "מרכז מורשת מנחם בגין": [31.7692694, 35.2254383]     # Begin Heritage Center, Nachon 6, Jerusalem
     "מוזיאון ידידי ציון": [31.7801337, 35.2201839]       # Friends of Zion Museum, Yosef Rivlin, Jerusalem
     "מוזיאון לאמנות האסלאם": [31.7686041, 35.2130238]    # Museum for Islamic Art, HaPalmach, Jerusalem
@@ -3686,7 +3687,7 @@ sources:
     # sections: each host's /api/presentations/ = every upcoming performance of the box office, no category or
     # date filter (the site's menus filter the same list), with /api/features/ for its shows: kupat 372 / 82, comy
     # 590 / 84, muza 142 / 21, jmc 36 / 21, givshmu 133 / 36, cameri 405 / 129, habima 253 / 51, opera 125 / 54, khan
-    # 71 / 21 (2.12.2026; 3 features without a performance: sold out / ended) - all read (checked 2.12.2026)
+    # 71 / 21 (2.12.2026; 3 features without a performance: sold out / ended), icm 30 / 30 (13.12.2026) - all read (checked 2.12.2026)
     # PRES ticketing platform: one API per box office (theatres, opera, IPO, Kupat Tel Aviv).
     # Kupat also resells other venues' seats, so cross-host duplicates are expected (dedup merges them).
     enabled: true
@@ -3707,6 +3708,13 @@ sources:
       # Found in the Wayback Machine's index of *.pres.global (Nov 2026).
       - {key: jmc, name: "המרכז למוסיקה ירושלים", url: "https://jmc.pres.global", city: "ירושלים", source_genres: [קונצרט]}   # Jerusalem Music Centre
       - {key: givshmu, name: "מתנ\"ס מרחב גבעת שמואל", url: "https://givshmu.pres.global", city: "גבעת שמואל"}   # Givat Shmuel community centre
+      # Israel Conservatory of Music, Tel Aviv (icm.org.il sells through icm.pres.global): the Chamber Music Center's chamber,
+      # piano and Beethoven-quartet series and the "המחלקה" jazz club, 30 performances (13.12.2026). Halls "אודיטוריום" / "אגר"
+      # are rooms of one building. Overlap (prod DB, title + date, 13.12.2026): 26 of 30 listed by guides (OGO / Makore), 4 new;
+      # this host adds the seller's prices and sold-out.
+      - {key: icm, name: "הקונסרבטוריון הישראלי למוזיקה", url: "https://icm.pres.global", venue: "הקונסרבטוריון הישראלי למוזיקה", address: "לואי מרשל 25", city: "תל אביב", source_genres: [קונצרט],
+         # Posters: the conservatory's WP event pages (og:image), each linking its icm.pres.global/order/<id>.
+         artwork_index: "https://www.icm.org.il/wp-json/wp/v2/event?per_page=60&orderby=modified&_fields=link"}
       - {key: cameri, name: "תיאטרון הקאמרי", url: "https://tickets.cameri.co.il", city: "תל אביב",
          # Guest shows and talks (cameri-more) have no og:image: their poster is the page's hero image.
          artwork_index: ["https://www.cameri.co.il/wp-json/wp/v2/show?per_page=100&_fields=link",

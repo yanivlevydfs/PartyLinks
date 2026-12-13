@@ -292,7 +292,7 @@ One source, many sites or tenants, all listed in its config block (counts as con
 | --- | --- | --- |
 | `smarticket` | 240 tenants (`tenants`) | Theatres' and municipal halls' Smarticket box offices, one `/api/shows` call each |
 | `smarticket_il` | 1 (`friends`) | A tenant that answers our Israeli VPN only |
-| `pres` | 9 hosts: kupat, comy, muza, jmc, givshmu, cameri, habima, opera, khan | PRES box offices on one JSON API |
+| `pres` | 10 hosts: kupat, comy, muza, jmc, givshmu, icm, cameri, habima, opera, khan | PRES box offices on one JSON API |
 | `pres_il` | 2 hosts: lessin, ipo | PRES hosts that answer Israeli IPs only |
 | `munievents` | 111 sites: cities, councils, community centres; 18 with `sold_by`, 11 with `municipal_proxy` | The A.S. Bina CMS's `/events/json/` feed and `/events/` listing |
 | `matnasnet` | 25 sites (Elkana, Giv'at Ze'ev, Yeruham, Atlit, Hof HaSharon, Kiryat Ata, Dimona, Givat Olga, Caesarea, Nahariya, Be'er Ya'akov, the Jordan Valley...) | The Matnasnet / atarix CMS of community centres |
