@@ -527,3 +527,16 @@ and speaks as Chrome (`http.impersonate: chrome`); on 23.11.2026 it read all 43 
 | Lauter, Tel Aviv (lauter.co.il) | a Shopify craft-beer shop; its events already come through Secret Tel Aviv (13.12.2026) |
 | The Unicorn (theunicorn.co.il) | answers 403 (13.12.2026) |
 | Forum / Barka, Be'er Sheva | already read: Eventer user `forumclub`, the `barka` source (13.12.2026) |
+| Sharon and centre venues: how they were found (13.12.2026) | prod DB, read-only: every venue in Herzliya, Ra'anana, Kfar Saba, Hod HaSharon, Netanya, Rosh HaAyin, Petah Tikva, Rehovot, Ness Ziona, Modi'in, Shoham, Yehud and Or Yehuda with 2+ events in the next 45 days, and the purchase hosts of every event there in the next 60 days; the venues read only through guides and the hosts no source reads were checked one by one (rows below) |
+| Petah Tikva Museum of Art (petachtikvamuseum.com) | WordPress `event` type: 656 posts, the dated ones from 2021-2024; the only one changed since (3.12.2026) is an undated "סיור בתערוכות המוזיאון" note (the tour is in the entry ticket). Nothing coming to read (13.12.2026) |
+| ESRA, Herzliya (esra.org.il) | a candidate, not built this round: Events Manager (`em_event`), the /events/ grid names 49 pages; ~30 carry a date line ("Tuesday, 15 December 2026 at 17:00") and members / non-members prices (lectures, book talks, a documentary club at the Herzliya Cinematheque, photo club, tours and hikes), the rest are branches, clubs and programmes with no date. 7 of the 49 titles already in prod through `nbn`. The place is free prose ("Location:", "Where:", "Meeting point:" or a bare "ESRA Book Shop, 124 Ahuza Street, Ra'anana" line; none on webinars and trips), so each place needs its own parsing and pin (13.12.2026) |
+| O'Sullivan's pub, Modi'in | its nights are sold on GoShow (the `goshow` source) and already in OGO / Makore / tarbut (13.12.2026) |
+| BaBe bar, Hod HaSharon | already read: the `babebar` source (and `standupist`) (13.12.2026) |
+| Cagliostro magic house, Ra'anana | its dates are Funzing experiences (the `funzing` source), also in Makore (13.12.2026) |
+| Dream Smith (חלום צרוף), Modi'in | ₪1,350 silver-ring workshops: courses, not events (13.12.2026) |
+| Yemenite Jewish Heritage Centre, Rosh HaAyin | its shows sell on Tickchak (the `tickchak` source); its workshops come through the city's munievents site (13.12.2026) |
+| Poleg / Ir Yamim community centre, Netanya | already read: EventPro site `matnasdn` (13.12.2026) |
+| Herzliya Museum of Contemporary Art, Eli Cohen Museum (Herzliya), Hasmonean Heritage Museum (Modi'in), Ra'anana Symphonette, Makefet (Petah Tikva), Aluma (Hod HaSharon), Rosh HaAyin culture hall | already read: Smarticket tenants `herzliyamuseum`, `elicohen-museum`, `modiinmuseum`, `symphonette`, `makefet`, `aluma`, `makombalev` (13.12.2026) |
+| Ness Ziona's culture company and Mishkan | already read: `tarbutnz` and the Smarticket tenant `tarbut-nz` (13.12.2026) |
+| Tzeva'im BaPark cafe, Kfar Saba | its only dates are a weekly business-networking Meetup, already read by `meetup` (13.12.2026) |
+| 4chef, Sharonim mall, Hod HaSharon (4chef.co.il) | cooking workshops; its 52 listings in the next 60 days all come through Makore already; not checked further this round (13.12.2026) |
