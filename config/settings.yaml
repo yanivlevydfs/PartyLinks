@@ -3055,6 +3055,7 @@ search:
     ramathanadiv: ["רמת הנדיב", "גני רמת הנדיב", "ramat hanadiv", "ramat-hanadiv"]
     realtiming: ["ריל טיימינג", "realtiming", "real timing"]
     foursport: ["4sport", "4 sport", "פורספורט", "4sport-live"]
+    lewinsohn: ["יקב לוינסון", "lewinsohn", "lewinsohn winery"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
     motj: ["מוזיאון הסובלנות", "museum of tolerance"]
@@ -8902,6 +8903,35 @@ sources:
     longitude: 35.2227054
     may_be_empty: true      # a small repertory: between seasons the widget can list nothing
     skip_title_words: ["קורס", "ניסיון"]   # the acting school's courses; "ניסיון הצגת ילדים" (a test page, 3.12.2027)
+    proxied: false          # direct: every page answers a plain request (13.12.2026)
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  lewinsohn:
+    # Lewinsohn Winery (lewinsohnwinery.com, יקב לוינסון), Petah Tikva (Basel 16): its ticketed events in the winery's
+    # yard: "שישי בגראז׳" (an open wine bar every Friday 11:00-16:00, ₪185), the yearly end-of-harvest party (₪210),
+    # tasting evenings among the barrels, masterclasses. A Wix site with Wix Events, read like mots: the widgets of
+    # /events, /friday-garage and /masterclass (one coming event each on 13.12.2026) and /event-pages-sitemap.xml
+    # (112 pages: every Friday's own dated page; a past date suffix is never fetched, an undated page is read when
+    # changed within sitemap_days), then each event page (the Wix event object: start, end, the winery's own point,
+    # the tier and price, sold out, the full text). ~8 requests a run.
+    # sections (13.12.2026): read: /events, /friday-garage, /masterclass (widgets) + the event sitemap (adds the
+    # Friday of 25.12 that no widget shows yet). Not read: /thu-sat-line (Thursday DJ nights by table booking: no
+    # dates, no tickets), /lewinsohn-wine-bar (the bar's daily hours: no event), the shop, the wines, about, /join
+    # (the members' club), the policies.
+    # Overlap (prod DB, 13.12.2026): none (no listing at Basel 16 Petah Tikva or naming the winery); 3 new coming
+    # events: the end-of-harvest party 18.12, the Fridays 18.12 and 25.12.
+    enabled: true
+    cron: "42 10,22 * * *"
+    run_priority: mid
+    venue_name: יקב לוינסון
+    address: "בזל 16"
+    city: פתח תקווה
+    latitude: 32.096766     # the Wix event's own point (the site's place: בזל 16, פתח תקווה; on Basel St in OSM)
+    longitude: 34.8675401
+    may_be_empty: true      # a small winery: between Fridays and parties the widgets can list nothing
+    skip_title_words: ["קורס"]   # courses, if the winery adds any
     proxied: false          # direct: every page answers a plain request (13.12.2026)
     http:
       concurrency: 2

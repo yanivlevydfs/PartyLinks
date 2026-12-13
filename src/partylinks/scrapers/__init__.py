@@ -117,6 +117,7 @@ from partylinks.scrapers.kzattarbut import KzatTarbutScraper
 from partylinks.scrapers.leaan import LeaanScraper
 from partylinks.scrapers.lev import LevScraper
 from partylinks.scrapers.levontin7 import Levontin7Scraper
+from partylinks.scrapers.lewinsohn import LewinsohnScraper
 from partylinks.scrapers.liebling import LieblingScraper
 from partylinks.scrapers.liveisrael import LiveIsraelScraper
 from partylinks.scrapers.livetickets import LiveTicketsScraper
@@ -436,6 +437,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         MotjScraper,
         MotsScraper,
         AspaklariaScraper,
+        LewinsohnScraper,
         EthosScraper,
         HamiflezetScraper,
         HamiffalScraper,
