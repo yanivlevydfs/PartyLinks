@@ -157,3 +157,32 @@ def test_a_venue_line_opening_with_another_town_moves_the_event_there() -> None:
     ]:
         event = parse_event(page.replace(old, street), URL, "Asia/Jerusalem")
         assert event is not None and event.city == city, street
+
+
+def test_a_game_in_quotes_is_named_by_its_teams() -> None:
+    # OGO's 'משחק כדורגל "עירוני טבריה - עירוני קרית שמונה"' (19.12.2026) is the IFA's and the clubs' "A - B".
+    old = '"name":"יונתן ברק בסיבוב הופעות מספר 7 - \\"אלוף העולם בקומדיה\\""'
+    page = _read("event.html")
+    assert old in page
+
+    def title(name: str, keywords: str = "спорт") -> str:
+        changed = page.replace(old, f'"name":"{name}"', 1).replace('"keywords":"стендап"', f'"keywords":"{keywords}"')
+        event = parse_event(changed, URL, "Asia/Jerusalem")
+        assert event is not None
+        return event.title
+
+    assert title('משחק כדורגל \\"עירוני טבריה - עירוני קרית שמונה\\"') == "עירוני טבריה - עירוני קרית שמונה"
+    assert title('משחק כדורסל \\"בני הרצליה - הפועל חולון\\"') == "בני הרצליה - הפועל חולון"
+    assert title('משחק \\"מכבי הרצליה - עירוני מודיעין\\"') == "מכבי הרצליה - עירוני מודיעין"
+    # Not a game: no sport tag, no two teams, a show's name.
+    assert title('משחק כדורגל \\"עירוני טבריה - עירוני קרית שמונה\\"', "стендап").startswith("משחק כדורגל")
+    assert title('משחק \\"המאפיה\\"') == 'משחק "המאפיה"'
+    assert title("משחקי הרעב: זריחה על האסיף - סרט") == "משחקי הרעב: זריחה על האסיף - סרט"
+    # ogo_abroad's games (an Israeli team away) keep OGO's title.
+    abroad = page.replace(old, '"name":"משחק \\"הפועל תל אביב - מכבי רפיד תל אביב\\""', 1)
+    abroad = abroad.replace('"keywords":"стендап"', '"keywords":"спорт"')
+    event = parse_event(abroad, URL, "Asia/Jerusalem", domestic=False)
+    assert event is not None and event.title.startswith("משחק ")
+    # Nor its Israeli teams' games in Sofia, under "/any-city/" on ogo.co.il.
+    event = parse_event(abroad, URL.replace("/tel-aviv/", "/any-city/"), "Asia/Jerusalem")
+    assert event is not None and event.title.startswith("משחק ")

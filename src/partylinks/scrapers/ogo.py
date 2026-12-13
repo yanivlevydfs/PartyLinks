@@ -47,6 +47,8 @@ _EVENT_URL = re.compile(
     r"^(https?://[^/]+)/[a-z]{2}(/event/il/([^/]+)/(\d{4})/(\d{2})/(\d{2})/[^/?#]*-([A-Za-z0-9]+))/?$"
 )
 _NO_CITY = "any-city"
+# 'משחק כדורגל "עירוני טבריה - עירוני קרית שמונה"', 'משחק כדורסל "..."', 'משחק "..."': the teams inside.
+_GAME = re.compile(r'^משחק(?: כדורגל| כדורסל)? "(\S[^"]* - [^"]*\S)"$')
 _ABROAD = "за границей"
 # The site's tags (Russian on every locale) as the category words enrichment knows.
 _TAGS = {
@@ -205,8 +207,16 @@ def _town_first(street: str | None, url_city: str | None) -> str | None:
     return town if town and town != (url_city or "") and town in _known_towns() else None
 
 
-def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | None:
-    """The page's event; None when cancelled or abroad (the site lists Israeli teams' away games)."""
+def game_title(title: str, tags: list[str]) -> str:
+    """A game in Israel as the other sites name it: OGO wraps some ('משחק כדורגל "עירוני טבריה - עירוני קרית
+    שמונה"', 19.12.2026), so the IFA's and the clubs' "A - B" never matched it. Sport only, two teams in quotes."""
+    found = _GAME.match(title)
+    return found.group(1) if found and "sport" in tags else title
+
+
+def parse_event(page_html: str, url: str, default_tz: str, domestic: bool = True) -> ScrapedEvent | None:
+    """The page's event; None when cancelled or abroad (the site lists Israeli teams' away games).
+    ``domestic``: an Israeli page (ogo_abroad passes False: its games keep OGO's own title)."""
     match = _EVENT_URL.match(url)
     event = parse_page(page_html, url, default_tz)
     if match is None or event is None:
@@ -244,6 +254,8 @@ def parse_event(page_html: str, url: str, default_tz: str) -> ScrapedEvent | Non
     data.update(
         source=OgoScraper.name,
         source_event_id=match.group(7),
+        # Not on "/any-city/" pages: Hapoel Tel Aviv's "home" games in Sofia (29.12.2026) keep the title.
+        title=game_title(event.title, [_TAGS.get(t, t) for t in tags]) if domestic and url_city else event.title,
         description=(html_to_text(max(texts, key=lambda n: len(n.text())).html) if texts else None) or event.description,
         end_at=end,
         # streetAddress already ends with the city, in English ("(Nagler House) Ben-Zvi Yitzchak St 14, Haifa").

@@ -207,12 +207,12 @@ def parse_event(page_html: str, url: str, source: str, default_zone: str, curren
     tz = local_zone(country, default_zone, city)
     # ogo.parse_event reads the city and id from an Israeli path: same layout, country segment swapped.
     il_url = url.replace(f"/event/{match.group(3)}/", "/event/il/", 1)
-    event = ogo.parse_event(page_html, il_url, tz)
+    event = ogo.parse_event(page_html, il_url, tz, domestic=False)
     if event is None:
         return None
     if country == "US" and (us_tz := us_zone(city, event.address or event.venue_name, default_zone)) != tz:
         tz = us_tz  # a date-only start is midnight in the venue's zone: parsed again in it
-        event = cast(ScrapedEvent, ogo.parse_event(page_html, il_url, tz))
+        event = cast(ScrapedEvent, ogo.parse_event(page_html, il_url, tz, domestic=False))
     if event.city is None:  # "/any-city/" pages: the city is in the address, which geocoding abroad reads by city
         event = event.model_copy(update={"city": address_city(event.address)})
     # Re-validated, not model_copy: the URL must become an HttpUrl again.
