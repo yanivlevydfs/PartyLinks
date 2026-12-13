@@ -1606,6 +1606,7 @@ enrichment:
     liebling: [lectures]  # an architecture centre: talks, tours, workshops; the title_labels name the kind
     beitberl: [lectures]  # a college's events: study days, panels, launches; the title names the rest (shows, exhibitions)
     bgu: [lectures]  # a university's events: talks, symposia, a gallery talk; types name the rest (conference, tour)
+    tauevents: [lectures]  # a university's board: mostly public lectures; its types name the rest (conference, exhibition)
     eshkolot: [tours]  # a festival of guided tours: every event is a tour
     fournature: [lectures]  # a nature community: its categories are upcoming / past; meetings are lectures
     hamesila: [culture]  # community house: lectures, shows, family events
@@ -3257,6 +3258,7 @@ search:
     ticketeams: ["טיקטימס"]
     beitberl: ["בית ברל", "beit berl", "beitberl"]
     bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
+    tauevents: ["tau.ac.il", "אירועי אוניברסיטת תל אביב", "tel aviv university events"]   # not the bare name: the Smolarz auditorium's hires are sold elsewhere
     ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
     tourgolan: ["תיירות גולן", "tourgolan", "tour golan"]
     desertable: ["שולחן במדבר", "desertable", "desert table"]
@@ -9961,6 +9963,38 @@ sources:
       concurrency: 1
       request_delay_seconds: 1.5
   ecstaticdance:
+  tauevents:
+    # Tel Aviv University (tau.ac.il), the events board ("אירועים", /main-event, under "קהל רחב > תרבות ופנאי"): the
+    # Institute for Advanced Studies' lectures open to the public ("הציבור מוזמן"), book forums, conferences,
+    # exhibitions and cultural evenings on the Ramat Aviv campus. A Drupal view rendered on the page (6 a page,
+    # ?page=N; its pager is unstable, so pages are read until 2 in a row add nothing), then each event page once
+    # (microdata start, the end hour, the place, the whole text). robots.txt: Crawl-delay 10. ~7 + ~10 requests a run.
+    # sections (13.12.2026): read: /main-event (every type, every field: the filters only narrow it; 14 events on
+    #   13.12.2026). Not read: /calendar (the academic year's dates), /music (a page about the Buchmann-Mehta school's
+    #   concerts: they are sold on Smarticket tenant tau, read by `smarticket`), arts.tau.ac.il (Smarticket tenant
+    #   arts), the gallery, the astronomy club (its own site, no dated calendar), /beit-hatfutsot-anu (ANU, its own
+    #   source pages), hazira.tau.ac.il (videos and podcasts). No sitemap (404); each event is a node the board lists.
+    #   Skipped: open days, info meetings, careers fairs, hackathons, ceremonies; events whose start date is before
+    #   today (the libraries' running exhibitions, a weekly mindfulness slot); online events (YouTube, Zoom).
+    # Overlap (git grep + prod DB, 13.12.2026): none of its 7 coming public events is in prod (smarticket / ogo / habama
+    #   list the university's theatre and the Smolarz auditorium's hires, which this board does not list).
+    enabled: true
+    # Direct: the site answers a plain request (13.12.2026).
+    proxied: false
+    cron: "32 5,17 * * *"
+    run_priority: mid
+    buildings:   # a word of the event page's place -> the building (OSM, Nominatim 13.12.2026)
+      "צ'ק פוינט": {venue_name: "בניין צ'ק פוינט, אוניברסיטת תל אביב", latitude: 32.1121515, longitude: 34.8056272}  # way 824326779
+      "קפלון": {venue_name: "בניין קפלון, אוניברסיטת תל אביב", latitude: 32.1129397, longitude: 34.8062712}  # way 103513140
+      "ברגלס": {venue_name: "בית הספר לכלכלה ע\"ש ברגלס, אוניברסיטת תל אביב", latitude: 32.1096253, longitude: 34.8041712}  # way 760931615
+      "גילמן": {venue_name: "בניין גילמן, אוניברסיטת תל אביב", latitude: 32.112398, longitude: 34.8046989}  # way 48072102
+      "רוזנברג": {venue_name: "בניין רוזנברג, אוניברסיטת תל אביב", latitude: 32.1147534, longitude: 34.8053148}  # way 102777553
+      "בר שירה": {venue_name: "אולם בר שירה, אוניברסיטת תל אביב", latitude: 32.1116627, longitude: 34.8026852}  # way 48118173
+      "קמפוס אוניברסיטת תל אביב": {venue_name: אוניברסיטת תל אביב, latitude: 32.1123577, longitude: 34.8050129}  # relation 17483735
+    skip_title_words: ["קורס", "מפגש מידע", "מתעניינים", "יום פתוח", "מיינדפולנס"]
+    http:
+      concurrency: 1
+      request_delay_seconds: 10.0
     # Ecstatic Dance Israel (ecstaticdance.co.il, "אקסטטיק דאנס ישראל"): ecstatic dance nights (free dance to a DJ, no
     # talking / alcohol / phones) at its centres: Tel Aviv (Suzanne Dellal), Pardes Hanna-Karkur (being Wellness), Haifa
     # (Yutoni), Hod HaSharon (Silo Tarbut), Ma'ayan Tzvi (HaMa'ayan, Hof HaCarmel), Mikhmoret, Beit Lehem HaGlilit,
