@@ -9839,47 +9839,48 @@ sources:
       - {number: 920, name: גביע הליגה הלאומית, rounds: false}
       - {number: 99001, name: גביע ספורטגום לאומית, rounds: false}
       - {number: 99002, name: גביע אתנה ווינר, title_suffix: (נשים), rounds: false}
-    venues:   # the halls as the site writes them (13.12.2026); OSM pins where OSM has the hall, else the site's address for the geocoder
-      - {match: "אולם ברזילי, רח' יעקב רייפן 6, רחובות", venue_name: "אולם ברזילי", address: "יעקב רייפן 6", city: "רחובות"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "אולם היובל, רח' רש\"י 24, הרצליה", venue_name: "אולם היובל", address: "רש\"י 24", city: "הרצליה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "אולם זיסמן, דרך הטייסים, רמת גן", venue_name: "אולם זיסמן", address: "דרך הטייסים", city: "רמת גן"}   # no OSM feature found for the hall: the site's address for the geocoder
+    venues:   # the halls as the site writes them (13.12.2026); a measured OSM pin (the hall, or the school it belongs to) where OSM has it,
+              # else the town only, no street: the geocoder put "יאיר שטרן 29, רמלה" in Lod (prod dry run 13.12.2026: map 48%, was 32%)
+      - {match: "אולם ברזילי, רח' יעקב רייפן 6, רחובות", venue_name: "אולם ברזילי", address: "יעקב רייפן 6", city: "רחובות", latitude: 31.8833094, longitude: 34.8097181}   # OSM way 171341373, the one sports hall on Yaakov Reifen street (13.12.2026)
+      - {match: "אולם היובל, רח' רש\"י 24, הרצליה", venue_name: "אולם היובל", city: "הרצליה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "אולם זיסמן, דרך הטייסים, רמת גן", venue_name: "אולם זיסמן", city: "רמת גן"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "אולם חט\"ב יורם טהרלב, רח' נעמי שמר 4, כפר סבא", venue_name: "אולם חט\"ב יורם טהרלב", address: "נעמי שמר 4", city: "כפר סבא", latitude: 32.1892031, longitude: 34.8909128}   # OSM way 1227803114 (the school)
-      - {match: "אולם נבון, רח' ש\"י עגנון 7, קרית מוצקין", venue_name: "אולם נבון", address: "ש\"י עגנון 7", city: "קריית מוצקין"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "אולם עתידים, רח' יאנוש קורצ'אק, הוד השרון", venue_name: "אולם עתידים", address: "יאנוש קורצ'אק", city: "הוד השרון"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "אולם נבון, רח' ש\"י עגנון 7, קרית מוצקין", venue_name: "אולם נבון", address: "ש\"י עגנון 7", city: "קריית מוצקין", latitude: 32.851936, longitude: 35.0842667}   # OSM way 665124504, the Yitzhak Navon school on Agnon street
+      - {match: "אולם עתידים, רח' יאנוש קורצ'אק, הוד השרון", venue_name: "אולם עתידים", address: "יאנוש קורצ'אק", city: "הוד השרון", latitude: 32.1610855, longitude: 34.9083774}   # OSM way 910410647, the Atidim middle school on Korczak street
       - {match: "אולם קיבוץ גבת", city: "גבת"}   # no OSM feature found, no street on the site: city only
       - {match: "אולם רוזמרין, רח' בן גוריון 37, פתח תקווה", venue_name: "אולם רוזמרין", address: "בן גוריון 37", city: "פתח תקווה", latitude: 32.0754451, longitude: 34.8707442}   # OSM way 800987240 (sports centre at Ben Gurion 37)
-      - {match: "אולם תלם, סמטת צביה 5, גבעתיים", venue_name: "אולם תלם", address: "סמטת צביה 5", city: "גבעתיים"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "אולם תלם, סמטת צביה 5, גבעתיים", venue_name: "אולם תלם", city: "גבעתיים"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "ביה\"ס יערת העמק, מגדל העמק", venue_name: "ביה\"ס יערת העמק", city: "מגדל העמק"}   # no OSM feature found, no street on the site: city only
-      - {match: "ביה\"ס יצחק שמיר, רח' אחים בכר 3, פתח תקווה", venue_name: "ביה\"ס יצחק שמיר", address: "אחים בכר 3", city: "פתח תקווה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "ביה\"ס ישורון, רח' שמואל הנציב פינת ברנר, נתניה", venue_name: "ביה\"ס ישורון", address: "שמואל הנציב פינת ברנר", city: "נתניה"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "ביה\"ס יצחק שמיר, רח' אחים בכר 3, פתח תקווה", venue_name: "ביה\"ס יצחק שמיר", city: "פתח תקווה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "ביה\"ס ישורון, רח' שמואל הנציב פינת ברנר, נתניה", venue_name: "ביה\"ס ישורון", city: "נתניה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "בית דני (אולם), רח' סמטת כביר 4, שכונת התקווה, תל אביב", venue_name: "בית דני (אולם)", address: "סמטת כביר 4", city: "תל אביב", latitude: 32.0496337, longitude: 34.7882753}   # OSM way 241420128 (Beit Dani community centre)
       - {match: "גן נר", city: "גן נר"}   # no OSM feature found, no street on the site: city only
-      - {match: "היכל אביב, רח' הפרחים 1, רעננה", venue_name: "היכל אביב", address: "הפרחים 1", city: "רעננה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "היכל הורוביץ, רח' מורד הגיא 5, כרמיאל", venue_name: "היכל הורוביץ", address: "מורד הגיא 5", city: "כרמיאל"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "היכל אביב, רח' הפרחים 1, רעננה", venue_name: "היכל אביב", address: "הפרחים 1", city: "רעננה", latitude: 32.1770836, longitude: 34.8606174}   # OSM way 263148201, the Aviv high school on HaPrahim street
+      - {match: "היכל הורוביץ, רח' מורד הגיא 5, כרמיאל", venue_name: "היכל הורוביץ", city: "כרמיאל"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "היכל הספורט גן נחום, ראשון לציון", venue_name: "היכל הספורט גן נחום", city: "ראשון לציון", latitude: 31.9556947, longitude: 34.803073}   # OSM way 221860303
       - {match: "היכל הספורט מלחה, רח' שטרן 3, ירושלים", venue_name: "היכל הספורט מלחה", address: "שטרן 3", city: "ירושלים", latitude: 31.7564834, longitude: 35.1810344}   # OSM way 131473359
       - {match: "היכל הספורט ע\"ש רלף קליין, רח' הדוגית 22, יבנה", venue_name: "היכל הספורט ע\"ש רלף קליין", address: "הדוגית 22", city: "יבנה", latitude: 31.8687805, longitude: 34.7363139}   # OSM node 3887798313 (Hadugit 22)
-      - {match: "היכל הספורט עין שרה, רח' הדבורנית 11, נהריה", venue_name: "היכל הספורט עין שרה", address: "הדבורנית 11", city: "נהריה"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "היכל הספורט עין שרה, רח' הדבורנית 11, נהריה", venue_name: "היכל הספורט עין שרה", city: "נהריה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "היכל הספורט רוממה, חיפה", venue_name: "היכל הספורט רוממה", city: "חיפה", latitude: 32.7876615, longitude: 34.9970586}   # OSM way 133959227
       - {match: "היכל הספורט, כפר בלום", venue_name: "היכל הספורט", city: "כפר בלום"}   # no OSM feature found, no street on the site: city only
-      - {match: "היכל מטרווסט, רח' הפלמ\"ח 4, רעננה", venue_name: "היכל מטרווסט", address: "הפלמ\"ח 4", city: "רעננה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "חט\"ב נחשון, רח' מודיעים 10, שוהם", venue_name: "חט\"ב נחשון", address: "מודיעים 10", city: "שוהם"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "טוטו ארנה, שדרות ירושלים 220, חולון", venue_name: "טוטו ארנה", address: "שדרות ירושלים 220", city: "חולון"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "היכל מטרווסט, רח' הפלמ\"ח 4, רעננה", venue_name: "היכל מטרווסט", city: "רעננה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "חט\"ב נחשון, רח' מודיעים 10, שוהם", venue_name: "חט\"ב נחשון", address: "מודיעים 10", city: "שוהם", latitude: 31.9917355, longitude: 34.9413345}   # OSM way 394046367, the Nachshon middle school
+      - {match: "טוטו ארנה, שדרות ירושלים 220, חולון", venue_name: "טוטו ארנה", city: "חולון"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "יסודי ד', אולם ספורט מערבי, אעבלין", skip: true}   # Iblin: an Arab-society town
       - {match: "ישיבת אמית, ברוכין", venue_name: "ישיבת אמית", city: "ברוכין"}   # no OSM feature found, no street on the site: city only
-      - {match: "לב המושבה, דוד אלעזר 26, נס ציונה", address: "דוד אלעזר 26", city: "נס ציונה"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "לב המושבה, דוד אלעזר 26, נס ציונה", venue_name: "אולם ספורט לב המושבה", address: "דוד אלעזר 26", city: "נס ציונה", latitude: 31.9307579, longitude: 34.8123778}   # OSM way 296689361 (אולם ספורט לב המושבה, David Elazar street; the house David Elazar 26 is 55 m away)
       - {match: "מועצה אזורית אשכול, קיבוץ מגן", city: "מגן"}   # no OSM feature found, no street on the site: city only
       - {match: "מקיף ז', רובע סיטי, רח' העצמאות 62, אשדוד", venue_name: "מקיף ז'", address: "העצמאות 62", city: "אשדוד", latitude: 31.7905706, longitude: 34.6430936}   # OSM way 167172688 (the school)
       - {match: "מרכז ספורט עירוני הדר יוסף, רח' שטרית 2, תל אביב", venue_name: "מרכז ספורט עירוני הדר יוסף", address: "שטרית 2", city: "תל אביב", latitude: 32.0764403, longitude: 34.8932891}   # OSM way 356775458 (Shitrit 2)
       - {match: "קיבוץ נצר סירני", city: "נצר סרני"}   # no OSM feature found, no street on the site: city only
       - {match: "קרית יערים, רח' יצחק אלחנן 13, רמת השרון", venue_name: "קרית יערים", address: "יצחק אלחנן 13", city: "רמת השרון", latitude: 32.1501716, longitude: 34.8303136}   # OSM way 179921051 (the school, Yitzhak Elhanan)
-      - {match: "רח' אבני החושן, קרית גת", address: "אבני החושן", city: "קריית גת"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "רח' ביכורים 19, חיפה (עליון)", address: "ביכורים 19", city: "חיפה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "רח' דרך הגיא 5, מעלה אדומים", address: "דרך הגיא 5", city: "מעלה אדומים"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "רח' האצ\"ל 4, באר שבע", address: "האצ\"ל 4", city: "באר שבע"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "רח' המכביה 1, נתניה", address: "המכביה 1", city: "נתניה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "רח' יאיר שטרן 29, קרית מנחם, רמלה", address: "יאיר שטרן 29", city: "רמלה"}   # no OSM feature found for the hall: the site's address for the geocoder
-      - {match: "שד' בן גוריון 37, אשקלון", address: "שדרות בן גוריון 37", city: "אשקלון"}   # no OSM feature found for the hall: the site's address for the geocoder
+      - {match: "רח' אבני החושן, קרית גת", city: "קריית גת"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "רח' ביכורים 19, חיפה (עליון)", city: "חיפה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "רח' דרך הגיא 5, מעלה אדומים", city: "מעלה אדומים"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "רח' האצ\"ל 4, באר שבע", city: "באר שבע"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "רח' המכביה 1, נתניה", city: "נתניה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "רח' יאיר שטרן 29, קרית מנחם, רמלה", city: "רמלה"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
+      - {match: "שד' בן גוריון 37, אשקלון", city: "אשקלון"}   # no measured pin (OSM has no feature for this hall, 13.12.2026): town only, no street for the geocoder
       - {match: "תיכון מדעים, רח' שפירא 33, לוד", venue_name: "תיכון מדעים", address: "שפירא 33", city: "לוד", latitude: 31.948645, longitude: 34.9036986}   # OSM way 723166999 (the school)
     http:
       concurrency: 1

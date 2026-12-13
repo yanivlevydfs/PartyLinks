@@ -82,7 +82,8 @@ def test_event_has_hall_pin_and_basketball_genre() -> None:
     assert event is not None
     assert event.title == "עירוני נהריה - מ.כ עוטף דרום"
     assert event.city == "נהריה"
-    assert event.address == "הדבורנית 11"  # no OSM feature for the hall: the site's address for the geocoder
+    # No measured pin for the hall (not in OSM): the town only, no street for the geocoder, no guessed point.
+    assert event.address is None and event.latitude is None and event.longitude is None
     assert event.time_known
     assert event.min_price is None and not event.has_free_entry  # no price on the site: never free
     assert "מחזור 11" in (event.description or "")
