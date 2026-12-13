@@ -21,7 +21,7 @@ import re
 from collections.abc import AsyncIterator
 from datetime import time
 from typing import Any
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 import httpx
 from pydantic import Field
@@ -51,6 +51,43 @@ _TOTAL = re.compile(r"^\s*([\d,]+)\s")
 _FLIGHT = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
 # Our genre word for a category whose name no genre keyword matches ("ספורטיבית" is not "ספורט").
 _CATEGORY_GENRES = {"פעילות-ספורטיבית": ["ספורט"]}
+# A room's bare name, as a hall's box office gives it ("הספריה"): Makore files it under a town it guesses.
+_ROOM_WORDS = {"הספריה", "הספרייה", "ספריה", "ספרייה", "העירונית", "האולם", "אולם", "הסטודיו", "סטודיו", "הגלריה", "גלריה", "הלובי"}  # fmt: skip
+
+
+def room_tenants() -> dict[str, tuple[str, str]]:
+    """Host -> (venue, town) of each Smarticket tenant whose halls are rooms of one venue (``rooms: true``)."""
+    # Local: partylinks.scrapers imports every scraper, this one too.
+    from partylinks.config import get_settings
+    from partylinks.scrapers import source_settings
+    from partylinks.scrapers.smarticket import SmarticketSettings, tenant_host
+
+    s = source_settings("smarticket", get_settings())
+    if not isinstance(s, SmarticketSettings):
+        return {}
+    return {
+        tenant_host(t.host, s.tenant_domain).lower(): (t.venue_name, t.city)
+        for t in s.tenants
+        if t.rooms and t.venue_name and t.city
+    }
+
+
+def seller_place(event: ScrapedEvent, rooms: dict[str, tuple[str, str]]) -> ScrapedEvent:
+    """The seller's venue and town when Makore made a town's place of a room's bare name: Hof HaCarmel's hall sells
+    its story hours in its room "הספריה", and Makore listed them at "הספריה מצפה רמון", Mitzpe Ramon's street and
+    pin (9 dates, 13.12.2026). Only a tenant whose halls are all its own rooms, and only a place that is room words
+    and the town; the pin and street are dropped (geocoding pins the venue)."""
+    url = clean_str(event.extra.get("purchase_url"))
+    seller = rooms.get((urlsplit(url).hostname or "").lower()) if url else None
+    if not seller or not event.venue_name or event.city == seller[1]:
+        return event
+    rest = event.venue_name.replace(event.city or "\0", " ").split()
+    if not rest or not set(rest) <= _ROOM_WORDS:
+        return event
+    venue, city = seller
+    return ScrapedEvent.model_validate(
+        event.model_dump() | {"venue_name": venue, "city": city, "address": None, "latitude": None, "longitude": None}
+    )
 
 
 class MakoreSettings(SourceSettings, SellerLookupSettings):
@@ -64,11 +101,13 @@ class MakoreSettings(SourceSettings, SellerLookupSettings):
 class MakoreScraper(BaseScraper[MakoreSettings]):
     name = "makore"
     settings_model = MakoreSettings
+    _rooms: dict[str, tuple[str, str]] = {}  # noqa: RUF012 - set per run in scrape
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         seen: set[str] = set()
         incomplete: list[ScrapedEvent] = []  # without a price or a picture: completed below
         self._pages_read: set[str] = set()  # event pages already read (series dates)
+        self._rooms = room_tenants()  # Smarticket hosts whose halls are one venue's rooms (seller_place)
         retention = RetentionSettings()
         series: dict[str, str] = {}  # series page -> category name
         for category in self.settings.categories:
@@ -81,6 +120,7 @@ class MakoreScraper(BaseScraper[MakoreSettings]):
                     continue
                 try:
                     event = parse_item(item, name, self.timezone)
+                    event = event and seller_place(event, self._rooms)
                 except Exception as exc:  # noqa: BLE001 - isolate per-item failures
                     self.record_failure(url, exc)
                     continue
@@ -150,6 +190,7 @@ class MakoreScraper(BaseScraper[MakoreSettings]):
         if not nodes:
             raise ParseError(f"{url}: no Event JSON-LD")
         event = parse_item(nodes[0], name, self.timezone)
+        event = event and seller_place(event, self._rooms)
         if event is None or priced(event):
             return event
         tickets = page_tickets(page_html, event.source_event_id)

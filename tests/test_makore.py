@@ -10,7 +10,14 @@ from typing import Any
 
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
-from partylinks.scrapers.makore import listing_total, parse_item, parse_listing, soonest_first
+from partylinks.scrapers.makore import (
+    listing_total,
+    parse_item,
+    parse_listing,
+    room_tenants,
+    seller_place,
+    soonest_first,
+)
 
 TZ = "Asia/Jerusalem"
 PAGE = (Path(__file__).parent / "fixtures/makore/nightlife.html").read_text("utf-8")
@@ -143,3 +150,32 @@ def test_sport_category_carries_our_sport_word() -> None:
     item = parse_listing(PAGE)[1]
     assert parse_item(item, "פעילות-ספורטיבית", TZ).source_genres == ["ספורט"]  # type: ignore[union-attr]
     assert parse_item(item, "חיי-לילה", TZ).source_genres == []  # type: ignore[union-attr]
+
+
+def test_a_rooms_bare_name_takes_the_sellers_place() -> None:
+    """Hof HaCarmel's hall sells story hours in its room "הספריה"; Makore filed them at "הספריה מצפה רמון"."""
+    rooms = room_tenants()
+    assert rooms["htc.smarticket.co.il"] == ("היכל התרבות חוף הכרמל", "חוף הכרמל")
+    item = parse_listing(PAGE)[1] | {
+        "location": {
+            "@type": "Place",
+            "name": "הספריה מצפה רמון",
+            "address": {"streetAddress": "שדרות דוד בן גוריון 16", "addressLocality": "מצפה רמון"},
+            "geo": {"latitude": 30.6105762, "longitude": 34.8017096},
+        },
+        "offers": {"price": "25", "url": "https://htc.smarticket.co.il/event/3661/"},
+    }
+    e = seller_place(parse_item(item, "ילדים", TZ), rooms)  # type: ignore[arg-type]
+    assert (e.venue_name, e.city, e.address, e.latitude, e.longitude) == (
+        "היכל התרבות חוף הכרמל",
+        "חוף הכרמל",
+        None,
+        None,
+        None,
+    )
+    assert e.min_price == Decimal(25)
+    # A named place in another town stays (a road show), and so does any place of a seller not on the rooms list.
+    named = item | {"location": item["location"] | {"name": 'מתנ"ס מצפה רמון'}}
+    assert seller_place(parse_item(named, "ילדים", TZ), rooms).city == "מצפה רמון"  # type: ignore[arg-type]
+    other = item | {"offers": {"price": "25", "url": "https://kivunimb7.smarticket.co.il/event/1/"}}
+    assert seller_place(parse_item(other, "ילדים", TZ), rooms).city == "מצפה רמון"  # type: ignore[arg-type]
