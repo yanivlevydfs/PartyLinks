@@ -35,3 +35,7 @@ def test_kupatbravo_show() -> None:
     assert ashdod.image_url == "https://katalog.co.il/show/image/85348.jpg?v=4"
     assert ashdod.description and "תיאטרון הבלט" in ashdod.description
     assert beersheba.city == "באר שבע" and beersheba.source_event_id == "204033"
+    # Its own listing keeps the seance's buy page as an alias (dedup: the page guides link); the parse does not,
+    # since the white labels reading parse_show link it as purchase_url.
+    assert "page_aliases" not in ashdod.extra
+    assert kupatbravo.with_seance_page(ashdod).extra["page_aliases"] == ["https://kupatbravo.co.il/announce/buy/204032"]

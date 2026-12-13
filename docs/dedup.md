@@ -109,6 +109,31 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
   GO-OUT and eight others said 23:00 on the 18th. Only the grouping moves; the row keeps its own hour.
 - **A venue's box office sets the hour** (`box_office_sources`: smarticket, barby, grayclub, nikonitai): when it
   lists a show once that day, other sites' copies take its hour (Mevalim's "14:00" for Shablul's 20:30).
+- **A guide's copy of one seller listing takes the seller's hour** (`_seller_copies`, 13.12.2026): a guide's
+  (`guide_sources`) listing whose link (`extra.purchase_url`) names one other site's (not a guide's) listing's own
+  page (its url or `page_aliases`) on the same local date, at that listing's hour or at that hour in UTC written as
+  Israel's (2 hours early in winter, 3 in summer), groups at the seller's hour and never fronts the card, so the
+  seller's hour and data win; the row keeps its own hour. Only when nothing else parts them: one city (or pins
+  within `max_distance_meters`), no other title numbers. Any other gap stays with the usual rules: OGO's 17:00
+  copy of "הבן של מושיקו הגדול" links the Cameri's 20:00 seance (7.1.2027), another session. A link the guide's
+  other listings share (Bonire's /show/ rows link one seance from every date and town) is no copy (rule 1's shared
+  pages). Bonire's "הצ'לו הרומנטי" said 18:00 on 14.1.2027 (its own JSON-LD too) and linked Kupat Bravo's seance
+  211327, sold at 20:00: two cards (`max_start_gap_minutes`). Bonire's linked Bravo seances 2-3 hours off were all
+  exactly the UTC offset (2 in winter, 3 on 7.8.2027). Kupat Bravo's own listings now keep the seance's buy page
+  (`/announce/buy/<seance id>`, robots.txt: never fetched) as a page alias (`kupatbravo.with_seance_page`); before,
+  their page was the show's, so no link to a seance ever named them, at any hour. The white labels reading
+  `parse_show` (israelshow, kzattarbut, ticketsi) link the seance as `purchase_url`, not as their page. Production
+  (13.12.2026, the 196 coming days with a Kupat Bravo listing, regrouped in memory with the alias added): 63 groups
+  join (329 listings; fronted by Gray 43, Kupat Bravo 18, GO-OUT 1, Tickchak 1: most are Tarbut's copies of Gray's
+  shows 2 hours early, linking Gray's own show page; every pair checked by hand was one seance), 0 new groups
+  spanning over 2 hours, 8 groups lose only a guide's UTC-hour copy to its
+  seller's group. A first version taking the seller's hour at any gap joined 133 groups, 20 of them newly
+  spanning over 2 hours (the 17:00 and 20:00 sessions of one play among them), and changed 64 others; it was
+  narrowed to the UTC hour. Tests:
+  `test_a_guides_copy_linking_one_sellers_seance_takes_its_hour`,
+  `test_a_guides_copy_linking_another_sessions_seance_stays_apart`,
+  `test_a_seance_link_a_guides_other_listings_share_merges_nothing`,
+  `test_a_guides_seance_link_on_another_day_or_in_another_town_merges_nothing`.
 - **A club's "open today" card joins the night's party** (fb75f69, 29.11.2026): HappyTLV's all-day "Reading 3" card
   on a date with "Sixx Paxx" at "רידינג" (one pin) is that night's party. The party must be at the club's spot and
   name the club in its venue or title; the card joins the one group most sites list. Bars' happy hours never match

@@ -559,6 +559,64 @@ def test_guides_linking_one_box_office_page_under_other_names_merge(tmp_path: Pa
     assert len({g for g, _ in groups.values()}) == 1
 
 
+_SEANCE = "https://anshlagcoil.kassa.co.il/announce/buy/{}"
+
+
+def _bravo(eid: str, title: str, start: datetime = START, **fields: Any) -> ScrapedEvent:
+    """Kupat Bravo's own listing of a seance: its show page, the seance's buy page as its alias."""
+    return listing("kupatbravo", eid, title, start=start, url="https://kupatbravo.co.il/announce/show-a",
+                   extra={"page_aliases": [f"https://kupatbravo.co.il/announce/buy/{eid}"]}, **fields)  # fmt: skip
+
+
+_UTC_AS_LOCAL = START.astimezone(ZoneInfo("Asia/Jerusalem")).utcoffset() or timedelta(hours=2)
+
+
+def test_a_guides_copy_linking_one_sellers_seance_takes_its_hour(tmp_path: Path) -> None:
+    # Bonire's "הצ'לו הרומנטי" at 18:00 (the UTC hour written as Israel's) linking seance 211327, sold at 20:00
+    # (14.1.2027): one concert.
+    _, groups = grouped(tmp_path, [
+        _bravo("211327", "הצ'לו הרומנטי - רסיטל חגיגי"),
+        listing("bonire", "cello", "הצ’לו הרומנטי", start=START - _UTC_AS_LOCAL,
+                extra={"purchase_url": _SEANCE.format(211327)}),
+    ])  # fmt: skip
+    assert groups["bonire:cello"][0] == groups["kupatbravo:211327"][0] == "kupatbravo:211327"
+    assert groups["kupatbravo:211327"][1] and not groups["bonire:cello"][1]  # the seller's hour fronts it
+
+
+def test_a_guides_copy_linking_another_sessions_seance_stays_apart(tmp_path: Path) -> None:
+    # OGO's 17:00 copy of a play linking the 20:00 seance (Cameri, 7.1.2027): another session, not a UTC hour.
+    _, groups = grouped(tmp_path, [
+        _bravo("211327", "הבן של מושיקו הגדול"),
+        listing("ogo", "a", "הבן של מושיקו הגדול", start=START - _UTC_AS_LOCAL - timedelta(hours=1),
+                extra={"purchase_url": _SEANCE.format(211327)}),
+    ])  # fmt: skip
+    assert groups["ogo:a"][0] != groups["kupatbravo:211327"][0]
+
+
+def test_a_seance_link_a_guides_other_listings_share_merges_nothing(tmp_path: Path) -> None:
+    # A /show/ page links one seance from every date: the link proves nothing.
+    _, groups = grouped(tmp_path, [
+        _bravo("211327", "הצ'לו הרומנטי - רסיטל חגיגי"),
+        listing("bonire", "a", "הצ’לו הרומנטי", start=START - _UTC_AS_LOCAL,
+                extra={"purchase_url": _SEANCE.format(211327)}),
+        listing("bonire", "b", "הצ’לו הרומנטי", start=START + timedelta(days=7),
+                extra={"purchase_url": _SEANCE.format(211327)}),
+    ])  # fmt: skip
+    assert len({g for g, _ in groups.values()}) == 3
+
+
+def test_a_guides_seance_link_on_another_day_or_in_another_town_merges_nothing(tmp_path: Path) -> None:
+    _, groups = grouped(tmp_path, [
+        _bravo("211327", "הצ'לו הרומנטי - רסיטל חגיגי"),
+        listing("bonire", "a", "הצ’לו הרומנטי", start=START + timedelta(days=1),
+                extra={"purchase_url": _SEANCE.format(211327)}),
+        _bravo("211400", "Neon Novy God Show", city="פתח תקווה", where=(32.0871, 34.8875), address=None),
+        listing("bonire", "b", "Neon Novy God Show", start=START - _UTC_AS_LOCAL, city="אשדוד",
+                where=(31.7925, 34.6497), address=None, extra={"purchase_url": _SEANCE.format(211400)}),
+    ])  # fmt: skip
+    assert len({g for g, _ in groups.values()}) == 4
+
+
 def test_venue_box_office_hour_beats_a_guides_typo(tmp_path: Path) -> None:
     hall = {"venue_name": "שבלול"}
     _, groups = grouped(tmp_path, [

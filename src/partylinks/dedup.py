@@ -100,6 +100,7 @@ class _Listing:
     poster: str | None = None  # its artwork's pHash (poster_hash.py), when dedup.poster_match is on
     dance: bool = False  # electronic dance (dedup.dance_genres): a club night, whose sites give doors or party hour
     other_title: str = ""  # title_key of its title in another language (extra.title_en), when it differs
+    seller_copy: bool = False  # a guide's copy of one seller listing it links (Deduplicator._seller_copies)
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -668,10 +669,8 @@ class Deduplicator:
                 return True
         if a.numbers and b.numbers and not a.numbers & b.numbers:
             return True
-        if a.city and b.city and a.city != b.city:
-            distance = _distance_m(a, b)
-            if distance is None or distance > s.max_distance_meters:
-                return True
+        if self._elsewhere(a, b):
+            return True
         return kinds and self._other_kind(a, b)
 
     def _night_typo(self, a: _Listing, b: _Listing) -> bool:
@@ -861,6 +860,42 @@ class Deduplicator:
             if own and len(own) == 1 and item.timed:
                 item.start = own[0].start  # grouping only: the row keeps the hour its site gives
 
+    def _seller_copies(self, listings: list[_Listing], shared: frozenset[str]) -> None:
+        """A guide's listing linking one seller listing's own page that day (a link none of the guide's other
+        listings shares), at the seller's hour or that hour in UTC, is that seller's copy: it groups at the seller's
+        hour (grouping only: the row keeps the hour its site gives) and never fronts the event. Bonire's "הצ'לו
+        הרומנטי" says 18:00 on 14.1.2027 and links Kupat Bravo's seance 211327, sold at 20:00 (13.12.2026): the
+        guide wrote the UTC hour as Israel's."""
+        pages: defaultdict[str, list[_Listing]] = defaultdict(list)
+        for item in listings:
+            if item.source not in self._guides:
+                for key in _pages(item):
+                    pages[key].append(item)
+        for item in listings:
+            if item.source not in self._guides or not item.links_to or item.links_to in shared:
+                continue
+            sellers = [s for s in pages.get(item.links_to, ()) if self._site(s) != self._site(item)]
+            if len(sellers) != 1 or not item.timed:
+                continue
+            seller = sellers[0]
+            if not seller.timed or seller.start is None or self._elsewhere(item, seller):
+                continue  # a show page's one seance link names another town's seance (Bonire's /show/ rows)
+            if item.numbers and seller.numbers and not item.numbers & seller.numbers or item.start is None:
+                continue
+            # Its hour is the seller's, or the seller's in UTC written as Israel's (2 hours early in winter, 3 in
+            # summer). Any other gap may be another session the guide's link names (OGO's 17:00 copy of a play
+            # linking the 20:00 seance) or doors: left to the usual rules.
+            offset = seller.start.astimezone(self._tz).utcoffset()
+            if item.start == seller.start or offset and seller.start - item.start == offset:
+                item.start, item.seller_copy = seller.start, True
+
+    def _elsewhere(self, a: _Listing, b: _Listing) -> bool:
+        """Other cities, not pinned within max_distance_meters (as _contradict)."""
+        if not (a.city and b.city) or a.city == b.city:
+            return False
+        distance = _distance_m(a, b)
+        return distance is None or distance > self.settings.max_distance_meters
+
     def _words(self, text: str) -> tuple[str, ...]:
         """Words in order, without stopwords and numbers: "Reading 3" -> ("reading",)."""
         return tuple(w for w in _NON_WORD.sub(" ", text.lower()).split() if w not in self._stopwords and not w.isdigit())
@@ -934,11 +969,14 @@ class Deduplicator:
         hours = Counter(start for _, start in {(m.source, m.start) for m in members if m.timed and not m.place})
         top, votes = hours.most_common(1)[0] if hours else (None, 0)
         agreed = votes > 1 and votes * 2 > hours.total()
-        # A club's "open today" card that joined the night's party never fronts it (_club_nights).
+        # A club's "open today" card that joined the night's party never fronts it (_club_nights), nor a guide's
+        # copy of a seller listing (_seller_copies: its own hour may be wrong).
         primary = min(
             members,
-            key=lambda m: (m.place, m.sold_out, not m.timed, agreed and m.start != top, *self._primary_rank(m)),
-        )
+            key=lambda m: (
+                m.place, m.seller_copy, m.sold_out, not m.timed, agreed and m.start != top, *self._primary_rank(m)
+            ),
+        )  # fmt: skip
         # A guide's free entry or ₪0 is no price while a seller in the group sells it: guides repeat other sites,
         # and a "0" there is often "no price" (Funzing's ₪330 workshop free on OGO and Tickster, 29.11.2026).
         sold = any(m.source not in self._guides and m.min_price and not m.has_free_entry for m in members)
@@ -1085,6 +1123,7 @@ class Deduplicator:
         weighted = self.settings.weighted_titles or self.settings.poster_match
         for listings in by_day.values():
             self._box_office_hours(listings)
+            self._seller_copies(listings, shared)
             if weighted:
                 self._day_weights(listings)
             parent = {item.id: item.id for item in listings}

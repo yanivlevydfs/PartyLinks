@@ -8,7 +8,8 @@ organizer, description) followed by flat sibling blocks per performance: ``locat
 left, ``url`` = ``/announce/buy/<seance id>``) and ``startDate`` with its UTC offset.
 The site swaps ``latitude`` and ``longitude``; they are put back by range.
 One ``ScrapedEvent`` per performance; ``source_event_id`` is the seance id. robots.txt
-disallows ``/announce/buy/``, so every performance links to its show page.
+disallows ``/announce/buy/``, so every performance links to its show page; Kupat Bravo's own listings
+keep the seance's buy page as a page alias (never fetched), the page guides link (dedup).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import Field
 
-from partylinks.models import ScrapedEvent
+from partylinks.models import PAGE_ALIASES, ScrapedEvent
 from partylinks.parsing import (
     ParseError,
     clean_str,
@@ -63,7 +64,14 @@ class KupatbravoScraper(BaseScraper[KupatbravoSettings]):
                 yield event
 
     async def _fetch_show(self, url: str) -> list[ScrapedEvent]:
-        return parse_show(await self.get_text(url), url, self.timezone)
+        return [with_seance_page(e) for e in parse_show(await self.get_text(url), url, self.timezone)]
+
+
+def with_seance_page(event: ScrapedEvent) -> ScrapedEvent:
+    """The seance's own buy page as the listing's page alias (never fetched): the page guides link
+    (dedup). Only Kupat Bravo's own listings: the white labels reading parse_show link it as purchase_url."""
+    aliases = [f"https://kupatbravo.co.il/announce/buy/{event.source_event_id}"]
+    return event.model_copy(update={"extra": {**event.extra, PAGE_ALIASES: aliases}})
 
 
 def sitemap_show_urls(sitemap: str, prefix: str) -> list[str]:
