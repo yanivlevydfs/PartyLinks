@@ -683,6 +683,114 @@
         ],
         "createdAt": "2026-12-13T00:14:17.444Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/class_range.html"
+        ],
+        "createdAt": "2026-12-13T11:07:32.650Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/class_range.html"
+        ],
+        "createdAt": "2026-12-13T11:07:32.808Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/class_range.html"
+        ],
+        "createdAt": "2026-12-13T11:07:32.933Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/tenant.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.064Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/tenant.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.189Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/tenant.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.319Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/external_seller.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.443Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/external_seller.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.610Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/external_seller.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.758Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/free_beat.html"
+        ],
+        "createdAt": "2026-12-13T11:07:33.935Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/free_beat.html"
+        ],
+        "createdAt": "2026-12-13T11:07:34.077Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "tests/fixtures/ethos/free_beat.html"
+        ],
+        "createdAt": "2026-12-13T11:07:34.227Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

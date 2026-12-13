@@ -3044,6 +3044,7 @@ search:
     agnonhouse: ["בית עגנון", "agnon house", "עגנון"]
     mots: ["מוזיאון על התפר", "museum on the seam", "mots"]
     aspaklaria: ["אספקלריא", "תיאטרון אספקלריא", "aspaklaria"]
+    ethos: ["ethos.co.il", "www.ethos.co.il"]   # not "אתוס": the Smarticket tenant sells most Ethos shows
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
@@ -8899,6 +8900,48 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+
+  ethos:
+    # Ethos (ethos.co.il, "אתו"ס"), Haifa's municipal culture company: the shows in its halls that its own box office
+    # (the Smarticket tenant `ethos`, read by `smarticket`) does not sell: producers' shows sold elsewhere (Castilia,
+    # the Philharmonic, Showman, Haifa Seasons, Fever, Go-Out...) and free shows with no ticket (the Beat club's band
+    # nights). A page that embeds the tenant's iframe is the tenant's and is left out (128 of 260 on 13.12.2026).
+    # Read: the listing's own call /includes/events.php (category empty = every category; 16 cards a page, ~17 pages)
+    # + each card's page (~260 pages a run). robots.txt allows all but /netCommerce, /netAdmin, /develop, /classes.
+    # sections (13.12.2026): read: the listing with an empty category (260 cards) = the menu's categories together
+    #   (מוסיקה eg_music 116, מופעים hart 73, לילדים pnai 22, קולנוע cin 39, ספורט eg_entertainment 4, סדנאות וחוגים
+    #   comedybeat 24: 258) + 2 zoo cards; each category's sub-menu (series: grp_*, the halls מועדון הביט / בית הכט)
+    #   filters the same cards; the home page's carousels and the Festival pages (/Festival/<id>) are cards too. Not
+    #   read: the zoo (cat-monkey: day tickets, haifazoo.co.il), the halls' info pages, subscriptions, the English site.
+    #   Left out: date ranges ("1.5.24 - 1.5.28": the classes / studios / weekly groups of סדנאות וחוגים, 24),
+    #   "אירוע סגור", hall rentals / private events / סל תרבות (titles), Askolot's lecture series (sold whole; the
+    #   `ascolot` source decides), the 4-meeting workshop "בין הצלילים".
+    # Overlap (prod DB title + date, 13.12.2026), of the 84 dated cards not sold by the tenant: 54 already sold by a
+    #   seller source (castilia via smarticket / plusparty, pres_il, tzkrti, comy, tarbuta, fever...), 39 only in
+    #   guides (OGO / Bonire / Makore / haifamuni), 4 in no source.
+    enabled: true
+    proxied: false   # direct: every page answers a plain request (13.12.2026)
+    cron: "21 10,22 * * *"
+    run_priority: mid
+    skip_hosts: [extra-academic.openu.ac.il]
+    skip_title_words: ["השכרת", "אירוע פרטי", "אירוע סגור", "סל תרבות", "מרחב אתיופי", "קורס", "חוג "]
+    labels:                  # the site's category (breadcrumb) -> the words our genres read
+      מוסיקה: [מוזיקה]
+      מופעים: []             # stand-up, theatre, talks and concerts alike: the text decides
+      לילדים: [ילדים]
+      קולנוע: [קולנוע]
+      ספורט: [ספורט]
+    halls:                   # the hall on the page -> venue and pin (measured 13.12.2026)
+      אודיטוריום: {venue_name: אודיטוריום חיפה, address: "שדרות הנשיא 138, חיפה", latitude: 32.8034907, longitude: 34.9850623}   # geocoding.venues' pin (OSM arts_centre way 124774194)
+      אולם רפפורט: {venue_name: אודיטוריום חיפה, address: "שדרות הנשיא 138, חיפה", latitude: 32.8034907, longitude: 34.9850623}   # the auditorium's hall, same address (138)
+      מרכז קריגר: {venue_name: מרכז קריגר, address: "אליהו חכים 6, חיפה", latitude: 32.82024, longitude: 34.9721502}   # OSM theatre way 179233817
+      מועדון הביט: {venue_name: מועדון הביט, address: "שדרות הנשיא 124, חיפה", latitude: 32.8047951, longitude: 34.9870953}   # OSM nightclub node 1396604462 "Beat"; GovMap's HaNassi 124 is 30 m off
+      בית הכט: {venue_name: בית הכט, address: "שדרות הנשיא 142, חיפה", latitude: 32.8034342, longitude: 34.9845898}   # OSM building way 124797574
+      סינמטק חיפה: {venue_name: סינמטק חיפה, address: "שדרות הנשיא 142, חיפה", latitude: 32.8034554, longitude: 34.9849029}   # OSM cinema (geocoding.city_venues)
+      היכל הספורט רוממה: {venue_name: היכל הספורט רוממה, address: "פיק\"א 69, חיפה", latitude: 32.7876615, longitude: 34.9970586}   # OSM stadium way 133959227
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.5
 
   hamiffal:
     # HaMiffal (hamiffal.com, המפעל), HaMaaraviyim 3, Jerusalem: an art house's workshops, open meetups, gallery
