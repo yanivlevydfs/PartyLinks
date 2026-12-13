@@ -9244,13 +9244,13 @@ sources:
       - {match: "יוני בערבה", venue_name: מושב צופר, city: צופר, latitude: 30.5586234, longitude: 35.1801426}   # the race runs in and around the moshav (its page); OSM village node
       - {match: "ים המלח", venue_name: עין בוקק, city: עין בוקק, latitude: 31.2013827, longitude: 35.3638836}   # the page: "5.2.2027 – עין בוקק"; OSM place node
       - {match: "אור יהודה", venue_name: היכל הספורט אור יהודה, address: "שדרות אליהו סעדון 87", city: אור יהודה}   # its timetable page: "בחניון מול היכל הספורט- רח' אליהו סעדון 87"; geocoded by address
-      - {match: "ראש העין", venue_name: חטיבת הביניים גוונים, address: "מנחם בגין 69", city: ראש העין}   # the 2026 edition's gathering place (2027's not published yet); the page's own Waze point
+      - {match: "ראש העין", city: ראש העין}   # the town its name gives; 2027's gathering place is not published (13.12.2026): the page's own place / Waze point only, never last year's
       - {match: "ירושלים", venue_name: גן סאקר, city: ירושלים, latitude: 31.7798684, longitude: 35.2075833}   # the page: "מקום הכינוס: גן סאקר"; OSM park
-      - {match: "מרוץ הרצליה", venue_name: פארק הרצליה, city: הרצליה, latitude: 32.1681433, longitude: 34.8225986}   # the 2026 edition: gathering and finish in Herzliya Park (2027's not published yet); OSM park
+      - {match: "מרוץ הרצליה", city: הרצליה}   # the town its name gives; 2027's place is not published (13.12.2026): no pin from last year's edition
       - {match: "קרית אתא", venue_name: פארק הספורט העירוני קרית אתא, address: "נתן שפריצר 10", city: קרית אתא}   # the page: "פארק הספורט העירוני, רחוב נתן שפריצר 10"; geocoded by address
       - {match: "מזרעה", venue_name: מזרעה, city: מזרעה, latitude: 32.9833034, longitude: 35.098342}   # the page: "מקום הכינוס: מזרעה"; OSM village
       - {match: "פרדס חנה", venue_name: פארק עומרים, city: פרדס חנה-כרכור}   # the page: "מקום הכינוס: פארק עומרים" and its Waze point (geohash svbbsnecd)
-      - {match: "ברנר", venue_name: "בריכת השחייה, קיבוץ גבעת ברנר", city: גבעת ברנר, latitude: 31.8675206, longitude: 34.8004909}   # the 2026 edition's gathering place (the kibbutz pool, not in OSM): the kibbutz's OSM node
+      - {match: "ברנר", city: גבעת ברנר}   # the kibbutz its name gives; 2027's gathering place is not published (13.12.2026), and a village's centre is no venue pin
       - {match: "אייל", venue_name: אצטדיון האתלטיקה רמת השרון, city: רמת השרון, latitude: 32.1335783, longitude: 34.8438849}   # the page: "אצטדיון האתלטיקה ברמת השרון"; OSM stadium (the page's Waze point is 8 m away)
       # Not placed: "מרוץ שביל כרמל-כנרת" (a 92 km relay from the Carmel to the Kinneret; neither its page nor
       # carmel-kinneret.org names a start place, 13.12.2026).
