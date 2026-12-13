@@ -80,6 +80,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   hamiflezet: ["https://www.hamiflezet.org/%D7%90%D7%99%D7%A8%D7%95%D7%A2%D7%99%D7%9D", "venue"],
   rodeohaifa: ["https://rodeohaifa.com/", "venue"],
   elispub: ["https://elispub.com/events/", "venue"],
+  stalkers: ["https://stalkers.co.il/events", "venue"],
   davai: ["https://davai-group.org/events/", "venue"],
   blackowl: ["https://www.blackowlhouse.com/afisha", "venue"],
   hamiffal: ["https://hamiffal.com/events/", "venue"],

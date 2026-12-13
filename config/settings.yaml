@@ -1600,6 +1600,7 @@ enrichment:
     hangar11: [live_show]  # a concert hall: every night is a show; its CATEGORIES are the site's ~50 tags
     hamiflezet: [culture]  # a community pub, no categories: gigs named by the artist alone, jams, a literary evening (13.12.2026)
     elispub: [live_show]  # a pub whose untagged nights are its bands ("🎸 אצבע דיגיטלית", "🎸 BASELESS | הופעה חיה", 13.12.2026)
+    stalkers: [live_show]  # a bar whose nights are bands, tributes and KaraROCKer (live-band karaoke); no categories (13.12.2026)
     ticket4u: [kids]  # Shefa's products without a category are its Hanukkah kids' shows (Nov 2026)
     tickster: [culture]  # no category on the site (its app's API is off limits): a quartet or a tarot evening names none
     parties247: [nightclubs]  # a party guide: a party on no genre list is a club night
@@ -3057,6 +3058,7 @@ search:
     hamiflezet: ["פאב המפלצת", "המפלצת", "hamiflezet"]
     elispub: ["אליס פאב", "eli's pub", "elis pub", "elispub"]
     rodeohaifa: ["רודיאו חיפה", "פאב רודיאו", "rodeo haifa", "rodeohaifa"]   # not "רודיאו" alone: Rodeo Truck, Rodeo bars abroad
+    stalkers: ["סטוקרס", "סטוקרס סושיאל קלאב", "stalkers social club", "stalker's social club", "stalkers.co.il"]   # not "stalkers" alone: bands abroad (The Moonshine Stalkers)
     davai: ["תיאטרון דוואי", "דוואי", "davai theatre", "davai-group"]
     blackowl: ["בית הינשוף השחור", "הינשוף השחור", "black owl house", "blackowlhouse", "дом черной совы", "дом чёрной совы"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
@@ -9065,6 +9067,34 @@ sources:
       classic: ["live music"]
       tango: ["live music"]   # tango bands; not the dance (latin_dance wants "טנגו ארגנטינאי" / "מילונגה")
     may_be_empty: true      # a week ahead only: a quiet week can list nothing
+    skip_title_words: ["קורס", "סדנת", "חוג "]
+    proxied: false          # direct: the API answers a plain request (13.12.2026)
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.0
+
+  stalkers:
+    # Stalker's Social Club (stalkers.co.il, סטוקרס סושיאל קלאב), Beit Eshel 17, Be'er Sheva: a bar with live music
+    # Wednesday to Friday: rock, blues and cover bands, tributes, KaraROCKer (karaoke with a live band), Russian
+    # stand-up, New Year's parties. One JSON call a run: the React site's own backend, /api/events on
+    # stalkers-bar.onrender.com (the coming nights, ~2 weeks ahead: 5 on 13.12.2026): title, poster, text in Hebrew /
+    # English / Russian, date, doors, start, price ("₪N, cash at the entrance"; a 0 is "entry for the hat": no price).
+    # sections (13.12.2026): read: /api/events (= /events, the only events page). Not read: /home (about, hours),
+    # /menu (the bar's menu, /api/menu/*), /gallery (photo albums), /orders and /superadmins (staff sign-in pages),
+    # /api/performers (the bands' profiles, no dates). No sitemap; robots.txt disallows nothing. Seats are booked on
+    # WhatsApp: no purchase link.
+    # Overlap (prod DB, title + date, 13.12.2026): 4 of the 5 coming nights already in Bonire (Story of the Blues
+    # 17.12, Shadow Rebels 18.12, VR Band 25.12, the New Year party 1.1, all without a price), KaraROCKer 24.12 (₪80)
+    # in no source. Bonire / StayHappening / Makore list later nights (7.1, 15.1) the bar's API does not show yet.
+    enabled: true
+    cron: "24 11,23 * * *"
+    run_priority: mid
+    venue_name: סטוקרס סושיאל קלאב
+    address: "בית אשל 17, באר שבע"
+    city: באר שבע
+    latitude: 31.2375747    # the site's own Waze link (its contact block, "Beit Eshel 17")
+    longitude: 34.7918634
+    may_be_empty: true      # ~2 weeks ahead only: a quiet fortnight can list nothing
     skip_title_words: ["קורס", "סדנת", "חוג "]
     proxied: false          # direct: the API answers a plain request (13.12.2026)
     http:
