@@ -813,6 +813,34 @@ def test_a_link_to_a_box_office_show_by_its_name_joins_that_show_at_that_minute(
     assert groups["ogo:c"][0] == groups["smarticket:tlv-citymuseum:7849"][0] != groups["smarticket:tlv-citymuseum:7848"][0]
 
 
+def test_a_guides_two_pages_linking_one_box_office_show_by_id_and_by_name_are_one_show(tmp_path: Path) -> None:
+    """Tamuz, Be'er Sheva (1.2.2027, checked 13.12.2026): OGO lists the lecture twice, "הרצאת הקתדרה: ..." at a Herzl
+    street pin linking Smarticket's "/<name>?id=95986" and "הרצאה של שחר שקלש: «...»" at the hall linking "/<name>",
+    224 m apart: two titles of one site at one minute were its sessions, so the seller's card and Bonire's stayed two."""
+    tamuz, herzl = (31.2402043, 34.7884438), (31.238625, 34.786983)
+    shop = "https://kivunimb7.smarticket.co.il"
+    name = "הרצאת_הקתדרה___מסך_עשן__-_מאחורי_הקלעים_של_תעשיית_התקשורת"
+    title = 'הרצאת הקתדרה: "מסך עשן" - מאחורי הקלעים של תעשיית התקשורת'
+    talk = {"city": "באר שבע", "source_genres": ["lectures"]}
+    _, groups = grouped(tmp_path, [
+        listing("smarticket", "kivunimb7:95986", title, where=tamuz, venue_name="תמוז באר שבע", url=f"{shop}/event/95986", **talk),
+        listing("ogo", "b", "הרצאה של שחר שקלש: «„מסך עשן„ - מאחורי הקלעים של תעשיית התקשורת»", where=tamuz,
+                venue_name="תמוז", extra={"purchase_url": f"{shop}/{name}"}, **talk),
+        listing("ogo", "a", title, where=herzl, venue_name="הרצל, שכונה דרום, באר-שבע",
+                extra={"purchase_url": f"{shop}/{name}?id=95986"}, **talk),
+        listing("bonire", "c", 'הרצאת הקתדרה: "מסך עשן" — מאחורי הקלעים של תעשיית התקשורת', where=herzl,
+                venue_name="תמוז", extra={"purchase_url": f"{shop}/event/95986"}, **talk),
+        # Its two pages of two shows at one minute stay two.
+        listing("smarticket", "kivunimb7:95990", "הרצאת הקתדרה: מוצרט בין שני קצוות", where=tamuz, venue_name="תמוז באר שבע",
+                url=f"{shop}/event/95990", **talk),
+        listing("ogo", "d", "הרצאה של מישהו: «מוצרט בין שני קצוות»", where=herzl, venue_name="הרצל, שכונה דרום, באר-שבע",
+                extra={"purchase_url": f"{shop}/x?id=95990"}, **talk),
+    ])  # fmt: skip
+    one = {groups[k][0] for k in ("smarticket:kivunimb7:95986", "ogo:a", "ogo:b", "bonire:c")}
+    assert len(one) == 1
+    assert groups["ogo:d"][0] not in one and groups["smarticket:kivunimb7:95990"][0] not in one
+
+
 def test_a_name_with_its_latin_spelling_is_the_name_alone(tmp_path: Path) -> None:
     """Menora, Nov 2026: Eventer's "נסרין NASRIN" stood apart from Ticketmaster's "נסרין" at the same minute."""
     menora = {"venue_name": "היכל מנורה מבטחים", "city": "תל אביב"}

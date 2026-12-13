@@ -55,7 +55,6 @@ from partylinks.scrapers.eilatcity import EilatCityScraper
 from partylinks.scrapers.elispub import ElisPubScraper
 from partylinks.scrapers.epgb import EpgbScraper
 from partylinks.scrapers.eshkolot import EshkolotScraper
-from partylinks.scrapers.esra import EsraScraper
 from partylinks.scrapers.ethos import EthosScraper
 from partylinks.scrapers.eventati import EventatiScraper
 from partylinks.scrapers.eventbrite import EventbriteScraper
@@ -101,7 +100,6 @@ from partylinks.scrapers.holon import HolonScraper
 from partylinks.scrapers.hotcinema import HotCinemaScraper
 from partylinks.scrapers.hulyo import HulyoScraper
 from partylinks.scrapers.hypd import HypdScraper
-from partylinks.scrapers.ibba import IbbaScraper
 from partylinks.scrapers.ifa import IfaScraper
 from partylinks.scrapers.inperson import InpersonScraper
 from partylinks.scrapers.intrance import InTranceScraper
@@ -499,8 +497,6 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         MHaifaScraper,
         MaccabiTlvScraper,
         IfaScraper,
-        IbbaScraper,
-        EsraScraper,
     )
 }
 

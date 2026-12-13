@@ -2015,60 +2015,6 @@
         ],
         "createdAt": "2026-12-13T16:52:31.108Z",
         "reason": "saved third-party page used as a scraper fixture"
-      },
-      {
-        "rule": "flat-type-hierarchy",
-        "value": "*",
-        "files": [
-          "tests/fixtures/esra/event_cinema_club.html"
-        ],
-        "createdAt": "2026-12-13T21:02:31.296Z",
-        "reason": "saved third-party page used as a scraper fixture"
-      },
-      {
-        "rule": "flat-type-hierarchy",
-        "value": "*",
-        "files": [
-          "tests/fixtures/esra/event_lloyd_webber.html"
-        ],
-        "createdAt": "2026-12-13T21:02:31.433Z",
-        "reason": "saved third-party page used as a scraper fixture"
-      },
-      {
-        "rule": "flat-type-hierarchy",
-        "value": "*",
-        "files": [
-          "tests/fixtures/esra/event_pairs.html"
-        ],
-        "createdAt": "2026-12-13T21:02:31.580Z",
-        "reason": "saved third-party page used as a scraper fixture"
-      },
-      {
-        "rule": "flat-type-hierarchy",
-        "value": "*",
-        "files": [
-          "tests/fixtures/esra/event_pickups.html"
-        ],
-        "createdAt": "2026-12-13T21:02:31.740Z",
-        "reason": "saved third-party page used as a scraper fixture"
-      },
-      {
-        "rule": "low-contrast",
-        "value": "*",
-        "files": [
-          "tests/fixtures/esra/event_cinema_club.html"
-        ],
-        "createdAt": "2026-12-13T21:02:31.887Z",
-        "reason": "saved third-party page used as a scraper fixture"
-      },
-      {
-        "rule": "low-contrast",
-        "value": "*",
-        "files": [
-          "tests/fixtures/esra/event_pickups.html"
-        ],
-        "createdAt": "2026-12-13T21:02:32.027Z",
-        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

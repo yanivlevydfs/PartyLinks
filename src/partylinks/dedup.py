@@ -58,6 +58,7 @@ _NON_WORD = re.compile(r"[\W_]+", re.UNICODE)
 _TIME_TOKEN = re.compile(r"\b\d{1,2}:\d{2}\b")
 _YEAR = re.compile(r"^(?:19|20)\d\d$")
 _BRAVO_SEANCE = re.compile(r"^/announce/buy/(\d+)$")
+_SMARTICKET_SHOW = re.compile(r"^[^/]+\.smarticket\.co\.il/event/\d+$")  # a url_key of one Smarticket show
 
 _NUMBER = re.compile(r"\d+")
 _TEXT_LINK = r"https?://[^\s\"'<>)\]]+"  # PostgreSQL regex: the first link in a description
@@ -101,6 +102,7 @@ class _Listing:
     dance: bool = False  # electronic dance (dedup.dance_genres): a club night, whose sites give doors or party hour
     other_title: str = ""  # title_key of its title in another language (extra.title_en), when it differs
     seller_copy: bool = False  # a guide's copy of one seller listing it links (Deduplicator._seller_copies)
+    show_page: str = ""  # the Smarticket show page it links, by id or by name (Deduplicator._show_pages)
 
 
 def _pages(item: _Listing) -> frozenset[str]:
@@ -799,6 +801,11 @@ class Deduplicator:
         # "מוזיאון העיר: עיר על פני מים סוערים", OGO, Nov 2026, under two pins): one show.
         if a.named_link is not None and a.named_link == b.named_link and a.timed and b.timed:
             return False
+        # Or one page linking the show by id, the other by its name (_show_pages), at one minute: OGO's "הרצאת
+        # הקתדרה: "מסך עשן" - ..." at Herzl street (".../<name>?id=95986") and "הרצאה של שחר שקלש: «..»" at Tamuz
+        # ("/<name>"), 224 m apart, for Tamuz's one lecture of 1.2.2027 (kivunimb7 95986, 13.12.2026).
+        if a.show_page and a.show_page == b.show_page and a.timed and b.timed:
+            return False
         return a.title_key != b.title_key
 
     def _morning_copies(self, by_day: dict[Any, list[_Listing]]) -> None:
@@ -888,6 +895,20 @@ class Deduplicator:
             offset = seller.start.astimezone(self._tz).utcoffset()
             if item.start == seller.start or offset and seller.start - item.start == offset:
                 item.start, item.seller_copy = seller.start, True
+
+    @staticmethod
+    def _show_pages(listings: list[_Listing]) -> None:
+        """The Smarticket show page each listing links that day: its link's "<host>/event/<id>", or the one show of
+        that host whose name its by-name link gives (named_link), when that day has exactly one."""
+        by_name: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
+        for item in listings:
+            if _SMARTICKET_SHOW.match(item.url_key) and item.title_key:
+                by_name[item.url_key.split("/", 1)[0], item.title_key].add(item.url_key)
+        for item in listings:
+            if item.links_to and _SMARTICKET_SHOW.match(item.links_to):
+                item.show_page = item.links_to
+            elif item.named_link is not None and len(pages := by_name.get(item.named_link, set())) == 1:
+                item.show_page = next(iter(pages))
 
     def _elsewhere(self, a: _Listing, b: _Listing) -> bool:
         """Other cities, not pinned within max_distance_meters (as _contradict)."""
@@ -1124,6 +1145,7 @@ class Deduplicator:
         for listings in by_day.values():
             self._box_office_hours(listings)
             self._seller_copies(listings, shared)
+            self._show_pages(listings)
             if weighted:
                 self._day_weights(listings)
             parent = {item.id: item.id for item in listings}

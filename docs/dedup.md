@@ -134,6 +134,23 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
   `test_a_guides_copy_linking_another_sessions_seance_stays_apart`,
   `test_a_seance_link_a_guides_other_listings_share_merges_nothing`,
   `test_a_guides_seance_link_on_another_day_or_in_another_town_merges_nothing`.
+- **A guide's two pages of one Smarticket show, linked by id and by name** (13.12.2026): OGO lists Tamuz's lecture of
+  1.2.2027 (kivunimb7 95986) twice at one minute: "הרצאת הקתדרה: "מסך עשן" - ..." at a Herzl street pin linking
+  "/<name>?id=95986", and "הרצאה של שחר שקלש: «...»" at the hall, 224 m off, linking "/<name>". Two titles of one
+  site at one minute were its sessions, so the seller's group (with that OGO page by name) and Bonire's (with the
+  other OGO page) stayed two cards; the same on 8.3.2027 (95989). Each listing now has the Smarticket show page it
+  links (`_show_pages`): the link's "<tenant>.smarticket.co.il/event/<id>", or the one show of that tenant that day
+  whose name its by-name link gives (`named_link`); one site's two pages at one minute with one show page are no
+  sessions (joining still needs a match). Production (13.12.2026, read-only, in memory: the 53 coming days where
+  one site has two titles at one minute linking one Smarticket show, 170,794 listings): 9 groups changed, 8 fewer
+  cards, each checked by hand as one show (the two Tamuz lectures, Liat Yakir at Even Yehuda, two Nifla'ot
+  workshops, Cinderella at Bat Yam, Edison at Hof HaCarmel, a Start-Up seminar in Be'er Sheva with two names that
+  one seller page sells); on 20.12 "פותחות" moves Tarbut's copy into the big group and OGO's short-title page stays
+  alone (2 cards before and after); no wrong merge. Test:
+  `test_a_guides_two_pages_linking_one_box_office_show_by_id_and_by_name_are_one_show`. Left: Makore's copy of
+  95988 ("... בראי הקולנוע", 22.2.2027) is filed under its "קולנוע" category, so it is cinema and OGO's copy a
+  lecture (other kinds): the title's "הרצאת" is dropped beside a declared cinema (`enrichment._detect_genres`:
+  "הרצאת" is no `talk_keywords` word), the only such row in production.
 - **A club's "open today" card joins the night's party** (fb75f69, 29.11.2026): HappyTLV's all-day "Reading 3" card
   on a date with "Sixx Paxx" at "רידינג" (one pin) is that night's party. The party must be at the club's spot and
   name the club in its venue or title; the card joins the one group most sites list. Bars' happy hours never match
