@@ -18,6 +18,9 @@ In this order; the first that passes the checks below wins:
    matched inside "venue | address", -> `[lat, lon]`. `city_venues` holds pins valid in one town only, for names
    other towns share ("אולם תרבות", "מרכז הפיס"). 588 pins in `venues` now, hand-checked, for halls OSM doesn't
    know by the sellers' names. A pin also beats a seller's point more than `max_area_distance_m` (2500 m) away.
+   A pin also beats a wrong Nominatim street answer: Leaan's "אצטדיון הברפלד | שדרות מרילנד 1" took Minster Blvd,
+   1.4 km from the stadium, and its 18.12.2026 game stayed apart from the IFA's (pin added 13.12.2026). A listing
+   already placed within 2500 m of a new pin keeps its point until its source saves it again with other content.
 3. **A duplicate listing's point**: an upcoming listing with no point takes the point of its duplicate group
    (the primary first): the same event at the same place.
 4. **Another stored event** at the same venue name or the same street and house number (`street_key`:

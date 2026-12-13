@@ -147,3 +147,19 @@ def test_tel_aviv_street_keywords_do_not_judge_another_town() -> None:
     assert not geo._fits("הרצל 71, תל אביב", hit("הרצל 71, תל אביב", 32.1100, 34.8400, "תל אביב-יפו"))
     assert not geo._keyword_refused("הרצל 71, תל אביב")
     assert not geo._keyword_refused("יפה נוף 2, חדרה")  # no Tel Aviv keyword: its misses wait as before
+
+
+def test_haberfeld_stadium_is_pinned_over_leaans_street_answer() -> None:
+    """Leaan's "אצטדיון הברפלד | שדרות מרילנד 1" took Nominatim's answer for the street, Minster Blvd, 1.4 km from the
+    stadium the IFA pins: the 18.12.2026 game stayed two cards. The pin is OSM's stadium (way 80798213)."""
+    from partylinks.config import get_settings
+    from partylinks.enrichment import Enricher, meters
+    from partylinks.geo import Geocoder
+
+    cfg = get_settings()
+    enricher = Enricher(cfg.enrichment, cfg.timezone)
+    geo = Geocoder(cfg.geocoding, enricher.areas, cfg.enrichment.target_city.aliases, None, cfg.enrichment.cities)  # type: ignore[arg-type]
+    row = place("שדרות מרילנד 1", "אצטדיון הברפלד", "ראשון לציון")
+    pin = geo._pin(row)
+    assert pin is not None and geo._bad(row, pin) is None
+    assert meters(pin, (31.9749672, 34.7527125)) < 20  # the IFA's stadium point
