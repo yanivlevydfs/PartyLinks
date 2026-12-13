@@ -20,6 +20,7 @@ from partylinks.scrapers.westgalil import (
     parse_card,
     price_tiers,
     registration_days,
+    skipped_town,
     town_from_place,
 )
 
@@ -142,6 +143,12 @@ def test_town_from_place_line() -> None:
     assert town_from_place("קיבוץ לוטם", SETTINGS) == "לוטם"
     assert town_from_place("מרכז מידע לעכו ולגליל המערבי, סלאח א דין, עכו, ישראל", SETTINGS) == "עכו"
     assert town_from_place(None, SETTINGS) is None
+
+
+def test_arab_society_towns_are_skipped_by_town_or_place_line() -> None:
+    assert skipped_town("פסוטה", None, SETTINGS)
+    assert skipped_town("כמון", "אוהל אל עין, כמאנה", SETTINGS)  # the town our cities give, the place line names it
+    assert not skipped_town("עכו", "עכו העתיקה", SETTINGS) and not skipped_town("לוטם", None, SETTINGS)
 
 
 def test_list_terms_reads_both_facet_forms() -> None:

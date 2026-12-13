@@ -61,6 +61,9 @@ class WestGalilSettings(SourceSettings):
     towns: dict[str, str] = Field(default_factory=dict)
     # A category / evt-type name -> the words our genres read.
     labels: dict[str, list[str]] = Field(default_factory=dict)
+    # Towns whose events are not listed (the owner's rule: no Arab-society events, 13.12.2026), matched against the
+    # event's town and its place line ("אוהל אל עין, כמאנה").
+    skip_towns: list[str] = Field(default_factory=list)
     # A name our genres misread ("תרבות ואמנות": "אמנות" reads as exhibitions on a workshop): only its labels go out.
     label_only: list[str] = Field(default_factory=list)
 
@@ -98,7 +101,12 @@ class WestGalilScraper(BaseScraper[WestGalilSettings]):
         extra = await self.optional("sitemap", self._sitemap_slugs()) or []
         missing = [slug for slug in extra if slug not in listed]
         self.log.debug("%d cards, sitemap adds %d slugs", len(cards), len(missing))
-        keep = [c for c in cards if is_current(c.start, c.end, RetentionSettings(), self.timezone)]
+        keep = [
+            c
+            for c in cards
+            if is_current(c.start, c.end, RetentionSettings(), self.timezone)
+            and not skipped_town(town_of(c, names, s), c.place, s)
+        ]
 
         async def read(card: Card) -> ScrapedEvent | None:
             return build_event(card, await self.get_text(card.url), names, s)
@@ -113,7 +121,8 @@ class WestGalilScraper(BaseScraper[WestGalilSettings]):
 
         async for events in self.stream_isolated(missing, read_page, label=lambda slug: slug):
             for event in events or []:
-                if is_current(event.start_at, event.end_at, RetentionSettings(), self.timezone):
+                current = is_current(event.start_at, event.end_at, RetentionSettings(), self.timezone)
+                if current and not skipped_town(event.city, event.venue_name, s):
                     yield event
 
     async def _terms(self) -> dict[str, dict[str, str]]:
@@ -212,6 +221,12 @@ def town_of(card: Card, names: dict[str, dict[str, str]], s: WestGalilSettings) 
         if name := locations.get(slug):
             return s.towns.get(name, name)
     return town_from_place(card.place, s)
+
+
+def skipped_town(town: str | None, place: str | None, s: WestGalilSettings) -> bool:
+    """An event in one of ``skip_towns``: its town, or a town its place line names."""
+    words = {p.strip() for p in (place or "").split(",")}
+    return any(t == town or t in words for t in s.skip_towns)
 
 
 def town_from_place(place: str | None, s: WestGalilSettings) -> str | None:

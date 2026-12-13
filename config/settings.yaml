@@ -10273,6 +10273,8 @@ sources:
       מוזיקה והופעות חיות: [concert]
       תרבות ואמנות: [culture]  # dance evenings, artist talks, art workshops: no one kind beyond culture
     label_only: [תרבות ואמנות]  # "אמנות" in the name read as exhibitions on 14 workshops and dinners (13.12.2026)
+    # The owner's rule (13.12.2026): no events in Arab-society towns. 10 of 33 events on 13.12.2026; Akko (mixed) stays.
+    skip_towns: [פסוטה, מעיליא, "ג'וליס", חורפיש, יאנוח, "יאנוח-ג'ת", כמאנה]
     http:
       concurrency: 2
       request_delay_seconds: 1.0
