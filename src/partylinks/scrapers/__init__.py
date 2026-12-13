@@ -90,6 +90,7 @@ from partylinks.scrapers.hamesila import HaMesilaScraper
 from partylinks.scrapers.hamiffal import HamiffalScraper
 from partylinks.scrapers.hamiflezet import HamiflezetScraper
 from partylinks.scrapers.hangar11 import Hangar11Scraper
+from partylinks.scrapers.hansen import HansenScraper
 from partylinks.scrapers.happening import HappeningNextScraper, StayHappeningScraper
 from partylinks.scrapers.happytlv import HappyTlvScraper
 from partylinks.scrapers.hatarbut import HatarbutScraper
@@ -458,6 +459,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         DavaiScraper,
         BlackOwlScraper,
         HamiffalScraper,
+        HansenScraper,
         FunzingScraper,
         EasytixScraper,
         TicketeamsScraper,

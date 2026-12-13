@@ -1660,6 +1660,7 @@ enrichment:
     mots: [museums]  # Museum on the Seam: tours, gallery talks, concerts; Wix Events, no categories
     ecstaticdance: [yoga_wellness]  # ecstatic dance nights only (its "אקסטטיק דאנס" label maps there too)
     hamiffal: [culture]  # HaMiffal art house: workshops, meetups, fairs, concerts; no categories
+    hansen: [culture]  # Hansen House: fairs, parties, study days; exhibitions are labelled "תערוכה"; no categories
     rabincenter: [culture]  # Israeli-culture shows and artist meetings; no categories
     ybz: [lectures]  # Yad Ben-Zvi: lectures, book evenings and study days; the type tag maps the rest (labels)
     kfarsabamuseum: [culture]  # Kfar Saba Museum: concerts, family days and workshops; categories map the rest
@@ -1773,7 +1774,7 @@ enrichment:
   # and titles say what each activity is.
   # safari: the feeding talks' programme lists "גורילת שפלה מערבית", read as arabic ("ערבית", 13.12.2026).
   # technoda: the tours' text "שלוש תערוכות" read exhibitions on every session (13.12.2026).
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, blackowl, safari, technoda, elispub]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre); elispub: a guitarist's "Neoclassical Rock" read classical_opera (13.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, blackowl, safari, technoda, hansen, elispub]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre); hansen: an exhibition page's opening-night note "הופעה חיה" read live_show on every open day (13.12.2026); elispub: a guitarist's "Neoclassical Rock" read classical_opera (13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3058,6 +3059,7 @@ search:
     davai: ["תיאטרון דוואי", "דוואי", "davai theatre", "davai-group"]
     blackowl: ["בית הינשוף השחור", "הינשוף השחור", "black owl house", "blackowlhouse", "дом черной совы", "дом чёрной совы"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
+    hansen: ["בית הנסן", "hansen house", "hansen.co.il"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
     kfarsabamuseum: ["מוזאון כפר סבא", "מוזיאון כפר סבא", "kfar saba museum", "בית הבאר כפר סבא"]
@@ -9134,6 +9136,35 @@ sources:
     may_be_empty: true      # between seasons a month can list nothing
     skip_title_words: ["קורס", "השתלמות"]
     # Direct: Railway's IP gets the page and the ajax months (12.12.2026).
+    proxied: false
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+
+  hansen:
+    # Hansen House (hansen.co.il, בית הנסן), Gdalyahu Alon 14, Jerusalem: design / art / technology centre in the
+    # old leper hospital: exhibitions (its own and the Mamuta centre's), attic parties, fairs, study days, tours,
+    # festivals. WordPress `event` posts (not in wp-json). One page lists every event ever (~820 cards): each card's
+    # first / last day; cards ending today or later are read, then each event page's own slide (date line, hours)
+    # and text. Up to 7 days in a row = an event a day; a longer run is an exhibition: a place listing per open day
+    # for the next 7 days, from the page's own opening hours (an exhibition page without hours is not listed).
+    # sections (13.12.2026): read: ארועים ותערוכות (= עכשיו / בקרוב / ארכיון, the whole list; the English /en/events/
+    # is the same events) and event-sitemap.xml (882 Hebrew pages; pages changed in 90 days that no dated card
+    # links: 2 on 13.12.2026, the "title only" cards such as LevelUp 2, 8-10.12). Not read: undated cards (the
+    # historical exhibition, the café, group tours "בתיאום מראש"), דיירי הבית (residents), סיפור המקום, מפה,
+    # פודקאסט, בלוג (no events), event-category (2 terms on a few old posts). robots.txt allows all.
+    # Overlap (prod DB, title + date / venue, 13.12.2026): no source lists Hansen House (0 events); its 2 coming
+    # exhibitions are new.
+    enabled: true
+    cron: "26 11,23 * * *"
+    run_priority: mid
+    venue_name: בית הנסן
+    address: "גדליהו אלון 14, ירושלים"
+    city: ירושלים
+    latitude: 31.7676812    # OSM relation 7890568 "בית הנסן", Gdalyahu Alon 14 (Nominatim lookup 13.12.2026)
+    longitude: 35.2168014
+    may_be_empty: true      # between exhibitions the site can list nothing coming
+    skip_title_words: ["קורס", "סיורים לקבוצות", "השכרת"]
     proxied: false
     http:
       concurrency: 2

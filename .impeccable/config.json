@@ -1961,6 +1961,51 @@
         ],
         "createdAt": "2026-12-13T16:20:15.872Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hansen/levelup2.html"
+        ],
+        "createdAt": "2026-12-13T16:41:18.630Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hansen/or_pnimi.html"
+        ],
+        "createdAt": "2026-12-13T16:41:18.763Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hansen/ruhot.html"
+        ],
+        "createdAt": "2026-12-13T16:41:18.867Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hansen/tours.html"
+        ],
+        "createdAt": "2026-12-13T16:41:18.978Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/hansen/tours.html"
+        ],
+        "createdAt": "2026-12-13T16:41:19.101Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
