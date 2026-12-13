@@ -28,6 +28,7 @@ from partylinks.scrapers.beithagefen import BeitHagefenScraper
 from partylinks.scrapers.bgalil import BgalilScraper
 from partylinks.scrapers.bgu import BguScraper
 from partylinks.scrapers.bimot import BimotScraper
+from partylinks.scrapers.blackowl import BlackOwlScraper
 from partylinks.scrapers.bonire import BonireScraper
 from partylinks.scrapers.botanic import BotanicScraper
 from partylinks.scrapers.buki import BukiScraper
@@ -445,6 +446,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         EthosScraper,
         HamiflezetScraper,
         DavaiScraper,
+        BlackOwlScraper,
         HamiffalScraper,
         FunzingScraper,
         EasytixScraper,

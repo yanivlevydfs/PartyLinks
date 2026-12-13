@@ -1771,7 +1771,7 @@ enrichment:
   # and titles say what each activity is.
   # safari: the feeding talks' programme lists "גורילת שפלה מערבית", read as arabic ("ערבית", 13.12.2026).
   # technoda: the tours' text "שלוש תערוכות" read exhibitions on every session (13.12.2026).
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, safari, technoda]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, blackowl, safari, technoda]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3051,6 +3051,7 @@ search:
     ethos: ["ethos.co.il", "www.ethos.co.il"]   # not "אתוס": the Smarticket tenant sells most Ethos shows
     hamiflezet: ["פאב המפלצת", "המפלצת", "hamiflezet"]
     davai: ["תיאטרון דוואי", "דוואי", "davai theatre", "davai-group"]
+    blackowl: ["בית הינשוף השחור", "הינשוף השחור", "black owl house", "blackowlhouse", "дом черной совы", "дом чёрной совы"]
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
@@ -10810,4 +10811,53 @@ sources:
     http:
       impersonate: chrome
       concurrency: 1
+      request_delay_seconds: 1.0
+
+  blackowl:
+    # Black Owl House (blackowlhouse.com, ДОМ чёрной СОВЫ, בית הינשוף השחור), Ra'anana: an independent Russian-language
+    # theatre for children and adults in its own hall (Zarhin 3), touring culture halls and clubs, selling its own
+    # seats. Wix Events, read like hamiflezet: the home page's events widget (18 coming on 13.12.2026) and
+    # /event-pages-sitemap.xml (666 pages back to 2021; slugs without a year, so pages changed within sitemap_days:
+    # +1, a Hebrew-language show), then each date's page /afisha/<slug> (start, child / adult tiers with the site's
+    # 2.5% booking fee, sold out, text). ~25 requests a run.
+    # sections (13.12.2026): read: the home page's afisha widget (= /afisha, the menu's only events list) + every
+    # changed page of event-pages-sitemap.xml. Not read: /shop + store-products sitemap (gift cards, merch),
+    # /gift-card, /faq, /he and /en (the same pages, Russian text), pages-sitemap (about, contacts, studio classes).
+    # Overlap (prod DB, date + hour + town + the show's name, 13.12.2026): of 19 dates 8 also sold by Kupat Bravo /
+    # its white labels / Smarticket, 7 only in OGO / Bonire, 4 new (two New Year matinees in Jaffa, a Netanya date,
+    # a Jaffa cabaret); it adds the theatre's own price and sold-out flag.
+    enabled: true
+    cron: "07 10,22 * * *"
+    run_priority: mid
+    proxied: false          # direct: every page answers a plain request (13.12.2026)
+    skip_title_words: ["курс", "мастер-класс", "кружок", "студия", "קורס", "סדנ", "חוג "]
+    title_words:
+      "бэби": [ילדים]       # "бэби-спектакль": a show for babies
+    halls:  # the site's place name -> our venue (the site's points are Google's; each checked)
+      "ДОМ чёрной СОВЫ": {venue_name: בית הינשוף השחור, address: "זרחין 3, רעננה", city: רעננה,
+                          latitude: 32.195313, longitude: 34.8824324}   # the site's point: on Zarhin St (OSM way 25607327, ~40 m)
+      "תיאטרון בית הינשוף השחור": {venue_name: בית הינשוף השחור, address: "זרחין 3, רעננה", city: רעננה,
+                                   latitude: 32.195313, longitude: 34.8824324}
+      "Эшколь Пайс (Художественная Школа Реут)": {venue_name: "אשכול הפיס - בית ספר רעות לאמנויות", address: "צה\"ל 41, חיפה",
+                                                  city: חיפה, latitude: 32.8267094, longitude: 34.9776438}  # OSM way 1070970080
+      "Матнас Дюна (малый зал)": {venue_name: "מתנ\"ס דיונה-יוד", address: "קרן קיימת לישראל 90, אשדוד", city: אשדוד,
+                                  latitude: 31.7782192, longitude: 34.6494647}  # geocoding.venues "דיונה אשדוד"
+      "Гехаль а-Тарбут, зал Аудиториум": {venue_name: היכל התרבות ראשון לציון, address: "ז'בוטינסקי 16, ראשון לציון",
+                                          city: ראשון לציון, latitude: 31.9627740, longitude: 34.8005569}  # OSM way 222730269
+      "Концертный зал Шарет": {venue_name: בית תרבות שרת, address: "העלייה השנייה 1, פתח תקווה", city: פתח תקווה,
+                               latitude: 32.0873176, longitude: 34.888161}  # the site's point (Nominatim reverse: HaAliya HaShniya St)
+      "Colibri Club": {venue_name: מועדון קוליברי, address: "הרצל 68, ראשון לציון", city: ראשון לציון,
+                       latitude: 31.9649113, longitude: 34.8027449}  # the site's point (Nominatim reverse: Herzl St)
+      "Театрон а-Ханут": {venue_name: תיאטרון החנות, address: "תל גיבורים 5, תל אביב-יפו", city: תל אביב-יפו,
+                          latitude: 32.0386330, longitude: 34.7695390}  # OSM node 2079191623 (Tel Giborim 5); the site's ~300 m off
+      "Hanut31": {venue_name: תיאטרון החנות, address: "תל גיבורים 5, תל אביב-יפו", city: תל אביב-יפו,
+                  latitude: 32.0386330, longitude: 34.7695390}
+      "Бейт Йоханан": {venue_name: היכל התרבות נתניה, address: "רזיאל 4, נתניה", city: נתניה,
+                       latitude: 32.3281532, longitude: 34.8624359}  # the site's point is the culture hall; its box office lists the date there
+      "Lama Lo space": {venue_name: "Lama Lo space", address: "שדרות גיבורי ישראל 5, נתניה", city: נתניה,
+                        latitude: 32.2758365, longitude: 34.861029}  # the site's point (Nominatim reverse: Poleg industrial zone, Netanya)
+      "Культурный центр Монарт": {venue_name: מרכז תרבות מונארט, address: "דרך ארץ 8, אשדוד", city: אשדוד,
+                                  latitude: 31.7917929, longitude: 34.6372075}  # OSM way 101976178
+    http:
+      concurrency: 2
       request_delay_seconds: 1.0
