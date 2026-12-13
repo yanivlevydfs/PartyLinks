@@ -3259,6 +3259,7 @@ search:
     beitberl: ["בית ברל", "beit berl", "beitberl"]
     bgu: ["אוניברסיטת בן גוריון", "אוניברסיטת בן-גוריון", "ben-gurion university", "ben gurion university", "bgu"]
     tauevents: ["tau.ac.il", "אירועי אוניברסיטת תל אביב", "tel aviv university events"]   # not the bare name: the Smolarz auditorium's hires are sold elsewhere
+    israelacademy: ["האקדמיה הלאומית הישראלית למדעים", "האקדמיה הלאומית למדעים", "israel academy of sciences"]
     ecstaticdance: ["אקסטטיק דאנס ישראל", "ecstatic dance israel", "ecstaticdance"]
     tourgolan: ["תיירות גולן", "tourgolan", "tour golan"]
     desertable: ["שולחן במדבר", "desertable", "desert table"]
@@ -9994,6 +9995,36 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 10.0
+  israelacademy:
+    # The Israel Academy of Sciences and Humanities (academy.ac.il, "האקדמיה הלאומית הישראלית למדעים"), Jerusalem:
+    # public events at its house on Albert Einstein Square (Jabotinsky 43): the annual named lectures (Einstein,
+    # Buber, Darwin), the "בשערי האקדמיה" series, study evenings, prize ceremonies with their lecture, conventions.
+    # The events board (/Index/?nodeId=741) lists the coming events in their own repeater, then each event page once
+    # ("add to calendar" widget: start, end, place; the page's text and registration link). ~5 requests a run.
+    # sections (13.12.2026): read: /Index/?nodeId=741 ("אירועים": every coming event; 4 on 13.12.2026). The menu's
+    #   "בשערי האקדמיה" (/RichText/GeneralPage.aspx?nodeId=1655), "הרצאות שנתיות" (/Lectures/?nodeId=761) and
+    #   "הרצאות מבית" pages describe the series; their dated meetings are on the board. Not read: the board's past
+    #   pages (page=1..72), news, "תערוכות" (the house's exhibitions page: no dated events), the members, prizes and
+    #   reports; the sitemap page (/RichText/GeneralPage.aspx?nodeId=377) names no event pages.
+    # Overlap (prod DB, 13.12.2026): of its 4 coming events, the Gershom Scholem prize (16.12) is on ogo and
+    #   jerusalemmuni, the prayer and piyyut convention (28-29.12) on jerusalemmuni; the Idel study evening (11.1.2027)
+    #   and "בשערי האקדמיה" (13.1.2027) are in no source.
+    enabled: true
+    # Israeli IPs only: Railway's own IP gets "Server disconnected without sending a response" (13.12.2026).
+    israel_proxy: true
+    cron: "36 4,16 * * *"
+    run_priority: mid
+    venue_name: האקדמיה הלאומית הישראלית למדעים
+    address: "ז'בוטינסקי 43, ירושלים"
+    city: ירושלים
+    latitude: 31.7704165     # OSM way 113929580 (Nominatim, 13.12.2026)
+    longitude: 35.2156606
+    kinds: {"כינוס": "כנס", "כנס": "כנס", "ערב עיון": "ערב עיון", "הרצאה": "הרצאה", "הרצאת": "הרצאה"}
+    skip_title_words: ["קורס", "סדנת"]
+    may_be_empty: true       # a few events a season; none listed between them
+    http:
+      concurrency: 1
+      request_delay_seconds: 2.0
   ecstaticdance:
     # Ecstatic Dance Israel (ecstaticdance.co.il, "אקסטטיק דאנס ישראל"): ecstatic dance nights (free dance to a DJ, no
     # talking / alcohol / phones) at its centres: Tel Aviv (Suzanne Dellal), Pardes Hanna-Karkur (being Wellness), Haifa

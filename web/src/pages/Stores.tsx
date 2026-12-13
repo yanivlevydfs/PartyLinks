@@ -121,6 +121,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   eilatcity: ["https://eilat.city/events", "city"],
   bgu: ["https://www.bgu.ac.il/events/", "culture"],
   tauevents: ["https://www.tau.ac.il/main-event", "culture"],
+  israelacademy: ["https://www.academy.ac.il/Index/?nodeId=741", "culture"],
   ecstaticdance: ["https://ecstaticdance.co.il/e", "culture"],
   tourgolan: ["https://tourgolan.org.il/eventsgolan/", "guide"],
   desertable: ["https://desertable.co.il/", "culture"],

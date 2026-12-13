@@ -1925,6 +1925,42 @@
         ],
         "createdAt": "2026-12-13T16:20:15.049Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/israelacademy/entry_22931.html"
+        ],
+        "createdAt": "2026-12-13T16:20:15.377Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/israelacademy/entry_22931.html"
+        ],
+        "createdAt": "2026-12-13T16:20:15.464Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/israelacademy/events.html"
+        ],
+        "createdAt": "2026-12-13T16:20:15.793Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/israelacademy/events.html"
+        ],
+        "createdAt": "2026-12-13T16:20:15.872Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

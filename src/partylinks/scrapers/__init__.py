@@ -101,6 +101,7 @@ from partylinks.scrapers.hypd import HypdScraper
 from partylinks.scrapers.inperson import InpersonScraper
 from partylinks.scrapers.intrance import InTranceScraper
 from partylinks.scrapers.ironit import IronitScraper
+from partylinks.scrapers.israelacademy import IsraelAcademyScraper
 from partylinks.scrapers.israelmusicfest import IsraelMusicFestScraper
 from partylinks.scrapers.israelshow import IsraelShowScraper
 from partylinks.scrapers.issta import IsstaScraper
@@ -465,6 +466,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         EilatCityScraper,
         BguScraper,
         TauEventsScraper,
+        IsraelAcademyScraper,
         EcstaticDanceScraper,
         TourGolanScraper,
         RealTimingScraper,
