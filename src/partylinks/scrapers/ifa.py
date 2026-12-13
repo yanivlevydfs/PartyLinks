@@ -373,5 +373,6 @@ def build_event(game: Game, competition: str, suffix: str, s: IfaSettings, tz: s
         city=stadium.city,
         latitude=stadium.latitude,
         longitude=stadium.longitude,
-        source_genres=["כדורגל", competition],
+        # A women's competition's name is no genre: "לנשים" as a site category reads as a women-only event.
+        source_genres=["כדורגל"] + ([competition] if "נשים" not in competition else []),
     )

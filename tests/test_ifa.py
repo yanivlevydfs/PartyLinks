@@ -160,6 +160,7 @@ def test_womens_game_is_marked_and_off_map_ground_has_a_city() -> None:
     assert event is not None
     assert event.title == "הפועל קטמון ים - הפועל רעננה (נשים)"
     assert event.city == "ירושלים" and event.latitude is None  # not in OSM: no pin, never the city's centre
+    assert event.source_genres == ["כדורגל"]  # "ליגת העל לנשים" is no women-only event
 
 
 def test_national_team_games_and_kick_off() -> None:
