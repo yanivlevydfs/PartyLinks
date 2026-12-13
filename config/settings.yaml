@@ -9609,7 +9609,10 @@ sources:
     # Multi-session courses, not events (the owner's call, 2.12.2026: no courses): "קורס" (624 listings, 3.9%,
     # 29.11.2026), and series sold as one: "כרטיסייה" / "שיעורים" ("כרטיסייה: 4 שיעורים פרטיים...", 146 dates on
     # 2.12.2026; one lesson, "שיעור", stays). Checked 2.12.2026: no other listed title is a series.
-    skip_title_words: ["קורס", "כרטיסייה", "שיעורים"]
+    # Private sessions booked for one party (a slot a group books for itself) are not public events: "פרטית" /
+    # "פרטי " ("סדנת יוגה אווירית פרטית" 419 dates, "סיור פרטי בעיר העתיקה", "שיעור פרטי עם קוסם"; 16 titles, ~830
+    # upcoming dates on 13.12.2026, every funzing title with "פרטי" in it was one).
+    skip_title_words: ["קורס", "כרטיסייה", "שיעורים", "פרטית", "פרטי "]
     cron: "19 7,19 * * *"
     http:
       concurrency: 4
