@@ -7,6 +7,7 @@ import logging
 from pydantic import ValidationError
 
 from partylinks.config import Settings
+from partylinks.scrapers.abtours import AbtoursScraper
 from partylinks.scrapers.agnonhouse import AgnonHouseScraper
 from partylinks.scrapers.agol import AgolScraper
 from partylinks.scrapers.airdrop import AirdropScraper
@@ -452,6 +453,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         DesertableScraper,
         TevaScraper,
         BotanicScraper,
+        AbtoursScraper,
         RaScraper,
         YehudMuniScraper,
         ShowmanScraper,

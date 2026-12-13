@@ -1151,6 +1151,186 @@
         ],
         "createdAt": "2026-12-13T11:35:18.999Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/4247.html"
+        ],
+        "createdAt": "2026-12-13T11:37:12.348Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/4247.html"
+        ],
+        "createdAt": "2026-12-13T11:37:12.484Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5271.html"
+        ],
+        "createdAt": "2026-12-13T11:37:12.619Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5271.html"
+        ],
+        "createdAt": "2026-12-13T11:37:12.761Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5275.html"
+        ],
+        "createdAt": "2026-12-13T11:37:12.897Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5275.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.057Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5287.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.202Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5287.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.340Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5362.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.490Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5362.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.637Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5503.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.786Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5503.html"
+        ],
+        "createdAt": "2026-12-13T11:37:13.932Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5739.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.078Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5739.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.247Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5994.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.386Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/5994.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.532Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/6110.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.664Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/6110.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.829Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/6199.html"
+        ],
+        "createdAt": "2026-12-13T11:37:14.982Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/abtours/6199.html"
+        ],
+        "createdAt": "2026-12-13T11:37:15.130Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

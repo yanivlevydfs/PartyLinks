@@ -1767,7 +1767,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3250,6 +3250,7 @@ search:
     desertable: ["שולחן במדבר", "desertable", "desert table"]
     teva: ["החברה להגנת הטבע", "teva.org.il", "spni"]
     botanic: ["הגן הבוטני ירושלים", "הגן הבוטני האוניברסיטאי", "botanic.co.il", "jerusalem botanical garden"]
+    abtours: ["מטיילים עם אחאב", "abtours", "abtours.co.il"]
     westgalil: ["זמן גליל מערבי", "westgalil", "west galil", "westgalil.org.il"]
     wineroute: ["דרך היין", "wineroute", "wineroute.co.il"]
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
@@ -10054,6 +10055,94 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 1.0
+  abtours:
+    # Traveling with Ahav (abtours.co.il, "מטיילים עם אחאב"): Ahav Bekker's guided hikes and day tours: Israel Trail
+    # sections, desert canyons, Shvil Megiddo, Jerusalem evening walks, lantern tours, seniors' bus tours, 2-3 day
+    # "גיחות". WordPress + Modern Events Calendar. Read: the REST type /wp-json/wp/v2/mec-events (195 posts on
+    # 13.12.2026, 2 pages: text, categories, picture, no date) + every post's page (date, hour, "עלות:", audience):
+    # ~197 requests a run; the events feed (/events/feed/: the 10 nearest trips) orders the reads. The JSON-LD on the
+    # pages is not read: its time is shifted two hours and its price is always 0 (no price, never free).
+    # sections (13.12.2026): read: every mec-events post (= /לוח-טיולים/ calendar, its list / monthly views and every
+    #   mec-category page: אדם טבע ונוף 173, טבע 174, אתרים 119, שביל ישראל 104, מורשת 58, גיבוש קבוצות 11, חו"ל 7; the
+    #   mec-events sitemap names the same posts). Not read: posts / category pages (articles, the trail guide: no
+    #   dates), travel_group / post_travel_group pages (the hiking groups' pages: their trips are mec-events posts),
+    #   /wp-json/mec/v1/events (answers []), the feed's other pages (?paged= repeats page 1).
+    # 68 trips from 13.12.2026 on: 2 abroad left out (one Dolomites trek in two posts, 3-10.8.2027: flights + a week
+    #   of huts, no meeting place); 6 registered through another body left out (Catedra Rehovot's trail group, Ness
+    #   Ziona's senior citizens' house group "עמית": by their phone only, a members' series, not an open trip); 3 days
+    #   of the listed 15-17.12 "גיחה" with no price of their own left out (the "גיחה" is the event); 2 duplicate posts
+    #   (נחל משמר 15.1, תל חי 16.4) kept once. Days "included" in a "גיחה" that is not listed (9-10.2) stay, no price.
+    # Overlap (prod DB, title + date or the eve, 13.12.2026): 53 of the 55 kept trips are on OGO, every one on the eve
+    #   at 18:00 / 20:00 (the all-day date shifted; dedup cannot merge a wrong day) and many at a wrong place
+    #   (קניון ורדית -> בני ברק); 2 are new (the seniors' tours of 20.2.2027 and 22.1.2028).
+    enabled: true
+    proxied: false   # direct: plain requests answer (local, Israel, 13.12.2026)
+    cron: "19 8,20 * * *"
+    run_priority: mid
+    skip_title_words: ["קורס", "חוג "]
+    category_labels:         # the site's MEC categories -> the words our genres read
+      אדם טבע ונוף: [טיול]
+      טבע: [טיול]
+      אתרים: [טיול]
+      שביל ישראל: [טיול]
+      מורשת: [טיול]
+      גיבוש קבוצות: [טיול]
+    skip_categories: [חו"ל]
+    other_body_words: ["קתדרה", "בית האזרח הותיק", "08-9380470", "08-9390390"]
+    places:                  # first match in the start line, title, then text; OSM ids measured 13.12.2026 (Nominatim)
+      - {match: ["גבי פרס"], venue_name: חניון גבי פרס, city: מועצה אזורית תמר, latitude: 31.0094246, longitude: 35.2886654}   # OSM node 1918633332 (waterhole)
+      - {match: ["מצוקי דרגות"], venue_name: חניון מצוקי דרגות, city: מועצה אזורית מגילות ים המלח, latitude: 31.5898558, longitude: 35.3928879}   # OSM node 1673810087 (parking)
+      - {match: ["נחל דרגה"], venue_name: נחל דרגה תחתון, city: מועצה אזורית מגילות ים המלח}   # no start named; OSM has the stream only (relation 7996152, in Megilot)
+      - {match: ["עד הלום"], venue_name: גשרי עד הלום, city: מועצה אזורית באר טוביה, latitude: 31.7818508, longitude: 34.6696757}   # OSM way 453104049 (bridge)
+      - {match: ["גבעת קובי"], venue_name: מצפה שדרות (גבעת קובי), city: שדרות, latitude: 31.5364024, longitude: 34.5803164}   # OSM node 13528818459, alt_name גבעת קובי
+      - {match: ["אוכברג"], venue_name: מצפור אוכברג, city: מועצה אזורית מגידו, latitude: 32.6028333, longitude: 35.0939722}   # OSM node 8787171217
+      - {match: ["שער אשמדאי"], venue_name: שער אשמדאי, city: מועצה אזורית הערבה התיכונה, latitude: 30.9511127, longitude: 35.2201080}   # OSM node 5155099654
+      - {match: ["מעלה עקרבים"], venue_name: תצפית מעלה עקרבים, city: מועצה אזורית הערבה התיכונה, latitude: 30.9179610, longitude: 35.1375404}   # OSM node 13232947301 (viewpoint on road 227: "מפגש שביל עם כביש 227")
+      - {match: ["גבעות הכורכר"], venue_name: גבעות הכורכר, city: נס ציונה, latitude: 31.9307907, longitude: 34.7820358}   # OSM relation 7400008
+      - {match: ["נחל משמר העמק", "משמר העמק"], venue_name: נחל משמר העמק, city: מועצה אזורית מגידו}   # OSM has the stream only (way 554007040, in Megiddo)
+      - {match: ["נחל משמר"], venue_name: חניון לילה נחל משמר, city: מועצה אזורית תמר, latitude: 31.3803980, longitude: 35.3802840}   # OSM node 8693810917
+      - {match: ["מפלי רז"], venue_name: מפלי רז, city: מועצה אזורית מגידו, latitude: 32.5643366, longitude: 35.0660494}   # OSM node 4124582988
+      - {match: ["תל גיבורים", "תל א־ריש", "תל א-ריש"], venue_name: תל גיבורים, city: חולון, latitude: 32.0331801, longitude: 34.7688361}   # OSM node 13347703361 (peak)
+      - {match: ["נחל חווה"], venue_name: חניון לילה נחל חווה, city: מועצה אזורית רמת נגב, latitude: 30.7291994, longitude: 34.8954833}   # OSM node 4528402278
+      - {match: ["עין שביב"], venue_name: עין שביב, city: מועצה אזורית רמת נגב, latitude: 30.7915630, longitude: 34.8510208}   # OSM node 3183382221 (Ein Zik is not in OSM)
+      - {match: ["קניון ורדית", "קניון וורדית", "נחל ורדית"], venue_name: קניון ורדית, city: מועצה אזורית הערבה התיכונה, latitude: 30.3490841, longitude: 35.0216490}   # OSM node 8616502217
+      - {match: ["צמת ציחור", "צומת ציחור"], venue_name: צומת ציחור, city: מועצה אזורית הערבה התיכונה, latitude: 30.2770727, longitude: 35.0210153}   # OSM node 281408341
+      - {match: ["מרכז המבקרים"], venue_name: מרכז המבקרים מצפה רמון, city: מצפה רמון, latitude: 30.6082203, longitude: 34.8066803}   # OSM way 93479751
+      - {match: ["קיר האמוניטים", "קיר אמוניטים"], venue_name: קיר האמוניטים, city: מועצה אזורית רמת נגב, latitude: 30.5758064, longitude: 34.8773346}   # OSM node 538962787
+      - {match: ["חניון עבדת"], venue_name: גן לאומי עבדת, city: מועצה אזורית רמת נגב, latitude: 30.7943027, longitude: 34.7747543}   # OSM relation 5927348 (the park; its parking has no name in OSM)
+      - {match: ["הר עידו"], venue_name: הר עידו, city: מועצה אזורית רמת נגב, latitude: 30.5048169, longitude: 34.6857347}   # OSM node 278474937 (the trail's start on road 171 has no name)
+      - {match: ["מצפה מודיעין"], venue_name: מצפה מודיעין, city: מועצה אזורית חבל מודיעין, latitude: 31.9489262, longitude: 34.9569402}   # OSM node 1698712099 (parking)
+      - {match: ["השומרוני הטוב"], venue_name: מוזיאון השומרוני הטוב, city: מעלה אדומים, latitude: 31.8163358, longitude: 35.3593027}   # OSM way 143224815; Nominatim reverse: in Ma'ale Adumim
+      - {match: ["תל שוכו", "תל שוכה"], venue_name: תל שוכה, city: מועצה אזורית מטה יהודה, latitude: 31.6822295, longitude: 34.9737026}   # OSM node 7261564325 (Elah valley)
+      - {match: ["המסרק"], venue_name: שמורת המסרק, city: מועצה אזורית מטה יהודה, latitude: 31.7942231, longitude: 35.0416607}   # OSM way 392927739
+      - {match: ["כתף שאול"], venue_name: חניון כתף שאול, city: מועצה אזורית הגלבוע, latitude: 32.5281937, longitude: 35.3724834}   # OSM node 10744146395 (teva's pin)
+      - {match: ["מצפה משואה"], venue_name: מצפה משואה, city: מועצה אזורית מטה יהודה, latitude: 31.6673031, longitude: 34.9226494}   # OSM node 1005375203
+      - {match: ["עין חרדלית"], venue_name: עין חרדלית, city: מועצה אזורית מטה אשר, latitude: 33.0432119, longitude: 35.1859541}   # OSM node 5835083086
+      - {match: ["מצד אבירים"], venue_name: מצד אבירים, city: מועצה אזורית מעלה יוסף, latitude: 33.0453679, longitude: 35.2849723}   # OSM way 1481628989
+      - {match: ["חניון הפסגה"], venue_name: חניון הפסגה הר מירון, city: מועצה אזורית מרום הגליל, latitude: 32.9937963, longitude: 35.4147382}   # OSM node 9883258578
+      - {match: ["שדה נחמיה"], venue_name: הכניסה לשדה נחמיה, city: שדה נחמיה, latitude: 33.1869061, longitude: 35.6245075}   # OSM village point (relation 21216301)
+      - {match: ["אתר החרמון"], venue_name: חניון אתר החרמון, city: מועצה אזורית גולן, latitude: 33.3061850, longitude: 35.7709657}   # OSM way 94667187 (parking by the ticket booths)
+      - {match: ["בניאס"], venue_name: בניאס, city: מועצה אזורית גולן, latitude: 33.2474751, longitude: 35.6933955}   # OSM node 12652813076
+      - {match: ["נחל ספונים", "מערת ספונים"], venue_name: מערת ספונים, city: מועצה אזורית חוף הכרמל, latitude: 32.7369198, longitude: 34.9785260}   # OSM node 5510370906
+      - {match: ["נבי חזורי"], venue_name: נבי חזורי, city: מועצה אזורית גולן, latitude: 33.2499965, longitude: 35.7288200}   # OSM node 760446981
+      - {match: ["אקווריום"], venue_name: אקווריום ישראל, city: ירושלים, latitude: 31.7448840, longitude: 35.1658507}   # OSM way 431865760
+      - {match: ["כיכר ספרא"], venue_name: כיכר ספרא, city: ירושלים, latitude: 31.7803212, longitude: 35.2237311}   # OSM way 4709579
+      - {match: ["בית הנסן"], venue_name: בית הנסן, city: ירושלים, latitude: 31.7676812, longitude: 35.2168014}   # OSM relation 7890568
+      - {match: ["בית ילין"], venue_name: בית ילין תל מוצא, city: ירושלים, latitude: 31.7961526, longitude: 35.1665202}   # OSM node 3998986210 ("תל מוצא בית ילין")
+      - {match: ["נחל מדור"], venue_name: חניון לילה נחל מדור, city: מועצה אזורית רמת נגב, latitude: 30.8412304, longitude: 34.9312325}   # OSM node 4128492729
+      - {match: ["כרבולת"], venue_name: הר כרבולת, city: מועצה אזורית רמת נגב, latitude: 30.9066533, longitude: 34.9800627}   # OSM node 278474608 (viewpoint; the start "אורון" is not in OSM)
+      - {match: ["אנדרטת הבקעה"], venue_name: אנדרטת הבקעה, city: מועצה אזורית בקעת הירדן, latitude: 32.0531958, longitude: 35.4616051}   # OSM node 5486959604; OSM's boundary names the council by its new name ערבות הירדן
+      - {match: ["צפת העתיקה"], venue_name: העיר העתיקה צפת, city: צפת, latitude: 32.9694484, longitude: 35.4936234}   # OSM node 806896107
+      - {match: ["נתיב הל\"ה", "נתיב הל”ה"], city: נתיב הל"ה, latitude: 31.6885598, longitude: 34.9823355}   # OSM village point (way 446953010)
+      - {match: ["דבירה"], venue_name: חניון קק"ל דבירה, city: דביר, latitude: 31.4134736, longitude: 34.8232634}   # OSM village point of Dvir (relation 21215572)
+      - {match: ["אלון הגליל"], city: אלון הגליל, latitude: 32.7573115, longitude: 35.2213132}   # OSM village point (relation 21241899)
+      - {match: ["מצפה עופר"], venue_name: מצפה עופר, city: עופר, latitude: 32.6220894, longitude: 34.9828033}   # the lookout is not in OSM: Ofer's village point (relation 21252392)
+      - {match: ["בית גוברין"], venue_name: צומת בית גוברין, city: מועצה אזורית יואב, latitude: 31.6080370, longitude: 34.8965880}   # OSM node 12172810917 (the junction's stop, by its fuel station)
+      - {match: ["הפארק הצפוני בערד"], venue_name: הפארק הצפוני, city: ערד}   # not in OSM
+      - {match: ["נחל אשלים"], venue_name: נחל אשלים, city: מועצה אזורית תמר}   # no start named; OSM has the stream only (way 484066303, in Tamar)
+    http:
+      concurrency: 2
+      request_delay_seconds: 0.5
   botanic:
     # The Jerusalem Botanical Garden (botanic.co.il, "הגן הבוטני האוניברסיטאי ירושלים"), Givat Ram: the garden's own
     # workshops, botanical tours (in the garden and around the country), the monthly bloom tours with its curators,
