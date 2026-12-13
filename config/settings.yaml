@@ -1634,6 +1634,7 @@ enrichment:
     tiuli: [attractions]  # trips guide; categories "מיוחד" and "פסטיבל" (keyword), some cards none
     eilatcity: [culture]  # Eilat's tourism calendar: "שונות" (fountain shows, beach evenings) names no kind
     yehudmuni: [culture]  # Yehud-Monosson's calendar: "מבוגרים" / "מרכז צעירים" evenings name no kind
+    showman: [culture]  # Showman: a few shows carry no tag (Filippenko's evening, 13.12.2026)
     pres_il: [culture]  # IPO chamber series ("מיוחד קאמרי") and Lessin specials name no genre
     onecity: [culture]  # municipal community events tagged only by audience ("גיל שלישי", "סטודנטים")
     paykal: [culture]  # councils' shops: events filed under "אירועים" alone (a lecture, a show, a happening)
@@ -1766,7 +1767,7 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, botanic]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3229,6 +3230,7 @@ search:
     ra: ["resident advisor", "רזידנט אדוויזר", "ra.co", "residentadvisor"]
     eilatcity: ["אילת פלוס", "eilat.city", "eilat plus", "101 חוויות"]
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
+    showman: ["שואומן", "showman", "showman.co.il", "шоумен", "шоуман"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
 
@@ -10056,3 +10058,169 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 0.5
+  showman:
+    # Showman (showman.co.il, "ШОУМАН"): a Russian-language box office selling its own seats to the tours of
+    # Russian-speaking artists: concerts, plays, stand-up, children's shows, lectures, club nights, New Year balls,
+    # in culture halls nationwide. WooCommerce: a show is a grouped product whose page lists every performance
+    # (day, hour, town, hall, street, price range, sold out); a one-off event is a simple product (one dated row +
+    # its ticket types). ~8 listing requests + the Store API's one-off events + one request per page (~120 a run).
+    # sections: read: the front page (45 shows on 13.12.2026) and each filter of it (/?orderby=date, rating; the
+    #   categories Театр /?pt=10094, Концерт 10128, Юмор 10130, Детям 10131, Встреча 10132, Шоу 10129, Вечеринка
+    #   10133, Лекция 10136, Кино 10287: 0 shows beyond the front page), the Store API's simple products without a
+    #   parent (72, past ones too: the one-off lectures, parties and balls no listing shows), other sources' links
+    #   (a performance's seat-map page names its show), the product tags (categories). Not read: /?_city= (filters
+    #   of the same shows), the product sitemaps (the same products, 1,531 with the past ones), /u/ /cart/ (account,
+    #   cart), /about/, /affiliate/ (no events).
+    # Overlap (prod DB, 13.12.2026): the guides bonire / ogo / stayhappening / zoatlv link 150 Showman pages (102
+    #   dates); of 180 dates read, 166 have a row at the same start and town with a Russian title or a link to a
+    #   Russian-language seller (Showman, Kassa = Kupat Bravo's white label, Ba-Li), ~10 are new. What it adds: the
+    #   seller's own price range and sold-out flag per performance (dedup merges with the guides' rows).
+    enabled: true
+    cron: "34 9,21 * * *"
+    run_priority: mid
+    listing_paths: ["/", "/?orderby=date", "/?orderby=rating", "/?pt=10094", "/?pt=10128", "/?pt=10130",
+                    "/?pt=10131", "/?pt=10132", "/?pt=10129", "/?pt=10133", "/?pt=10136", "/?pt=10287"]
+    cities:  # the site's town -> the official locality
+      "Тель-Авив": תל אביב
+      "Tel-Aviv": תל אביב
+      "Тель-Авів": תל אביב
+      "Хайфа": חיפה
+      "Кирьят-Хаим": חיפה   # a Haifa neighbourhood
+      "Ашдод": אשדוד
+      "Ришон ле-Цион": ראשון לציון
+      "Нетания": נתניה
+      "Ашкелон": אשקלון
+      "Петах-Тиква": פתח תקווה
+      "Кармиэль": כרמיאל
+      "Беэр-Шева": באר שבע
+      "Иерусалим": ירושלים
+      "Лод": לוד
+      "Бат-Ям": בת ים
+      "Кирьят-Моцкин": קריית מוצקין
+      "Кирьят-Бялик": קריית ביאליק
+      "Реховот": רחובות
+      "Нес-Циона": נס ציונה
+      "Йокнеам": יקנעם עילית
+      "Хадера": חדרה
+      "Ариэль": אריאל
+      "Холон": חולון
+      "Рамат-Ган": רמת גן
+      "Герцлия": הרצליה
+      "Раанана": רעננה
+      "Кфар-Саба": כפר סבא
+      "Модиин": מודיעין
+      "Эйлат": אילת
+      "Афула": עפולה
+      "Нагария": נהריה
+      "Акко": עכו
+      "Ноф-а-Галиль": נוף הגליל
+      "Кирьят-Ата": קריית אתא
+      "Кирьят-Ям": קריית ים
+      "Кирьят-Гат": קריית גת
+      "Димона": דימונה
+      "Арад": ערד
+      "Сдерот": שדרות
+      "Явне": יבנה
+      "Рамла": רמלה
+      "Ор-Акива": אור עקיבא
+      "Маалот": מעלות-תרשיחא
+      "Тверия": טבריה
+      "Цфат": צפת
+      "Гиватаим": גבעתיים
+      "Бейт-Шемеш": בית שמש
+      "Офаким": אופקים
+      "Нетивот": נתיבות
+    halls:  # OpenStreetMap points (Nominatim, 13.12.2026; the same points as geocoding.venues where it has them)
+      - {town: "Ришон ле-Цион", match: ["Мофет"], venue: "תיאטרון מופ\"ת ראשון לציון", latitude: 31.9644208, longitude: 34.79927}
+      - {town: "Ришон ле-Цион", match: ["Меир ле-Тарбут"], venue: היכל התרבות ראשון לציון, latitude: 31.962774, longitude: 34.8005569}
+      - {town: "Ришон ле-Цион", match: ["Яд ле-Баним"], venue: בית יד לבנים ראשון לציון, latitude: 31.9619895, longitude: 34.8071719}
+      - {town: "Нетания", match: ["Гехаль а-Тарбут"], venue: היכל התרבות נתניה, latitude: 32.3281532, longitude: 34.8624359}
+      - {town: "Нетания", match: ["Айнштейна"], venue: מרכז תרבות וקהילה אריק איינשטיין, latitude: 32.281329, longitude: 34.8448092}
+      - {town: "Кармиэль", match: ["Гехаль а-Тарбут"], venue: היכל התרבות כרמיאל, latitude: 32.9151303, longitude: 35.3032382}
+      - {town: "Ашдод", match: ["Яд ле-Баним"], venue: בית יד לבנים אשדוד, latitude: 31.7925953, longitude: 34.6372901}
+      - {town: "Ашдод", match: ["Монарт"], venue: מרכז תרבות מונארט, latitude: 31.7917929, longitude: 34.6372075}
+      - {town: "Хайфа", match: ["Раппопорт"], venue: אודיטוריום חיפה, latitude: 32.8034907, longitude: 34.9850623}
+      - {town: "Хайфа", match: ["Аудиториум"], venue: אודיטוריום חיפה, latitude: 32.8034907, longitude: 34.9850623}
+      - {town: "Хайфа", match: ["Кригер"], venue: מרכז קריגר, latitude: 32.820231, longitude: 34.9721533}
+      - {town: "Хайфа", match: ["Тикотин"], venue: מוזיאון טיקוטין, latitude: 32.8093487, longitude: 34.985385}
+      - {town: "Хайфа", match: ["Театр Хайфы"], venue: תיאטרון חיפה, latitude: 32.8063198, longitude: 34.9991266}
+      - {town: "Хайфа", match: ["Театрон а-Цафон"], venue: תיאטרון הצפון, latitude: 32.8218116, longitude: 35.0740132}
+      - {town: "Кирьят-Хаим", match: ["Наглер"], venue: בית נגלר, city: חיפה, latitude: 32.8190337, longitude: 35.066423}
+      - {town: "Тель-Авив", match: ["Бейт а-Хаяль"], venue: בית החייל, latitude: 32.0905525, longitude: 34.7910485}
+      - {town: "Тель-Авив", match: ["Смоларш"], venue: אודיטוריום סמולרש, latitude: 32.1103063, longitude: 34.8042096}
+      - {town: "Тель-Авив", match: ["Эрец-Исраэль"], venue: מוזיאון ארץ ישראל, latitude: 32.102116, longitude: 34.7960141}
+      - {town: "Тель-Авив", match: ["Тель-Авивский музей"], venue: מוזיאון תל אביב לאמנות, latitude: 32.0775956, longitude: 34.7866422}
+      - {town: "Тель-Авив", match: ["Бейт а-Опера"], venue: האופרה הישראלית, latitude: 32.0763543, longitude: 34.7847576}
+      - {town: "Беэр-Шева", match: ["Центр сценических искусств"], venue: המשכן לאמנויות הבמה באר שבע, latitude: 31.2518416, longitude: 34.7973116}
+      - {town: "Беэр-Шева", match: ["Тамуз"], venue: תמוז בית המוזיקה, latitude: 31.2402043, longitude: 34.7884438}
+      - {town: "Ашкелон", match: ["Гехаль а-Тарбут"], venue: היכל התרבות אשקלון, latitude: 31.6647673, longitude: 34.5620223}
+      - {town: "Кирьят-Моцкин", match: ["Гехаль а-Театрон"], venue: היכל התיאטרון קריית מוצקין, latitude: 32.8447546, longitude: 35.0798714}
+      - {town: "Нес-Циона", match: ["ГЕХАЛЬ"], venue: היכל התרבות נס ציונה, latitude: 31.9307476, longitude: 34.7962655}
+      - {town: "Иерусалим", match: ["Театр Иерушалаим"], venue: תיאטרון ירושלים, latitude: 31.7689181, longitude: 35.2155172}
+      - {town: "Лод", match: ["Гехаль а-Тарбут"], venue: היכל התרבות לוד, latitude: 31.943181, longitude: 34.886967}
+      - {town: "Бат-Ям", match: ["Гехаль а-Тарбут"], venue: היכל התרבות בת ים, latitude: 32.02047, longitude: 34.7574558}
+      # No OpenStreetMap point for these: the street in Hebrew, geocoded
+      - {town: "Ашдод", match: ["Центр сценических искусств"], venue: המשכן לאמנויות הבמה אשדוד, address: "דרך ארץ 1, אשדוד"}
+      - {town: "Ашдод", match: ["Дюна"], venue: "מתנ\"ס דיונה", address: "קרן קיימת לישראל 90, אשדוד"}
+      - {town: "Петах-Тиква", match: ["Бейт Гольда"], venue: תיאטרון בית גולדה, address: "אריה בראון 3, פתח תקווה"}
+      - {town: "Петах-Тиква", match: ["Кирьят Музеоним"], venue: קריית המוזיאונים פתח תקווה, address: "ארלוזורוב 30, פתח תקווה"}
+      - {town: "Ашкелон", match: ["Центр Конгрессов"], venue: מרכז הקונגרסים אשקלון, address: "בן צבי פינת אלי כהן, אשקלון"}
+      - {town: "Тель-Авив", match: ["Шенкин 40"], venue: סטודיו שנקין 40, address: "שינקין 40, תל אביב"}
+      - {town: "Тель-Авив", match: ["Ционей Америка"], venue: בית ציוני אמריקה, address: "דניאל פריש 1, תל אביב"}
+      - {town: "Тель-Авив", match: ["ZOA"], venue: בית ציוני אמריקה, address: "דניאל פריש 1, תל אביב"}
+      - {town: "Тель-Авив", match: ["Гагарин"], venue: גגרין, address: "קיבוץ גלויות 13, תל אביב"}
+    labels:  # the site's tags -> the words our genres read
+      "Концерт": [הופעה]
+      "Театр": [תיאטרון]
+      "Юмор": [סטנדאפ]
+      "Comedy": [סטנדאפ]
+      "StandUp": [סטנדאפ]
+      "Комедия": [קומדיה]
+      "Детям": [ילדים]
+      "Сказка": [הצגות ילדים]
+      "Семейный": [משפחה]
+      "Встреча": [הרצאה]
+      "Лекция": [הרצאה]
+      "Психология": [הרצאה]
+      "Бизнес": [הרצאה]
+      "Творческий вечер": [הופעה]
+      "Кино": [קולנוע]
+      "Укркино": [קולנוע]
+      "Документальное": [קולנוע]
+      "Анимация": [קולנוע]
+      "Голливуд": [קולנוע]
+      "Вечеринка": [מסיבה]
+      "Club": [מסיבה]
+      "Disco": [מסיבה]
+      "Джаз": [ג'אז]
+      "Классика": [מוזיקה קלאסית]
+      "Оркестр": [מוזיקה קלאסית]
+      "Опера": [אופרה]
+      "Балет": [בלט]
+      "Танец": [מחול]
+      "Рок": [רוק]
+      "Метал": [רוק]
+      "Панк": [רוק]
+      "Рэп": [היפ הופ]
+      "Фестиваль": [פסטיבל]
+      "Цирк": [קרקס]
+      "Выставка": [תערוכה]
+      "мюзикл": [מחזמר]
+      "Шоу": [מופע]
+      "Кабаре": [מופע]
+      "Шансон": [הופעה]
+      "Эстрада": [הופעה]
+      "Бард": [הופעה]
+      "Авторская песня": [הופעה]
+      "Фолк": [הופעה]
+      "Акустический": [הופעה]
+      "Инструментальная музыка": [הופעה]
+      "Новогоднее": []
+      "Украина": []
+      "Церемония": []
+      "16+": []
+      "18+": []
+    skip_title_words: ["курс", "мастер-класс по", "абонемент"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0

@@ -620,6 +620,51 @@
         ],
         "createdAt": "2026-12-13T00:07:05.353Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/showman/event_lecture.html"
+        ],
+        "createdAt": "2026-12-13T00:12:21.059Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/showman/home.html"
+        ],
+        "createdAt": "2026-12-13T00:12:21.183Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/showman/seatmap.html"
+        ],
+        "createdAt": "2026-12-13T00:12:21.347Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/showman/show_betsy.html"
+        ],
+        "createdAt": "2026-12-13T00:12:21.484Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/showman/show_ukrainian.html"
+        ],
+        "createdAt": "2026-12-13T00:12:21.643Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

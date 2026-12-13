@@ -116,6 +116,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   botanic: ["https://www.botanic.co.il/events/", "culture"],
   ra: ["https://ra.co/events/il/telaviv", "guide"],
   yehudmuni: ["https://yehud-monosson.muni.il/all-events/", "city"],
+  showman: ["https://showman.co.il/", "tickets"],
   ramatganmuni: ["https://www.ramat-gan.muni.il", "city"], petahtikvamuni: ["https://www.petah-tikva.muni.il", "city"], haderamuni: ["https://www.hadera.muni.il", "city"], ironit: ["https://www.ironit.org.il", "city"],jerusalemmuni: ["https://www.jerusalem.muni.il", "city"], sharepointmuni: ["https://www.rishonlezion.muni.il", "city"], holon: ["https://www.holon.muni.il", "city"],
   munievents: [null, "city"], matnasnet: [null, "city"], matnaslehavim: ["https://www.matnaslehavim.org.il", "city"], eventpro: [null, "city"], onecity: [null, "city"], paykal: ["https://www.paykal.co.il", "city"], coing: [null, "city"], milgammuni: ["https://bet-shean.org.il", "city"],
 };

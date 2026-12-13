@@ -1,6 +1,6 @@
 # Sources
 
-SPOTX collects from 220 configured sources, all on. Each one has its own module in
+SPOTX collects from 221 configured sources, all on. Each one has its own module in
 `src/partylinks/scrapers/`, an entry in `SCRAPERS` (`scrapers/__init__.py`) and its own block under `sources:` in
 `config/settings.yaml`.
 
@@ -175,6 +175,7 @@ inside every run (fetching, saving, enrichment, grouping, pictures): [scanners](
 | `viagogo` | viagogo (viagogo.com/il): international ticket resale, events in Israel. How: Event pages answer non-browser clients with a 403 captcha page, but the explore page's own JSON feed is public (not disallowed by robots.txt): `GET /explore?method=getExploreEvents&lat=<b64>&lon=<b64>&radius=<metres>&page=<n>`, latitude/longitude base64-encoded as the site's script sends them. | 06:44, 18:44 | yes | |
 | `swaptix` | SwapTix (swaptix.co.il): Israeli ticket resale; events with tickets on sale. How: The site's own JSON (robots.txt allows `/api/events/`): `/api/events/external` is the catalogue (~160 upcoming events, mostly gathered from Muzi and Tickchak: Hebrew name, venue, city, artwork, description). | 07:09, 19:09 | yes | |
 | `fomo` | FOMO (fomo-events.co): self-service box office and resale; its public API catalogue + each upcoming event. How: The site's own JSON: `/api/events?limit=&offset=` is the whole public catalogue in one call (past events too, test rows of new organisers among them. | 09:26, 21:26 | yes | |
+| `showman` | Showman (showman.co.il, "ШОУМАН"): a Russian-language box office selling its own seats to the tours of Russian-speaking artists (concerts, plays, stand-up, children's shows, lectures, club nights, New Year balls) in culture halls nationwide. How: WooCommerce. The front page and each of its filters (categories, newest, rating) list the grouped shows; each show's page lists every performance (day, hour, town, hall, street, price range, sold out, the seat-map page); the Store API's simple products without a parent are the one-off events (one dated row + ticket types). Tags are the categories (`labels`); towns to their Hebrew locality (`cities`), halls to OSM points (`halls`); genres from the title and tags only (`title_genres_only`). No end on the site: enrichment's end rule. Most of its dates are also in the guides (ogo, bonire, makore) through Showman / Kassa / Ba-Li links: dedup merges | 09:34, 21:34 | yes | mid |
 
 ## Cinema
 

@@ -172,6 +172,7 @@ from partylinks.scrapers.selector import SelectorScraper
 from partylinks.scrapers.sharepointmuni import SharePointMuniScraper
 from partylinks.scrapers.shimur import ShimurScraper
 from partylinks.scrapers.shotgun import ShotgunScraper
+from partylinks.scrapers.showman import ShowmanScraper
 from partylinks.scrapers.showshappening import ShowsHappeningScraper
 from partylinks.scrapers.skiddle import SkiddleScraper
 from partylinks.scrapers.smarticket import SmarticketIsraelScraper, SmarticketScraper
@@ -445,6 +446,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         BotanicScraper,
         RaScraper,
         YehudMuniScraper,
+        ShowmanScraper,
     )
 }
 
