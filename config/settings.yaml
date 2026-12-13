@@ -10010,66 +10010,6 @@ sources:
     http:
       concurrency: 2
       request_delay_seconds: 0.5
-  yehudmuni:
-    # Yehud-Monosson municipality (yehud-monosson.muni.il), "לוח אירועים": the community centre's shows, lectures and
-    # evenings, the city library's children's shows, the culture hall's "ליין חורף" concerts, the early-childhood
-    # centre's family events, MakeLab, seniors' and youth events. WordPress REST /wp-json/wp/v2/events (custom
-    # type, ACF event_date / event_hours / location, ecat categories, Yoast og:image): ~37 pages of 100 a run (3,606
-    # posts since 2023; the API cannot filter on the event's date, so all are read; 227 upcoming on 13.12.2026).
-    # No end hour on the site: enrichment's end rule. The JSON carries unescaped nonce="..." attributes: cut first.
-    # sections: read: /wp-json/wp/v2/events (= /all-events/ and every ecat category page: the audience / series
-    #   pages are filters of the same posts), /wp-json/wp/v2/ecat (category names). Not read: events_archive
-    #   (past events), the municipal service pages, tenders, forms (no events); the sitemap's events entries are
-    #   the same posts.
-    # Skipped: "חינוך" (a schools' Bible quiz), "מילואימניקים ומשפחותיהם" (reservists and their families only);
-    #   weekly groups (parent-and-baby mornings, choirs, a Parkinson's support group) by skip_title_words.
-    # Overlap (prod DB, title + date, 13.12.2026): 52 of 227 already in, all MakeLab workshops / talks (ogo 27,
-    #   makore 21, basalon 3, meetup 1); 175 new. MakeLab shares its venue name and pin with them: dedup merges.
-    enabled: true
-    # Direct: the site answers Railway's own IP (prod dry run, 13.12.2026).
-    proxied: false
-    cron: "31 10,22 * * *"
-    run_priority: mid
-    places:  # OpenStreetMap points (Overpass / Nominatim, 13.12.2026); no point = the street, geocoded
-      - {match: ["רם כהן 5", "המתנ\"ס העירוני", "מת\"נס עירוני"], venue: "מתנ\"ס יהוד-מונוסון", address: "רם כהן 5, יהוד-מונוסון", latitude: 32.0405624, longitude: 34.892639}
-      - {match: ["אשכול פיס"], venue: אשכול פיס יהוד, address: "רם כהן 1, יהוד-מונוסון", latitude: 32.0395505, longitude: 34.8918028}
-      - {match: ["כותר פיס", "מקיף"], venue: תיכון מקיף יהוד, address: "רם כהן, יהוד-מונוסון", latitude: 32.039744, longitude: 34.8924017}
-      - {match: ["היכל התרבות יהוד", "היכל תרבות יהוד"], venue: היכל התרבות יהוד, address: יהוד-מונוסון, latitude: 32.03051, longitude: 34.8881499}
-      - {match: ["פנינים 2"], venue: בית תרבות מונוסון, address: "הפנינים 2, יהוד-מונוסון", latitude: 32.030767, longitude: 34.8735396}
-      - {match: ["היובל"], venue: אולם ספורט היובל, address: "משה דיין 20, יהוד-מונוסון", latitude: 32.0330599, longitude: 34.8780799}
-      - {match: ["מייקלאב"], venue: MakeLab, address: "אברהם גירון 3, יהוד-מונוסון", latitude: 32.0272196, longitude: 34.8950077}
-      - {match: ["הספרייה העירונית"], venue: הספרייה העירונית יהוד, address: "יוסף טלבי, יהוד-מונוסון"}
-      - {match: ["התחל\"ה"], venue: "מרכז התחל\"ה", address: "הדגנים 54, יהוד-מונוסון"}
-      - {match: ["יהודה הלוי"], venue: אולם ספורט יהודה הלוי, address: "ביאקובסקי 18, יהוד-מונוסון"}
-      - {match: ["מוהליבר", "שי\"ל"], venue: אגף שירותים חברתיים יהוד, address: "מוהליבר 1, יהוד-מונוסון"}
-      - {match: ["מקלב"], venue: מרכז צעירים יהוד, address: "אורי מקלב 2, יהוד-מונוסון"}
-      - {match: ["מופת"], venue: "מועדון מופ\"ת", address: "ביאליק 20, יהוד-מונוסון"}
-      - {match: ["קיבוץ כרמים"], venue: אירוח כפרי קיבוץ כרמים, address: כרמים, city: כרמים}  # a seniors' day trip
-    labels:                  # the site's category -> the words our genres read
-      "ארועי חנוכה 2026": [חנוכה]
-      "ארועי קיץ": [תרבות]
-      "חודש הספורט": [ספורט]
-      "חודש הספר והקולנוע העברי": [ספרות]
-      "חודש האזרח הותיק": [ותיקים]
-      "לאזרח הותיק": [ותיקים]
-      "התחדשות עירונית": [הרצאה]
-      "מרכז צעירים NEXTדור": []
-      "רובע מונוסון": [תרבות]
-      "אירועים לכל המשפחה": [משפחה]
-      "הורים ותינוקות": [הורים ותינוקות]
-      "הורים וילדים": [ילדים]
-      "אירועים לנוער": [נוער]
-      "מבוגרים": []
-      "אירועי ספורט": [ספורט]
-      "מייקלאב": []
-      "תרבות תורנית": [יהדות]
-      "אירועים לעסקים": [כנס]
-    skip_categories: ["חינוך", "מילואימניקים ומשפחותיהם"]
-    skip_text_words: ["עלות הקורס", "להירשם לקורס", "מיועדת למתנדבי", "מיועד למתנדבי"]  # a course; volunteers only
-    skip_title_words: ["קורס", "חוג ", "גן עם הורה", "Sensory Journey", "פותחים שבוע", "מקהלה", "מקהלת", "מתמודדי"]
-    http:
-      concurrency: 2
-      request_delay_seconds: 0.5
   showman:
     # Showman (showman.co.il, "ШОУМАН"): a Russian-language box office selling its own seats to the tours of
     # Russian-speaking artists: concerts, plays, stand-up, children's shows, lectures, club nights, New Year balls,
