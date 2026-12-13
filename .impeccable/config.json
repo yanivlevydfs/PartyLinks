@@ -665,6 +665,24 @@
         ],
         "createdAt": "2026-12-13T00:12:21.643Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/post_study_day.html"
+        ],
+        "createdAt": "2026-12-13T00:14:17.240Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/botanic/post_bonsai_exhibition.html"
+        ],
+        "createdAt": "2026-12-13T00:14:17.444Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
