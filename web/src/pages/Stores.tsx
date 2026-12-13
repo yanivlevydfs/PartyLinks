@@ -33,6 +33,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   foursport: ["https://www.4sport-live.com/?activeTab=UPCOMING_EVENTS", "tickets"],
   mhaifafc: ["https://www.mhaifafc.com/matches", "venue"],
   maccabitlvfc: ["https://www.maccabi-tlv.co.il/משחקים-ותוצאות/הקבוצה-הבוגרת/לוח-משחקים/", "venue"],
+  ifa: ["https://www.football.org.il/leagues/league/?league_id=40", "guide"],
   lewinsohn: ["https://www.lewinsohnwinery.com/events", "venue"],
   leaan: ["https://www.leaan.co.il", "tickets"], ticketmaster: ["https://www.ticketmaster.co.il", "tickets"],
   kupatbravo: ["https://kupatbravo.co.il", "tickets"], tiktik: ["https://www.tiktik-online.co.il", "tickets"],

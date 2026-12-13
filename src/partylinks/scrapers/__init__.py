@@ -100,6 +100,7 @@ from partylinks.scrapers.holon import HolonScraper
 from partylinks.scrapers.hotcinema import HotCinemaScraper
 from partylinks.scrapers.hulyo import HulyoScraper
 from partylinks.scrapers.hypd import HypdScraper
+from partylinks.scrapers.ifa import IfaScraper
 from partylinks.scrapers.inperson import InpersonScraper
 from partylinks.scrapers.intrance import InTranceScraper
 from partylinks.scrapers.ironit import IronitScraper
@@ -495,6 +496,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         TechnodaScraper,
         MHaifaScraper,
         MaccabiTlvScraper,
+        IfaScraper,
     )
 }
 

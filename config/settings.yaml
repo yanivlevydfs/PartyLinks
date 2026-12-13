@@ -3073,6 +3073,7 @@ search:
     foursport: ["4sport", "4 sport", "פורספורט", "4sport-live"]
     mhaifafc: ["mhaifafc", "mhaifafc.com", "אתר מכבי חיפה"]   # never the team name: a search for the team finds its games on every site
     maccabitlvfc: ["maccabi-tlv.co.il", "maccabitlvfc", "אתר מכבי תל אביב"]   # never the team name (see mhaifafc)
+    ifa: ["football.org.il", "ההתאחדות לכדורגל", "התאחדות הכדורגל", "אתר ההתאחדות לכדורגל"]   # never a team or competition name
     lewinsohn: ["יקב לוינסון", "lewinsohn", "lewinsohn winery"]
     shimur: ["המועצה לשימור אתרים", "המועצה לשימור אתרי מורשת", "שימור אתרים", "שישי מורשת", "shimur"]
     mjc: ["מורשת יהדות צפון אפריקה", "יהדות צפון אפריקה", "המרכז העולמי למורשת", "mjc jerusalem"]
@@ -9607,6 +9608,88 @@ sources:
     http:
       concurrency: 1
       request_delay_seconds: 2.0
+
+  ifa:
+    # The Israel Football Association (football.org.il, ההתאחדות לכדורגל): the coming games of the senior competitions,
+    # each with its ground and kick-off. ASP.NET behind Cloudflare (plain clients 403, Chrome's TLS 200). Each
+    # competition page names its stages (#ddlBoxes: first / last round); every round of every stage is one .asmx call
+    # (LeagueGamesList / NatCupAllTables / TotoCup_AllTables: date, host - guest, ground, hour or "טרם נקבע").
+    # ~130 requests a run (13.12.2026: home 1, 7 competition pages, 26 + 30 + 14 league rounds, 11 + 1 State Cup and
+    # 20 + 15 Toto Cup rounds, 2 national-team pages), 1 s apart; robots.txt: "Allow: /".
+    # A round not scheduled yet lists no ground (only its nominal Saturday): not stored until the site gives one
+    # (13.12.2026: WINNER from round 18, Leumit from round 19, women's from round 10). An hour "טרם נקבע" with a
+    # ground = date only. A bye ("חופשית") is no game.
+    # Sections (home page menu, 13.12.2026): read: ליגת WINNER (40), ליגה לאומית (45), ליגת על לנשים (637),
+    # גביע המדינה ווינר (618, every stage incl. the early rounds), גביע המדינה נשים (617), גביע הטוטו ליגת WINNER
+    # (625) and לאומית (630) (both played out by 29.10.2026), the men's and women's national teams (3, 377: their
+    # stadium column is empty until set, so no game yet). Not read (the owner's scope, 13.12.2026: the senior
+    # national competitions): the amateur leagues (ליגה א' / ב' / ג', 14 leagues), ליגה לאומית / ארצית נשים, futsal
+    # (636), veterans (781) and their cups (784, 790 גביע אתנה), every youth / children's league and cup (171 leagues, 12 cups:
+    # נוער, נערים, ילדים, נערות, ילדות), the youth national teams; their games are at hundreds of club pitches with
+    # no measured pin. Also not events: news (/magazine/), the association's pages, court decisions, referees,
+    # results / tables, /gameslive/ (live scores). No sitemap (/sitemap.xml 404).
+    # Overlap: OGO lists the WINNER / Leumit games it sells; mhaifafc / maccabitlvfc list their club's games (dedup).
+    enabled: true
+    cron: "43 10,22 * * *"
+    run_priority: mid
+    vpn: true   # prod dry run 13.12.2026: Railway's IP 403 even with Chrome's TLS; the free Israeli proxy timed out, the source
+               # proxy's 4 exits refused (403); our Israeli VPN: 200, 58 games, 0 failures. Local Israeli request: 200
+    may_be_empty: true   # between seasons no game has a ground
+    skip_title_words: ["קורס"]
+    competitions:
+      - {kind: league, id: 40, name: ליגת WINNER}
+      - {kind: league, id: 45, name: הליגה הלאומית}
+      - {kind: league, id: 637, name: ליגת העל לנשים, title_suffix: (נשים)}
+      - {kind: cup, id: 618, name: גביע המדינה}
+      - {kind: cup, id: 617, name: גביע המדינה לנשים, title_suffix: (נשים)}
+      - {kind: toto, id: 625, name: גביע הטוטו ליגת WINNER}
+      - {kind: toto, id: 630, name: גביע הטוטו הליגה הלאומית}
+    national_teams:
+      - {id: 3, name: נבחרת ישראל}
+      - {id: 377, name: נבחרת ישראל לנשים, title_suffix: (נשים)}
+    abbreviations:   # the site's short forms in team names, as whole words
+      'ת"א': תל אביב
+      'י-ם': ירושלים
+      'פ"ת': פתח תקווה
+      'ב"ש': באר שבע
+      'ר"ג': רמת גן
+      'ק"ש': קריית שמונה
+      'כפ"ס': כפר סבא
+      'ראשל"צ': ראשון לציון
+      "הפ'": הפועל
+    team_names:   # the whole team as the clubs' sites and OGO name it (measured 13.12.2026), so dedup joins the games
+      'הפועל ק"ש': עירוני קריית שמונה   # mhaifafc, maccabitlvfc, OGO ("עירוני קרית שמונה")
+    stadiums:   # the grounds as the site writes them; OSM pins measured 13.12.2026 (a new ground fails that game until added)
+      - {match: פתח תקוה אצטדיון שלמה ביטוח, venue_name: אצטדיון המושבה, address: "יצחק שמיר", city: פתח תקווה, latitude: 32.1041751, longitude: 34.8650703}   # OSM way 294682290
+      - {match: נתניה אצטדיון מרים, venue_name: אצטדיון נתניה, address: "המכביה", city: נתניה, latitude: 32.2944249, longitude: 34.8644703}   # OSM way 167449892
+      - {match: בלומפילד, venue_name: אצטדיון בלומפילד, address: "התקומה", city: תל אביב, latitude: 32.0518369, longitude: 34.7615771}   # OSM way 1019033128
+      - {match: חיפה אצטדיון סמי עופר, venue_name: אצטדיון סמי עופר, address: "פנחס ואברהם רוטנברג", city: חיפה, latitude: 32.7830929, longitude: 34.9650803}   # OSM way 1162457988
+      - {match: ירושלים אצטדיון טדי, venue_name: אצטדיון טדי, address: "דוד איילון", city: ירושלים, latitude: 31.7511198, longitude: 35.1908328}   # OSM way 990706290
+      - {match: נוף הגליל אצטדיון בראל, venue_name: אצטדיון בראל, address: "החצב", city: נוף הגליל, latitude: 32.6898937, longitude: 35.3111446}   # OSM way 623589489
+      - {match: 'באר שבע אצטדיון טוטו ע"ש טרנר', venue_name: אצטדיון טרנר, address: "אהרון בן יעקב", city: באר שבע, latitude: 31.2734103, longitude: 34.779545}   # OSM way 656499948
+      - {match: רחובות אצטדיון עירוני, venue_name: אצטדיון רחובות, city: רחובות, latitude: 31.9152367, longitude: 34.8124856}   # OSM way 831666798
+      - {match: לוד אצטדיון טוטו רגב, venue_name: אצטדיון טוטו לוד (בני רגב), city: לוד, latitude: 31.9392449, longitude: 34.8930642}   # OSM way 83461696 (pitch); he.wikipedia "האצטדיון העירוני לוד" 31.93925, 34.89317
+      - {match: כפר סבא אצטדיון לויטה, venue_name: אצטדיון לויטה, address: "בן יהודה", city: כפר סבא, latitude: 32.1810871, longitude: 34.9269628}   # OSM way 70204863 (wikidata Q6535697 Levita)
+      - {match: עכו אצטדיון טוטו, venue_name: אצטדיון טוטו עכו, city: עכו, latitude: 32.9078652, longitude: 35.0860134}   # OSM way 146254489 (wikidata Q3525082)
+      - {match: 'אשדוד אצטדיון הי"א', venue_name: 'אצטדיון הי"א', city: אשדוד, latitude: 31.8104104, longitude: 34.6483559}   # OSM way 100621785
+      - {match: הרצליה אצטדיון טוטו, venue_name: האצטדיון העירוני הרצליה, address: "יוסף נבו", city: הרצליה, latitude: 32.1678822, longitude: 34.8250062}   # OSM way 1016261270 (he.wikipedia: also "אצטדיון טוטו הרצליה")
+      - {match: בת ים אצטדיון טוטו, venue_name: האצטדיון העירוני בת ים, city: בת ים, latitude: 32.0008145, longitude: 34.7484003}   # OSM way 203514812, the town's only stadium
+      - {match: שכונת התקוה, venue_name: אצטדיון שכונת התקווה, city: תל אביב, latitude: 32.0499569, longitude: 34.7870113}   # OSM way 113616310
+      - {match: ראשון לציון אצטדיון הברפלד, venue_name: אצטדיון הברפלד, city: ראשון לציון, latitude: 31.9749672, longitude: 34.7527125}   # OSM way 80798213
+      - {match: נס ציונה אצטדיון, venue_name: האצטדיון העירוני נס ציונה, city: נס ציונה, latitude: 31.915394, longitude: 34.775203}   # OSM way 59232517 (he.wikipedia's point)
+      - {match: עפולה אצטדיון טוטו, venue_name: האצטדיון העירוני עפולה, city: עפולה, latitude: 32.6273881, longitude: 35.3181878}   # OSM way 578200039 (wikidata Q15178279)
+      - {match: יבנה אצטדיון טוטו, venue_name: "אצטדיון ג'קי לוי", city: יבנה, latitude: 31.874637, longitude: 34.7334599}   # OSM way 182822121 (wikidata Q65249654)
+      - {match: נשר אצטדיון, venue_name: אצטדיון נשר, city: נשר, latitude: 32.7656161, longitude: 35.0539607}   # OSM way 215432484
+      - {match: קרית מלאכי, venue_name: האצטדיון העירוני קריית מלאכי, city: קריית מלאכי, latitude: 31.7343739, longitude: 34.7380543}   # OSM way 135469547
+      - {match: חדרה מתחם אימונים, venue_name: מתחם האימונים חדרה, address: 'צה"ל 2', city: חדרה, latitude: 32.4444466, longitude: 34.9473677}   # OSM way 1282593297 "מתחם אימונים סינטטי" (Football Training Complex), צה"ל 2
+      - {match: ירושלים עמק הארזים 2, venue_name: מגרש עמק הארזים 2, city: ירושלים}   # not in OSM (13.12.2026): city only, no pin
+      - {match: 'חולון חדש ע"י בית העלמין', venue_name: 'המגרש החדש ע"י בית העלמין', city: חולון}   # not in OSM (13.12.2026): city only, no pin
+      - {match: סכנין אצטדיון דוחא, skip: true}   # Sakhnin: an Arab-society town, no events there
+      - {match: נצרת אצטדיון עילוט, skip: true}   # Ilut: an Arab-society town
+    http:
+      impersonate: chrome   # Cloudflare answers a plain client 403
+      concurrency: 1
+      request_delay_seconds: 1.0
 
   buki:
     # Buki Naeh (buki.co.il, בוקי נאה): the crime reporter's night tours of Tel Aviv's back yard. WordPress +
