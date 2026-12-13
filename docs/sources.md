@@ -295,7 +295,7 @@ One source, many sites or tenants, all listed in its config block (counts as con
 | `pres` | 9 hosts: kupat, comy, muza, jmc, givshmu, cameri, habima, opera, khan | PRES box offices on one JSON API |
 | `pres_il` | 2 hosts: lessin, ipo | PRES hosts that answer Israeli IPs only |
 | `munievents` | 111 sites: cities, councils, community centres; 18 with `sold_by`, 11 with `municipal_proxy` | The A.S. Bina CMS's `/events/json/` feed and `/events/` listing |
-| `matnasnet` | 21 sites (Elkana, Giv'at Ze'ev, Yeruham, Atlit, Hof HaSharon, Kiryat Ata, Dimona, Givat Olga...) | The Matnasnet / atarix CMS of community centres |
+| `matnasnet` | 25 sites (Elkana, Giv'at Ze'ev, Yeruham, Atlit, Hof HaSharon, Kiryat Ata, Dimona, Givat Olga, Caesarea, Nahariya, Be'er Ya'akov, the Jordan Valley...) | The Matnasnet / atarix CMS of community centres |
 | `onecity` | 5 sites: Karmiel, Even Yehuda, Tiberias, Tira, Kiryat Ata | OneCity municipal sites (WordPress + GeoDirectory) |
 | `paykal` | 32 shops | Councils' OneCity WooCommerce shops on paykal.co.il |
 | `coing` | 105 communities (86 in Tel Aviv-Yafo; Ganei Tikva, Giv'atayim, Be'er Ya'akov, Netanya, Holon...) | The Coing community platform and its white labels |

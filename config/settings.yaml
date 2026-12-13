@@ -7270,6 +7270,7 @@ sources:
     israel_proxy: true  # gan yavne, binyamina, akko answer 403 to non-Israeli IPs (Nov 2026)
     vpn: true  # our Israeli VPN only (Railway production)
     cron: "41 5,17 * * *"
+    skip_title_words: ["קורס", "ימי ראשון", "ימי שני", "ימי שלישי", "ימי רביעי", "ימי חמישי"]  # courses, weekly classes ("סדנת אנגלית לגילאי 3-4, ימי ראשון")
     sites:
       - {url: https://www.elkana.org.il, city: אלקנה, months: 12}
       - {url: https://www.givatzeev.org.il, city: גבעת זאב}
@@ -7295,6 +7296,15 @@ sources:
       - {url: https://www.matnasata.org.il, city: קריית אתא}
       - {url: https://www.matnas-dimona.org.il, city: דימונה}
       - {url: https://www.matnas-golga.co.il, city: חדרה}
+      # Found by the matnasnet links in the prod DB (13.12.2026; title + date against the prod DB, dry run from an Israeli IP):
+      # Caesarea's development company 19 upcoming (18 not listed), Nahariya's matnas network 37 (9 new; the culture hall's
+      # sing-alongs), Be'er Ya'akov's matnas 8 (4 new), the Jordan Valley matnas 17 (4 new). Left out: ramothaifa.org.il
+      # (Haifa's Ramot centres: 54 of 55 already in OGO), pnay.org.il (Hadera: 48 of 50 in OGO), nevedavid.org.il (7 of 9
+      # listed; the rest a course and one fair), m-yehuda.tarbut (council round tables), mishmardavid (3 kibbutz evenings).
+      - {url: https://caesarea.atarix.co.il, city: קיסריה}
+      - {url: https://www.mkn.org.il, city: נהריה}
+      - {url: https://www.pnay-b-y.org.il, city: באר יעקב}
+      - {url: https://www.mjv.org.il, city: מועצה אזורית בקעת הירדן}
     http:
       concurrency: 3
       request_delay_seconds: 0.5
