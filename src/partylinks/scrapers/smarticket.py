@@ -220,7 +220,9 @@ def parse_event(
     prices = [t.price for t in tickets if t.price is not None]
 
     host = tenant_host(tenant.host, s.tenant_domain)
-    hall = None if tenant.rooms else _real_hall(clean_str(performance.get("event_place")), s.placeholder_halls)
+    hall = _real_hall(clean_str(performance.get("event_place")), s.placeholder_halls)
+    if tenant.rooms and not _away(hall, tenant):
+        hall = None  # one of the venue's own rooms ("אולם 1"): the venue is the tenant's
     category = clean_str(show.get("category")) or tenant.category
     image = clean_str(show.get("image"))
     return ScrapedEvent(
@@ -273,6 +275,17 @@ def _hall_city(hall: str | None, tenant_city: str | None = None) -> str | None:
     hits = _localities().find(_STREET_NAME.sub(" ", hall or ""))
     own = {town for _, town in _localities().find(tenant_city)}
     return next((town for _, town in hits if town in own), None) or (max(hits)[1] if hits else None)
+
+
+def _away(hall: str | None, tenant: SmarticketTenant) -> bool:
+    """A rooms tenant's hall in another town: Haifa Theatre sells its road shows too, and "היומן" at
+    "היכל התרבות ראשון לציון" was filed under Haifa Theatre, Haifa (13.12.2026). A part of the tenant's own town's
+    name is home ("תיאטרון יפו - אולם המלכה", Tel Aviv-Yafo), and so is a town the venue's own name holds:
+    "מוזיאון החשמונאים" is the Hasmonean museum in Modiin, not the village Hashmonaim (89 dates)."""
+    town = _hall_city(hall, tenant.city)
+    if town is None or not tenant.city:
+        return False
+    return town not in tenant.city and tenant.city not in town and town not in (tenant.venue_name or "")
 
 
 def _status(performance: dict[str, Any], message: str | None) -> TierStatus:

@@ -58,6 +58,22 @@ def test_rooms_tenant_keeps_its_own_venue_name() -> None:
     assert event is not None and event.venue_name == "צוותא" and event.extra["hall"] == "צוותא 1"
 
 
+def test_rooms_tenant_road_show_in_another_town_takes_that_hall() -> None:
+    haifa = SmarticketTenant(host="ht1", venue_name="תיאטרון חיפה", city="חיפה", rooms=True)
+    show, performance = next((s, p) for s, p in iter_performances(parse_shows_body(_body(), "tzavta.smarticket.co.il"))
+                             if p["id"] == 17950)  # fmt: skip
+    away = parse_event(show, {**performance, "event_place": "היכל התרבות ראשון לציון"}, haifa, SETTINGS, TZ)
+    assert away is not None and (away.venue_name, away.city) == ("היכל התרבות ראשון לציון", "ראשון לציון")
+    home = parse_event(show, {**performance, "event_place": "אולם רפפורט"}, haifa, SETTINGS, TZ)
+    assert home is not None and (home.venue_name, home.city) == ("תיאטרון חיפה", "חיפה")
+    jaffa = SmarticketTenant(host="jaffatheatre", venue_name="תיאטרון יפו", city="תל אביב-יפו", rooms=True)
+    hall = parse_event(show, {**performance, "event_place": "תיאטרון יפו - אולם המלכה"}, jaffa, SETTINGS, TZ)
+    assert hall is not None and hall.venue_name == "תיאטרון יפו"  # Yafo is the tenant's own town
+    museum = SmarticketTenant(host="m", venue_name="מוזיאון מורשת החשמונאים", city="מודיעין-מכבים-רעות", rooms=True)
+    own = parse_event(show, {**performance, "event_place": "מוזיאון החשמונאים, דם המכבים 24"}, museum, SETTINGS, TZ)
+    assert own is not None and own.venue_name == "מוזיאון מורשת החשמונאים"  # its own name, not the village
+
+
 def test_unbookable_without_tickets_or_message_is_sold_out() -> None:
     """Seller page: "רכישה טלפונית בלבד"; Tickchak: sold out. A message (an external link) still means
     sold elsewhere."""
