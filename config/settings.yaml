@@ -1769,7 +1769,8 @@ enrichment:
   # read as kids) and its course's ad ("קורס" read as a workshop on a talk).
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
+  # safari: the feeding talks' programme lists "גורילת שפלה מערבית", read as arabic ("ערבית", 13.12.2026).
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, safari]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3264,6 +3265,7 @@ search:
     yehudmuni: ["עיריית יהוד", "עיריית יהוד מונוסון", "yehud municipality", "yehud-monosson.muni.il"]
     showman: ["שואומן", "showman", "showman.co.il", "шоумен", "шоуман"]
     bali: ["ba-li", "ba-li.co.il", "ba-li israel"]
+    safari: ["הספארי ברמת גן", "ספארי רמת גן", "safari.co.il", "ramat gan safari"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
 
@@ -10286,6 +10288,37 @@ sources:
       - {match: ["עין גדי"], venue_name: עין גדי וצפון ים המלח, city: עין גדי}
       # Ramat Hanadiv's gardens (the "חורף נדיב" tour): the point of the ramathanadiv block (Nominatim, the gardens).
       - {match: ["רמת הנדיב"], venue_name: רמת הנדיב, city: זכרון יעקב, latitude: 32.5544052, longitude: 34.946476}
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  safari:
+    # The Safari, Ramat Gan (safari.co.il, "הספארי ברמת גן"): the zoo's activity board (the Saturday programme
+    # "שבתות חיות וחוויות", the keepers' feeding talks "מפגשים בספארי", the dated guided tours: morning safari,
+    # midnight safari, a conservation-education study day) and its own box office's tour sessions with prices.
+    # ASP.NET MVC, server-rendered: POST /Activities/GetMonthActiviteis/<yyyymm> (dates with an activity, 12 months
+    # ahead), POST /Activities/Activites per date (that day's cards), then each linked page once (a product page's
+    # sessions + ticket types, an information page's text and hours). ~40 requests a run. robots.txt: 404 (no rules).
+    # sections (13.12.2026): read: לוח פעילויות (the board: Dec 2026-Mar 2027, 8+5+4+4 days), every Product/item the
+    #   home menus link (ספארי על הבוקר / בין ערביים / לילה / חצות / דמדומים / קבלת שבת / הורים ועגלות: their
+    #   sessions; 2 on sale: 19.12, 2.1 morning, 31.12 midnight), the pages the board links (GenericGrid 1174 / 1178).
+    #   Not read: admission / seat reservation (Product 81 / 95: day tickets), courses ("קורס", Product 1153 / 1165),
+    #   birthdays, company days, school / kindergarten programmes, end-of-year parties, camps, "הספארי בא אליכם"
+    #   (group bookings, no dates), the animals / hospital / news pages, אירועים (GenericGrid 59: private event hire).
+    # Overlap (prod DB, 13.12.2026): nothing links safari.co.il; Smarticket / Makore list the parents-and-babies
+    #   tours ("סיור מודרך בספארי להורים וקטנטנים", another seller), not on this board.
+    enabled: true
+    proxied: false  # direct: plain requests answer (13.12.2026)
+    cron: "23 10,22 * * *"
+    run_priority: mid
+    venue_name: הספארי ברמת גן
+    city: רמת גן
+    # Nominatim "הספארי רמת גן": OSM way 1003998576 (tourism=zoo "הספארי ברמת גן").
+    latitude: 32.0457279
+    longitude: 34.8202787
+    skip_title_words: ["קורס", "רכישת כרטיסים", "שריון מקומות", "יום הולדת", "קייטנ", "מנוי"]
+    title_labels:            # title word -> the site's kind (first match wins); else a tour (product) / family day
+      "יום עיון": ["יום עיון", "כנס"]
+      "סדנ": ["סדנה"]
     http:
       concurrency: 2
       request_delay_seconds: 1.0

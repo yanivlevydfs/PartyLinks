@@ -1655,6 +1655,60 @@
         ],
         "createdAt": "2026-12-13T12:39:16.178Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/safari/page_1174.html"
+        ],
+        "createdAt": "2026-12-13T14:43:44.862Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/safari/page_1178.html"
+        ],
+        "createdAt": "2026-12-13T14:43:44.965Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/safari/product_43.html"
+        ],
+        "createdAt": "2026-12-13T14:43:45.073Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/safari/product_43.html"
+        ],
+        "createdAt": "2026-12-13T14:43:45.181Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/safari/product_57.html"
+        ],
+        "createdAt": "2026-12-13T14:43:45.289Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/fixtures/safari/product_57.html"
+        ],
+        "createdAt": "2026-12-13T14:43:45.386Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }
