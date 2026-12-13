@@ -162,6 +162,41 @@ def test_sitemaps_read_in_batches_each_event_page_once() -> None:
     assert asked.count("/en/events/in-brazil") == 1  # one batch read it: the next ones skip it
 
 
+def test_pages_read_since_a_blocked_run_are_not_read_again() -> None:
+    soon = (datetime.now(UTC) + timedelta(days=3)).date().isoformat()
+    future = PAGE.replace("2026-10-24", soon).replace("2026-10-25", soon)
+    today = datetime.now(UTC).date().isoformat()
+    asked: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        asked.append(path)
+        if path == "/en/cities/manaus":
+            return httpx.Response(
+                200, text='<a href="/en/events/intrance-24-10">x</a><a href="/en/events/new-one">y</a>'
+            )
+        if path == "/sitemap.xml":
+            return httpx.Response(
+                200,
+                text=f"<sitemapindex><sitemap><loc>{SITE}/api/sitemaps/events/sitemap/0.xml</loc></sitemap></sitemapindex>",
+            )
+        if path == "/api/sitemaps/events/sitemap/0.xml":
+            body = "".join(
+                f"<url><loc>{SITE}/en/events/{u}</loc><lastmod>{today}</lastmod></url>" for u in ["in-brazil", "later"]
+            )
+            return httpx.Response(200, text=f"<urlset>{body}</urlset>")
+        if path.startswith("/en/events/"):
+            return httpx.Response(200, text=future)
+        return httpx.Response(404)
+
+    scraper = _scraper(answer, city_paths=["/en/cities/manaus"], event_sitemaps=1)
+    scraper.fresh_ids = frozenset({"intrance-24-10", "in-brazil"})  # read by the blocked run before this one
+    events = _run(scraper)
+    assert sorted(e.source_event_id for e in events) == ["later", "new-one"]  # type: ignore[attr-defined]
+    assert "/en/events/intrance-24-10" not in asked and "/en/events/in-brazil" not in asked
+    assert scraper.fresh_skipped == 2  # still listed: counted as found
+
+
 def test_still_429_stops_the_run_cleanly() -> None:
     def answer(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/en/cities/a":
@@ -194,7 +229,7 @@ def test_ticket_types_of_the_page_when_the_json_ld_has_no_offers() -> None:
 
 
 def test_a_zero_tier_named_with_its_price_is_paid_at_the_door() -> None:
-    """"EARLY BEFORE 11:30PM 10 £ ON THE DOOR" at 0 was listed as free (Afroheat London, 29.11.2026)."""
+    """ "EARLY BEFORE 11:30PM 10 £ ON THE DOOR" at 0 was listed as free (Afroheat London, 29.11.2026)."""
     from partylinks.models import TicketTier
     from partylinks.scrapers.shotgun import door_priced
 

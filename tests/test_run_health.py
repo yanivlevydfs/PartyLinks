@@ -187,7 +187,12 @@ def test_a_run_after_an_interrupted_one_knows_since_when() -> None:
     db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
     db.create_schema()
     now = datetime.now(UTC)
-    runs = {"tiktik": ["success", "interrupted", "interrupted"], "barby": ["interrupted", "success"]}
+    runs = {
+        "tiktik": ["success", "interrupted", "interrupted"],
+        "barby": ["interrupted", "success"],
+        "shotgun": ["success", "blocked", "blocked"],  # the site's 429: the next run goes on too
+        "zappa": ["interrupted", "failed"],
+    }
     with db.session() as session:
         for source, statuses in runs.items():
             session.add_all(
@@ -198,6 +203,8 @@ def test_a_run_after_an_interrupted_one_knows_since_when() -> None:
     assert since is not None and abs(since - (now - timedelta(hours=2))) < timedelta(seconds=1)  # the streak's start
     assert db.resumed_since("tiktik", 1) is not None and db.resumed_since("tiktik", 0) is None  # capped / off
     assert db.resumed_since("barby", 12) is None  # its last run finished
+    assert db.resumed_since("shotgun", 12) is not None
+    assert db.resumed_since("zappa", 12) is None  # a failed run is no reason to skip pages
 
 
 def test_startup_runs_get_their_slots_when_the_scheduler_starts() -> None:

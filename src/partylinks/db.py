@@ -706,8 +706,12 @@ class Database:
         }
 
     def resumed_since(self, source: str, max_hours: float) -> datetime | None:
-        """When the streak of interrupted runs that ``source``'s newest finished run ends began (its oldest
-        run's start, at most ``max_hours`` back); None when the newest finished run was not interrupted."""
+        """When the streak of interrupted or blocked runs that ``source``'s newest finished run ends began (its
+        oldest run's start, at most ``max_hours`` back); None when the newest finished run was neither.
+
+        A blocked run (the site's 429 after the backoff) resumes too: Shotgun, blocked after 48 to 1,030 pages
+        on every run from 9.12.2026, started each run again from its first page and was blocked at the same
+        place, so its later pages were never read (13.12.2026)."""
         with self.session(write=False) as session:
             rows = session.execute(
                 select(ScrapeRunRow.status, ScrapeRunRow.started_at)
@@ -717,7 +721,7 @@ class Database:
             ).all()
         since = None
         for status, started in rows:
-            if status != "interrupted":
+            if status not in ("interrupted", "blocked"):
                 break
             since = started
         if since is None or max_hours <= 0:

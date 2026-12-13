@@ -87,7 +87,8 @@ class ShotgunScraper(BaseScraper[ShotgunSettings]):
             self.log.warning("listing truncated at max_events=%d (%d found)", s.max_events, len(urls))
         countries: set[str | None] = set()  # None = Israel
         retention = RetentionSettings()
-        async for event in self.stream_isolated(urls[: s.max_events], self._fetch_event, label=lambda u: u):
+        unread = self._unread(urls[: s.max_events])
+        async for event in self.stream_isolated(unread, self._fetch_event, label=lambda u: u):
             countries.add(event.country)
             if is_current(event.start_at, event.end_at, retention, self.timezone, time_known=event.time_known):
                 yield event  # never past events (a weekend pass that began two days ago included)
@@ -104,12 +105,21 @@ class ShotgunScraper(BaseScraper[ShotgunSettings]):
             pages = await self.gather_pages(list(chunk))
             more = [u for xml in pages for u in sitemap_urls(xml, since) if _slug(u) not in listed]
             listed.update(_slug(u) for u in more)
-            async for event in self.stream_isolated(more, self._fetch_event, label=lambda u: u):
+            async for event in self.stream_isolated(self._unread(more), self._fetch_event, label=lambda u: u):
                 current = is_current(
                     event.start_at, event.end_at, retention, self.timezone, time_known=event.time_known
                 )
                 if event.country in countries and current:
                     yield event
+
+    def _unread(self, urls: list[str]) -> list[str]:
+        """``urls`` less the event pages read since an interrupted or blocked run (they stay listed): a
+        blocked run's next one goes on past them instead of being blocked again at the same place."""
+        if not self.fresh_ids:
+            return urls
+        kept = [u for u in urls if _slug(u) not in self.fresh_ids]
+        self.fresh_skipped += len(urls) - len(kept)
+        return kept
 
     async def gather_pages(self, paths: list[str]) -> list[str]:
         """Listing pages in parallel (the client's concurrency); a failing page lists nothing."""

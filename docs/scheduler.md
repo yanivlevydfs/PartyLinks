@@ -147,9 +147,10 @@ start. At startup (`build_scheduler`, `retime_startup`):
 - **Resume.** A source whose last run was interrupted runs again, unless its last `resume_max_in_a_row` (20)
   runs all died with the process (a deploy's clean stop does not count). 20, not 3, since 29.11.2026: most
   deploys kill the process before its clean stop, and bonire stopped resuming after 2-3 deploys.
-- **Skip what was read.** A run after an interrupted one skips event pages read in the last
-  `resume_skip_hours` (48, was 12) of that streak (sources that support it: `BaseScraper.fresh_ids`, now ogo
-  and bonire). A page read during the streak waits up to 2 days for its next read; the skipped events still
+- **Skip what was read.** A run after an interrupted or blocked one skips event pages read in the last
+  `resume_skip_hours` (48, was 12) of that streak (sources that support it: `BaseScraper.fresh_ids`, now ogo,
+  bonire and shotgun). Blocked counts since 13.12.2026: Shotgun's 429 stopped every run from 9.12 after 48 to
+  1,030 pages, and each retry began again at the first page, so it was blocked at the same place. A page read during the streak waits up to 2 days for its next read; the skipped events still
   count as listed.
 - **Overdue** (`resume_overdue: true`). A source whose cron time passed with no run started since (its run sat
   in the queue when the worker restarted, so it has no run row) runs at startup, oldest first; a source that
