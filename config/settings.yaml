@@ -2753,6 +2753,7 @@ geocoding:
     "מוזיאון חיל האוויר": [31.2385720, 34.6952959]  # Israeli Air Force Museum, Hatzerim (OSM museum)
     "מאוזוליאום מזור": [32.0468437, 34.9464045]  # Mazor Mausoleum national park, by El'ad (OSM; ogo files it under Yehud)
     "בית גבריאל על הכנרת": [32.7051807, 35.5894796]  # Beit Gabriel, Tzemach (OSM building)
+    "בית גבריאל": [32.7051807, 35.5894796]  # the same hall as its own PRES box office names it (pres_il gabriel)
     "magdala hotel": [32.8267566, 35.5152961]  # Magdala hotel (Duc in Altum), Migdal (as city_venues' Tiberias pin)
     "קריית חרושת": [32.6902570, 35.1097811]  # Kiryat Haroshet, Kiryat Tiv'on, as "קרית חרושת" above
     "הסטודיו של תינויקי": [32.1645306, 34.8440874]  # Tinoyki's studio, HaAtzmaut 42, Herzliya (OSM building 42a)
@@ -3780,9 +3781,21 @@ sources:
     ticket_groups_path: /api/presentations/{id}/ticketGroups
     event_page_path: /order/{id}
     skip_titles: ["בדיקה", "שוברים", "תשלום בקופה"]
+    skip_title_words: ["מנוי", "סדנת כתיבה", "קורס"]  # gabriel (13.12.2026): a 10-film teachers' subscription, a 10-meeting course
     hosts:
       - {key: lessin, url: "https://lessin.presglobal.store", venue: "תיאטרון בית ליסין", city: "תל אביב"}
       - {key: ipo, name: "התזמורת הפילהרמונית הישראלית", url: "https://ipo.presglobal.store", city: "תל אביב"}
+      # Beit Gabriel on the Kinneret (betgabriel.co.il, Tzemach): its site's Vue app reads gabriel.presglobal.store (its
+      # baseOrderLink). /api/presentations = every performance: 84 on 13.12.2026 (~30 shows: stand-up, theatre, music,
+      # talks, kids, salsa, exhibitions; the rest film screenings in its 4 cinema halls); the site's menus (קולנוע: סרטים,
+      # סרטי דוקו; תרבות: category/3, 4, 7, 8, 9, 15, 28) list the same features - all read. A few rows are in Tzemach's Yad
+      # Labanim house or Kvutzat Kinneret's hall (their locationName; no OSM point for either, off the map). Its film
+      # categories read as theatre / Israeli music, so they become "סרט" (film_categories). The hall stands outside any
+      # town: Emek HaYarden council (OSM way 914243780). Overlap (prod DB, 13.12.2026): makore (a guide) lists nearly every
+      # date; ~10 shows also on OGO / Smarticket / Tickchak / Comy; this host adds the seller's own prices.
+      - {key: gabriel, name: "בית גבריאל", url: "https://gabriel.presglobal.store", city: "מועצה אזורית עמק הירדן",
+         film_categories: ["דרמה", "ישראלי", "קומדיה", "הרפתקאות / פעולה", "מתח/פעולה", "לכל המשפחה", "סרטי דוקו"],
+         film_keep: ["לכל המשפחה"]}
 
   kupatbravo:
     # sections: the sitemap's 690 show pages (/announce/) hold every show of the menu: /list, /new, /nextweek,

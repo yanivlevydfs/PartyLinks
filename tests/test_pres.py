@@ -175,3 +175,45 @@ def test_shows_of_all_hosts_are_priced_soonest_first() -> None:
     ]
     ordered = pres.shows_soonest_first(work, TZ)
     assert [s[2][0]["featureId"] for s in ordered] == ["near", "mid", "far"]
+
+
+GABRIEL = pres.PresHost(
+    key="gabriel",
+    url="https://gabriel.presglobal.store",
+    city="מועצה אזורית עמק הירדן",
+    film_categories=["דרמה", "ישראלי", "לכל המשפחה", "סרטי דוקו"],
+    film_keep=["לכל המשפחה"],
+)
+
+
+def _gabriel_row(pid: int, name: str, categories: str) -> dict[str, Any]:
+    # Trimmed rows of gabriel.presglobal.store/api/presentations (13.12.2026).
+    return {"id": pid, "featureId": pid, "featureName": name, "dateTime": "2027-01-04 20:00",
+            "featureCategoryName": categories, "venueName": "אולם 1", "locationName": "בית גבריאל",
+            "venueLocation": None, "venueCity": None, "soldout": 0}  # fmt: skip
+
+
+def test_film_categories_become_one_film_label() -> None:
+    s = pres.PresSettings(cron="1 1 * * *", hosts=[GABRIEL], presentations_path="", features_path="",
+                          ticket_groups_path="", event_page_path="/order/{id}")  # fmt: skip
+    film = pres.parse_event(_gabriel_row(11899, "אני רוקי", "דרמה"), None, [], GABRIEL, s, TZ)
+    family = pres.parse_event(
+        _gabriel_row(1, "חתול תעלול עברית", "לכל המשפחה, פספורטו פסטיבל מצוייר,חנוכה 2026"), None, [], GABRIEL, s, TZ
+    )
+    show = pres.parse_event(_gabriel_row(2, "לנקות את הראש", "תאטרון"), None, [], GABRIEL, s, TZ)
+    assert film.source_genres == ["סרט"]
+    assert family.source_genres == ["סרט", "לכל המשפחה", "פספורטו פסטיבל מצוייר", "חנוכה 2026"]
+    assert show.source_genres == ["תאטרון"]
+    assert (film.venue_name, film.city) == ("בית גבריאל", "מועצה אזורית עמק הירדן")
+    assert str(film.url) == "https://gabriel.presglobal.store/order/11899"
+
+
+def test_a_bare_zero_is_no_price_free_only_when_named() -> None:
+    def groups(ticket_name: str) -> dict[str, Any]:
+        return {"ticketGroups": {"1": {"id": 1, "name": "רגיל",
+                                       "tickets": [{"name": ticket_name, "price": 0, "basePrice": 0, "serviceCharge": 0}]}}}  # fmt: skip
+
+    [free] = pres.parse_ticket_groups(groups("הכניסה חופשית אנא הרשמו"))  # Beit Gabriel's salsa night
+    assert (free.name, free.price, free.is_free) == ("הכניסה חופשית אנא הרשמו", None, True)
+    [bare] = pres.parse_ticket_groups(groups(" רגיל"))
+    assert (bare.price, bare.is_free) == (None, False)

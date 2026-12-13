@@ -62,6 +62,8 @@ from partylinks.scrapers.base import (
 _WAZE_LL = re.compile(r"ll[=.](-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
 # Kupat flags retired category names with this prefix; the category text after it still applies.
 _INACTIVE = re.compile(r"^\s*לא פעיל\s*")
+# A 0 ticket is free only when named so ("הכניסה חופשית אנא הרשמו", Beit Gabriel 13.12.2026).
+_FREE = re.compile(r"חינם|כניסה חופשית|ללא עלות|ללא תשלום|\bfree\b", re.IGNORECASE)
 
 
 class PresHost(BaseModel):
@@ -88,6 +90,12 @@ class PresHost(BaseModel):
     artwork_image: str | None = None
     # Added to every show's categories: a museum host's shows are not the source's default (theatre).
     source_genres: list[str] = Field(default_factory=list)
+    # A cinema hall that also sells shows (Beit Gabriel): its film categories ("דרמה", "ישראלי", "לכל המשפחה")
+    # read as theatre / kids / Israeli music. A show with one of these categories is a screening: these
+    # categories are replaced by ``film_label``; ``film_keep`` ones stay too ("לכל המשפחה": a family film).
+    film_categories: list[str] = Field(default_factory=list)
+    film_keep: list[str] = Field(default_factory=list)
+    film_label: str = "סרט"
     # The host's own event link, formatted with ``id`` (presentation) and ``feature_id``, when its
     # ``/order/{id}`` page fails: Kupat's shows "תקלה בהצגת נתוני האירוע" there (25.11.2026) and its own site links
     # to /booking/features/{feature_id}?display=list&prsntId={id}. Default: the source's ``event_page_path``.
@@ -279,14 +287,20 @@ def parse_ticket_groups(payload: dict[str, Any]) -> list[TicketTier]:
         fee = to_decimal(full.get("serviceCharge"))
         if base is not None and fee and base + fee == price:  # cinema hosts: price = basePrice + fee
             price = base
+        name = clean_str(group.get("name")) or clean_str(full.get("name")) or "כרטיס"
+        free = False
+        if price == 0:  # a bare 0 is no price; free only when the group or ticket names it (29.11.2026 rule)
+            ticket_name = clean_str(full.get("name"))
+            free = bool(_FREE.search(f"{name} {ticket_name or ''}"))
+            name = ticket_name if free and ticket_name else name  # "רגיל" / "הכניסה חופשית אנא הרשמו"
         tiers.append(
             TicketTier(
                 source_ticket_id=clean_str(group.get("id")),
-                name=clean_str(group.get("name")) or clean_str(full.get("name")) or "כרטיס",
-                price=price,
+                name=name,
+                price=None if price == 0 else price,
                 original_price=base if base and base > price else None,
                 service_fee=fee or None,
-                is_free=price == 0,
+                is_free=free,
             )
         )
     return tiers
@@ -341,10 +355,7 @@ def parse_event(
         city=_one_line(p.get("venueCity")) or host.city,
         latitude=lat,
         longitude=lon,
-        source_genres=[
-            *(c for raw in str(categories).split(",") if (c := _INACTIVE.sub("", raw).strip())),
-            *host.source_genres,
-        ],
+        source_genres=_genres(categories, host),
         images=[image] if image else [],
         min_price=min(priced, default=None),
         max_price=max(priced, default=None),
@@ -360,6 +371,15 @@ def parse_event(
             "sale_end": clean_str(p.get("ticketSaleStop")),
         },
     )
+
+
+def _genres(categories: Any, host: PresHost) -> list[str]:
+    """The show's categories (comma separated) and the host's own; a film's categories become ``film_label``."""
+    labels = [c for raw in str(categories).split(",") if (c := _INACTIVE.sub("", raw).strip())]
+    if any(c in host.film_categories for c in labels):
+        kept = [c for c in labels if c not in host.film_categories or c in host.film_keep]
+        labels = [host.film_label, *kept]
+    return [*labels, *host.source_genres]
 
 
 def _one_line(value: Any) -> str | None:
