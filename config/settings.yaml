@@ -5920,7 +5920,7 @@ sources:
     # the deal and its weekly hours, made into one event per day over `happy_hour_days`, under the
     # happy_hour category. Hub pages are skipped. robots.txt allows all but /_api/.
     enabled: true
-    skip_title_words: ["קורס"]  # courses, not events (not "חוג": a "חוג בית" is a house concert)
+    skip_title_words: ["קורס", "טכנודע"]  # courses, not events (not "חוג": a "חוג בית" is a house concert) ; טכנודע: its daily 07:00 card was false (technoda.org.il, 13.12.2026: Sun-Thu school groups only, Fridays guided tours only, read by the technoda source)
     cron: "13 5,17 * * *"
     site_url: https://www.happytlv.com
     sitemap_path: /sitemap.xml
