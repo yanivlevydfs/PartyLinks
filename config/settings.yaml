@@ -6832,6 +6832,12 @@ sources:
       - {url: https://www.efrat.muni.il/he, city: אפרת, organizer: מועצה מקומית אפרת, feed: false, municipal_proxy: true}
       - {url: https://www.bin-ada.co.il, city: בנימינה-גבעת עדה, organizer: מועצה מקומית בנימינה-גבעת עדה}  # ticks.co.il rows skipped
       - {url: https://www.baitisraeli.co.il, city: מועצה אזורית גוש עציון, regional: true, feed: false}
+      # Councils' own calendars found by the authorities audit of 13.12.2026 (feed read from an Israeli IP; title + date
+      # against the prod DB): Yeroham 4 of its own (+1 friends-hist row, skipped), all new; Savyon 9, 8 sold by its
+      # Smarticket community centre (alumim), 1 new. Hevel Modiin (modiin-region.muni.il, 15 upcoming, 7 new) is not
+      # here: prod gets "502 Bad Gateway" from it through the VPN and through the paid proxy (dry run 13.12.2026).
+      - {url: https://www.yeroham.muni.il, city: ירוחם, organizer: מועצה מקומית ירוחם}
+      - {url: https://www.savyon.muni.il, city: סביון, organizer: מועצה מקומית סביון, sold_by: [alumim.smarticket.co.il]}
 
   haifamuni:
     # sections: /culture/city-events/ (76 cards on 2.12.2026) + the 21 category pages of event_cat-sitemap.xml

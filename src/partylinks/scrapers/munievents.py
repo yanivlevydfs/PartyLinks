@@ -450,8 +450,19 @@ def _localities() -> PlaceIndex:
 
 
 def _city(site: MuniSite, place: str | None) -> str:
-    """The site's city; for a regional council the locality its place names ("בית האומנויות - נאות סמדר")."""
-    hits = [name for _, name in _localities().find(place) if _HEBREW.search(name)] if site.regional else []
+    """The site's city; for a regional council the locality its place names ("בית האומנויות - נאות סמדר").
+
+    A town inside the council's own name is no locality: "היכל התרבות חבל מודיעין" (Airport City) is not in
+    Modiin, a hall of "חבל יבנה" not in Yavne. A village of the council's very name ("באר טוביה") still counts.
+    """
+    if not site.regional:
+        return site.city
+    council = site.city.removeprefix("מועצה אזורית").strip()
+    named = bool(council and place and council in place)
+    found = _localities().find(place.replace(council, " ") if named and place else place)
+    if named and not found:  # only the council's name: a village of that very name, nothing else
+        found = [(at, name) for at, name in _localities().find(place) if name == council]
+    hits = [name for _, name in found if _HEBREW.search(name)]
     return hits[0] if hits else site.city  # GeoNames' Hebrew name for some towns is a transliteration
 
 

@@ -12,6 +12,7 @@ from partylinks.parsing import zone
 from partylinks.scrapers.munievents import (
     Card,
     MuniSite,
+    _city,
     _split_place,
     build_event,
     by_start,
@@ -220,6 +221,14 @@ def test_regional_council_city_is_the_named_locality() -> None:
     card.start = _feed("arava_feed.json", arava)["2470"].start
     e = build_event(card, None, arava, TZ)
     assert e is not None and (e.venue_name, e.address, e.city) == ("מרכז קהילה", "עין יהב", "עין יהב")
+
+
+def test_a_town_in_the_councils_own_name_is_no_locality() -> None:
+    """Hevel Modiin's culture hall (Airport City, modiin-region.muni.il, 13.12.2026) is not in Modiin."""
+    hevel = MuniSite(url="https://www.modiin-region.muni.il", city="מועצה אזורית חבל מודיעין", regional=True)
+    assert _city(hevel, "היכל התרבות חבל מודיעין") == "מועצה אזורית חבל מודיעין"
+    assert _city(hevel, "מרכז צעירים רח' מודיעים 10 שוהם") == "שהם"  # another locality it names still counts
+    assert _city(MuniSite(url="https://www.modiin.muni.il", city="מודיעין"), "היכל התרבות חבל מודיעין") == "מודיעין"
 
 
 def test_prices_and_free_entry_from_the_text() -> None:
