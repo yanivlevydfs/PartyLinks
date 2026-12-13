@@ -129,6 +129,7 @@ const STORES: Record<string, [string | null, Kind]> = {
   showman: ["https://showman.co.il/", "tickets"],
   bali: ["https://ba-li.co.il/ru/home", "tickets"],
   safari: ["https://www.safari.co.il/Activities/item/52", "venue"],
+  technoda: ["https://tickets.technoda.org.il/", "venue"],
   ramatganmuni: ["https://www.ramat-gan.muni.il", "city"], petahtikvamuni: ["https://www.petah-tikva.muni.il", "city"], haderamuni: ["https://www.hadera.muni.il", "city"], ironit: ["https://www.ironit.org.il", "city"],jerusalemmuni: ["https://www.jerusalem.muni.il", "city"], sharepointmuni: ["https://www.rishonlezion.muni.il", "city"], holon: ["https://www.holon.muni.il", "city"],
   munievents: [null, "city"], matnasnet: [null, "city"], matnaslehavim: ["https://www.matnaslehavim.org.il", "city"], eventpro: [null, "city"], onecity: [null, "city"], paykal: ["https://www.paykal.co.il", "city"], coing: [null, "city"], milgammuni: ["https://bet-shean.org.il", "city"],
 };

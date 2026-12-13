@@ -1709,6 +1709,24 @@
         ],
         "createdAt": "2026-12-13T14:43:45.386Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/technoda/medicine_museum.html"
+        ],
+        "createdAt": "2026-12-13T14:51:44.554Z",
+        "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "tests/fixtures/technoda/medicine_museum.html"
+        ],
+        "createdAt": "2026-12-13T14:51:44.660Z",
+        "reason": "saved third-party page used as a scraper fixture"
       }
     ]
   }

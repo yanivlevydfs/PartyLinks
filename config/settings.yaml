@@ -1770,7 +1770,8 @@ enrichment:
   # ramathanadiv: its texts name the 1980s ("בשנות השמונים של המאה הקודמת") and films in passing; its categories
   # and titles say what each activity is.
   # safari: the feeding talks' programme lists "גורילת שפלה מערבית", read as arabic ("ערבית", 13.12.2026).
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, safari]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
+  # technoda: the tours' text "שלוש תערוכות" read exhibitions on every session (13.12.2026).
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, safari, technoda]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3266,6 +3267,7 @@ search:
     showman: ["שואומן", "showman", "showman.co.il", "шоумен", "шоуман"]
     bali: ["ba-li", "ba-li.co.il", "ba-li israel"]
     safari: ["הספארי ברמת גן", "ספארי רמת גן", "safari.co.il", "ramat gan safari"]
+    technoda: ["טכנודע", "technoda", "מוזיאון הרפואה", "technoda.org.il"]
     liebling: ["בית ליבלינג", "ליבלינג", "liebling haus", "liebling", "lieblinghaus"]
     batsheva: ["להקת בת שבע", "להקת בת-שבע", "להקת בת־שבע", "בת־שבע", "בת שבע", "batsheva", "batsheva dance"]
 
@@ -10319,6 +10321,33 @@ sources:
     title_labels:            # title word -> the site's kind (first match wins); else a tour (product) / family day
       "יום עיון": ["יום עיון", "כנס"]
       "סדנ": ["סדנה"]
+    http:
+      concurrency: 2
+      request_delay_seconds: 1.0
+  technoda:
+    # Technoda (technoda.org.il, "טכנודע - המוזיאון הישראלי לרפואה ומדע"), Hadera: the Medicine Museum's guided
+    # tours for the public (Fridays and holidays; the week is for school groups only), sold by its own box office
+    # tickets.technoda.org.il: /api/catalog/packages, /api/catalog/events?packageId=, /api/catalog/prices per
+    # session (the JSON its app reads). ~7 requests a run. robots.txt allows all (both hosts).
+    # sections (13.12.2026): read: every package the box office sells (2: the routes "לגעת בלב" / "המוח הגמיש",
+    #   18.12 and 25.12 at 10:00 / 12:00 = 4 sessions) and every session of each; the main site's /visit/medicine-museum
+    #   page for the text (the tours' intro and each route's paragraph). Not read: the main site's other pages
+    #   (Aladdin / Technosaur / the planetarium / birthdays: sold through the same box office when on sale, so they
+    #   appear as its packages; school / kindergarten programmes, clubs ("חוגים"), science at home, archive).
+    # Overlap (prod DB, 13.12.2026): no event at Technoda (only happytlv's daily "טכנודע" place card); the titles
+    #   "המוח הגמיש" / "לגעת בלב" elsewhere are other lectures (Rosh HaAyin, Netanya, Kiryat Malakhi).
+    enabled: true
+    proxied: false  # direct: plain requests answer (13.12.2026)
+    cron: "41 8,20 * * *"
+    run_priority: mid
+    may_be_empty: true  # sells only on holidays and some Fridays: weeks with no package on sale
+    venue_name: טכנודע - המוזיאון הישראלי לרפואה ומדע
+    address: הרב ניסים 2, חדרה
+    city: חדרה
+    # Nominatim "טכנודע": OSM way 369389150 (HaRav Nissim, Givat Olga, Hadera).
+    latitude: 32.4384467
+    longitude: 34.8886200
+    skip_title_words: ["חוג", "קייטנ", "יום הולדת"]
     http:
       concurrency: 2
       request_delay_seconds: 1.0
