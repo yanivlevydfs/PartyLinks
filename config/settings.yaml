@@ -1599,6 +1599,7 @@ enrichment:
     issta: [live_show]  # concert trips abroad
     hangar11: [live_show]  # a concert hall: every night is a show; its CATEGORIES are the site's ~50 tags
     hamiflezet: [culture]  # a community pub, no categories: gigs named by the artist alone, jams, a literary evening (13.12.2026)
+    elispub: [live_show]  # a pub whose untagged nights are its bands ("🎸 אצבע דיגיטלית", "🎸 BASELESS | הופעה חיה", 13.12.2026)
     ticket4u: [kids]  # Shefa's products without a category are its Hanukkah kids' shows (Nov 2026)
     tickster: [culture]  # no category on the site (its app's API is off limits): a quartet or a tarot evening names none
     parties247: [nightclubs]  # a party guide: a party on no genre list is a club night
@@ -1772,7 +1773,7 @@ enrichment:
   # and titles say what each activity is.
   # safari: the feeding talks' programme lists "גורילת שפלה מערבית", read as arabic ("ערבית", 13.12.2026).
   # technoda: the tours' text "שלוש תערוכות" read exhibitions on every session (13.12.2026).
-  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, blackowl, safari, technoda]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre)
+  title_genres_only: [newacropolis, ramathanadiv, mots, ecstaticdance, teva, showman, botanic, westgalil, abtours, bali, blackowl, safari, technoda, elispub]  # mots: a tour's text names the fair -> markets (12.12.2026); ecstaticdance: a night's text read "greek" on a tribal-drums night; teva: "מתאים למנשאים" read parents_babies (13.12.2026); showman: its Russian texts read "conference" on a concert, pop / electronic / rock on a symphonic show, "new_year_eve" on December kids' shows; botanic: a Carmel tour's "חורש ים תיכוני" read mizrahi (13.12.2026); westgalil: workshop and dinner texts read mizrahi, cinema, opera, world music (13.12.2026); abtours: hike texts read arabic on 2 trips (ערי פלישתים, 13.12.2026); bali: Russian texts like showman's (a category id per show gives the genre); elispub: a guitarist's "Neoclassical Rock" read classical_opera (13.12.2026)
   # Only the text's start read for genres: Ticket Tailor's whole page text (since 4.12.2026) is English small print and
   # programme ("strictly no children" read as kids, "in-house" as house, "chill" as downtempo); 140 is what the
   # JSON-LD's cut text gave before.
@@ -3052,6 +3053,7 @@ search:
     aspaklaria: ["אספקלריא", "תיאטרון אספקלריא", "aspaklaria"]
     ethos: ["ethos.co.il", "www.ethos.co.il"]   # not "אתוס": the Smarticket tenant sells most Ethos shows
     hamiflezet: ["פאב המפלצת", "המפלצת", "hamiflezet"]
+    elispub: ["אליס פאב", "eli's pub", "elis pub", "elispub"]
     rodeohaifa: ["רודיאו חיפה", "פאב רודיאו", "rodeo haifa", "rodeohaifa"]   # not "רודיאו" alone: Rodeo Truck, Rodeo bars abroad
     davai: ["תיאטרון דוואי", "דוואי", "davai theatre", "davai-group"]
     blackowl: ["בית הינשוף השחור", "הינשוף השחור", "black owl house", "blackowlhouse", "дом черной совы", "дом чёрной совы"]
@@ -8990,6 +8992,39 @@ sources:
     proxied: false          # direct: every page answers a plain request (13.12.2026)
     http:
       concurrency: 2
+      request_delay_seconds: 1.0
+
+  elispub:
+    # Eli's Pub (elispub.com, אליס פאב), Yafo 33, Haifa downtown: a pub with its own nightly line-up: live bands
+    # (rock, covers, Israeli, acoustic, jazz / blues), jams, Friday DJ nights, stand-up / open mic, karaoke, New Year's.
+    # WordPress + the pub's own calendar plugin: /events/ renders the month, every night as a popup (date, hour,
+    # price line, tags, poster, link); later months in its data-months are read with ?month=YYYY-MM; one posts-API
+    # call adds each post's whole text. 2-3 requests a run.
+    # sections (13.12.2026): read: /events/ (the calendar; its tag filters are views of the same nights) and the
+    # later months it names (none yet on 13.12.2026). Not read: /menu/ and the WooCommerce products (the bar's menu,
+    # 204 products), /iruim/ (private events: a booking form), /cf/ (contact), /ru/ (the same calendar in Russian).
+    # Overlap (prod DB, title + date, 13.12.2026): all 15 coming nights (14-31.12) already in guides (Makore 15,
+    # Bonire 15, Basalon 4 of them), none from a seller; the source adds the pub's own free / ₪25 entry and tags.
+    enabled: true
+    cron: "18 10,22 * * *"
+    run_priority: mid
+    venue_name: אליס פאב
+    address: "יפו 33, חיפה"
+    city: חיפה
+    latitude: 32.8194138    # OSM: the bar "Eli's pub", Yafo 33 (downtown)
+    longitude: 34.9973583
+    # The site's 13 tags (13.12.2026): these name no genre of ours alone (israeli, jazz / blues, karaoke, live music,
+    # pop, rap, rock / metal, standup do); "18+" is the entry age.
+    labels:
+      accoustic: ["live music"]
+      covers: ["live music"]
+      jam: ["live music"]
+      dj: ["dj party"]
+    may_be_empty: true      # the calendar shows the current month: its last days can list nothing
+    skip_title_words: ["קורס", "סדנת", "סדנה להכנת"]
+    proxied: false          # direct: every page answers a plain request (13.12.2026)
+    http:
+      concurrency: 1
       request_delay_seconds: 1.0
 
   rodeohaifa:

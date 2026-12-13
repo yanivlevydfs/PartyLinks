@@ -52,6 +52,7 @@ from partylinks.scrapers.easytix import EasytixScraper
 from partylinks.scrapers.ecstaticdance import EcstaticDanceScraper
 from partylinks.scrapers.efokulam import EfoKulamScraper
 from partylinks.scrapers.eilatcity import EilatCityScraper
+from partylinks.scrapers.elispub import ElisPubScraper
 from partylinks.scrapers.epgb import EpgbScraper
 from partylinks.scrapers.eshkolot import EshkolotScraper
 from partylinks.scrapers.ethos import EthosScraper
@@ -453,6 +454,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         EthosScraper,
         HamiflezetScraper,
         RodeoHaifaScraper,
+        ElisPubScraper,
         DavaiScraper,
         BlackOwlScraper,
         HamiffalScraper,
