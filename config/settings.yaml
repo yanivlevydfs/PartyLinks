@@ -7288,6 +7288,12 @@ sources:
       - {url: https://www.cnnc.org.il, city: נתניה}   # community centres, Netanya centre-north (Dora, Neot Herzl)
       - {url: https://www.mqb.org.il, city: קריית ביאליק}
       - {url: https://www.matnasetzion.com, city: גוש עציון}   # its hall's Smarticket (etzion) is left to smarticket
+      # Found by the authorities audit of 13.12.2026 (read from an Israeli IP; title + date against the prod DB): Kiryat Ata's
+      # matnas network 31 upcoming, 30 already listed (Makore / OGO / Friends / Smarticket), Dimona 1 and Givat Olga
+      # (Hadera) 2, 2 new. The towns' own pages, with the venue's street and the seller's link.
+      - {url: https://www.matnasata.org.il, city: קריית אתא}
+      - {url: https://www.matnas-dimona.org.il, city: דימונה}
+      - {url: https://www.matnas-golga.co.il, city: חדרה}
     http:
       concurrency: 3
       request_delay_seconds: 0.5
