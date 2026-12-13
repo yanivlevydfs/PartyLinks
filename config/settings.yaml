@@ -7270,7 +7270,7 @@ sources:
     israel_proxy: true  # gan yavne, binyamina, akko answer 403 to non-Israeli IPs (Nov 2026)
     vpn: true  # our Israeli VPN only (Railway production)
     cron: "41 5,17 * * *"
-    skip_title_words: ["קורס", "ימי ראשון", "ימי שני", "ימי שלישי", "ימי רביעי", "ימי חמישי"]  # courses, weekly classes ("סדנת אנגלית לגילאי 3-4, ימי ראשון")
+    skip_title_words: ["קורס", "ימי ראשון", "ימי שני", "ימי שלישי", "ימי רביעי", "ימי חמישי", "מועדון חופשת לידה"]  # courses, weekly classes ("סדנת אנגלית לגילאי 3-4, ימי ראשון"; Caesarea's weekly maternity-leave club, 11 dates)
     sites:
       - {url: https://www.elkana.org.il, city: אלקנה, months: 12}
       - {url: https://www.givatzeev.org.il, city: גבעת זאב}
