@@ -117,6 +117,8 @@ Which countries and cities have events changes with every run; the live list is 
 | Page | When it exists (`seo` settings) |
 | --- | --- |
 | `/city/<key>` (and `/city/<key>/<genre>` with `genre_page_min` events of that genre) | A configured city with at least `genre_page_min` (3) upcoming events; any other town with at least `town_page_min` (10) |
+| `/city/<key>/tonight`, `/city/<key>/weekend` | The same thresholds as `/city/<key>`, counted in that window |
+| `/city/<key>/<genre>/tonight`, `/city/<key>/<genre>/weekend` | The city has a page and `genre_page_min` (3) events of that genre in that window |
 | Region pages | `genre_page_min` (3) events |
 | `/abroad/<country>` | A real country with `genre_page_min` (3) upcoming events |
 | `/abroad/<country>/<city>` and `/<genre>` | `genre_page_min` (3) events |

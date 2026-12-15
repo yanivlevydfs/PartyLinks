@@ -177,6 +177,9 @@ class ApiSettings(BaseModel):
     cache_visitor_wait_seconds: float = Field(60, ge=0)
     # Crawlers other than search engines (api.search_agents) may build JSON answers (False: cached copies only).
     bot_api_builds: bool = False
+    # Googlebot renders our pages: the JSON calls of a page it renders wait this long for the search engines' build
+    # slot. With no wait 21% of them got a 503 and the rendered page had an error for its list (15.12.2026). 0: none.
+    google_json_wait_seconds: float = Field(5, ge=0, le=30)
     # Page builds of the whole process (api.BuildGate, one core for all): visitors' at once, crawlers', background
     # refreshes'. A crawler's build never starts while a visitor waits for one.
     build_slots: int = Field(4, ge=1, le=32)
@@ -197,6 +200,10 @@ class ApiSettings(BaseModel):
     # the visitors' slots like a link preview, never a bot's quick 503.
     visitor_agents: list[str] = Field(default_factory=lambda: ["chatgpt-user", "claude-user", "perplexity-user"])
     refresh_build_slots: int = Field(2, ge=1, le=32)
+    # An AI crawler (security.scraper_allowed_agents) waits this long for the other crawlers' slot to build a page, at
+    # most this many at once: each holds a server thread. It got a quick 503 for 15% of its pages (GPTBot, 15.12.2026).
+    ai_wait_seconds: float = Field(4, ge=0, le=30)
+    ai_waiting_max: int = Field(4, ge=1, le=32)
     # Cloud networks that crawl with a browser's user agent: their cold pages build on the crawlers' slot.
     # Alibaba Cloud: thousands of /event and /e pages a day as "Chrome" from 47.79.x / 47.82.x (28.11.2026).
     crawler_networks: list[str] = Field(
@@ -214,6 +221,10 @@ class ApiSettings(BaseModel):
     # `warm_countries` countries' are read through the cache (fresh: nothing; stale: rebuilt behind). 0: off.
     warm_filters_minutes: float = Field(10, ge=0)
     warm_countries: int = Field(10, ge=0, le=100)
+    # The busiest landing pages (cities, genres, a city's genres, their weekends) read every this many minutes, so
+    # none is built while its visitor waits (partylinks.warm_landing). 0: off. Below html_max_stale_seconds.
+    warm_landing_minutes: float = Field(240, ge=0)
+    warm_landing_pages: int = Field(60, ge=1, le=500)
     # Rendered pages kept in memory (least recently used dropped first), and how long one is still served at
     # once while it is rebuilt in the background: a page built once never makes a visitor wait again that day.
     html_cache_mb: int = Field(128, ge=8)
@@ -992,7 +1003,7 @@ class SecuritySettings(BaseModel):
     # Crawlers that only harvest data (SEO tools, dataset scrapers): disallowed in robots.txt
     # and refused with 403 (matched case-insensitively in the User-Agent).
     blocked_bots: list[str] = Field(default_factory=lambda: [
-        "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "Bytespider", "PetalBot", "DataForSeoBot",
+        "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "DataForSeoBot",
         "BLEXBot", "serpstatbot", "MegaIndex", "Barkrowler", "ZoominfoBot", "Scrapy",
     ])  # fmt: skip
     # Scripts and headless browsers: refused (403) on the JSON data API, /go/ and /images/ only, so AI assistants
@@ -1003,6 +1014,10 @@ class SecuritySettings(BaseModel):
     # whose address checks out in DNS (verified_crawler_domains) are not limited.
     page_rate_limit_per_minute: int = Field(30, ge=1)
     page_rate_limit_per_day: int = Field(500, ge=1)
+    # The same for the crawlers of scraper_allowed_agents (AI and search engines with no DNS check): one address reads
+    # for the whole engine. At 500 a day ClaudeBot got no page at all, only 429 (15.12.2026; the owner: open to all).
+    welcome_page_rate_limit_per_minute: int = Field(120, ge=1)
+    welcome_page_rate_limit_per_day: int = Field(50_000, ge=1)
     verified_crawler_domains: list[str] = Field(default_factory=lambda: [
         "googlebot.com", "google.com", "search.msn.com", "yandex.ru", "yandex.net", "yandex.com",
         "applebot.apple.com", "crawl.baidu.com", "crawl.baidu.jp",
@@ -1024,6 +1039,8 @@ class SecuritySettings(BaseModel):
         "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
         "PerplexityBot", "Perplexity-User", "Google-Extended", "facebookexternalhit", "WhatsApp", "TelegramBot",
         "Twitterbot", "LinkedInBot", "Slackbot", "Discordbot",
+        "meta-externalagent", "meta-externalfetcher", "Amazonbot", "CCBot", "Bytespider", "PetalBot", "MistralAI-User",
+        "DuckDuckBot", "DuckAssistBot", "YouBot", "cohere-ai", "ExaSearchBot", "LinkupBot", "Timpibot", "SeznamBot",
     ])  # fmt: skip
 
 
@@ -1061,6 +1078,7 @@ class SeoSettings(BaseModel):
     town_page_min: int = Field(10, ge=1)  # same for a town that is not in enrichment.cities
     html_ttl_seconds: float = Field(300, gt=0)  # a rendered page is reused this long (restart to apply)
     sitemap_part_urls: int = Field(10_000, ge=100, le=50_000)  # URLs per sitemap file (Google reads at most 50,000)
+    sitemap_soon_days: int = Field(14, ge=1, le=90)  # Israel's events this near get a sitemap of their own, listed first
     sitemap_ttl_seconds: float = Field(3600, gt=0)  # the sitemap URL list is rebuilt this often (restart to apply)
     sitemap_max_stale_seconds: float = Field(86400, ge=0)  # an old list is served this long while rebuilding
 

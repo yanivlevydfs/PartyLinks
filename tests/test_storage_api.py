@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time as clock
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
@@ -167,11 +168,15 @@ def test_seo_crawl_files_and_event_jsonld(tmp_path: Path) -> None:
         assert "Disallow: /admin" in robots and "Sitemap: http://localhost:8000/sitemap.xml" in robots
         assert "Disallow: /go/" not in robots  # Google crawls offers.url
         index = client.get("/sitemap.xml").text
-        assert "<sitemapindex" in index and "/sitemap-1.xml" in index and "/sitemap-2.xml" not in index
-        assert client.get("/sitemap-2.xml").status_code == 410 and client.get("/sitemap-0.xml").status_code == 410
+        # Israel's landing pages, then its events of the coming two weeks, then the rest.
+        parts = re.findall(r"/sitemap-([^<]+)\.xml", index)
+        assert "<sitemapindex" in index and parts[:2] == ["pages-1", "soon-1"] and "2" not in parts
+        for gone in ("2", "0", "soon-2", "soon-0", "what-1", "soon", "-1"):
+            assert client.get(f"/sitemap-{gone}.xml").status_code == 410, gone
         assert client.get("/event/party-2020-01-01-goout-0000").status_code == 410  # over and deleted: gone for good
-        sitemap = client.get("/sitemap-1.xml").text
-        assert "/e/" in sitemap and "/event/" not in sitemap and 'hreflang="en"' in sitemap  # short links
+        soon = client.get("/sitemap-soon-1.xml").text
+        assert "/e/" in soon and "/event/" not in soon and 'hreflang="en"' in soon  # short links
+        sitemap = client.get("/sitemap-pages-1.xml").text
         # Privacy and cookie policy: crawlable, and its contact comes from /site.
         assert "/privacy" in sitemap and "מדיניות פרטיות" in client.get("/privacy").text
         assert "/terms" in sitemap and "אינם אחראים" in client.get("/terms").text
@@ -198,18 +203,18 @@ def test_seo_landing_pages_with_live_faq(tmp_path: Path) -> None:
         )  # answers come from the listings
         assert client.get("/genre/karaoke").status_code == 410  # no events: no thin page
         assert "Techno night 0" in client.get("/tonight?lang=en").text
-        assert "/genre/techno" in client.get("/sitemap-1.xml").text and "/tonight" in client.get("/").text
+        assert "/genre/techno" in client.get("/sitemap-pages-1.xml").text and "/tonight" in client.get("/").text
         city = client.get("/city/tel-aviv")  # "Tel Aviv-Yafo, Israel" was stored as the canonical "תל אביב"
         assert city.status_code == 200 and "מה עושים בתל אביב" in city.text
         assert client.get("/city/haifa").status_code == 410
         assert client.get("/genre/techno/weekend").status_code in (200, 410)  # depends on today's weekday
         assert client.get("/genre/techno/someday").status_code == 410
-        assert "/city/tel-aviv" in client.get("/sitemap-1.xml").text
+        assert "/city/tel-aviv" in client.get("/sitemap-pages-1.xml").text
         # City x genre: its own page, linked from the city page (not the home page) and in the sitemap.
         city_techno = client.get("/city/tel-aviv/techno")
         assert city_techno.status_code == 200 and "טכנו בתל אביב" in city_techno.text and '"City"' in city_techno.text
         assert (
-            'href="/city/tel-aviv/techno"' in city.text and "/city/tel-aviv/techno" in client.get("/sitemap-1.xml").text
+            'href="/city/tel-aviv/techno"' in city.text and "/city/tel-aviv/techno" in client.get("/sitemap-pages-1.xml").text
         )
         assert (
             client.get("/city/tel-aviv/karaoke").status_code == 410
@@ -493,7 +498,7 @@ def test_blog_posts_pages_feed_and_live_embeds(tmp_path: Path, monkeypatch: pyte
         assert client.get("/posts/later").status_code == 410
         assert client.get("/posts/guide?lang=en").json()["toc"] == [{"id": "the-best", "title": "The best"}]
         assert "מדריך טכנו" in client.get("/blog/rss.xml").text
-        assert "/blog/guide" in client.get("/sitemap-1.xml").text and "/blog/guide.md" in client.get("/llms.txt").text
+        assert "/blog/guide" in client.get("/sitemap-pages-1.xml").text and "/blog/guide.md" in client.get("/llms.txt").text
         assert client.get("/llms.txt").headers["content-type"].startswith("text/markdown")  # a cache hit too, not JSON
         for _ in range(2):  # built, then from the cache: Markdown both times
             md = client.get("/blog/guide.md")
@@ -1130,7 +1135,7 @@ def test_busy_towns_outside_the_config_get_city_pages(tmp_path: Path) -> None:
         page = client.get("/city/shoham")  # a GeoNames town with 10 upcoming events
         assert page.status_code == 200 and "מה עושים בשהם" in page.text
         assert client.get("/city/yavne").status_code == 410  # 5 events: too few for a town page
-        assert "/city/shoham" in client.get("/sitemap-1.xml").text
+        assert "/city/shoham" in client.get("/sitemap-pages-1.xml").text
         assert client.get("/landing-info", params={"path": "/city/shoham"}).json()["city"]["he"] == "שהם"
 
 

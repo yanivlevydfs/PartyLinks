@@ -1181,13 +1181,14 @@ def city_pages(session: Session, cfg: Settings, when: str | None = None) -> list
     return _facet(("city_pages", id(cfg), when), build)
 
 
-def city_genre_counts(session: Session, cfg: Settings) -> dict[str, dict[str, int]]:
-    """City (Hebrew name) -> genres with enough upcoming events there for a /city/<key>/<genre> page."""
+def city_genre_counts(session: Session, cfg: Settings, when: str | None = None) -> dict[str, dict[str, int]]:
+    """City (Hebrew name) -> genres with enough upcoming events there (tonight / this weekend) for a /city/<key>/<genre> page
+    (/city/<key>/<genre>/weekend)."""
 
     def build() -> dict[str, dict[str, int]]:
         counts: dict[str, Counter[str]] = {}
         rows = session.execute(select(EventRow.city, EventRow.genres, func.count()).where(
-            upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), EventRow.city.is_not(None)
+            upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), EventRow.city.is_not(None), *_when_where(when, cfg)
         ).group_by(EventRow.city, EventRow.genres))
         for city, genres, n in rows:
             if city:
@@ -1196,7 +1197,7 @@ def city_genre_counts(session: Session, cfg: Settings) -> dict[str, dict[str, in
                     cnt[genre] += n
         return {c: {g: n for g, n in cnt.most_common() if n >= cfg.seo.genre_page_min} for c, cnt in counts.items()}
 
-    return _facet(("city_genre_counts", id(cfg)), build)
+    return _facet(("city_genre_counts", id(cfg), when), build)
 
 
 # Regions of the country with a /region/<key> page: (name, "in <name>" in Hebrew, English name).
@@ -1410,6 +1411,10 @@ def _landing_paths(session: Session, cfg: Settings) -> list[tuple[str, str, str]
     by_city = city_genre_counts(session, cfg)
     out += [(f"/city/{c.key}/{g}", f"{genre_label(g, 'he')} ב{c.he}", f"{genre_label(g, 'en')} in {c.en}")
             for c in cities for g in by_city.get(c.he, {})]  # fmt: skip
+    for when, he, en in (("tonight", "הערב", "tonight"), ("weekend", "בסופ״ש", "this weekend")):
+        here = city_genre_counts(session, cfg, when)
+        out += [(f"/city/{c.key}/{g}/{when}", f"{genre_label(g, 'he')} ב{c.he} {he}", f"{genre_label(g, 'en')} in {c.en} {en}")
+                for c in cities for g in here.get(c.he, {})]  # fmt: skip
     out += [(f"/region/{k.replace('_', '-')}", f"אירועים {REGION_NAMES[k][1]}", f"Events in {REGION_NAMES[k][2]}") for k in region_pages(session)]
     out += [(f"/abroad/{slug}", country_name(code, "he"), country_name(code, "en")) for slug, code in abroad_countries(session).items()]
     for c in abroad_cities(session):
@@ -1464,6 +1469,12 @@ def _landing_text(kind: str, lang: str, label: str, place: str = "") -> tuple[st
             "city_genre": (f"{g} {p}: כל האירועים הקרובים",
                            f"כל אירועי {the_g} הקרובים {p}: תאריכים, ליינאפ, מקומות, מחירי כרטיסים וכניסה חופשית.",
                            f"כל אירועי {the_g} {p}, מכל אתרי הכרטיסים במקום אחד.", f"בקטגוריית {g} {p}"),
+            "city_genre_tonight": (f"{g} {p} הערב: כל אירועי הערב",
+                                   f"{g} {p} הערב: כל אירועי {the_g} של הערב, עם שעות, מקומות, מחירים וכרטיסים.",
+                                   f"כל אירועי {the_g} {p} הערב, מעודכן כמה פעמים ביום.", f"בקטגוריית {g} {p} הערב"),
+            "city_genre_weekend": (f"{g} {p} בסופ״ש: כל אירועי סוף השבוע הקרוב",
+                                   f"{g} {p} בסוף השבוע: כל אירועי {the_g} של חמישי, שישי ושבת הקרובים, עם שעות, מקומות, מחירים וכרטיסים.",
+                                   f"כל אירועי {the_g} {p} בסוף השבוע הקרוב, מחמישי ועד מוצאי שבת.", f"בקטגוריית {g} {p} בסוף השבוע"),
             "region": (f"אירועים {p}: מה עושים {p}",
                        f"כל האירועים, המסיבות וההופעות הקרובים {p}: תאריכים, מקומות, מחירי כרטיסים וכניסה חופשית.",
                        f"כל האירועים הקרובים {p}, מכל אתרי הכרטיסים במקום אחד.", p),
@@ -1508,6 +1519,12 @@ def _landing_text(kind: str, lang: str, label: str, place: str = "") -> tuple[st
         "city_genre": (f"{g} events {p}",
                        f"Upcoming {g} events {p}: dates, lineups, venues, ticket prices and free entry.",
                        f"Every upcoming {g} event {p}, from every ticketing site in one place.", f"for {g} {p}"),
+        "city_genre_tonight": (f"{g} {p} tonight",
+                               f"{g} events {p} tonight, with times, venues, prices and tickets.",
+                               f"Every {g} event {p} tonight, refreshed several times a day.", f"for {g} {p} tonight"),
+        "city_genre_weekend": (f"{g} {p} this weekend",
+                               f"{g} events {p} this coming weekend (Thursday to Saturday), with times, venues, prices and tickets.",
+                               f"Every {g} event {p} this coming weekend, Thursday through Saturday night.", f"for {g} {p} this weekend"),
         "region": (f"Events {p}: what's on",
                    f"Upcoming events, parties and shows {p}: dates, venues, ticket prices and free entry.",
                    f"Every upcoming event {p}, from every ticketing site in one place.", p),
@@ -1588,21 +1605,21 @@ def resolve_landing(session: Session, cfg: Settings, lang: str, path: str) -> La
             return None
         land = Landing(f"genre_{when}" if when else "genre", path, genre_label(rest[0], lang), genre=rest[0])
         land.where.append(_genre_filter(rest[0], cfg))
-    elif head == "city" and len(rest) in (1, 2):
+    elif head == "city" and (len(rest) in (1, 2) or (len(rest) == 3 and rest[2] in WHENS and rest[1] not in WHENS)):
         city = next((c for c in _page_cities(cfg) if c.key == rest[0]), None)
         if city is None:
             return None
-        sub = rest[1] if len(rest) == 2 else None
-        when = sub if sub in WHENS else None
+        sub = rest[1] if len(rest) >= 2 else None
+        when = sub if sub in WHENS else rest[2] if len(rest) == 3 else None
         place = f"ב{city.he}" if he else f"in {city.en}"
-        if sub is None or when:
+        if sub is None or sub in WHENS:
             if city.key not in {c.key for c in city_pages(session, cfg, when)}:
                 return None
             land = Landing(f"city_{when}" if when else "city", path, city.he if he else city.en, place, city=city)
         else:
-            if city.key not in {c.key for c in city_pages(session, cfg)} or sub not in city_genre_counts(session, cfg).get(city.he, {}):
+            if city.key not in {c.key for c in city_pages(session, cfg)} or sub not in city_genre_counts(session, cfg, when).get(city.he, {}):
                 return None
-            land = Landing("city_genre", path, genre_label(sub, lang), place, city=city, genre=sub)
+            land = Landing(f"city_genre_{when}" if when else "city_genre", path, genre_label(sub, lang), place, city=city, genre=sub)
             land.where.append(_genre_filter(sub, cfg))
         land.where.append(EventRow.city == city.he)
     elif head == "region" and len(rest) == 1:
@@ -1659,7 +1676,16 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
         if c:
             city_links(c)
             in_c = f"ב{c.he}" if he else f"in {c.en}"
-            out += [(f"/city/{c.key}/{g}", f"{genre_label(g, lang)} {in_c}") for g in list(city_genre_counts(session, cfg).get(c.he, {}))[:12]]
+            here = city_genre_counts(session, cfg).get(c.he, {})
+            whens = {"tonight": "הערב" if he else "tonight", "weekend": "בסופ״ש" if he else "this weekend"}
+            if len(rest) > 1 and (genre := rest[1]) in here:  # the open genre first: all of it, tonight's, this weekend's
+                out[:0] = [(f"/city/{c.key}/{genre}", f"{genre_label(genre, lang)} {in_c}"),
+                           *((f"/city/{c.key}/{genre}/{w}", f"{genre_label(genre, lang)} {in_c} {label}") for w, label in whens.items()
+                             if genre in city_genre_counts(session, cfg, w).get(c.he, {}))]  # fmt: skip
+            if rest[-1] in whens:
+                out += [(f"/city/{c.key}/{g}/{rest[-1]}", f"{genre_label(g, lang)} {in_c} {whens[rest[-1]]}")
+                        for g in list(city_genre_counts(session, cfg, rest[-1]).get(c.he, {}))[:12]]  # fmt: skip
+            out += [(f"/city/{c.key}/{g}", f"{genre_label(g, lang)} {in_c}") for g in list(here)[:12]]
             venues = Counter(session.scalars(select(EventRow.venue_name).where(upcoming_filter(), EventRow.city == c.he, EventRow.venue_name.is_not(None))))
             out += [(venue_path(session, v), v) for v, _ in venues.most_common(8) if v]
             out += [(f"/city/{n.key}", n.he if he else n.en) for n in _nearby(c, cities)]
@@ -1673,6 +1699,10 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
         pages = genre_counts(session, cfg)
         out += [(f"/genre/{g}", genre_label(g, lang)) for g in dict.fromkeys([*fams.get(rest[0], []), *(p for p, s in fams.items() if rest[0] in s)]) if g in pages]
         by_city = city_genre_counts(session, cfg)
+        if rest[-1] in WHENS:
+            soon, label = city_genre_counts(session, cfg, rest[-1]), {"tonight": ("הערב", "tonight"), "weekend": ("בסופ״ש", "this weekend")}[rest[-1]]
+            out += [(f"/city/{c.key}/{rest[0]}/{rest[-1]}", f"{genre_label(rest[0], lang)} {'ב' + c.he if he else 'in ' + c.en} {label[0 if he else 1]}")
+                    for c in sorted(cities, key=lambda c: (c.he if he else c.en).casefold()) if rest[0] in soon.get(c.he, {})]  # fmt: skip
         out += [(f"/city/{c.key}/{rest[0]}", f"{genre_label(rest[0], lang)} {'ב' + c.he if he else 'in ' + c.en}")
                 for c in sorted(cities, key=lambda c: (c.he if he else c.en).casefold()) if rest[0] in by_city.get(c.he, {})]
     elif head in ("venue", "v") and rest and (venue := venue_of_path(session, path)):
@@ -1842,7 +1872,7 @@ def landing_page(session: Session, cfg: Settings, lang: str, path: str) -> Page 
 def _landing_links(session: Session, cfg: Settings, lang: str) -> str:
     """Links from the home page, so crawlers reach every landing page."""
     # City sub-pages (/city/x/techno) are linked from their city page, cities abroad from their country's page.
-    paths = [x for x in _landing_paths(session, cfg) if not (x[0].startswith("/city/") and x[0].count("/") == 3)
+    paths = [x for x in _landing_paths(session, cfg) if not (x[0].startswith("/city/") and x[0].count("/") >= 3)
              and not (x[0].startswith("/abroad/") and x[0].count("/") >= 3)]  # fmt: skip
     links = [(p, he if lang == "he" else en) for p, he, en in [*paths, ("/blog", "המגזין", "Magazine")]]
     return "<nav><ul>" + "".join(f'<li><a href="{p}">{escape(n)}</a></li>' for p, n in links) + "</ul></nav>"
@@ -1930,25 +1960,45 @@ def _strip_title(html: str, keep: str) -> str:
 
 # --------------------------------------------------------------------------- crawl files
 # Google reads at most 50,000 URLs / 50 MB per sitemap file; the site has more, so /sitemap.xml is an index of parts
-# of seo.sitemap_part_urls each.
+# of seo.sitemap_part_urls each: Israel's landing pages (/sitemap-pages-1.xml), its events of the coming
+# seo.sitemap_soon_days (/sitemap-soon-1.xml), then everything else (/sitemap-1.xml). In one list Israel's 22k coming
+# events were lost among 256k, 184k of them abroad, and Googlebot asked for 37 addresses in 4.8 hours (15.12.2026).
+SITEMAP_SECTIONS = ("pages", "soon", "")
 
 
 def sitemap_urls(session: Session, cfg: Settings) -> list[str]:
-    """Every public page as a <url> entry (Hebrew and English apart, the blog once)."""
-    # The three columns a <url> needs, not ~100k whole rows (~1.4 kB each): those went past the 120 s
+    """Every public page as a <url> entry, the most urgent first (``sitemap_sections``)."""
+    return [url for urls in sitemap_sections(session, cfg).values() for url in urls]
+
+
+def sitemap_sections(session: Session, cfg: Settings) -> dict[str, list[str]]:
+    """``SITEMAP_SECTIONS`` -> its <url> entries (Hebrew and English apart, the blog once); each page in one section."""
+    # The columns a <url> needs, not ~100k whole rows (~1.4 kB each): those went past the 120 s
     # statement timeout while many sources ran (IndexNow's submit, 2026-11-10).
     rows = session.execute(
-        select(EventRow.id, EventRow.slug, EventRow.code, EventRow.last_seen_at)
+        select(EventRow.id, EventRow.slug, EventRow.code, EventRow.last_seen_at, EventRow.country, EventRow.local_date)
         .where(upcoming_filter(), EventRow.is_primary.is_(True), _NOT_PLACE)
         .order_by(EventRow.start_at.asc().nulls_first())
     ).all()
     paths: list[tuple[str, date | None]] = [("/", None), ("/map", None), ("/abroad", None), ("/venues", None), ("/artists", None), ("/accessibility", None), ("/privacy", None), ("/terms", None)]
     paths += [(p, None) for p in INFO_PAGES]
     today = datetime.now(ZoneInfo(cfg.timezone))  # landing pages change every day
-    paths += [(p, today) for p, _, _ in _landing_paths(session, cfg)]
-    paths += [(event_path(r), r.last_seen_at.astimezone(today.tzinfo)) for r in rows]  # Israel's day, not UTC's
-    paths += [(venue_path(session, n), None) for n in _names(session, "venues")]
-    paths += [(artist_path(session, n), None) for n in _names(session, "artists", cfg.site.artists_verified_only)]
+    last_day = today.date() + timedelta(days=cfg.seo.sitemap_soon_days)
+    soon: list[tuple[str, date | None]] = []
+    rest: list[tuple[str, date | None]] = []
+    for p, _, _ in _landing_paths(session, cfg):
+        (rest if p.startswith("/abroad/") else paths).append((p, today))
+    for r in rows:
+        coming = r.country is None and r.local_date is not None and r.local_date <= last_day
+        (soon if coming else rest).append((event_path(r), r.last_seen_at.astimezone(today.tzinfo)))  # Israel's day, not UTC's
+    rest += [(venue_path(session, n), None) for n in _names(session, "venues")]
+    rest += [(artist_path(session, n), None) for n in _names(session, "artists", cfg.site.artists_verified_only)]
+    out = {name: _url_entries(cfg, group) for name, group in zip(SITEMAP_SECTIONS, (paths, soon, rest), strict=True)}
+    out["pages"] += _blog_entries(cfg)
+    return out
+
+
+def _url_entries(cfg: Settings, paths: list[tuple[str, date | None]]) -> list[str]:
     urls = []
     for path, modified in paths:
         he, en = escape(_url(cfg, path, "he")), escape(_url(cfg, path, "en"))
@@ -1959,9 +2009,14 @@ def sitemap_urls(session: Session, cfg: Settings) -> list[str]:
             f'<xhtml:link rel="alternate" hreflang="x-default" href="{he}"/>'
         )
         urls += [f"<url><loc>{u}</loc>{lastmod}{alternates}</url>" for u in (he, en)]
-    # Blog: posts with an English version get both URLs, untranslated ones the Hebrew URL alone.
+    return urls
+
+
+def _blog_entries(cfg: Settings) -> list[str]:
+    """Posts with an English version get both URLs, untranslated ones the Hebrew URL alone."""
     from partylinks import blog
 
+    urls = []
     posts = blog.load_posts(cfg)
     english = {p.slug for p in blog.load_posts(cfg, lang="en") if p.lang == "en"}
     blog_paths = [("/blog", posts[0].modified if posts else None, True)]
@@ -1982,9 +2037,10 @@ def sitemap_urls(session: Session, cfg: Settings) -> list[str]:
     return urls
 
 
-def sitemap_index(urls: list[str], cfg: Settings) -> str:
+def sitemap_index(counts: dict[str, int], cfg: Settings) -> str:
+    """``counts``: each section's URLs."""
     size = cfg.seo.sitemap_part_urls
-    parts = range(1, (len(urls) + size - 1) // size + 1)
+    parts = [f"{name}-{n}" if name else f"{n}" for name in SITEMAP_SECTIONS for n in range(1, (counts[name] + size - 1) // size + 1)]
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1993,9 +2049,9 @@ def sitemap_index(urls: list[str], cfg: Settings) -> str:
     )
 
 
-def sitemap_part(urls: list[str], part: int) -> str | None:
-    """Part 1, 2... of the URL list; None past the end."""
-    size = get_settings().seo.sitemap_part_urls
+def sitemap_part(urls: list[str], part: int, cfg: Settings) -> str | None:
+    """Part 1, 2... of a section's URLs; None past the end."""
+    size = cfg.seo.sitemap_part_urls  # the index counts its parts by the same settings
     chunk = urls[(part - 1) * size : part * size] if part >= 1 else []
     if not chunk:
         return None
@@ -2110,21 +2166,31 @@ def register(app: FastAPI, site_dir: Path) -> None:
     app.state.sitemap_cache = sitemap_cache
     sitemap_lock = threading.Lock()  # concurrent first requests wait for one build instead of starting their own
 
-    def cached_urls(request: Request) -> list[str]:
-        def build() -> bytes:
+    def cached_urls(request: Request) -> dict[str, list[str]]:
+        def build() -> bytes:  # the sections' sizes on the first line, then their URLs in order
             with request.app.state.db.session(write=False) as session:
-                return "\n".join(sitemap_urls(session, cfg(request))).encode()
+                sections = sitemap_sections(session, cfg(request))
+            sizes = " ".join(str(len(sections[name])) for name in SITEMAP_SECTIONS)
+            return "\n".join([sizes, *(u for name in SITEMAP_SECTIONS for u in sections[name])]).encode()
 
         with sitemap_lock:
-            return sitemap_cache.get(("sitemap", ""), build)[0].decode().split("\n")
+            sizes, *urls = sitemap_cache.get(("sitemap", ""), build)[0].decode().split("\n")
+        out, start = {}, 0
+        for name, size in zip(SITEMAP_SECTIONS, map(int, sizes.split()), strict=True):
+            out[name] = urls[start : start + size]
+            start += size
+        return out
 
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_xml(request: Request) -> Response:
-        return Response(sitemap_index(cached_urls(request), cfg(request)), media_type="application/xml")
+        counts = {name: len(urls) for name, urls in cached_urls(request).items()}
+        return Response(sitemap_index(counts, cfg(request)), media_type="application/xml")
 
     @app.get("/sitemap-{part}.xml", include_in_schema=False)
-    def sitemap_part_xml(part: int, request: Request) -> Response:
-        xml = sitemap_part(cached_urls(request), part)
+    def sitemap_part_xml(part: str, request: Request) -> Response:
+        """/sitemap-3.xml, /sitemap-soon-1.xml."""
+        known = re.fullmatch(r"(?:(pages|soon)-)?([0-9]{1,5})", part)
+        xml = sitemap_part(cached_urls(request)[known[1] or ""], int(known[2]), cfg(request)) if known else None
         return Response(xml, media_type="application/xml") if xml else Response(status_code=410)
 
     if key := app.state.settings.site.indexnow.key:  # IndexNow ownership proof (partylinks.indexnow)
@@ -2376,7 +2442,7 @@ def register(app: FastAPI, site_dir: Path) -> None:
     def landing(request: Request) -> HTMLResponse:
         return page(request, lambda s, c, lang: landing_page(s, c, lang, request.url.path.rstrip("/")))
 
-    for path in ("/now", "/tonight", "/weekend", "/genre/{genre}", "/genre/{genre}/{when}", "/city/{city}", "/city/{city}/{sub}",
+    for path in ("/now", "/tonight", "/weekend", "/genre/{genre}", "/genre/{genre}/{when}", "/city/{city}", "/city/{city}/{sub}", "/city/{city}/{sub}/{when}",
                  "/region/{region}", "/abroad/{country}", "/abroad/{country}/{city}",
                  "/abroad/{country}/{city}/{sub}", "/price/{band}"):  # fmt: skip
         app.get(path, include_in_schema=False)(landing)
