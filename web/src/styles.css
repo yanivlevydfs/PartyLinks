@@ -173,6 +173,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ------------------------------------------------------------------ hero */
 /* Above the page below it, unclipped, so the search suggestions can hang over the list. */
 .hero { position: relative; z-index: 2; padding: 48px 0 26px; isolation: isolate; }
+.hero:has(.suggest) { z-index: 30; } /* open suggestions go over the list's sticky bar (25) and dates strip (20), under the header */
 /* Sweeping laser beams, clipped to the hero by their own layer. */
 .hero-fx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .hero-fx::before {

@@ -140,6 +140,16 @@ def test_suggestions_match_starts_words_and_the_other_alphabet(tmp_path: Path) -
         assert client.get("/search/suggest", params={"q": "z"}).json()["venues"] == []
 
 
+def test_a_short_text_suggests_only_words_that_start_with_it() -> None:
+    """15.12.2026: "סט" suggested names that only hold it ("נס וסטילה", "פאטמה הסטנדאפיסטית הבדואית")."""
+    values = ["נס וסטילה", "פאטמה הסטנדאפיסטית הבדואית", "קסטה", "סטפן לגר", "להקת סטטיק"]
+    index = SuggestIndex({"artists": [{"value": v, "events": 9 - i} for i, v in enumerate(values)]})
+    names = lambda q: [x["value"] for x in index.find(q, 5)["artists"]]
+    assert names("סט") == ["סטפן לגר", "להקת סטטיק"]
+    assert names("סטנ") == ["פאטמה הסטנדאפיסטית הבדואית"]  # behind a prefix letter: from the third letter
+    assert names("סטה") == [] and names("דאפיסט") == ["פאטמה הסטנדאפיסטית הבדואית"]  # inside: from the fourth
+
+
 def test_the_original_english_title_is_searched_and_older_vectors_get_it(tmp_path: Path) -> None:
     """4.12.2026: Fever's titles became Hebrew ("Candlelight: ארבע העונות של ויואלדי"); its English name, kept in
     extra.title_en, still finds it. A database indexed by the older recipe gets those rows' vectors once."""

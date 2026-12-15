@@ -11,6 +11,7 @@ import { whenParams } from "../Filters";
 import type { Facet } from "../types";
 import { Chip, Hero, Loader, Related, Select, useT, useTitle } from "../ui";
 import { useWeb } from "../site_params/useWeb";
+import { bestMatches } from "../suggest_match";
 
 const UNKNOWN = "ZZ"; // the server's code for an event abroad in an unknown country
 
@@ -153,16 +154,13 @@ function Suggestions({ text, countries, cities, artists, venues, countryName, on
   const { t } = useT();
   const needle = text.trim().toLocaleLowerCase();
   if (!needle) return null;
-  // Names starting with the text first, then the busiest.
-  const pick = (list: Facet[], label: (f: Facet) => string, n: number) => list
-    .filter((f) => label(f).toLocaleLowerCase().includes(needle))
-    .sort((a, b) => +label(b).toLocaleLowerCase().startsWith(needle) - +label(a).toLocaleLowerCase().startsWith(needle) || b.events - a.events)
-    .slice(0, n);
+  // Artists and venues come matched and ranked from the server (2+ letters).
+  const named = needle.length >= 2;
   const items = [
-    ...pick(countries, (c) => countryName(c.value), 3).map((c) => ({ key: "k" + c.value, icon: "🌍", label: countryName(c.value), n: c.events, act: () => onCountry(c.value) })),
-    ...pick(cities, (c) => c.value, 3).map((c) => ({ key: "c" + c.value, icon: "📍", label: c.value, n: c.events, act: () => onCity(c.value) })),
-    ...pick(artists, (a) => a.value, 4).map((a) => ({ key: "a" + a.value, icon: "🎧", label: a.value, n: a.events, act: () => onText(a.value) })),
-    ...pick(venues, (v) => v.value, 3).map((v) => ({ key: "v" + v.value, icon: "🏛", label: v.value, n: v.events, act: () => onText(v.value) })),
+    ...bestMatches(countries, needle, (c) => [countryName(c.value)], 3).map((c) => ({ key: "k" + c.value, icon: "🌍", label: countryName(c.value), n: c.events, act: () => onCountry(c.value) })),
+    ...bestMatches(cities, needle, (c) => [c.value], 3).map((c) => ({ key: "c" + c.value, icon: "📍", label: c.value, n: c.events, act: () => onCity(c.value) })),
+    ...(named ? artists : []).slice(0, 4).map((a) => ({ key: "a" + a.value, icon: "🎧", label: a.value, n: a.events, act: () => onText(a.value) })),
+    ...(named ? venues : []).slice(0, 3).map((v) => ({ key: "v" + v.value, icon: "🏛", label: v.value, n: v.events, act: () => onText(v.value) })),
   ];
   if (!items.length) return null;
   return (

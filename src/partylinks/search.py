@@ -434,9 +434,10 @@ def _name_forms(value: str) -> tuple[str, str]:
 
 class SuggestIndex:
     """Artist and venue names (the /categories?anywhere=true lists) for the search box's suggestions while
-    typing, matched in memory: the name itself, its start, the start of each of its words (behind Hebrew
-    prefix letters too), anywhere inside, or (for a name of 4+ consonants) its sound in the other alphabet
-    ("omer adam" suggests "עומר אדם"). Busiest names first within each kind of match."""
+    typing, matched in memory: the name itself, its start, the start of its words, the same behind a Hebrew
+    prefix letter (3+ letters typed), anywhere inside (4+: "סט" is inside too many unrelated names), or (for a
+    name of 4+ consonants) its sound in the other alphabet ("omer adam" suggests "עומר אדם"). Busiest names
+    first within each kind of match. The browser ranks genres and cities alike (web/src/suggest_match.ts)."""
 
     def __init__(self, lists: dict[str, list[dict[str, Any]]]) -> None:
         if len(_NAME_FORMS) > 500_000:  # names that left the lists over the months
@@ -452,12 +453,14 @@ class SuggestIndex:
         if name.startswith(q):
             return 1
         name_words = name.split()
-        if all(any(_starts(w, x) for w in name_words) for x in words):
+        if all(any(w.startswith(x) for w in name_words) for x in words):
             return 2
-        if q in name:
+        if all(any(w.startswith(x) or (len(x) >= 3 and _starts(w, x)) for w in name_words) for x in words):
             return 3
-        if len(sound) >= 4 and name_sound.startswith(sound):
+        if len(q) >= 4 and q in name:
             return 4
+        if len(sound) >= 4 and name_sound.startswith(sound):
+            return 5
         return None
 
     def find(self, q: str, limit: int) -> dict[str, list[dict[str, Any]]]:

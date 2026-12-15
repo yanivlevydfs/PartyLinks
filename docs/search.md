@@ -144,9 +144,9 @@ marked; the total and the paging stay those of the plain list.
 
 - Artists and venues: `GET /search/suggest?q=<text>&limit=5` (limit up to 10). Matched in memory
   (`SuggestIndex`) against the artist and venue lists of `/categories?anywhere=true` (taken from the JSON cache,
-  rebuilt when that body changes): the name itself, its start, the start of each of its words (behind Hebrew
-  prefixes too), anywhere inside, or for 4+ consonants the same sound in the other alphabet ("omer adam" →
-  עומר אדם). Busiest first within each kind of match. At least 2 normalised characters. Only names holding the
+  rebuilt when that body changes): the name itself, its start, the start of its words, the same behind a Hebrew
+  prefix letter (from 3 typed letters), anywhere inside (from 4: "סט" is inside "מיינסטרים"), or for 4+ consonants
+  the same sound in the other alphabet ("omer adam" → עומר אדם). Busiest first within each kind of match. At least 2 normalised characters. Only names holding the
   longest typed word (or starting with its sound) are scored: a C-level `in` first (scoring all 70k names took
   ~120 ms a keystroke, now 3-12 ms, production 4.12.2026). Each name's normalised form and sound are kept
   between rebuilds (`search._name_forms`; a rebuild computed all 70k again, 1.1 s).
@@ -154,7 +154,9 @@ marked; the total and the paging stay those of the plain list.
 - The browser (`api.ts useSuggest`) asks 120 ms after typing stops, cancels an overtaken request, and keeps
   answers 5 minutes. The list (`Home.tsx Suggestions`) shows up to 2 genres (from the page's `/categories`),
   3 city pages (`/cities-index` and the built-in city list, either spelling), 4 artists and 3 venues; each
-  links to its page.
+  links to its page. Genres, cities and (on `/abroad`) countries are matched in the browser by the same rules
+  (`web/src/suggest_match.ts`), the closest match first, then the busiest. While the list is open the hero is above
+  the results' sticky bar (`styles.css .hero:has(.suggest)`).
 - The search itself is sent `site.web.home_search_debounce_ms` (200 ms) after typing stops on the home page,
   `search_debounce_ms` (300 ms) on `/abroad`, Browse and the plan and promote pickers.
 

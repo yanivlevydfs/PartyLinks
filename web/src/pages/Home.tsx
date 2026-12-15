@@ -14,6 +14,7 @@ import { Quiz } from "./Quiz";
 import { RailPinButton } from "../home_pins/PinButtons";
 import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
+import { bestMatches } from "../suggest_match";
 import { RowNote, RowSearch, RowsToggle, ThemeChips } from "../row_filter/RowFilter";
 import { useRowFilterText } from "../row_filter/i18n";
 import { rowPath } from "../row_page/path";
@@ -399,23 +400,21 @@ function Suggestions({ q }: { q: string }) {
   const items = useMemo(() => {
     if (text.length < 2) return [];
     // Every city page (/cities-index: Israel's and abroad's) by its name in this language, and Israel's
-    // by either spelling ("kfar" finds כפר סבא on the Hebrew site); names starting with the text first.
-    const other = new Set(Object.entries(CITIES).filter(([, c]) => c.he.includes(q.trim()) || c.en.toLowerCase().includes(text)).map(([slug]) => `/city/${slug}`));
-    const cities = (world ?? []).flatMap((country) => country.cities
-      .filter((c) => c.name.toLocaleLowerCase().includes(text) || other.has(c.path))
-      .map((c) => ({ ...c, label: country.path === "/" ? c.name : `${c.name}, ${country.name}` })))
-      .sort((a, b) => +b.name.toLocaleLowerCase().startsWith(text) - +a.name.toLocaleLowerCase().startsWith(text) || b.events - a.events)
-      .slice(0, 3)
+    // by either spelling ("kfar" finds כפר סבא on the Hebrew site); the closest names first.
+    const spellings = new Map(Object.entries(CITIES).map(([slug, c]) => [`/city/${slug}`, [c.he, c.en]]));
+    const everyCity = (world ?? []).flatMap((country) => country.cities
+      .map((c) => ({ ...c, label: country.path === "/" ? c.name : `${c.name}, ${country.name}` })));
+    const cities = bestMatches(everyCity, text, (c) => [c.name, ...(spellings.get(c.path) ?? [])], 3)
       .map((c) => ({ key: "c" + c.path, icon: "📍", label: c.label, to: c.path, n: c.events }));
-    const genres = (cats?.genres ?? []).filter((g) => genreLabel(lang, g.value).toLocaleLowerCase().includes(text) || g.value.replace("_", " ").includes(text))
-      .slice(0, 2).map((g) => ({ key: "g" + g.value, icon: "🎵", label: genreLabel(lang, g.value), to: `/genre/${g.value}`, n: g.events }));
+    const genres = bestMatches(cats?.genres ?? [], text, (g) => [genreLabel(lang, g.value), g.value.replaceAll("_", " ")], 2)
+      .map((g) => ({ key: "g" + g.value, icon: "🎵", label: genreLabel(lang, g.value), to: `/genre/${g.value}`, n: g.events }));
     return [
       ...genres,
       ...cities,
       ...(found?.artists ?? []).slice(0, 4).map((a) => ({ key: "a" + a.value, icon: "🎧", label: a.value, to: artistPath(a.value), n: a.events })),
       ...(found?.venues ?? []).slice(0, 3).map((v) => ({ key: "v" + v.value, icon: "🏛", label: v.value, to: venuePath(v.value), n: v.events })),
     ];
-  }, [cats, found, world, text, q, lang]);
+  }, [cats, found, world, text, lang]);
   if (!items.length) return null;
   return (
     <ul className="suggest" aria-label={t.search}>
