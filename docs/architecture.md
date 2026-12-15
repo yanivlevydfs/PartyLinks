@@ -47,7 +47,8 @@ served from memory, stale copies at once while they are rebuilt behind; a build 
 A crawler's request that waits over `api.cache_build_wait_seconds` (8) gets `503` with `Retry-After` (`CacheBusy`); a person's waits up to `api.cache_visitor_wait_seconds` (60) and gets the page, not a 503 (7.12.2026). The
 hottest pages are written to `api.cache_snapshot_dir` on shutdown and read back at startup as stale copies, and
 `api.WARM_PATHS` are built at startup, so a deploy starts with less cold cache. Pages are also limited per IP
-(`page_guard/`, `security.page_rate_limit_per_minute` 30 / `_per_day` 500; verified search engines exempt).
+(`page_guard/`, `security.page_rate_limit_per_minute` 30 / `_per_day` 500; verified search engines exempt,
+AI crawlers `welcome_page_rate_limit_per_minute` 120 / `_per_day` 50,000).
 
 ## One source run
 
@@ -448,6 +449,8 @@ src/partylinks/
   api.py                      FastAPI app, public API, /go/ redirect, caches and the build gate
   admin.py                    admin API (/admin/api)
   config_store/               the admin's settings overrides (config_overrides), applied in both processes
+  head_requests.py            HEAD on public pages and files: their GET without the body
+  warm_landing.py             the busiest city / genre pages read every few hours, so none is built cold
   security.py, page_guard/    headers, host check, bot blocking, rate limits, bans; pages per IP and the trap link
   seo.py                      server-rendered pages, sitemap, robots.txt, llms.txt, landing pages
   event_hubs/                 an event page's landing pages, breadcrumb and schema.org type

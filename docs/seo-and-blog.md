@@ -184,8 +184,13 @@ request, read from the sitemap's list; the URLs already sent are remembered in
 a page not yet cached is built on a limited number of slots, visitors first. Googlebot, Bingbot, Applebot and
 the AI assistants' search indexes (OAI-SearchBot, Claude-SearchBot, PerplexityBot) build on the search
 engines' own slot; a person's request through an assistant (ChatGPT-User, Claude-User, Perplexity-User) is
-built like a visitor's; every other bot, training crawlers (GPTBot, ClaudeBot) included, gets a quick 503
-when the slots are busy. Gemini reads Google's index (Googlebot).
+built like a visitor's; the other AI crawlers (`security.scraper_allowed_agents`: GPTBot, ClaudeBot, CCBot, Amazonbot,
+meta-externalagent...) wait up to `api.ai_wait_seconds` (4), a few at a time, and any other bot gets a quick 503
+when the slots are busy. The JSON a page asks for while Googlebot renders it waits up to
+`api.google_json_wait_seconds` (5).
+**Open to every search engine and AI** (the owner, 15.12.2026): AI crawlers have a page limit of their own (50,000 a
+day per address, a person's is 500), and CCBot, Bytespider, PetalBot and Timpibot are no longer refused; only SEO
+tools and data harvesters are (`security.blocked_bots`). Gemini reads Google's index (Googlebot).
 
 Set `site.base_url` to the public domain: canonical links, the sitemap, JSON-LD and share
 previews use it. Favicons and the web manifest are in `web/public/`. Their URLs carry a version

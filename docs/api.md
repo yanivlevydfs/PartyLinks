@@ -55,6 +55,7 @@ FastAPI, served by the same process as the website.
 | GET | `/llms.txt`, `/llms-full.txt`, `/llms/events/{YYYY-MM-DD}.md`, `/llms/city/{key}.md`, `/llms/genre/{genre}.md` | Upcoming events as Markdown for AI assistants (`llms_feed.py`, see [SEO and blog](seo-and-blog.md)) |
 | GET | `/blog`, `/blog/{slug}`, `/blog/{slug}.md`, `/blog/category/{key}`, `/blog/rss.xml` | The magazine: pages, each post as Markdown, RSS |
 | GET | `/robots.txt`, `/sitemap.xml`, `/sitemap-{part}.xml` | Crawlers |
+| HEAD | Public pages and files | As their GET, without the body (`head_requests.py`). Not for GETs that count or write (`/go/`, `/events`, `/auth/`, `/api/`, `/weather`): a new one goes into its `AS_IS` list |
 | GET | `/community/events/{id}`, `/community/uploads/{id}.webp`, `/community/uploads/{id}/{width}.webp` | A posted event's page and pictures |
 | GET | `/health` | Liveness and readiness: database, scheduler, per-source freshness, config errors |
 
@@ -166,6 +167,7 @@ Set in `security`. Over the limit the API returns `429`:
 | Admin API | 30 requests per minute | `admin_rate_limit_per_minute` |
 | `/go/` | 20 requests per minute | `go_rate_limit_per_minute` |
 | Pages (any `200` HTML answer; search engines verified by reverse DNS are not limited) | 30 a minute and 500 a day | `page_rate_limit_per_minute`, `page_rate_limit_per_day` (code defaults, `page_guard/`) |
+| The same for AI and search crawlers with no DNS check (`security.scraper_allowed_agents`: GPTBot, ClaudeBot, CCBot, Amazonbot...) | 120 a minute and 50,000 a day | `welcome_page_rate_limit_per_minute`, `welcome_page_rate_limit_per_day` |
 | The JSON data API (`/events`, `/categories`, `/posts`, `/ticket-sites`, `/locate`, `/places/categories`, `/holidays/list`, `/top/list`, `/artists/similar`, `/artists/tags`, `/facets`, `/cities-index`; `security.DATA_PATHS`) | 60 a minute and 1,200 an hour, on top of the site-wide limit | `data_rate_limit_per_minute`, `data_rate_limit_per_hour` |
 | `/weather`, `/weather/many` | 120 requests per minute, instead of the site-wide limit | `weather_rate_limit_per_minute` |
 | `/images/` (cache misses; Cloudflare serves the cached copies) | 300 a minute and 3,000 an hour, instead of the site-wide limit | `images_rate_limit_per_minute`, `images_rate_limit_per_hour` (code defaults) |

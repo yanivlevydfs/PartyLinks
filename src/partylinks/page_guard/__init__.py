@@ -3,7 +3,7 @@
 Every event has a server-rendered page with JSON-LD, and the sitemap lists them all: at the general 300 a
 minute one address copied ~124k events in hours. So pages (any 200 text/html answer) are limited per IP
 (security.page_rate_limit_per_minute / _per_day); a person loads few, since the app moves between pages
-without the server. Search engines are let through, but only when they are who they say: the address's
+without the server. AI crawlers have a higher limit of their own (``welcome``). Search engines are let through, but only when they are who they say: the address's
 reverse DNS is the engine's domain and that name resolves back to the address (a User-Agent is free to fake).
 
 A trap (security.trap_path): a link no person sees, disallowed in robots.txt, nofollow. A client that fetches
@@ -50,10 +50,19 @@ async def real_crawler(ip: str, agent: str, cfg: SecuritySettings) -> bool:
     return _verified[ip]
 
 
-def pages_over(hits: dict, ip: str, cfg: SecuritySettings, now: float) -> bool:  # type: ignore[type-arg]
+def welcome(agent: str, cfg: SecuritySettings) -> bool:
+    """``agent`` names a crawler the site wants (AI, search engines with no DNS check). The name is free to fake, so
+    these have a limit too, a far higher one."""
+    low = agent.lower()
+    return any(a.lower() in low for a in cfg.scraper_allowed_agents)
+
+
+def pages_over(hits: dict, ip: str, cfg: SecuritySettings, now: float, agent: str = "") -> bool:  # type: ignore[type-arg]
     """``ip`` has had its share of pages this minute or day (counted by ``count``, not here)."""
-    for bucket, limit, seconds in (("page", cfg.page_rate_limit_per_minute, 60),
-                                   ("page-day", cfg.page_rate_limit_per_day, 86_400)):  # fmt: skip
+    minute, day = cfg.page_rate_limit_per_minute, cfg.page_rate_limit_per_day
+    if welcome(agent, cfg):
+        minute, day = cfg.welcome_page_rate_limit_per_minute, cfg.welcome_page_rate_limit_per_day
+    for bucket, limit, seconds in (("page", minute, 60), ("page-day", day, 86_400)):
         window = hits.get((ip, bucket))
         while window and window[0] <= now - seconds:
             window.popleft()

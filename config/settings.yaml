@@ -691,11 +691,11 @@ security:
   max_body_bytes: 1000000
   # /docs, /redoc, /openapi.json
   api_docs: false
-  # SEO tools and dataset / data-harvesting crawlers. Search engines and AI (Googlebot, Bingbot, GPTBot,
-  # ClaudeBot, Google-Extended, OAI-SearchBot, PerplexityBot...) are welcome.
-  blocked_bots: [AhrefsBot, SemrushBot, MJ12bot, DotBot, Bytespider, PetalBot, DataForSeoBot, BLEXBot,
+  # SEO tools and data harvesters only. Every search engine and AI is welcome (the owner, 15.12.2026): also CCBot
+  # (Common Crawl, many AI models read it), Bytespider (ByteDance), PetalBot (Huawei's search) and Timpibot.
+  blocked_bots: [AhrefsBot, SemrushBot, MJ12bot, DotBot, DataForSeoBot, BLEXBot,
                  serpstatbot, MegaIndex, Barkrowler, ZoominfoBot, Scrapy,
-                 CCBot, Diffbot, ImagesiftBot, Omgilibot, img2dataset, Timpibot]
+                 Diffbot, ImagesiftBot, Omgilibot, img2dataset]
   # Scripts / headless browsers: refused on the JSON data API and ticket links only. AI assistants that
   # browse for a person (Gemini, agents) fetch with these, so pages and llms.txt stay open to them.
   blocked_clients: [python-requests, python-urllib, aiohttp, python-httpx, Go-http-client, curl/, Wget, libwww-perl,

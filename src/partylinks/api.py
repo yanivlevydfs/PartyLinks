@@ -56,7 +56,7 @@ from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, aliased, defer, load_only, selectinload, undefer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from partylinks import clicks, placecards, searches, seo, shortlinks, utm
+from partylinks import clicks, page_guard, placecards, searches, seo, shortlinks, utm
 from partylinks import status as server_status
 from partylinks.accounts import install as install_accounts
 from partylinks.accounts import sign_in_state
@@ -92,6 +92,7 @@ from partylinks.dedup import primary_listing
 from partylinks.enrichment import ABROAD_AREA, OUTSIDE_AREA, meters
 from partylinks.event_text import DescriptionLayout, description_layout
 from partylinks.event_text.group import group_description
+from partylinks.head_requests import HeadAsGet
 from partylinks.holiday_pages import core as holiday_pages
 from partylinks.holiday_pages.routes import HolidayOut
 from partylinks.home_pins import rails as home_pins
@@ -133,6 +134,7 @@ from partylinks.venue_profiles import linked_names as linked_venue_names
 from partylinks.venue_profiles import logo_path as venue_logo_path
 from partylinks.venue_profiles import match as match_venue_profiles
 from partylinks.venues import PLACE_LISTING
+from partylinks.warm_landing import keep_warm
 from partylinks.weather import cached_slots
 from partylinks.weather import router as weather_router
 from partylinks.worker.link import WorkerLink
@@ -691,13 +693,15 @@ class BuildGate:
     visitor waits for one (it gets an older copy or a quick 503) and background refreshes let visitors go first."""
 
     def __init__(
-        self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10, search: int = 1
-    ) -> None:
+        self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10, search: int = 1,
+        ai_waiting: int = 4,
+    ) -> None:  # fmt: skip
         self.visitors = threading.BoundedSemaphore(visitors)
         self.crawlers = threading.BoundedSemaphore(crawlers)
         self.search = threading.BoundedSemaphore(search)  # Google's and Bing's own: other bots never queue them
         self.background = threading.BoundedSemaphore(background)
         self.refresh_wait = refresh_wait  # a refresh yields to visitors at most this long, then builds anyway
+        self.patient = threading.BoundedSemaphore(ai_waiting)  # AI crawlers waiting at once: each holds a thread
         self._visiting = 0  # visitors' builds waiting for a slot or running
         self._quiet = threading.Condition()
 
@@ -718,10 +722,11 @@ class BuildGate:
                 self._quiet.notify_all()
 
     @contextmanager
-    def crawler(self, wait: float, search: bool = False) -> Generator[None]:
+    def crawler(self, wait: float, search: bool = False, ai_wait: float = 0) -> Generator[None]:
         """Other bots never wait: a busy slot is a 503 at once. They held a thread for the whole build_wait and
         then got the 503 anyway (8 s each, 200 in 9 minutes, 29.11.2026). A search engine (``search``) waits up
-        to ``wait`` for the visitors' builds to end and for its own slot."""
+        to ``wait`` for the visitors' builds to end and for its own slot; an AI crawler up to ``ai_wait``, a few at
+        a time (``patient``), for the other bots' slot."""
         if search:
             deadline = time.monotonic() + wait
             with self._quiet:
@@ -729,6 +734,16 @@ class BuildGate:
             if not idle or not self.search.acquire(timeout=max(deadline - time.monotonic(), 0)):
                 raise CacheBusy("search")
             slot = self.search
+        elif ai_wait and self.patient.acquire(blocking=False):
+            try:
+                deadline = time.monotonic() + ai_wait
+                with self._quiet:
+                    idle = self._quiet.wait_for(lambda: not self._visiting, timeout=ai_wait)
+                if not idle or not self.crawlers.acquire(timeout=max(deadline - time.monotonic(), 0)):
+                    raise CacheBusy("crawler")
+            finally:
+                self.patient.release()
+            slot = self.crawlers
         elif self._visiting or not self.crawlers.acquire(blocking=False):
             raise CacheBusy("crawler")
         else:
@@ -849,9 +864,11 @@ class ResponseCache:
             # A search engine's JSON build never waits: a free slot with no visitor building, or a 503 at once.
             # OAI-SearchBot waited the whole build_wait (8 s) for /events and got the 503 anyway, a thread held
             # each time, in waves of 3-5 (production, 4.12.2026: every /events answer of 8 s was one).
-            slot = self.gate.crawler(0, search=True)
+            # Google alone waits a little (api.google_json_wait_seconds): it renders our pages, and these calls are the
+            # page's list; 20 of 96 got the 503, so the page it saw said "couldn't load" (production, 14-15.12.2026).
+            slot = self.gate.crawler(JSON_WAIT.get(), search=True)
         else:
-            slot = self.gate.crawler(wait, SEARCH_ENGINE.get()) if wait and CRAWLING.get() else self.gate.visitor(self.visitor_wait if wait else 0)
+            slot = self.gate.crawler(wait, SEARCH_ENGINE.get(), AI_WAIT.get()) if wait and CRAWLING.get() else self.gate.visitor(self.visitor_wait if wait else 0)
         try:
             with slot:
                 changes, now = Database.changes, time.monotonic()  # read before building: a write during it wins
@@ -1025,6 +1042,8 @@ class CachedPages:
             person = bool(visitor and visitor.search(agent))
             CRAWLING.set(not person and (is_crawler(agent) or from_crawler_network(client[0], tuple(networks))))
             SEARCH_ENGINE.set(bool(search and search.search(agent)))
+            AI_WAIT.set(api_cfg.ai_wait_seconds if page_guard.welcome(agent, scope["app"].state.settings.security) else 0)
+            JSON_WAIT.set(api_cfg.google_json_wait_seconds if GOOGLE_RENDERS.search(agent) else 0)
         await self.app(scope, receive, _body_length(send) if scope["type"] == "http" else send)
 
 
@@ -1082,6 +1101,10 @@ def _fresh(filters: list[ColumnElement[bool]]) -> list[ColumnElement[bool]]:
 CRAWLING: ContextVar[bool] = ContextVar("crawling", default=False)
 # Google and Bing bring the visitors: their crawlers build on a slot of their own (BuildGate.crawler).
 SEARCH_ENGINE: ContextVar[bool] = ContextVar("search_engine", default=False)
+# How long this request's JSON build may wait for the search engines' slot: Google's renderer only.
+JSON_WAIT: ContextVar[float] = ContextVar("json_wait", default=0)
+AI_WAIT: ContextVar[float] = ContextVar("ai_wait", default=0)  # the same for an AI crawler's page (api.ai_wait_seconds)
+GOOGLE_RENDERS = re.compile(r"googlebot|google-inspectiontool", re.IGNORECASE)
 
 
 @functools.lru_cache(maxsize=8)
@@ -1484,6 +1507,10 @@ def create_app(
                     except Exception:  # a cold filter is only slower
                         log.exception("filter warm-up failed")
 
+        async def warm_landing_pages() -> None:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as client:
+                await keep_warm(app, client.get)
+
         async def snapshots() -> None:
             """The cached pages saved every cache_snapshot_minutes: a crash, not only a deploy, keeps them."""
             while True:
@@ -1501,6 +1528,8 @@ def create_app(
             jobs.append(warm())
             if settings.api.warm_filters_minutes:
                 jobs.append(warm_filters())
+            if settings.api.warm_landing_minutes:
+                jobs.append(warm_landing_pages())
             if settings.api.cache_snapshot_minutes and first:
                 jobs.append(snapshots())
         if app.state.worker:
@@ -1544,7 +1573,8 @@ def create_app(
     app.state.settings = settings  # read by SecurityMiddleware before the lifespan finishes too
     api_cfg = settings.api
     app.state.build_gate = BuildGate(
-        api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots, search=api_cfg.search_build_slots
+        api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots, search=api_cfg.search_build_slots,
+        ai_waiting=api_cfg.ai_waiting_max,
     )
 
     @app.exception_handler(StarletteHTTPException)
@@ -1593,7 +1623,8 @@ def create_app(
     # CORS: only the site itself may read the API from a browser (the app is same-origin anyway);
     # other sites' pages get no Access-Control-Allow-Origin, so their reads are blocked.
     app.add_middleware(CORSMiddleware, allow_origins=[settings.site.base_url.rstrip("/")], allow_methods=["GET"])
-    app.add_middleware(SecurityMiddleware)  # outermost: rejects before any work is done
+    app.add_middleware(SecurityMiddleware)  # before the rest: rejects before any work is done
+    app.add_middleware(HeadAsGet)  # outermost: a HEAD on a public page is its GET without the body, limits included
     app.include_router(saved_router)  # saved events; before /events/{event_ref} so /events/cards is not an event
     install_coupons(app)  # community coupons (docs/coupons.md)
     app.include_router(artwork_router)  # drawn cards for events with no picture

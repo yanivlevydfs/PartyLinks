@@ -116,14 +116,18 @@ Slots (`api.*`):
 - `crawler_build_slots` 1: other bots. **They never wait** (`1fe26f8`, 29.11.2026): if any visitor build is
   waiting or running, or the slot is taken, they get the 503 at once. Before, each held a thread for 8 s and
   got the 503 anyway (200 in 9 minutes).
+  **AI crawlers** (`security.scraper_allowed_agents`) wait up to `ai_wait_seconds` (4) for a page, at most
+  `ai_waiting_max` (4) at once (15.12.2026: GPTBot got the 503 for 83 of 572 requests).
   **They build no JSON answer** (`api.bot_api_builds: false`, 4.12.2026): the API (`/events`, `/categories`...)
   gives them a cached copy or the 503, never a build; they get the server's pages for content. Search engines
   still build JSON on their slot, but never wait for it (4.12.2026): a free slot with no visitor building, or the
   503 at once. Every /events answer of 8 s in production was OAI-SearchBot waiting the whole
   `cache_build_wait_seconds` and getting the 503 anyway, a thread held each time, in waves of 3-5.
+  **Google alone waits** up to `api.google_json_wait_seconds` (5) for that slot (15.12.2026): it renders our pages,
+  and 20 of its 96 `/events` and `/landing-info` calls got the 503, so the rendered page had an error for its list.
 - `search_build_slots` 1: search engines (user agents in `api.search_agents`: `googlebot`,
   `google-inspectiontool`, `bingbot`, `applebot`, `oai-searchbot`, `claude-searchbot`, `perplexitybot`). They
-  wait up to 8 s for visitors' builds to end and for their own slot (server pages; the JSON API: no wait). Applebot and OAI-SearchBot were added after
+  wait up to 8 s for visitors' builds to end and for their own slot (server pages; the JSON API: no wait, Google 5 s). Applebot and OAI-SearchBot were added after
   233 of an hour's 503s were theirs (30.11.2026).
 - `refresh_build_slots` 2: background refreshes. A refresh waits up to 10 s for visitors to be quiet, then
   builds anyway.
@@ -174,7 +178,10 @@ on cold URLs, the site answered 503 for 10-15 minutes after each deploy (22-23.1
 3. **Kept warm**: every `api.warm_filters_minutes` (10): `/categories`, the map, both `/events/rails` forms, the
    abroad filter and the abroad filters of the `api.warm_countries` (10) busiest countries
    (`aee9b69`, 25.11.2026: a country's filter took 2-12 s cold).
-4. **Scans start late**: `scheduler.startup_delay_seconds` (300 s) before the first startup run, then
+4. **Landing pages kept ready** (`partylinks.warm_landing`, 15.12.2026): 2 minutes after startup and then every
+   `api.warm_landing_minutes` (240), the `api.warm_landing_pages` (60) busiest city, genre, city + genre and weekend
+   pages are read one at a time, 2 s apart. Cold, `/city/tel-aviv` and `/genre/g_tech` took 5.6-6 s.
+5. **Scans start late**: `scheduler.startup_delay_seconds` (300 s) before the first startup run, then
    `startup_stagger_seconds` (20 s in settings.yaml) apart, so the first minutes go to building pages.
 
 A deploy still costs warm-up time and cuts running scans: batch pushes into one deploy.

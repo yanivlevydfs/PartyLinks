@@ -376,7 +376,7 @@ class SecurityMiddleware:
         pages = not local and not owner and scope["method"] == "GET" and not path.startswith(
             (*DATA_PATHS, *APP_API_PATHS, *STATIC_PATHS, *WEBHOOK_PATHS, "/api/", "/admin", "/auth/", "/go/", "/site", "/health")
         )  # JSON, files and redirects have their own limits; the rest of the GETs are pages
-        if pages and page_guard.pages_over(self.guard.hits, ip, cfg, now) and not await page_guard.real_crawler(ip, agent, cfg):
+        if pages and page_guard.pages_over(self.guard.hits, ip, cfg, now, agent) and not await page_guard.real_crawler(ip, agent, cfg):
             return await reject(429, "too many requests", [(b"retry-after", b"60")])
         try:
             length = int(headers.get("content-length") or 0)
