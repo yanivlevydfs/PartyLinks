@@ -36,7 +36,22 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
-from sqlalchemy import ColumnElement, Interval, String, and_, case, cast, func, literal, not_, null, or_, select, text
+from sqlalchemy import (
+    ColumnElement,
+    Interval,
+    String,
+    and_,
+    case,
+    cast,
+    false,
+    func,
+    literal,
+    not_,
+    null,
+    or_,
+    select,
+    text,
+)
 from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, aliased, defer, load_only, selectinload, undefer
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -1838,6 +1853,34 @@ def _home_row_filters(
     return filters
 
 
+ROW_SAMPLE_DAYS = 30  # HomeRail.days' default: a row that far ahead is a sample of its kind, not a time of its own
+
+
+def _row_spec(cfg: Settings, key: str | None) -> HomeRail | None:
+    return next((r for r in cfg.home_rails.rows if r.key == key), None) if key else None
+
+
+def _row_page_filters(cfg: Settings, key: str) -> list[ColumnElement[bool]]:
+    """What a home row is about, for its full list (``?row=``, the /row/<key> page): the row's own filters, but a row
+    of a month ahead or more ("hi-tech") lists everything ahead; "this weekend", "tonight" keep their days."""
+    now = datetime.now(ZoneInfo(cfg.timezone))
+    filters_of = functools.partial(build_event_filters, cfg)
+    spec = _row_spec(cfg, key)
+    if spec:
+        if spec.days >= ROW_SAMPLE_DAYS:
+            spec = spec.model_copy(update={"days": 365})
+        filters = _home_row_filters(filters_of, cfg, spec, now)
+    else:
+        city = next((c for c in cfg.enrichment.cities if c.key == cfg.smart_rails.weather_city and c.center), None)
+        slots = cached_slots(cfg, *city.center) if city and city.center else []
+        # No such row, or not now ("rainy" on a dry evening): nothing, never every event.
+        filters = smartrails.rail_filters(cfg, now, filters_of, slots).get(key, [false()])
+    banned = cfg.enrichment.expand_genres(cfg.home_rails.exclude_genres)
+    if banned and not (spec and spec.new_films):  # as on the row itself
+        filters = [*filters, not_(_json_contains(EventRow.genres, banned))]
+    return filters
+
+
 def site_payload(app: FastAPI) -> dict[str, Any]:
     """GET /site: public site details the website shows (name, contacts, account UI, the web app's parameters).
     Also in every page the server renders (seo.render), so the app's first paint already has them."""
@@ -1999,15 +2042,23 @@ def _register_routes(app: FastAPI) -> None:
             str | None,
             Query(min_length=2, max_length=MAX_TEXT_PARAM, description="Search title/description/venue/lineup"),
         ] = None,
+        row: Annotated[
+            str | None, Query(max_length=MAX_TEXT_PARAM, description="A home row's key: every event it is about")
+        ] = None,
     ) -> list[ColumnElement[bool]]:
         """WHERE clauses of the event filters, shared by the list and the map."""
         params = dict(locals())  # every query parameter, by name
-        del params["request"]
+        del params["request"], params["row"]
+        cfg: Settings = request.app.state.settings
+        if abroad is None and (spec := _row_spec(cfg, row)) and spec.abroad:
+            params["abroad"] = True  # a row of events abroad: not Israel's only, the default
 
         def make() -> list[ColumnElement[bool]]:
-            return build_event_filters(
-                request.app.state.settings, sounds_like=_sounds_like(request, q) if q else (), **params
-            )
+            # The row's first: the search stays the last filter (list_events widens it).
+            return [
+                *(_row_page_filters(cfg, row) if row else []),
+                *build_event_filters(cfg, sounds_like=_sounds_like(request, q) if q else (), **params),
+            ]
 
         return _LiveFilters(make(), make)
 
@@ -2035,6 +2086,7 @@ def _register_routes(app: FastAPI) -> None:
         q = request.query_params.get("q")
         rank = relevance(q, cfg, _sounds_like(request, q)) if q and sort is EventSort.start_asc else None
         names_only = rank is not None and free_text(q or "", cfg)
+        row = _row_spec(cfg, request.query_params.get("row"))
 
         def build(session: Session) -> EventPage:
             live = _fresh(filters)  # the time in them is this build's, not the first request's
@@ -2058,6 +2110,8 @@ def _register_routes(app: FastAPI) -> None:
             first, drop = paid if paid else ([], [])
             where = [*live, EventRow.id.not_in(drop)] if drop else live
             where = [*where, placecards.first_opening(where)]  # a place is one card, not one per day
+            if row and row.new_films:  # the new-films row's list: a film is one card, not one per screening
+                where = [*where, films.one_per_film(where)]
             start, stop = max((page - 1) * size - len(drop), 0), page * size - len(drop)
             weak: set[str] = set()
 

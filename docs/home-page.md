@@ -229,6 +229,12 @@ workshops, classical_opera, jazz, karaoke; cinema is still excluded), dry and 18
   screen (a placeholder of a row's height until then).
 - **A row:** title and line, ‹ › buttons that scroll a screen's width, sideways swipe (the row runs right to
   left in Hebrew), the admin's 📌 button, cards with the save heart.
+- **The title opens the row's full list** in a new tab (15.12.2026): `/row/<key>` (`web/src/row_page`), every event
+  the row is about, with the site's full filter counted within it. The list is `GET /events?row=<key>`: the row's own
+  filters from `home_rails.rows` (or `smart_rails`), so an admin's change of a row changes its page. A row of 30 days
+  ahead or more ("hi-tech") lists everything ahead; a shorter one ("this weekend", `tonight`) keeps its days. The
+  coming holiday's row opens `/holiday/<key>`; "for you" has no page, so no arrow. The pages are noindex and off
+  robots.txt: the same events have indexed pages (`/genre/...`).
 - **Stored copy:** the last response is kept in the browser (`q:rails2`) and drawn at once on the next
   visit, without the events that ended since.
 - **One version from the first paint** (4.12.2026, see [architecture](architecture.md)): the headline comes with

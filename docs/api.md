@@ -63,7 +63,7 @@ FastAPI, served by the same process as the website.
 `source`, `genre`, `artist`, `venue`, `venue_slug`, `city`, `in_target_city`, `abroad` (events
 abroad instead of in Israel), `country` (ISO code), `anywhere` (Israel and abroad together), `entry_type` (`free` / `paid` / `free_and_paid`), `free_entry` (free
 right now, honouring "free until" times), `sold_out`, `discount`, `day_of_week`, `time_slot`,
-`area`, `region`, `weekend`, `date` (one local date), `open_now` (started and not over yet), `date_from`, `date_to`, `min_price`, `max_price`, `q` (text search),
+`area`, `region`, `weekend`, `date` (one local date), `row` (a home row's key: every event it is about), `open_now` (started and not over yet), `date_from`, `date_to`, `min_price`, `max_price`, `q` (text search),
 `upcoming` (default true), `include_duplicates` (every listing instead of one per event). The clauses
 come from `build_event_filters` in `api.py`, a module-level function the alert matcher calls too.
 

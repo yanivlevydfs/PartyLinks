@@ -16,6 +16,7 @@ import { RailCard } from "../home_pins/RailCard";
 import { useWeb } from "../site_params/useWeb";
 import { RowNote, RowSearch, RowsToggle, ThemeChips } from "../row_filter/RowFilter";
 import { useRowFilterText } from "../row_filter/i18n";
+import { rowPath } from "../row_page/path";
 import { rowAnchor, useRowFilter } from "../row_filter/rows";
 
 export type HeroTitle = { days: string[]; start: number; end: number; he: string; en: string };
@@ -282,9 +283,9 @@ export function Trending({ rows, filter }: { rows?: number; filter?: boolean } =
   // drawn together made the home page slow, 28.11.2026).
   return <>{rails.map(([key, pool], i) => {
     const row = key === "trending"
-      ? <Rail rail={key} title={t.trending} sub={t.trendingSub} pool={pool} />
-      : key === "holiday" ? holiday && <Rail rail={key} title={t.holidayRail(holiday[lang])} sub={t.holidayRailSub} pool={pool} art={art[key]} />
-      : t.rails[key] && <Rail rail={key} title={t.rails[key][0]} sub={t.rails[key][1]} pool={pool} art={art[key]} />;
+      ? <Rail rail={key} title={t.trending} sub={t.trendingSub} pool={pool} to={rowPath(key)} />
+      : key === "holiday" ? holiday && <Rail rail={key} title={t.holidayRail(holiday[lang])} sub={t.holidayRailSub} pool={pool} art={art[key]} to={`/holiday/${holiday.key}`} />
+      : t.rails[key] && <Rail rail={key} title={t.rails[key][0]} sub={t.rails[key][1]} pool={pool} art={art[key]} to={rowPath(key)} />;
     // The id: the row search's jump list (row_filter) scrolls to it.
     return row ? (i < EAGER_ROWS ? <div key={key} id={rowAnchor(key)}>{row}</div> : <LazyRow key={key} id={rowAnchor(key)}>{row}</LazyRow>) : null;
   })}</>;
@@ -333,8 +334,9 @@ function useRowEnds(row: React.RefObject<HTMLDivElement | null>, count: number):
   return ends;
 }
 
-/** A sideways row of cards: a random 12 of the row's pool (undefined: still loading). */
-export function Rail({ title, sub, pool, rail, art }: { title: string; sub: string; pool: EventSummary[] | undefined; rail?: string; art?: string }) {
+/** A sideways row of cards: a random 12 of the row's pool (undefined: still loading). ``to``: the page of all its
+ *  events, which the title opens in a new tab (the owner's ask, 15.12.2026). */
+export function Rail({ title, sub, pool, rail, art, to }: { title: string; sub: string; pool: EventSummary[] | undefined; rail?: string; art?: string; to?: string }) {
   const row = useRef<HTMLDivElement>(null);
   const he = useT().lang === "he"; // the arrows' spoken names: a screen reader read "‹" / "›" (1.12.2026)
   const shown = useWeb().home_row_events;
@@ -368,7 +370,7 @@ export function Rail({ title, sub, pool, rail, art }: { title: string; sub: stri
     <section className={art ? `trending holiday-art art-${art}` : "trending"}>
       <div className="trending-head" style={art ? { "--art": `url(/holidays/${art}.webp)` } as React.CSSProperties : undefined}>
         <div>
-          <h2>{title} <span aria-hidden>↗</span></h2>
+          <h2>{to ? <a href={to} target="_blank" rel="noopener">{title} <span aria-hidden>↗</span></a> : title}</h2>
           <p>{sub}</p>
         </div>
         <div className="trending-nav">

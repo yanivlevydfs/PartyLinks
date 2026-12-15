@@ -6,6 +6,7 @@ import EventPage from "./pages/EventPage";
 import Home from "./pages/Home";
 import Abroad from "./pages/Abroad";
 import { ArtistPage, ArtistsIndex, VenuePage, VenuesIndex } from "./pages/Browse";
+import RowPage from "./row_page/RowPage";
 import NotFound from "./pages/NotFound";
 import ErrorPage from "./ErrorPage";
 import AccessibilityPage from "./pages/Accessibility";
@@ -84,6 +85,7 @@ const router = createBrowserRouter([
       { path: "/city/:city/:sub", element: <Landing landing="city" /> },
       { path: "/region/:region", element: <Landing landing="region" /> },
       { path: "/price/:band", element: <Landing landing="price" /> },
+      { path: "/row/:key", element: <RowPage /> }, // a home row's full list (its own files: row_page/)
       { path: "/event/:id", element: <EventPage /> },
       { path: "/e/:id/*", element: <EventPage /> }, // the short link (the server sends /e/<code>/<tail> to /e/<code>)
       { path: "/plan/:id", element: <Suspense fallback={<Loader />}><PlanPage /></Suspense> },

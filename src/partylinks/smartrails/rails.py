@@ -22,6 +22,12 @@ from partylinks.placecards import IS_PLACE
 from partylinks.popularity.models import EventViewRow
 from partylinks.saved.models import SavedEventRow
 
+# Every row ``rail_filters`` may give (the weather ones only on their evenings): the keys with a /row/<key> page.
+SMART_ROWS = (
+    "now", "starting_soon", "rainy", "outside", "free_now", "popular", "most_saved", "price_down", "new_today",
+    "last_tickets",
+)  # fmt: skip
+
 # The API's event filters (api.build_event_filters with its settings bound): keyword arguments -> clauses.
 Filters = Callable[..., list[ColumnElement[bool]]]
 
@@ -163,4 +169,4 @@ def was_prices(session: Session, cfg: Settings, rows: Sequence[Any], now: dateti
     return out
 
 
-__all__ = ["Filters", "rail_filters", "was_prices"]
+__all__ = ["SMART_ROWS", "Filters", "rail_filters", "was_prices"]

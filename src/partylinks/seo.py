@@ -54,6 +54,7 @@ from partylinks.placecards import first_opening
 from partylinks.placeinfo.seo import place_seo
 from partylinks.places import all_cities, city_abroad, city_name, city_point, city_zone
 from partylinks.retention import is_current
+from partylinks.smartrails.rails import SMART_ROWS
 from partylinks.venue_profiles import cached_profiles as cached_venue_profiles
 from partylinks.venue_profiles import logo_path as venue_logo_path
 from partylinks.venue_profiles import profile_for as venue_profile_for
@@ -67,7 +68,7 @@ AI_CRAWLERS = [
 
 # Operational / private endpoints crawlers have no business indexing.
 ROBOTS_PRIVATE = ["/admin", "/admin/api/", "/docs", "/redoc", "/openapi.json", "/health", "/runs", "/sources",
-                  "/maintenance", "/changes", "/account", "/alerts", "/saved", "/groups", "/auth/", "/api/me"]  # not /go/: Google must crawl offers.url (the ticket redirect)
+                  "/maintenance", "/changes", "/account", "/alerts", "/saved", "/groups", "/row/", "/auth/", "/api/me"]  # not /go/: Google must crawl offers.url (the ticket redirect)
 
 CURRENCY_SYMBOLS = {"ILS": "₪", "EUR": "€", "USD": "$", "GBP": "£"}
 
@@ -2162,7 +2163,7 @@ def register(app: FastAPI, site_dir: Path) -> None:
     app.state.html_cache = rendered  # api.CachedPages serves hits before routing
 
     # Addresses anyone can make up without end (an event, venue or artist by id / code / name).
-    UNBOUNDED_PATHS = ("/e/", "/event/", "/v/", "/a/", "/venue/", "/artist/")
+    UNBOUNDED_PATHS = ("/e/", "/event/", "/v/", "/a/", "/venue/", "/artist/", "/row/")
 
     class _Missing(Uncached):
         """No page at this address: served, never cached (the cache forgets an Uncached build)."""
@@ -2389,6 +2390,17 @@ def register(app: FastAPI, site_dir: Path) -> None:
     @app.get("/admin", include_in_schema=False)
     def admin(request: Request) -> HTMLResponse:
         return page(request, lambda s, c, lang: Page("Admin", "", "/admin", lang, noindex=True))
+
+    @app.get("/row/{key}", include_in_schema=False)
+    def home_row(key: str, request: Request) -> HTMLResponse:
+        """A home row's full list (web/src/row_page): the same events have indexed pages of their own (/genre/...)."""
+        settings = cfg(request)
+        if key not in {*(r.key for r in settings.home_rails.rows), *SMART_ROWS}:
+            return page(request, lambda s, c, lang: None, missing=404)
+        return page(
+            request,
+            lambda s, c, lang: Page("אירועים" if lang == "he" else "Events", "", f"/row/{key}", lang, noindex=True),
+        )
 
     # A person's own pages (accounts, saved events, alerts): the app draws them; never indexed.
     for path, he, en in (("/account", "החשבון שלי", "My account"), ("/saved", "אירועים שמורים", "Saved events"),
