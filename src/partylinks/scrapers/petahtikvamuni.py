@@ -35,7 +35,7 @@ from partylinks.config import RetentionSettings
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import ParseError, clean_str, html_to_text, to_decimal, zone
 from partylinks.retention import is_current
-from partylinks.scrapers.base import BaseScraper, SourceSettings
+from partylinks.scrapers.base import BaseScraper, SourceSettings, skipped_title
 
 
 class PetahTikvaMuniSettings(SourceSettings):
@@ -115,7 +115,7 @@ def parse_event(item: dict[str, Any], s: PetahTikvaMuniSettings, timezone: str) 
     if p.get("onlineEvent") or place.casefold() in s.online_places:
         return None
     title = clean_str(p.get("title")) or clean_str(item.get("name"))
-    if title and any(w in title for w in s.skip_title_words):
+    if title and skipped_title(title, s.skip_title_words):
         return None
     start = _wall_clock(p.get("startDate"), timezone)
     path = (item.get("route") or {}).get("path")

@@ -54,7 +54,8 @@ category and menu of the site, see [adding a source](adding-a-source.md)), then 
   short keeps everything read so far.
 - `optional()` wraps a secondary request (prices, artwork, a lookup): on failure the event is still saved with
   what it has.
-- `events()` drops titles holding a `skip_title_words` word (the source's classes, courses, rentals).
+- `events()` drops titles holding a `skip_title_words` word (the source's classes, courses, rentals;
+  `base.skipped_title`: "חוג" drops "חוגים", never "חוגגים", a celebration).
 - **The page's text beside its JSON-LD** (4.12.2026): a JSON-LD description is often cut (140 / ~300 characters,
   an excerpt with "[…]") or a one-line summary, so most detail-page scrapers also read the page's body (its about
   text, ages, FAQ, lineup notes, door time, price range) and lay it out with `partylinks.event_text`; the JSON-LD's

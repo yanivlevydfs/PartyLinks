@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -27,6 +28,9 @@ PAGE_META = (
     '"event_date_end":"2026-12-03T23:29:00+02:00","event_series_genre":["מופעי סטנדאפ"],'
     '"event_series_sub_genre":["מופעי בידור","סטנדאפ"],"event_tickets_available":"%s"});</script>'
 )
+# Runs drop past events, so their pages are 30 days ahead (the real date passed on 3.12.2026).
+FUTURE = (date.today() + timedelta(days=30)).isoformat()
+FUTURE_META = PAGE_META.replace("2026-12-03", FUTURE)
 TICKETS = """
 <div data-qa="tickettype" data-tt-name="רגיל"><div data-qa="tickettypeItem-price">99.00&nbsp;₪</div></div>
 <div data-qa="tickettype" data-tt-name="כסא נגיש"><div data-qa="tickettypeItem-price">99.00&nbsp;₪</div></div>
@@ -149,7 +153,7 @@ def _html(body: str) -> httpx.Response:
 
 
 def test_run_reads_page_meta_and_json_ld_pages() -> None:
-    events, scraper = _run({"a-1": _html(PAGE_META % "1|0" + TICKETS), "b-22285519": _html(_ld_only_page())})
+    events, scraper = _run({"a-1": _html(FUTURE_META % "1|0" + TICKETS), "b-22285519": _html(_ld_only_page().replace("2026-12-03", FUTURE))})
     assert sorted(e.title for e in events) == ["לירון אופיר", "שלמה ארצי"] and scraper.empty_pages == 0
 
 
@@ -344,7 +348,7 @@ def test_closed_shows_and_subscriptions_are_dropped() -> None:
     assert words
 
     def meta(name: str) -> str:
-        return PAGE_META.replace("לירון אופיר", name) % "1|0"
+        return FUTURE_META.replace("לירון אופיר", name) % "1|0"
 
     pages = {
         "a-1": _html(meta("קסם של פסטיבל - חנוכה 2026")),

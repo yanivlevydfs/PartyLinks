@@ -57,6 +57,16 @@ from partylinks.run_priority.levels import Priority
 T = TypeVar("T")
 R = TypeVar("R")
 
+# "חוגגים", "לחוגג": celebrating. It holds "חוג" (a class), which ~30 sources skip: Makefet's "חוגגים את יום
+# המשפחה" and its New Year's show never reached the site (15.12.2026).
+_CELEBRATING = re.compile(r"חוגג")
+
+
+def skipped_title(title: str, words: Iterable[str]) -> bool:
+    """Whether a title holds one of ``skip_title_words`` (any case, inside a word too: "קורס" drops "קורסים")."""
+    text = _CELEBRATING.sub(" ", title.casefold())
+    return any(w.casefold() in text for w in words if w.strip())
+
 # Cloudflare could not get the page from the site's own server (520 unknown, 521 down, 522 / 524 timed out, 523
 # unreachable): the site's trouble, mostly gone in a minute, not a refusal (tarbut.events: one 522 after 3,600
 # events ended the run, Nov 2026).
@@ -537,9 +547,8 @@ class BaseScraper[S: SourceSettings](ABC):
 
     async def events(self) -> AsyncIterator[ScrapedEvent]:
         """``scrape()`` without the titles ``skip_title_words`` names: what a run stores and checks."""
-        words = [w.casefold() for w in self.settings.skip_title_words if w.strip()]
         async for event in self.scrape():
-            if not any(w in event.title.casefold() for w in words):
+            if not skipped_title(event.title, self.settings.skip_title_words):
                 yield event
 
     # ----------------------------------------------------------------- transport

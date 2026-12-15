@@ -45,7 +45,7 @@ from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import clean_str, html_to_text, jsonld_nodes, parse_iso, to_decimal, zone
 from partylinks.places import PlaceIndex, all_cities
 from partylinks.retention import is_current
-from partylinks.scrapers.base import BaseScraper, SourceSettings
+from partylinks.scrapers.base import BaseScraper, SourceSettings, skipped_title
 
 _TAG_ID = re.compile(r"tagid_(\d+)")
 _DAY_MONTH = re.compile(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?")
@@ -100,8 +100,7 @@ class BasalonScraper(BaseScraper[BasalonSettings]):
                     kept.labels.append(category.label)
         if not cards and self.failures:
             raise RuntimeError(f"{self.name}: every category listing failed")
-        skip = [w.lower() for w in s.skip_title_words]
-        wanted = [c for c in cards.values() if c.when and not any(w in c.title.lower() for w in skip)]
+        wanted = [c for c in cards.values() if c.when and not skipped_title(c.title, s.skip_title_words)]
         wanted.sort(key=lambda c: c.when or date.max)  # soonest first
         self.log.debug("%d cards, %d dated and kept", len(cards), len(wanted))
         async for events in self.stream_isolated(wanted, self._fetch_events, label=lambda c: c.url):

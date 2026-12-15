@@ -34,7 +34,7 @@ from partylinks.config import get_settings
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
 from partylinks.parsing import ParseError, clean_str, html_to_text, to_decimal, to_int
 from partylinks.places import PlaceIndex, all_cities
-from partylinks.scrapers.base import BaseScraper, SourceSettings
+from partylinks.scrapers.base import BaseScraper, SourceSettings, skipped_title
 from partylinks.scrapers.text_prices import text_tickets
 
 UNKNOWN_TENANT = "לא נמצאה מערכת"
@@ -110,7 +110,7 @@ class SmarticketScraper(BaseScraper[SmarticketSettings]):
         shows = parse_shows_body(body, host) or await self._calendar_shows(host)
         shows = [sh for sh in shows if not any(w in str(sh.get("category") or "") for w in tenant.skip_categories)]
         shows = [sh for sh in shows if clean_str(sh.get("title")) not in tenant.skip_titles]
-        shows = [sh for sh in shows if not any(w in str(sh.get("title") or "") for w in tenant.skip_title_words)]
+        shows = [sh for sh in shows if not skipped_title(str(sh.get("title") or ""), tenant.skip_title_words)]
         shows = [sh for sh in shows if not _ONLINE.search(str(sh.get("title") or ""))]  # "מפגש ב-Zoom": online
         if tenant.keep_categories:
             shows = [sh for sh in shows if any(w in str(sh.get("category") or "") for w in tenant.keep_categories)]

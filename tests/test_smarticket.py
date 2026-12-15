@@ -13,6 +13,7 @@ import pytest
 from partylinks.config import HttpSettings
 from partylinks.models import ScrapedEvent, TierStatus
 from partylinks.parsing import ParseError
+from partylinks.scrapers.base import skipped_title
 from partylinks.scrapers.smarticket import (
     SmarticketScraper,
     SmarticketSettings,
@@ -155,6 +156,15 @@ def test_a_one_town_tenants_hall_never_names_another_town() -> None:
     makefet = SmarticketTenant(host="makefet", venue_name="מקפת", city="פתח תקווה", one_town=True)
     event = parse_event(show, {**performance, "event_place": "הדר המושבות - חדרה"}, makefet, SETTINGS, TZ)
     assert event is not None and (event.city, event.venue_name) == ("פתח תקווה", "הדר המושבות - חדרה")
+
+
+def test_a_celebration_is_not_a_class() -> None:
+    """ "חוגגים" holds "חוג": Makefet's family day and New Year's show were dropped as classes (15.12.2026)."""
+    words = ["קורס", "חוג"]
+    assert not skipped_title("חוגגים את יום המשפחה עם הצלילים של אלון", words)
+    assert not skipped_title("בואו לחוגג איתנו", words)
+    assert skipped_title("חוג קרמיקה", words) and skipped_title("הרשמה לחוגים", words)
+    assert skipped_title("חוגגים 10 שנים לחוג המחול", words) and skipped_title("קורסי שחייה", words)
 
 
 def test_a_placeholder_hall_is_no_hall() -> None:
