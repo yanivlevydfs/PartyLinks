@@ -83,6 +83,7 @@ const router = createBrowserRouter([
       { path: "/genre/:genre/:when", element: <Landing landing="genre" /> },
       { path: "/city/:city", element: <Landing landing="city" /> },
       { path: "/city/:city/:sub", element: <Landing landing="city" /> },
+      { path: "/city/:city/:sub/:when", element: <Landing landing="city" /> },
       { path: "/region/:region", element: <Landing landing="region" /> },
       { path: "/price/:band", element: <Landing landing="price" /> },
       { path: "/row/:key", element: <RowPage /> }, // a home row's full list (its own files: row_page/)

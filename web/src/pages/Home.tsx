@@ -68,12 +68,12 @@ export function landingPath(f: FilterState, holidays: Holiday[] = [], town?: { s
     : !f.regions.length ? "" : undefined;
   const when = f.when === "all" ? "" : f.when === "tonight" || f.when === "weekend" ? f.when : undefined;
   if (where === undefined || when === undefined || f.genres.length > 1) return "/";
-  if (where) return f.genres.length && when ? "/" : `/city/${where}` + (when ? `/${when}` : f.genres.length ? `/${f.genres[0]}` : "");
+  if (where) return `/city/${where}` + (f.genres.length ? `/${f.genres[0]}` : "") + (when ? `/${when}` : "");
   if (f.genres.length) return `/genre/${f.genres[0]}` + (when ? `/${when}` : "");
   return when ? `/${when}` : "/";
 }
 
-// Landing routes (/tonight, /weekend, /genre/:genre[/tonight|weekend], /city/:city) are the home page with its filters preset;
+// Landing routes (/tonight, /weekend, /genre/:genre[/tonight|weekend], /city/:city[/:genre][/tonight|weekend]) are the home page with its filters preset;
 // the server renders the same URLs with their own title, description and FAQ for crawlers.
 export default function Home({ landing }: { landing?: "now" | "tonight" | "weekend" | "genre" | "city" | "region" | "price" | "holiday" }) {
   const { t, lang } = useT();
@@ -83,7 +83,8 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
   const { genre, when, city, sub, region, band, holiday: holidayKey } = useParams();
   const holidays = useHolidays().data?.holidays;
   const holiday = landing === "holiday" ? holidays?.find((h) => h.key === holidayKey) : undefined;
-  const cityWhen = sub === "tonight" || sub === "weekend" ? sub : undefined;
+  const subWhen = sub === "tonight" || sub === "weekend" ? sub : undefined;
+  const cityWhen = subWhen ?? (landing === "city" && (when === "tonight" || when === "weekend") ? when : undefined); // /city/x/techno/weekend
   // Info from the server: title, intro, related links, and the names of a town that is not in CITIES.
   const infoQuery = useLandingInfo(useLocation().pathname, lang);
   const info = infoQuery.data;
@@ -106,11 +107,11 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
       q: filters.q,
       sort: filters.sort,
       when: landing === "now" || landing === "tonight" || landing === "weekend" ? landing : landing === "genre" && (when === "tonight" || when === "weekend") ? when : cityWhen ?? "all",
-      genres: landing === "genre" && genre ? [genre] : sub && !cityWhen ? [sub] : [],
+      genres: landing === "genre" && genre ? [genre] : sub && !subWhen ? [sub] : [],
       regions: landing === "region" && region ? [region.replace("-", "_")] : [],
       price: landing === "price" && band ? PRICE_PAGES[band] ?? "" : "",
     });
-  }, [landing, genre, when, city, sub, region, band, set, cityWhen]); // cityWhen: from sub, a plain string
+  }, [landing, genre, when, city, sub, region, band, set, cityWhen, subWhen]); // the last two: plain strings from the address
   // /city/:city: the city's region comes with the categories (Tel Aviv's is known: the target city, as landingPath).
   const cityRegion = cityName && (city === "tel-aviv" ? "tel_aviv" : cats?.cities.find((c) => c.value === cityName.he)?.area);
   // The list waits for the city's whole filter (its name, its region): a list fetched for half of it would be
@@ -119,7 +120,7 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
     || (landing === "holiday" && !holiday && !holidays); // a holiday's list waits for its dates too
   useEffect(() => {
     if (cityName) set({ regions: cityRegion ? [cityRegion] : [], areas: [], city: cityRegion === "tel_aviv" ? null : cityName.he });
-  }, [cityName, cityRegion, set]);
+  }, [cityName, cityRegion, set, sub, when]); // sub, when: the preset above starts clean at each of the city's pages, so the city goes back in
   // /holiday/:key: its dates come with the holiday list.
   useEffect(() => {
     if (holiday) set({ when: holidayWhen(holiday), ...(holiday.genre ? { genres: [holiday.genre] } : {}) });
@@ -145,6 +146,8 @@ export default function Home({ landing }: { landing?: "now" | "tonight" | "weeke
     const path = landingPath(f, holidays, town);
     if (path === pathname) return;
     useStore.getState().setPreset(false); // the target page keeps these filters instead of resetting them
+    // Filters with no page of their own ("tomorrow" in Tel Aviv) go to "/": their list there, not the "where to?" quiz.
+    if (path === "/" && filtersOn(f)) useStore.getState().setQuizDone(true);
     navigate(path + search, { replace: true });
   }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
 
