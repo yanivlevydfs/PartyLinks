@@ -149,6 +149,14 @@ def test_a_street_named_after_a_town_is_not_the_halls_town() -> None:
     assert event is not None and event.city == "שדרות"
 
 
+def test_a_one_town_tenants_hall_never_names_another_town() -> None:
+    """Petah Tikva's community centre "הדר המושבות - חדרה" is at 22 Hadera St., not in Hadera (15.12.2026)."""
+    show, performance = iter_performances(parse_shows_body(_body(), "tzavta"))[0]
+    makefet = SmarticketTenant(host="makefet", venue_name="מקפת", city="פתח תקווה", one_town=True)
+    event = parse_event(show, {**performance, "event_place": "הדר המושבות - חדרה"}, makefet, SETTINGS, TZ)
+    assert event is not None and (event.city, event.venue_name) == ("פתח תקווה", "הדר המושבות - חדרה")
+
+
 def test_a_placeholder_hall_is_no_hall() -> None:
     """visitashdod's "אולם לא מסומן - הושבה במקום" (unmarked hall, seating on site) was BOSSAVITA's venue (Nov
     2026): no hall named, so the tenant's venue."""

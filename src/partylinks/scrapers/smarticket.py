@@ -60,6 +60,9 @@ class SmarticketTenant(BaseModel):
     city: str | None = None
     # The halls are rooms of this one venue ("אולם 1", "במה ראשית"): the venue is venue_name.
     rooms: bool = False
+    # Every hall is in ``city``: a town in a hall's name is its street. Petah Tikva's community centre
+    # "הדר המושבות - חדרה" (22 Hadera St.) was filed under Hadera, beside the municipality's copy (15.12.2026).
+    one_town: bool = False
     # Shows whose category contains one of these are not events (cinema screenings, zoo entry).
     skip_categories: list[str] = Field(default_factory=list)
     # Shows titled exactly this are not events (a cinema's unnamed "קופה ראשית" slots).
@@ -234,7 +237,7 @@ def parse_event(
         start_at=start,
         end_at=end,
         venue_name=hall or tenant.venue_name,
-        city=_hall_city(hall, tenant.city) or tenant.city,
+        city=(None if tenant.one_town else _hall_city(hall, tenant.city)) or tenant.city,
         source_genres=[category] if category else [],
         images=[f"https://{host}{s.uploads_path}{image}"] if image else [],
         min_price=min(prices, default=None),

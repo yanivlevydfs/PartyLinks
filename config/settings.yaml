@@ -1351,7 +1351,7 @@ enrichment:
                   "photography exhibition", "photo exhibition", "photo festival", "photography festival", "photo walk",
                   "photowalk", "photography workshop", "photography tour", "analog photography", "fine art photography"]
     kids: ["משחקייה", "ג'ימבורי", "לגיל הרך", "הצגת ילדים", "פעוטות", "ילדידה"]  # ילדידה: Dida theatre's kids' series (Smarticket dida)
-    theatre: ["הצגה", "מחזה", "מחזמר"]
+    theatre: ["הצגה", "הצגת יחיד", "מונודרמה", "מחזה", "מחזמר"]
     lectures: ["הרצאה", "הרצאת"]
     festival: ["אוקטוברפסט", "oktoberfest"]  # a beer festival by its name (Hadera's ".אוקטוברפסט.")
     # Nov 2026 category audit (prod labels no genre matched + Eventbrite / Meetup / Fever / Funzing menus).
@@ -1783,7 +1783,9 @@ enrichment:
   genre_text_chars: {tickettailor: 140}
   # Tel Aviv municipality's catch-all category: "אמנות", "מוזיקה", "קלאסית" in its name made every dance class
   # an exhibition, a concert and classical music too. Its events also carry the real category ("מחול").
-  declared_ignore: ["מחול אמנות ומוזיקה"]
+  # "תיאטראות": Makefet's (Petah Tikva, smarticket) shelf of everything in its theatre halls, stand-up and
+  # concerts too: all 80 coming shows read theatre (15.12.2026); a play's title or text still says so.
+  declared_ignore: ["מחול אמנות ומוזיקה", "תיאטראות"]
   # Not events, from any source: a GO-OUT promoter's "Ticket Management" page sells passes to several parties
   # (a past Rosh Hashana one "on sale"), listed by Beat Radar as one festival. "בדיקת מפה": Eventer's private
   # seat-map test pages (a hall's map checked before sale), reached since private events are read.
@@ -4192,7 +4194,7 @@ sources:
       - {host: sdotnegev, venue_name: היכל התרבות שדות נגב, city: שדות נגב}
       # Municipal and council box offices found by a nationwide search (2026-11-02). Classes, courses,
       # rentals and the online copies of lectures are left out (keep_categories / skip_title_words).
-      - {host: makefet, venue_name: "מקפת - מרכזים קהילתיים פתח תקווה", city: פתח תקווה,
+      - {host: makefet, venue_name: "מקפת - מרכזים קהילתיים פתח תקווה", city: פתח תקווה, one_town: true,
          keep_categories: ["תיאטראות", "מרכזים קהילתיים", "יד לבנים"], skip_title_words: ["קורס", "חוג"]}
       - {host: beitariela, venue_name: בית אריאלה, city: תל אביב, rooms: true,
          skip_categories: ["שכירות"], skip_title_words: ["מקוון", "קורס", "סמסטר", "כיתות", "כיתת"]}

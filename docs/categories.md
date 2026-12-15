@@ -19,7 +19,8 @@ stored events when the genre config changes (`ScrapeService.recompute_genres`, a
 
 1. **Declared** (the source's labels): matched against `enrichment.genres` and against `enrichment.declared_genres`,
    words trusted only as a source's own label ("מלודיק", "דאנס", "happy hour", HappyTLV's place sections).
-   `declared_ignore` labels are skipped (Tel Aviv's catch-all "מחול אמנות ומוזיקה"). `declared_dropped_beside`:
+   `declared_ignore` labels are skipped (Tel Aviv's catch-all "מחול אמנות ומוזיקה"; Makefet's "תיאטראות", its shelf
+   for everything in Petah Tikva's theatre halls: stand-up and concerts read `theatre`, 15.12.2026). `declared_dropped_beside`:
    a declared `disco_funk` beside techno / house / trance / hardstyle is dropped when the title and text never
    name it (Go-Out producers tick "דיסקו" on techno nights, 27.11.2026).
 2. **Text** (title + description), when `detect_genres_from_text` is on and the source is not in

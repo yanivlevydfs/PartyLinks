@@ -636,6 +636,17 @@ def test_a_catch_all_source_category_adds_no_genres() -> None:
     assert ENRICHER._detect_genres(event) == ["dance"]
 
 
+def test_a_box_offices_theatre_halls_shelf_is_no_genre() -> None:
+    """Makefet (Petah Tikva) files every show in its theatre halls under "תיאטראות": stand-up and concerts
+    read theatre (80 shows, 15.12.2026). A play's own title still says so."""
+    def genres(title: str) -> list[str]:
+        return ENRICHER._detect_genres(make(source="smarticket", title=title, description="", source_genres=["תיאטראות"]))
+
+    assert genres("קובי מימון סטנדאפ בתאטרון הבית גולדה") == ["stand_up"]
+    assert genres("איילת מטיילת - הצגה חדשה בתאטרון הבית גולדה") == ["theatre"]
+    assert genres("״רק בגלל הרוח״ – הצגת יחיד עוצמתית ומטלטלת במועדון הגולה") == ["theatre"]
+
+
 def test_a_ticket_management_page_is_not_an_event() -> None:
     assert ENRICHER.enrich(make(title="MAKE SENSE | Ticket Management")) is None
 
