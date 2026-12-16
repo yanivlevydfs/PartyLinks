@@ -36,8 +36,12 @@ town without its own entry in `enrichment.cities`, `seo.town_page_min` (10).
 Each landing page has an `<h1>` that is also the title, a meta description, an intro paragraph and a FAQ
 built from the live data, in Hebrew and English (`seo._landing_text`; for example `/city/tel-aviv`: "מה
 עושים בתל אביב? אירועים ומסיבות בתל אביב"; `/genre/techno`: "טכנו: אירועים ומסיבות קרובים בישראל"). A city
-also gets the intro from `content/city_intros.yaml`. The list shows up to `seo.landing_rows` (500) events;
-the FAQ's counts are real counts, not that cap. Filters on the site move the address to the matching
+also gets the intro from `content/city_intros.yaml`. The list shows up to `seo.landing_rows` (500) events,
+dated events first and the places open every day after them. The page opens with an answer ("נכון ל-16/12/2026 יש N
+אירועים...", with the next ones), and that line and the FAQ are counted in the database over every event of the page
+(`seo.landing_facts`), not over the rows listed: search tools quoted "500 events" and a wrong cheapest price (16.12.2026).
+City and genre pages link their full list, `/llms/city/<key>.md` or `/llms/genre/<genre>.md`, in the `<head>`. `/about`
+and `/faq` are served with their whole text, from the app's own file (`web/src/pages/infoText.json`). Filters on the site move the address to the matching
 landing page, so filtered views are indexable.
 
 **Adding a landing page:** a new genre, city or region needs no code: once it has enough events it gets its
@@ -163,8 +167,8 @@ Unknown pages, and pages of events that are over (deleted), return `410 Gone` ev
 | --- | --- |
 | `/sitemap.xml` | A sitemap index, with parts of up to 10,000 URLs, each with the official schema's four tags, `<loc>`, `<lastmod>`, `<changefreq>` and `<priority>` (`seo.PAGE_RANKS`; Google and Bing say they ignore the last two), and the index with a `<lastmod>` per part (sitemaps.org; `<lastmod>`: an event's, venue's or artist's last reading, today for lists, the edit date for texts: `seo.TEXT_PAGES_CHANGED`, `seo.INFO_CHANGED`; no `<xhtml:link>` hreflang tags since 16.12.2026: the schema rejects them and a browser shows the file as bare text, and every page names its other language in its own `<head>`), in this order (`seo.sitemap_sections`, each page in one): `/sitemap-pages-<n>.xml` (Israel's landing pages, information pages, posts), `/sitemap-soon-<n>.xml` (events in Israel in the coming `seo.sitemap_soon_days`, 14), `/sitemap-<n>.xml` (everything else: later events, abroad, venues, artists). Apart since 15.12.2026: 22k coming events in Israel were listed among 256k, 184k of them abroad, while Googlebot asked for 37 addresses in 4.8 hours. Search Console reports each file's indexing on its own. `/sitemap-1.xml` and `/sitemap-2.xml`, submitted there before the split (15.12.2026), still answer, now with the start of "everything else": pages abroad, then the soonest events abroad |
 | `/robots.txt` | Search engines and AI crawlers allowed (`seo.AI_CRAWLERS` named: OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, PerplexityBot, Perplexity-User, Google-Extended, Applebot-Extended, Bingbot), and a comment pointing AI assistants to `/llms.txt` and `/llms-full.txt`. Private paths disallowed (`seo.ROBOTS_PRIVATE`: `/admin`, `/admin/api/`, `/health`, `/runs`, `/sources`, `/maintenance`, `/changes`, API docs, and the account paths `/account`, `/alerts`, `/saved`, `/groups`, `/auth/`, `/api/me`), plus the trap link (`security.trap_path`, `partylinks.page_guard`). `/go/` stays allowed: Google must crawl `offers.url`, and crawlers' visits are not counted as clicks. Data harvesters disallowed and also refused by the server |
-| `/llms.txt` | A site summary, how to cite an event (its `/e/<code>` page), the holiday pages with their dates and genres' pages, the magazine (every post's `.md`), where the city and genre feeds are, the API, and the next 400 events (`seo.llms_limit`) |
-| `/llms-full.txt` | Every upcoming event, in Israel and abroad (`llms_feed.py`): an index of days, cities and genres with their counts, each day at `/llms/events/<YYYY-MM-DD>.md`, each city with a `/city/<key>` page at `/llms/city/<key>.md` and each genre with a `/genre/<genre>` page at `/llms/genre/<genre>.md` (in Israel, linking that landing page; 1,000 events a page, `?page=2`), a line per event with its page, time, venue, city, country, price, lineup, genres and ticket link. Its own cache (an hour, 32 MB); days beyond 3 years and past pages answer 404 uncached |
+| `/llms.txt` | A site summary, how to cite an event (its `/e/<code>` page), the holiday pages with their dates and genres' pages, the magazine (every post's `.md`), where the city and genre feeds are, the main pages (all of them, with each city's genres and the cities abroad: `/llms/pages.md`, 5,000 a page), the API, and the next 400 events (`seo.llms_limit`) |
+| `/llms-full.txt` | Every upcoming event, in Israel and abroad (`llms_feed.py`): an index of days, cities and genres with their counts and a link to every page of each (`?page=2`...), each day at `/llms/events/<YYYY-MM-DD>.md`, each city with a `/city/<key>` page at `/llms/city/<key>.md` and each genre with a `/genre/<genre>` page at `/llms/genre/<genre>.md` (in Israel, linking that landing page; 1,000 events a page, `?page=2`), a line per event with its page, time, venue, city, country, price, lineup, genres and ticket link. Its own cache (an hour, 32 MB); days beyond 3 years and past pages answer 404 uncached |
 
 The sitemap lists every upcoming event in Israel and abroad (group primaries, no place listings), every
 venue and artist with a page, the landing pages, the info pages and the posts, each in Hebrew and English.
@@ -180,11 +184,13 @@ request, read from the sitemap's list; the URLs already sent are remembered in
 `site.indexnow.state_file`. The key is public by design, served at `/<key>.txt`. Only for a public https
 `base_url`, never from localhost.
 
-**AI crawlers when the site is busy** (`api.search_agents`, `api.visitor_agents` in settings, 30.11.2026):
-a page not yet cached is built on a limited number of slots, visitors first. Googlebot, Bingbot, Applebot and
-the AI assistants' search indexes (OAI-SearchBot, Claude-SearchBot, PerplexityBot) build on the search
-engines' own slot; a person's request through an assistant (ChatGPT-User, Claude-User, Perplexity-User) is
-built like a visitor's; the other AI crawlers (`security.scraper_allowed_agents`: GPTBot, ClaudeBot, CCBot, Amazonbot,
+**AI crawlers when the site is busy** (`api.search_agents`, `api.ai_search_agents`, `api.visitor_agents` in settings):
+a page not yet cached is built on a limited number of slots, visitors first. Googlebot, Bingbot and Applebot
+build on the search engines' own slot; the AI assistants' search indexes (OAI-SearchBot, Claude-SearchBot, PerplexityBot,
+meta-webindexer, Amzn-SearchBot, MistralAI-Index) on another (`api.ai_search_build_slots`, 16.12.2026), and wait
+`api.ai_wait_seconds` for JSON too; a person's request through an assistant (ChatGPT-User, Claude-User, Perplexity-User,
+MistralAI-User, meta-externalfetcher, DuckAssistBot, Amzn-User, Google-Agent, Google-GeminiNotebook) is built like a
+visitor's; the other AI crawlers (`security.scraper_allowed_agents`: GPTBot, ClaudeBot, CCBot, Amazonbot,
 meta-externalagent...) wait up to `api.ai_wait_seconds` (4), a few at a time, and any other bot gets a quick 503
 when the slots are busy. The JSON a page asks for while Googlebot renders it waits up to
 `api.google_json_wait_seconds` (5).

@@ -191,14 +191,25 @@ class ApiSettings(BaseModel):
     search_agents: list[str] = Field(
         default_factory=lambda: [
             "googlebot", "google-inspectiontool", "bingbot", "applebot",
-            "oai-searchbot", "claude-searchbot", "perplexitybot",  # the AI assistants' search indexes
         ]
     )  # fmt: skip
+    # The AI assistants' search indexes build on a slot of their own (ai_search_build_slots), so they and Google never
+    # queue each other, and the JSON of a page they render waits ai_wait_seconds too: OAI-SearchBot (ChatGPT search) got
+    # a 503 for 57 of 370 requests, nearly all of them /events and /landing-info, at once (16.12.2026).
+    ai_search_agents: list[str] = Field(
+        default_factory=lambda: [
+            "oai-searchbot", "claude-searchbot", "perplexitybot", "meta-webindexer", "amzn-searchbot", "mistralai-index",
+        ]
+    )  # fmt: skip
+    ai_search_build_slots: int = Field(1, ge=1, le=32)
     # Gemini has no agent of its own: it reads Google's index (Googlebot). Training crawlers (GPTBot, ClaudeBot,
     # Google-Extended is only a robots.txt name) stay bots.
     # A person's own request through an assistant ("ChatGPT-User": someone asked about this page now): built on
     # the visitors' slots like a link preview, never a bot's quick 503.
-    visitor_agents: list[str] = Field(default_factory=lambda: ["chatgpt-user", "claude-user", "perplexity-user"])
+    visitor_agents: list[str] = Field(default_factory=lambda: [
+        "chatgpt-user", "claude-user", "perplexity-user", "mistralai-user", "meta-externalfetcher", "duckassistbot",
+        "amzn-user", "google-agent", "google-gemininotebook",
+    ])  # fmt: skip
     refresh_build_slots: int = Field(2, ge=1, le=32)
     # An AI crawler (security.scraper_allowed_agents) waits this long for the other crawlers' slot to build a page, at
     # most this many at once: each holds a server thread. It got a quick 503 for 15% of its pages (GPTBot, 15.12.2026).
@@ -1039,7 +1050,8 @@ class SecuritySettings(BaseModel):
         "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
         "PerplexityBot", "Perplexity-User", "Google-Extended", "facebookexternalhit", "WhatsApp", "TelegramBot",
         "Twitterbot", "LinkedInBot", "Slackbot", "Discordbot",
-        "meta-externalagent", "meta-externalfetcher", "Amazonbot", "CCBot", "Bytespider", "PetalBot", "MistralAI-User",
+        "meta-externalagent", "meta-externalfetcher", "meta-webindexer", "Amazonbot", "Amzn-SearchBot", "Amzn-User",
+        "MistralAI", "Google-Agent", "Google-GeminiNotebook", "Google-CloudVertexBot", "OAI-AdsBot", "CCBot", "Bytespider", "PetalBot",
         "DuckDuckBot", "DuckAssistBot", "YouBot", "cohere-ai", "ExaSearchBot", "LinkupBot", "Timpibot", "SeznamBot",
     ])  # fmt: skip
 

@@ -20,6 +20,7 @@ WELCOME = [
     "Googlebot", "Google-Extended", "Bingbot", "Applebot", "Applebot-Extended", "DuckDuckBot", "YandexBot", "Baiduspider",
     "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot",
     "Perplexity-User", "Amazonbot", "meta-externalagent", "CCBot", "Bytespider", "PetalBot", "MistralAI-User", "Timpibot",
+    "meta-webindexer", "Amzn-SearchBot", "Amzn-User", "MistralAI-Index", "Google-Agent", "Google-CloudVertexBot", "OAI-AdsBot",
 ]  # fmt: skip
 
 

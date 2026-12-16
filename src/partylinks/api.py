@@ -694,11 +694,12 @@ class BuildGate:
 
     def __init__(
         self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10, search: int = 1,
-        ai_waiting: int = 4,
+        ai_waiting: int = 4, ai_search: int = 1,
     ) -> None:  # fmt: skip
         self.visitors = threading.BoundedSemaphore(visitors)
         self.crawlers = threading.BoundedSemaphore(crawlers)
         self.search = threading.BoundedSemaphore(search)  # Google's and Bing's own: other bots never queue them
+        self.ai_search = threading.BoundedSemaphore(ai_search)  # the AI assistants' search indexes: never in Google's way
         self.background = threading.BoundedSemaphore(background)
         self.refresh_wait = refresh_wait  # a refresh yields to visitors at most this long, then builds anyway
         self.patient = threading.BoundedSemaphore(ai_waiting)  # AI crawlers waiting at once: each holds a thread
@@ -722,7 +723,7 @@ class BuildGate:
                 self._quiet.notify_all()
 
     @contextmanager
-    def crawler(self, wait: float, search: bool = False, ai_wait: float = 0) -> Generator[None]:
+    def crawler(self, wait: float, search: bool = False, ai_wait: float = 0, ai_search: bool = False) -> Generator[None]:
         """Other bots never wait: a busy slot is a 503 at once. They held a thread for the whole build_wait and
         then got the 503 anyway (8 s each, 200 in 9 minutes, 29.11.2026). A search engine (``search``) waits up
         to ``wait`` for the visitors' builds to end and for its own slot; an AI crawler up to ``ai_wait``, a few at
@@ -731,9 +732,9 @@ class BuildGate:
             deadline = time.monotonic() + wait
             with self._quiet:
                 idle = self._quiet.wait_for(lambda: not self._visiting, timeout=wait)
-            if not idle or not self.search.acquire(timeout=max(deadline - time.monotonic(), 0)):
+            slot = self.ai_search if ai_search else self.search
+            if not idle or not slot.acquire(timeout=max(deadline - time.monotonic(), 0)):
                 raise CacheBusy("search")
-            slot = self.search
         elif ai_wait and self.patient.acquire(blocking=False):
             try:
                 deadline = time.monotonic() + ai_wait
@@ -866,9 +867,9 @@ class ResponseCache:
             # each time, in waves of 3-5 (production, 4.12.2026: every /events answer of 8 s was one).
             # Google alone waits a little (api.google_json_wait_seconds): it renders our pages, and these calls are the
             # page's list; 20 of 96 got the 503, so the page it saw said "couldn't load" (production, 14-15.12.2026).
-            slot = self.gate.crawler(JSON_WAIT.get(), search=True)
+            slot = self._json_slot()
         else:
-            slot = self.gate.crawler(wait, SEARCH_ENGINE.get(), AI_WAIT.get()) if wait and CRAWLING.get() else self.gate.visitor(self.visitor_wait if wait else 0)
+            slot = self.gate.crawler(wait, SEARCH_ENGINE.get(), AI_WAIT.get(), AI_SEARCH.get()) if wait and CRAWLING.get() else self.gate.visitor(self.visitor_wait if wait else 0)
         try:
             with slot:
                 changes, now = Database.changes, time.monotonic()  # read before building: a write during it wins
@@ -892,6 +893,25 @@ class ResponseCache:
             self._builders[key] = build
             self._bytes += len(body)
         return body, code
+
+    @contextmanager
+    def _json_slot(self) -> Generator[None]:
+        """A search engine's slot for a JSON answer: Google waits a little (JSON_WAIT), so do the AI assistants' search
+        indexes, only a few at a time (``BuildGate.patient``: each holds a server thread); the rest never wait."""
+        if not AI_SEARCH.get():
+            with self.gate.crawler(JSON_WAIT.get(), search=True):
+                yield
+            return
+        place = self.gate.patient.acquire(blocking=False)
+        try:
+            with self.gate.crawler(JSON_WAIT.get() if place else 0, search=True, ai_search=True):
+                if place:  # waiting is over: the place is free while this one builds
+                    self.gate.patient.release()
+                    place = False
+                yield
+        finally:
+            if place:
+                self.gate.patient.release()
 
     def body(self, key: tuple[str, str]) -> bytes | None:
         """The cached body of ``key``, fresh or stale, without refreshing it."""
@@ -1041,9 +1061,13 @@ class CachedPages:
             search, visitor = _agents(tuple(api_cfg.search_agents)), _agents(tuple(api_cfg.visitor_agents))
             person = bool(visitor and visitor.search(agent))
             CRAWLING.set(not person and (is_crawler(agent) or from_crawler_network(client[0], tuple(networks))))
-            SEARCH_ENGINE.set(bool(search and search.search(agent)))
+            assistants = _agents(tuple(api_cfg.ai_search_agents))
+            AI_SEARCH.set(bool(assistants and assistants.search(agent)))
+            if AI_SEARCH.get():
+                CRAWLING.set(True)  # "MistralAI-Index" has no crawler's word in its name
+            SEARCH_ENGINE.set(AI_SEARCH.get() or bool(search and search.search(agent)))
             AI_WAIT.set(api_cfg.ai_wait_seconds if page_guard.welcome(agent, scope["app"].state.settings.security) else 0)
-            JSON_WAIT.set(api_cfg.google_json_wait_seconds if GOOGLE_RENDERS.search(agent) else 0)
+            JSON_WAIT.set(api_cfg.google_json_wait_seconds if GOOGLE_RENDERS.search(agent) else api_cfg.ai_wait_seconds if AI_SEARCH.get() else 0)
         await self.app(scope, receive, _body_length(send) if scope["type"] == "http" else send)
 
 
@@ -1101,7 +1125,9 @@ def _fresh(filters: list[ColumnElement[bool]]) -> list[ColumnElement[bool]]:
 CRAWLING: ContextVar[bool] = ContextVar("crawling", default=False)
 # Google and Bing bring the visitors: their crawlers build on a slot of their own (BuildGate.crawler).
 SEARCH_ENGINE: ContextVar[bool] = ContextVar("search_engine", default=False)
-# How long this request's JSON build may wait for the search engines' slot: Google's renderer only.
+# An AI assistant's search index (api.ai_search_agents): a search engine with a build slot of its own.
+AI_SEARCH: ContextVar[bool] = ContextVar("ai_search", default=False)
+# How long this request's JSON build may wait for its slot: Google's renderer and the AI assistants' search indexes.
 JSON_WAIT: ContextVar[float] = ContextVar("json_wait", default=0)
 AI_WAIT: ContextVar[float] = ContextVar("ai_wait", default=0)  # the same for an AI crawler's page (api.ai_wait_seconds)
 GOOGLE_RENDERS = re.compile(r"googlebot|google-inspectiontool", re.IGNORECASE)
@@ -1574,7 +1600,7 @@ def create_app(
     api_cfg = settings.api
     app.state.build_gate = BuildGate(
         api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots, search=api_cfg.search_build_slots,
-        ai_waiting=api_cfg.ai_waiting_max,
+        ai_waiting=api_cfg.ai_waiting_max, ai_search=api_cfg.ai_search_build_slots,
     )
 
     @app.exception_handler(StarletteHTTPException)

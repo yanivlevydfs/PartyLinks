@@ -28,6 +28,7 @@ from partylinks.countries import country_name
 from partylinks.db import EventRow, upcoming_filter
 
 PAGE_SIZE = 1000  # events per page: ~250 kB of Markdown
+LINKS_PAGE = 5000  # landing pages per page of /llms/pages.md
 MEDIA = "text/markdown; charset=utf-8"
 # A cache of its own: a crawler reading every day would push the API's JSON out of the shared one, and a page is
 # reused for an hour (scrapes write all day; following each write rebuilt it on every read).
@@ -83,7 +84,8 @@ def index(session: Session, cfg: Settings) -> str:
 
 def _index_line(name: str, url: str, n: int) -> str:
     pages = -(-n // PAGE_SIZE)
-    more = f" ({pages} pages)" if pages > 1 else ""
+    # Every page linked, not only the first: an assistant reading the index alone missed the rest of a busy day.
+    more = f" ({pages} pages: " + " ".join(f"[{i}]({url}?page={i})" for i in range(2, pages + 1)) + ")" if pages > 1 else ""
     return f"- [{name}]({url}): {n} events{more}"
 
 
@@ -182,6 +184,20 @@ def _listing(
     return "\n".join(lines) + "\n"
 
 
+def pages_page(session: Session, cfg: Settings, page: int) -> str | None:
+    """Every landing page of the site with its Hebrew and English address, ``LINKS_PAGE`` a page."""
+    base, found = cfg.site.base_url, seo._landing_paths(session, cfg)
+    pages = -(-len(found) // LINKS_PAGE)
+    if not 1 <= page <= pages:
+        return None
+    lines = [f"# {cfg.site.name}: every page of events" + (f" (page {page} of {pages})" if pages > 1 else ""), ""]
+    lines.append(f"{len(found)} pages, each a live list of upcoming events. Every event: {base}/llms-full.txt")
+    if page < pages:
+        lines.append(f"Next page: {base}/llms/pages.md?page={page + 1}")
+    lines += ["", *(f"- [{he}]({base}{p}) · [{en}]({base}{p}?lang=en)" for p, he, en in found[(page - 1) * LINKS_PAGE : page * LINKS_PAGE])]
+    return "\n".join(lines) + "\n"
+
+
 def register(app: FastAPI) -> None:
     from partylinks.api import ResponseCache  # local: api imports seo, which registers this
 
@@ -239,6 +255,10 @@ def register(app: FastAPI) -> None:
 
         body, status = cache.get((request.url.path, f"page={page}"), build)
         return Response(body, status_code=status, media_type=MEDIA) if status == 200 else Response(status_code=404)
+
+    @app.get("/llms/pages.md", include_in_schema=False)
+    def all_pages(request: Request, page: int = 1) -> Response:
+        return listing(request, page, pages_page)
 
     @app.get("/llms/city/{key}.md", include_in_schema=False)
     def city(key: str, request: Request, page: int = 1) -> Response:

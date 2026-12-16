@@ -1050,6 +1050,27 @@ INFO_PAGES = {
 }
 
 
+INFO_TEXT = Path(__file__).resolve().parents[2] / "web" / "src" / "pages" / "infoText.json"  # shared with Info.tsx
+
+
+@cache
+def _info_texts() -> dict[str, Any]:
+    return json.loads(INFO_TEXT.read_text(encoding="utf-8"))
+
+
+def _info_text(path: str, lang: str) -> tuple[str, list[dict[str, Any]]]:
+    """/about and /faq in full, as the web app shows them: (HTML, JSON-LD). A crawler without JavaScript got one sentence."""
+    if path == "/faq":
+        faq = [(q, a) for q, a in _info_texts()["faq"][lang]]
+        return "".join(f"<h2>{escape(q)}</h2><p>{escape(a)}</p>" for q, a in faq), _faq_ld(faq)
+    if path == "/about":
+        t = _info_texts()["about"][lang]
+        how = "".join(f"<li>{escape(x)}</li>" for x in t["how"])
+        return (f"<p>{escape(t['intro'])}</p><h2>{escape(t['whyTitle'])}</h2><p>{escape(t['why'])}</p>"
+                f"<h2>{escape(t['howTitle'])}</h2><ul>{how}</ul><h2>{escape(t['freeTitle'])}</h2><p>{escape(t['free'])}</p>"), []  # fmt: skip
+    return "", []
+
+
 def info_page(path: str) -> Any:
     if path == "/partners":  # the full page: partners_page.py, texts shared with the React page
         from partylinks.partners_page import partners_page  # local: it imports this module
@@ -1059,13 +1080,14 @@ def info_page(path: str) -> Any:
     def build(session: Session, cfg: Settings, lang: str) -> Page:
         i = 0 if lang == "he" else 1
         title, text = INFO_PAGES[path][0][i], INFO_PAGES[path][1][i].format(name=cfg.site.name)
+        more, ld = _info_text(path, lang)
         return Page(
             title=f"{title} · {cfg.site.name}",
             description=text,
             path=path,
             lang=lang,
-            jsonld=[_breadcrumbs(cfg, lang, (title, path))],
-            body=f"<h1>{escape(title)}</h1><p>{escape(text)}</p>",  # no email: revealed on the page by a click
+            jsonld=[*ld, _breadcrumbs(cfg, lang, (title, path))],
+            body=f"<h1>{escape(title)}</h1><p>{escape(text)}</p>{more}",  # no email: revealed on the page by a click
         )
 
     return build
@@ -1540,38 +1562,79 @@ def _landing_text(kind: str, lang: str, label: str, place: str = "") -> tuple[st
     }[kind]  # fmt: skip
 
 
-def _faq(rows: list[EventRow], lang: str, scope: str, site: str, tonight: list[EventRow] | None = None) -> list[tuple[str, str]]:
-    """Questions people ask, answered from the live listings (what AI answer engines quote).
-    ``tonight``: the place's events tonight, for "where to go out tonight in <place>?"."""
+@dataclass
+class Facts:
+    """What a landing page's questions are answered from: counted over every matching event, not over the rows it lists."""
+
+    total: int
+    free: int = 0
+    free_names: list[str] = field(default_factory=list)
+    cheapest: EventRow | None = None
+    venues: list[str] = field(default_factory=list)
+    tonight: int = 0
+    tonight_names: list[str] = field(default_factory=list)
+    places: bool = False  # a page of places open every day (coffee carts), with no dated events
+
+
+def landing_facts(session: Session, cfg: Settings, *where: Any, abroad: bool = False, tonight: bool = False) -> Facts:
+    """Counted in the database. The page's first 500 rows said "500 events" in Tel Aviv (21,555) and a cheapest ticket of
+    270 where one cost 30, and search tools quoted it (16.12.2026). Dated events only, not places open every day."""
+    live = (upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_not(None) if abroad else EventRow.country.is_(None), _NOT_PLACE, *where)
+    today = EventRow.local_date == datetime.now(ZoneInfo(cfg.timezone)).date()
+    is_free = EventRow.entry_type == "free"  # every ticket free, not a 0 RSVP tier beside paid ones
+    total, free, on_today = session.execute(
+        select(func.count(), func.count().filter(is_free), func.count().filter(today)).select_from(EventRow).where(*live)
+    ).one()
+
+    def names(n: int, *more: Any) -> list[str]:  # a show once, however many dates it has
+        titles = session.scalars(select(EventRow.title).where(*live, *more).order_by(EventRow.start_at.asc().nulls_last()).limit(n * 8))
+        return list(dict.fromkeys(titles))[:n]
+
+    # Prices of one currency compare: the most used one here.
+    paid = (EventRow.min_price > 0,)
+    currency = session.scalar(select(EventRow.currency).where(*live, *paid).group_by(EventRow.currency).order_by(func.count().desc()).limit(1))
+    cheapest = session.scalars(
+        select(EventRow).where(*live, *paid, EventRow.currency == currency).order_by(EventRow.min_price, EventRow.start_at).limit(1)
+    ).first() if currency else None  # fmt: skip
+    venues = session.scalars(
+        select(EventRow.venue_name).where(*live, EventRow.venue_name.is_not(None))
+        .group_by(EventRow.venue_name).order_by(func.count().desc(), EventRow.venue_name).limit(3)
+    ).all()  # fmt: skip
+    return Facts(
+        total, free, names(3, is_free) if free else [], cheapest, [v for v in venues if v],
+        on_today if tonight else 0, names(5, today) if tonight and on_today else [],
+    )  # fmt: skip
+
+
+def _faq(facts: Facts, lang: str, scope: str, site: str) -> list[tuple[str, str]]:
+    """Questions people ask, answered from the live listings (what AI answer engines quote)."""
     he = lang == "he"
-    free = [r for r in rows if r.entry_type == "free"]  # every ticket free, not a 0 RSVP tier beside paid ones
-    priced = sorted((r for r in rows if r.min_price), key=lambda r: r.min_price or 0)
-    venues = [v for v, _ in Counter(r.venue_name for r in rows if r.venue_name).most_common(3)]
+    what = ("מקומות" if he else "places") if facts.places else "אירועים" if he else "events"
     qa = [(
-        f"כמה אירועים יש {scope}?" if he else f"How many events are on {scope}?",
-        f"כרגע יש {len(rows)} אירועים {scope} ב-{site}." if he else f"There are currently {len(rows)} events {scope} on {site}.",
+        f"כמה {what} יש {scope}?" if he else f"How many {what} are on {scope}?",
+        f"כרגע יש {facts.total} {what} {scope} ב-{site}." if he else f"There are currently {facts.total} {what} {scope} on {site}.",
     )]  # fmt: skip
-    if tonight:
-        names = ", ".join(dict.fromkeys(r.title for r in tonight[:5]))
+    if facts.tonight:
+        names = ", ".join(facts.tonight_names)
         qa.append((
             f"לאן יוצאים הערב {scope}?" if he else f"Where to go out tonight {scope}?",
-            f"הערב יש {len(tonight)} אירועים {scope}, למשל: {names}." if he else f"There are {len(tonight)} events {scope} tonight, such as {names}.",
+            f"הערב יש {facts.tonight} אירועים {scope}, למשל: {names}." if he else f"There are {facts.tonight} events {scope} tonight, such as {names}.",
         ))  # fmt: skip
-    if free:
-        names = ", ".join(r.title for r in free[:3])
+    if facts.free:
+        names = ", ".join(facts.free_names)
         qa.append((
             f"יש אירועים בכניסה חופשית {scope}?" if he else f"Are there free events {scope}?",
-            f"כן, {len(free)} אירועים בכניסה חופשית, למשל: {names}." if he else f"Yes, {len(free)} free events, such as {names}.",
+            f"כן, {facts.free} אירועים בכניסה חופשית, למשל: {names}." if he else f"Yes, {facts.free} free events, such as {names}.",
         ))  # fmt: skip
-    if priced:
-        r, price = priced[0], f"{float(priced[0].min_price or 0):g}"
+    if r := facts.cheapest:
+        price = f"{CURRENCY_SYMBOLS.get(r.currency, r.currency + ' ')}{float(r.min_price or 0):g}"
         at = f" ב{r.venue_name}" if he and r.venue_name else f" at {r.venue_name}" if r.venue_name else ""
         qa.append((
             f"מה הכרטיס הכי זול {scope}?" if he else f"What is the cheapest ticket {scope}?",
-            f"{r.title}{at}, החל מ־₪{price}." if he else f"{r.title}{at}, from ₪{price}.",
+            f"{r.title}{at}, החל מ־{price}." if he else f"{r.title}{at}, from {price}.",
         ))  # fmt: skip
-    if venues:
-        qa.append((f"איפה יש הכי הרבה אירועים {scope}?" if he else f"Which venues have the most events {scope}?", ", ".join(venues) + "."))
+    if facts.venues:
+        qa.append((f"איפה יש הכי הרבה אירועים {scope}?" if he else f"Which venues have the most events {scope}?", ", ".join(facts.venues) + "."))
     return qa
 
 
@@ -1812,12 +1875,29 @@ def landing_page(session: Session, cfg: Settings, lang: str, path: str) -> Page 
     land = resolve_landing(session, cfg, lang, path)
     if land is None:
         return None
-    rows = _upcoming(session, *land.where, limit=cfg.seo.landing_rows, abroad=land.abroad)
     title, desc, intro, scope = _landing_text(land.kind, lang, land.label, land.place)
     intro = _intro(land, lang) or intro
-    today = datetime.now(ZoneInfo(cfg.timezone)).date()
-    tonight = [r for r in rows if r.local_date == today] if land.kind in ("city", "region", "abroad_city") else None
-    faq = _faq(rows, lang, scope, cfg.site.name, tonight)
+    # Dated events first: a place open every day is "today 00:00", so cafes and bars filled all 60 rows of a city's
+    # weekend (16.12.2026). Places follow where events leave room; /now and a page of places only keep them.
+    limit = cfg.seo.list_limit
+    dated = [] if land.kind == "now" else _upcoming(session, *land.where, _NOT_PLACE, limit=limit, abroad=land.abroad)
+    rows = dated if len(dated) >= limit else [*dated, *_upcoming(session, *land.where, *([] if land.kind == "now" else [~_NOT_PLACE]),
+                                                                limit=limit - len(dated), abroad=land.abroad)]  # fmt: skip
+    if dated:
+        facts = landing_facts(session, cfg, *land.where, abroad=land.abroad, tonight=land.kind in ("city", "region", "abroad_city"))
+    else:
+        live = (upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_not(None) if land.abroad else EventRow.country.is_(None), *land.where)
+        count = session.scalar(select(func.count()).select_from(EventRow).where(*live, first_opening(live)))  # a place once, not once a day
+        facts = Facts(count or len(rows), places=land.kind != "now")
+    faq = _faq(facts, lang, scope, cfg.site.name)
+    # The answer in the first lines: how many, and what is next (an answer engine quotes these, not the list below).
+    now, soon = datetime.now(ZoneInfo(cfg.timezone)), ", ".join(list(dict.fromkeys(r.title for r in dated if r.start_at))[:3])
+    lead = "" if not dated else (
+        f"נכון ל-{now:%d/%m/%Y} יש {facts.total} אירועים {scope}. הקרובים: {soon}." if lang == "he"
+        else f"As of {now:%d/%m/%Y} there are {facts.total} events {scope}. Coming up: {soon}."
+    ).replace(" הקרובים: .", "").replace(" Coming up: .", "")  # fmt: skip
+    # Every event of the page with its link, not only the first ones: its Markdown file (partylinks.llms_feed).
+    feed = None if land.abroad else f"/llms/city/{land.city.key}.md" if land.city else f"/llms/genre/{land.genre}.md" if land.genre else None
     from partylinks.holiday_pages.pages import for_genre  # local: it imports this module
 
     # A holiday genre (/genre/christmas, /city/jerusalem/christmas): when its holiday is, a link to its page.
@@ -1863,7 +1943,9 @@ def landing_page(session: Session, cfg: Settings, lang: str, path: str) -> Page 
         lang=lang,
         image=_cover(cfg, rows[0]) if rows else None,
         jsonld=jsonld,
-        body=f"<h1>{escape(title)}</h1><p>{escape(intro)}</p>" + _event_list_html(rows[: cfg.seo.list_limit], cfg, lang)
+        markdown=feed,
+        body=f"<h1>{escape(title)}</h1><p>{escape(intro)}</p>" + (f"<p>{escape(lead)}</p>" if lead else "")
+        + _event_list_html(rows[: cfg.seo.list_limit], cfg, lang)
         + f"<section><h2>{'שאלות נפוצות' if lang == 'he' else 'FAQ'}</h2>{faq_html}</section>"
         + _links_html([*(holiday[1] if holiday else []), *_related(session, cfg, lang, path)], lang),
     )
@@ -2023,7 +2105,7 @@ def _last_seen(session: Session, kind: str) -> dict[str, datetime]:
 
 # When the text of the pages no event changes was last edited: their <lastmod>. Move the date with the text.
 TEXT_PAGES_CHANGED = {"/accessibility": date(2026, 11, 13), "/privacy": date(2026, 12, 1), "/terms": date(2026, 11, 27)}
-INFO_CHANGED = date(2026, 12, 4)  # INFO_PAGES
+INFO_CHANGED = date(2026, 12, 16)  # INFO_PAGES
 
 # <changefreq> and <priority> by the kind of page, the first pattern that matches; an event's by its date and country.
 PAGE_RANKS = [(re.compile(p), ranks) for p, ranks in (
@@ -2158,8 +2240,10 @@ def llms_txt(session: Session, cfg: Settings) -> str:
         f"- [Map]({base}/map): events with a location",
         f"- [Venues]({base}/venues): every venue with upcoming events",
         f"- [Artists]({base}/artists): DJs and performers with upcoming shows",
+        # The main pages here; all of them (28,000, with a city's genres and the cities abroad: 4.6 MB) in a file of their own.
         *(f"- [{en}]({base}{p}?lang=en): upcoming events, with an FAQ (free events, cheapest ticket)"
-          for p, _, en in _landing_paths(session, cfg)),
+          for p, _, en in _landing_paths(session, cfg) if p.count("/") <= 2),
+        f"- [Every page]({base}/llms/pages.md): each city, genre, genre in a city, tonight and this weekend, in Israel and abroad",
         "",
         "## Magazine (guides with live event lists, as Markdown; the page itself without `.md`; English with `?lang=en`)",
         *(f"- [{p.title}]({base}/blog/{p.slug}.md{'?lang=en' if p.lang == 'en' else ''}): {p.description}"

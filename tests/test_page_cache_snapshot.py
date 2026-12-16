@@ -182,21 +182,21 @@ def test_search_engine_agents() -> None:
     from partylinks.config import ApiSettings
 
     api = ApiSettings()
-    search, person = _agents(tuple(api.search_agents)), _agents(tuple(api.visitor_agents))
-    assert search and person
+    search, person, ai = (_agents(tuple(a)) for a in (api.search_agents, api.visitor_agents, api.ai_search_agents))
+    assert search and person and ai
     assert search.search("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
     assert search.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; bingbot/2.0)")
-    # Applebot and ChatGPT's search engine bring visitors (233 quick 503s in an hour, 30.11.2026).
+    # Applebot brings visitors (233 quick 503s in an hour, 30.11.2026); the AI search engines have a slot of their own.
     assert search.search("Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)")
-    assert search.search("Mozilla/5.0 (Macintosh) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4")
+    assert ai.search("Mozilla/5.0 (Macintosh) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4")
     assert not search.search("Mozilla/5.0 (compatible; YandexBot/3.0)")
     assert not search.search("Mozilla/5.0 (compatible; Amazonbot/0.1)")
     assert not search.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.4; +https://openai.com/gptbot)")
     # A person asking ChatGPT about the page right now: a visitor, not a bot.
     assert person.search("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0")
     assert person.search("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0)")
-    assert search.search("Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)")
-    assert search.search("Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)")
+    assert ai.search("Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)")
+    assert ai.search("Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)")
     assert not search.search("Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)")  # training
     assert _agents(()) is None
 

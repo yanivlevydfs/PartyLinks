@@ -42,6 +42,7 @@ COPY --from=web /web/dist web/dist
 COPY web/src/sourceNames.json web/src/sourceNames.json
 # /partners texts: the website builds them in, the server renders them for crawlers (partners_page.py).
 COPY web/src/partners/texts.json web/src/partners/texts.json
+COPY web/src/pages/infoText.json web/src/pages/infoText.json
 
 # Images, caches, inboxes: mount a volume at /app/data or everything resets on
 # deploy (Railway: a service volume; it refuses a VOLUME instruction here).

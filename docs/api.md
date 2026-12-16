@@ -52,7 +52,7 @@ FastAPI, served by the same process as the website.
 | GET | `/weather?lat=&lng=`, `/weather/many?p=` | Forecast slots (MET Norway) for one place or a page of cards |
 | GET | `/venue-logos/{key}.webp`, `/artist-photos/{key}.webp` | Venue logos (Eventer's venue profiles) and artist photos, stored here as WebP; never the source site's URL |
 | GET | `/e/{code}`, `/v/{code}`, `/a/{code}` | Server-rendered event, venue and artist pages by their 8-character codes (`shortlinks.py`, `page_codes.py`). `/event/{ref}`, `/venue/{name}`, `/artist/{name}` answer 301 to them |
-| GET | `/llms.txt`, `/llms-full.txt`, `/llms/events/{YYYY-MM-DD}.md`, `/llms/city/{key}.md`, `/llms/genre/{genre}.md` | Upcoming events as Markdown for AI assistants (`llms_feed.py`, see [SEO and blog](seo-and-blog.md)) |
+| GET | `/llms.txt`, `/llms-full.txt`, `/llms/events/{YYYY-MM-DD}.md`, `/llms/city/{key}.md`, `/llms/genre/{genre}.md`, `/llms/pages.md` | Upcoming events (and every landing page) as Markdown for AI assistants (`llms_feed.py`, see [SEO and blog](seo-and-blog.md)) |
 | GET | `/blog`, `/blog/{slug}`, `/blog/{slug}.md`, `/blog/category/{key}`, `/blog/rss.xml` | The magazine: pages, each post as Markdown, RSS |
 | GET | `/robots.txt`, `/sitemap.xml`, `/sitemap-{part}.xml` | Crawlers |
 | HEAD | Public pages and files | As their GET, without the body (`head_requests.py`). Not for GETs that count or write (`/go/`, `/events`, `/auth/`, `/api/`, `/weather`): a new one goes into its `AS_IS` list |

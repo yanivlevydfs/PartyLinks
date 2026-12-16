@@ -133,7 +133,7 @@ def holiday_page(session: Session, cfg: Settings, lang: str, key: str) -> seo.Pa
     t, name, dates = TEXT[lang], h.name(lang), _dates(h)
     title = t["title"].format(name=name)
     rows = seo._upcoming(session, *where(h, cfg), limit=cfg.seo.landing_rows)
-    faq = [when_faq(h, cfg, lang), *seo._faq(rows, lang, t["scope"].format(name=name), cfg.site.name)]
+    faq = [when_faq(h, cfg, lang), *seo._faq(seo.landing_facts(session, cfg, *where(h, cfg)), lang, t["scope"].format(name=name), cfg.site.name)]
     path = f"/holiday/{h.key}"
     links = _genre_links(session, cfg, lang, genres_of(h, cfg), cities=True)
     others = [(f"/holiday/{o.key}", o.name(lang)) for o, _ in pages if o.key != h.key]
