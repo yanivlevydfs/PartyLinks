@@ -191,8 +191,8 @@ meta-webindexer, Amzn-SearchBot, MistralAI-Index) on another (`api.ai_search_bui
 `api.ai_wait_seconds` for JSON too; a person's request through an assistant (ChatGPT-User, Claude-User, Perplexity-User,
 MistralAI-User, meta-externalfetcher, DuckAssistBot, Amzn-User, Google-Agent, Google-GeminiNotebook) is built like a
 visitor's; the other AI crawlers (`security.scraper_allowed_agents`: GPTBot, ClaudeBot, CCBot, Amazonbot,
-meta-externalagent...) wait up to `api.ai_wait_seconds` (4), a few at a time, and any other bot gets a quick 503
-when the slots are busy. The JSON a page asks for while Googlebot renders it waits up to
+meta-externalagent...) wait up to `api.ai_wait_seconds` (4), a few at a time, and any other bot up to
+`api.bot_wait_seconds` (2). The JSON a page asks for while Googlebot renders it waits up to
 `api.google_json_wait_seconds` (5).
 **Open to every search engine and AI** (the owner, 15.12.2026): AI crawlers have a page limit of their own (50,000 a
 day per address, a person's is 500), and CCBot, Bytespider, PetalBot and Timpibot are no longer refused; only SEO

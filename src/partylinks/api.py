@@ -708,7 +708,7 @@ class BuildGate:
 
     def __init__(
         self, visitors: int = 4, crawlers: int = 1, background: int = 2, refresh_wait: float = 10, search: int = 1,
-        ai_waiting: int = 4, ai_search: int = 1,
+        ai_waiting: int = 4, ai_search: int = 1, bot_wait: float = 0, bots_waiting: int = 4,
     ) -> None:  # fmt: skip
         self.visitors = threading.BoundedSemaphore(visitors)
         self.crawlers = threading.BoundedSemaphore(crawlers)
@@ -717,6 +717,8 @@ class BuildGate:
         self.background = threading.BoundedSemaphore(background)
         self.refresh_wait = refresh_wait  # a refresh yields to visitors at most this long, then builds anyway
         self.patient = threading.BoundedSemaphore(ai_waiting)  # AI crawlers waiting at once: each holds a thread
+        self.bot_wait = bot_wait  # any other bot's wait, in places of their own: never an AI crawler's
+        self.hurried = threading.BoundedSemaphore(bots_waiting)
         self._visiting = 0  # visitors' builds waiting for a slot or running
         self._quiet = threading.Condition()
 
@@ -738,10 +740,12 @@ class BuildGate:
 
     @contextmanager
     def crawler(self, wait: float, search: bool = False, ai_wait: float = 0, ai_search: bool = False) -> Generator[None]:
-        """Other bots never wait: a busy slot is a 503 at once. They held a thread for the whole build_wait and
-        then got the 503 anyway (8 s each, 200 in 9 minutes, 29.11.2026). A search engine (``search``) waits up
-        to ``wait`` for the visitors' builds to end and for its own slot; an AI crawler up to ``ai_wait``, a few at
-        a time (``patient``), for the other bots' slot."""
+        """A search engine (``search``) waits up to ``wait`` for the visitors' builds to end and for its own slot; an
+        AI crawler up to ``ai_wait``, a few at a time (``patient``), for the other bots' slot; any other bot up to
+        ``bot_wait``, a few at a time too (``hurried``). With no place left to wait in, a busy slot is a 503 at once:
+        bots once held a thread for the whole build_wait and then got the 503 anyway (8 s each, 200 in 9 minutes,
+        29.11.2026). An event page builds in ~45 ms now, so a short wait is enough (16.12.2026)."""
+        places, patience = (self.patient, ai_wait) if ai_wait else (self.hurried, self.bot_wait)
         if search:
             deadline = time.monotonic() + wait
             with self._quiet:
@@ -749,15 +753,15 @@ class BuildGate:
             slot = self.ai_search if ai_search else self.search
             if not idle or not slot.acquire(timeout=max(deadline - time.monotonic(), 0)):
                 raise CacheBusy("search")
-        elif ai_wait and self.patient.acquire(blocking=False):
+        elif patience and places.acquire(blocking=False):
             try:
-                deadline = time.monotonic() + ai_wait
+                deadline = time.monotonic() + patience
                 with self._quiet:
-                    idle = self._quiet.wait_for(lambda: not self._visiting, timeout=ai_wait)
+                    idle = self._quiet.wait_for(lambda: not self._visiting, timeout=patience)
                 if not idle or not self.crawlers.acquire(timeout=max(deadline - time.monotonic(), 0)):
                     raise CacheBusy("crawler")
             finally:
-                self.patient.release()
+                places.release()
             slot = self.crawlers
         elif self._visiting or not self.crawlers.acquire(blocking=False):
             raise CacheBusy("crawler")
@@ -1619,6 +1623,7 @@ def create_app(
     app.state.build_gate = BuildGate(
         api_cfg.build_slots, api_cfg.crawler_build_slots, api_cfg.refresh_build_slots, search=api_cfg.search_build_slots,
         ai_waiting=api_cfg.ai_waiting_max, ai_search=api_cfg.ai_search_build_slots,
+        bot_wait=api_cfg.bot_wait_seconds, bots_waiting=api_cfg.bots_waiting_max,
     )
 
     @app.exception_handler(StarletteHTTPException)

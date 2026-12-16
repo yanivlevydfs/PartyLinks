@@ -113,9 +113,10 @@ a visitor's search (6 s instead of under one).
 Slots (`api.*`):
 
 - `build_slots` 4: visitors. A visitor waits up to 8 s for one.
-- `crawler_build_slots` 1: other bots. **They never wait** (`1fe26f8`, 29.11.2026): if any visitor build is
-  waiting or running, or the slot is taken, they get the 503 at once. Before, each held a thread for 8 s and
-  got the 503 anyway (200 in 9 minutes).
+- `crawler_build_slots` 1: other bots. They wait up to `bot_wait_seconds` (2), at most `bots_waiting_max` (4) at once, in
+  places of their own; the rest get the 503 at once. From 29.11.2026 (`1fe26f8`) to 16.12.2026 they never waited:
+  each had held a thread for 8 s and got the 503 anyway. Builds are fast now (an event page ~45 ms), and nearly all
+  the 503s left were Yandex's and Reflection's, answered within 15 ms.
   **AI crawlers** (`security.scraper_allowed_agents`) wait up to `ai_wait_seconds` (4) for a page, at most
   `ai_waiting_max` (4) at once (15.12.2026: GPTBot got the 503 for 83 of 572 requests).
   **They build no JSON answer** (`api.bot_api_builds: false`, 4.12.2026): the API (`/events`, `/categories`...)

@@ -61,6 +61,22 @@ def test_an_ai_crawler_waits_for_the_slot_a_few_at_a_time_and_other_bots_do_not(
             pass
 
 
+def test_any_other_bot_waits_a_moment_in_places_of_its_own() -> None:
+    """Yandex and Reflection got a 503 within 15 ms whenever one page was building (16.12.2026)."""
+    gate = BuildGate(ai_waiting=1, bot_wait=2, bots_waiting=1)
+    assert gate.crawlers.acquire(blocking=False)  # another bot is building
+    assert gate.hurried.acquire(blocking=False)  # and one waits: no place left
+    started = time.monotonic()
+    with pytest.raises(CacheBusy), gate.crawler(8):
+        pass
+    assert time.monotonic() - started < 0.3
+    gate.hurried.release()
+    threading.Timer(0.3, gate.crawlers.release).start()
+    with gate.crawler(8):
+        assert gate.patient.acquire(blocking=False)  # an AI crawler's place was never taken
+        assert gate.hurried.acquire(blocking=False)  # its own is free again while it builds
+
+
 def test_crawlers_read_our_pages_not_the_ticket_sellers() -> None:
     """The owner, 16.12.2026. 449 of Googlebot's 1,183 visits went to /go/, the redirect to the sellers."""
     from urllib.robotparser import RobotFileParser

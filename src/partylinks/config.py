@@ -186,7 +186,7 @@ class ApiSettings(BaseModel):
     crawler_build_slots: int = Field(1, ge=1, le=32)
     search_build_slots: int = Field(1, ge=1, le=32)  # Googlebot's and Bingbot's, apart from the other bots'
     # User-agent words of the crawlers that bring visitors: they build on the search slot and wait for it, the
-    # other bots get a quick 503 when busy. Applebot (Siri / Spotlight) and OAI-SearchBot (ChatGPT search) were
+    # other bots wait only a moment (bot_wait_seconds). Applebot (Siri / Spotlight) and OAI-SearchBot (ChatGPT search) were
     # 233 of the 503s in an hour (30.11.2026).
     search_agents: list[str] = Field(
         default_factory=lambda: [
@@ -215,6 +215,10 @@ class ApiSettings(BaseModel):
     # most this many at once: each holds a server thread. It got a quick 503 for 15% of its pages (GPTBot, 15.12.2026).
     ai_wait_seconds: float = Field(4, ge=0, le=30)
     ai_waiting_max: int = Field(4, ge=1, le=32)
+    # Any other bot (Yandex, Reflection...) waits this long, in places of its own. It got a 503 within 15 ms whenever
+    # one page was building, nearly all the 503s left after the builds became fast (16.12.2026). 0: never waits.
+    bot_wait_seconds: float = Field(2, ge=0, le=30)
+    bots_waiting_max: int = Field(4, ge=1, le=32)
     # Cloud networks that crawl with a browser's user agent: their cold pages build on the crawlers' slot.
     # Alibaba Cloud: thousands of /event and /e pages a day as "Chrome" from 47.79.x / 47.82.x (28.11.2026).
     crawler_networks: list[str] = Field(
