@@ -54,4 +54,4 @@ def test_places_hub_counts_each_place_once(tmp_path: Path) -> None:
         assert cats == {"happy_hour": 2, "kosher": 1}  # places, not their days; events are not places
         page = client.get("/places")
         assert page.status_code == 200 and "מקומות כשרים" in page.text and 'href="/now"' in page.text
-        assert "/places" in client.get("/sitemap-1.xml").text
+        assert "/places" in client.get("/sitemap-pages-1.xml").text

@@ -7,6 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
+from pydantic import HttpUrl
 
 from partylinks.api import create_app
 from partylinks.config import Settings
@@ -22,7 +23,7 @@ def test_decades_are_throwback_sub_genres() -> None:
 
     def genres(title: str) -> list[str]:
         return enricher._detect_genres(
-            ScrapedEvent.model_construct(source="x", title=title, description="", source_genres=[], event_types=[])
+            ScrapedEvent.model_construct(source_event_id="1", url=HttpUrl("https://example.com/1"), source="x", title=title, description="", source_genres=[], event_types=[])
         )
 
     assert {"eighties", "throwback"} <= set(genres("מסיבת שנות ה-80 הגדולה"))
@@ -43,5 +44,5 @@ def test_decade_page_lists_its_events_and_links_its_parent(tmp_path: Path) -> No
         assert page.status_code == 200 and "מסיבת שנות ה-80 0" in page.text and 'hreflang="en"' in page.text
         assert 'href="/genre/throwback"' in page.text  # the umbrella page
         assert 'href="/genre/eighties"' in client.get("/genre/throwback").text  # and back
-        assert "/genre/eighties" in client.get("/sitemap-1.xml").text
+        assert "/genre/eighties" in client.get("/sitemap-pages-1.xml").text
         assert client.get("/genre/nineties").status_code == 410  # no events: no thin page

@@ -29,7 +29,7 @@ def test_open_now_lists_what_runs_at_this_hour(tmp_path: Path) -> None:
         assert len(client.get("/events").json()["items"]) == 3  # the filter is off by default
         page = client.get("/now")
         assert page.status_code == 200 and "Happy hour running" in page.text and "Party later" not in page.text
-        assert "/now" in client.get("/sitemap-1.xml").text
+        assert "/now" in client.get("/sitemap-pages-1.xml").text
 
 
 def test_a_zoom_talk_is_never_open_now_nor_on_the_map(tmp_path: Path) -> None:

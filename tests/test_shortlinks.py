@@ -124,7 +124,7 @@ def test_the_short_link_is_the_one_address_of_an_event_page(tmp_path: Path) -> N
         assert client.get(f"/events/{dup_code}", headers=UA).json()["id"] == "test:a"
         items = client.get("/events", headers=UA).json()["items"]
         assert {e["id"]: e["code"] for e in items}["test:a"] == code
-        assert short in client.get("/sitemap-1.xml", headers=UA).text
+        assert short in client.get("/sitemap-soon-1.xml", headers=UA).text
 
 
 def test_a_cached_page_of_a_listing_merged_since_answers_its_301(tmp_path: Path) -> None:
