@@ -12,8 +12,9 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
@@ -25,7 +26,6 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
 import yaml
-from cachetools import TTLCache
 from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from sqlalchemy import ColumnElement, String, cast, func, or_, select
@@ -1142,20 +1142,21 @@ def _when_where(when: str | None, cfg: Settings) -> list[ColumnElement[bool]]:
 
 def genre_counts(session: Session, cfg: Settings | None = None, when: str | None = None) -> dict[str, int]:
     """Genres with enough upcoming events (tonight / this weekend) for a landing page, most events first."""
-    counts: Counter[str] = Counter()
-    where = _when_where(when, cfg) if cfg else []
-    # Count in the database (GROUP BY the genres array), then expand parents once per distinct
-    # combination -- not once per event. Streaming every row to Python aggregated ~160K rows a
-    # call and held the transaction open for seconds; the SQL count is the displayed (is_primary)
-    # list, so thin pages no longer ride on a duplicate's copy.
-    rows = session.execute(select(EventRow.genres, func.count()).where(
-        upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), *where
-    ).group_by(EventRow.genres))
-    for genres, n in rows:
-        for genre in (cfg.enrichment.with_parents(genres or []) if cfg else genres or []):
-            counts[genre] += n
-    least = get_settings().seo.genre_page_min
-    return {g: n for g, n in counts.most_common() if n >= least}
+
+    def build() -> dict[str, int]:
+        counts: Counter[str] = Counter()
+        # Parents expanded once per distinct combination, not per event; only the displayed (is_primary) copy, so thin
+        # pages no longer ride on a duplicate's.
+        rows = _tally(session, (EventRow.genres,), EventRow.is_primary.is_(True), EventRow.country.is_(None),
+                      *(_when_where(when, cfg) if cfg else []))  # fmt: skip
+        for genres, n in rows:
+            for genre in (cfg.enrichment.with_parents(genres or []) if cfg else genres or []):
+                counts[genre] += n
+        least = get_settings().seo.genre_page_min
+        return {g: n for g, n in counts.most_common() if n >= least}
+
+    # Every event page asked afresh, in both languages: 315 ms each time, most of its build (production, 16.12.2026).
+    return _facet(("genre_counts", id(cfg), when), build)
 
 
 # A town that is not in the config (GeoNames, places.py) gets a city page only with this many upcoming
@@ -1174,32 +1175,75 @@ def _ascii_slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
 
 
-_FACETS_LOCK = threading.Lock()
+FACET_STALE_S = 600.0  # an expired answer is still given this long while one request counts it again
+FACET_WAIT_S = 15.0  # the first answer: wait this long for the request already counting it, then count it too
+
+
+class _Facets:
+    """Answers kept by key with the time each was built, and a lock per key: one request counts, never all of them."""
+
+    def __init__(self) -> None:
+        self.items: dict[tuple[Any, ...], tuple[float, Any]] = {}
+        self.locks: defaultdict[tuple[Any, ...], threading.Lock] = defaultdict(threading.Lock)
+
+    def clear(self) -> None:
+        self.items.clear()
+
+    def put(self, key: tuple[Any, ...], value: Any) -> None:
+        now = time.monotonic()
+        self.items[key] = (now, value)
+        for old in [k for k, (built, _) in list(self.items.items()) if now - built > FACET_STALE_S]:
+            self.items.pop(old, None)  # yesterday's settings object, a page nobody asks for
 
 
 @cache
-def _facets() -> TTLCache[tuple[Any, ...], Any]:
-    return TTLCache(maxsize=256, ttl=get_settings().api.cache_ttl_seconds)
+def _facets() -> _Facets:
+    return _Facets()
 
 
 def _facet[T](key: tuple[Any, ...], build: Callable[[], T]) -> T:
-    """Which cities, genres, regions and countries have pages: every SEO page asks, several times,
-    and each answer scans all upcoming events (thousands of scans an hour). Reused for
-    ``api.cache_ttl_seconds``, the age a cached page may reach anyway. Callers never mutate it."""
-    with _FACETS_LOCK:
-        if key in _facets():
-            return _facets()[key]
-    value = build()
-    with _FACETS_LOCK:
-        _facets()[key] = value
-    return value
+    """Which cities, genres, regions and countries have pages: every SEO page asks, several times, and each answer
+    reads all upcoming events. Reused for ``api.cache_ttl_seconds``, the age a cached page may reach anyway; then one
+    request counts again and the others get the last answer meanwhile. Callers never mutate it."""
+    store, ttl = _facets(), get_settings().api.cache_ttl_seconds
+
+    def kept(age: float) -> tuple[Any] | None:
+        hit = store.items.get(key)
+        return (hit[1],) if hit and time.monotonic() - hit[0] < age else None
+
+    if hit := kept(ttl):
+        return hit[0]
+    old, lock = kept(FACET_STALE_S), store.locks[key]
+    # Bounded: the one counting may itself wait for a database connection that a waiting request holds.
+    mine = lock.acquire(blocking=False) if old else lock.acquire(timeout=FACET_WAIT_S)
+    if not mine and old:
+        return old[0]
+    try:
+        if hit := kept(ttl):  # counted while this one waited
+            return hit[0]
+        value = build()
+        store.put(key, value)
+        return value
+    finally:
+        if mine:
+            lock.release()
+
+
+def _tally(session: Session, columns: tuple[Any, ...], *where: ColumnElement[bool]) -> list[Any]:
+    """(*columns, how many) of the upcoming events, counted by the database. Read row by row and counted here, 356,000
+    events took a process ~1 s of its one core for each of the lists below, every minute (production, 16.12.2026)."""
+    return list(session.execute(select(*columns, func.count()).where(upcoming_filter(), *where).group_by(*columns)))
+
+
+def _counter(session: Session, column: Any, *where: ColumnElement[bool]) -> Counter[Any]:
+    return Counter({value: n for value, n in _tally(session, (column,), *where)})
 
 
 def city_pages(session: Session, cfg: Settings, when: str | None = None) -> list[CitySettings]:
     """Cities with enough upcoming events (tonight / this weekend) for a page."""
 
     def build() -> list[CitySettings]:
-        counts = Counter(session.scalars(select(EventRow.city).where(upcoming_filter(), *_when_where(when, cfg))))
+        counts = _counter(session, EventRow.city, *_when_where(when, cfg))
         configured = {c.key for c in cfg.enrichment.cities}
         return [c for c in _page_cities(cfg) if counts[c.he] >= (cfg.seo.genre_page_min if c.key in configured else cfg.seo.town_page_min)]
 
@@ -1212,9 +1256,8 @@ def city_genre_counts(session: Session, cfg: Settings, when: str | None = None) 
 
     def build() -> dict[str, dict[str, int]]:
         counts: dict[str, Counter[str]] = {}
-        rows = session.execute(select(EventRow.city, EventRow.genres, func.count()).where(
-            upcoming_filter(), EventRow.is_primary.is_(True), EventRow.country.is_(None), EventRow.city.is_not(None), *_when_where(when, cfg)
-        ).group_by(EventRow.city, EventRow.genres))
+        rows = _tally(session, (EventRow.city, EventRow.genres), EventRow.is_primary.is_(True), EventRow.country.is_(None),
+                      EventRow.city.is_not(None), *_when_where(when, cfg))  # fmt: skip
         for city, genres, n in rows:
             if city:
                 cnt = counts.setdefault(city, Counter())
@@ -1239,7 +1282,7 @@ REGION_NAMES = {
 
 def region_pages(session: Session) -> list[str]:
     def build() -> list[str]:
-        counts = Counter(session.scalars(select(EventRow.area).where(upcoming_filter(), EventRow.country.is_(None))))
+        counts = _counter(session, EventRow.area, EventRow.country.is_(None))
         return [k for k in REGION_NAMES if counts[k] >= get_settings().seo.genre_page_min]
 
     return _facet(("region_pages",), build)
@@ -1249,7 +1292,7 @@ def abroad_countries(session: Session) -> dict[str, str]:
     """URL slug (English name) -> country code, for countries with enough upcoming events for /abroad/<slug>."""
 
     def build() -> dict[str, str]:
-        counts = Counter(session.scalars(select(EventRow.country).where(upcoming_filter(), EventRow.country.is_not(None))))
+        counts = _counter(session, EventRow.country, EventRow.country.is_not(None))
         out: dict[str, str] = {}
         for code, n in counts.most_common():
             if code and n >= get_settings().seo.genre_page_min and is_country(code):
@@ -1302,11 +1345,8 @@ def abroad_cities(session: Session) -> list[AbroadCity]:
 
     def build() -> list[AbroadCity]:
         slugs = {code: slug for slug, code in abroad_countries(session).items()}
-        counts: Counter[tuple[str, str]] = Counter(
-            (city, code) for city, code in session.execute(
-                select(EventRow.city, EventRow.country).where(upcoming_filter(), EventRow.country.is_not(None), EventRow.city.is_not(None))
-            ) if city and code
-        )  # fmt: skip
+        rows = _tally(session, (EventRow.city, EventRow.country), EventRow.country.is_not(None), EventRow.city.is_not(None))
+        counts: Counter[tuple[str, str]] = Counter({(city, code): n for city, code, n in rows if city and code})
         groups: dict[tuple[str, int], tuple[tuple[str, ...], Counter[str]]] = {}
         for (city, code), n in counts.items():
             found = city_abroad(city, code) if code in slugs else None
@@ -1342,11 +1382,13 @@ def abroad_city_genres(session: Session, cfg: Settings, when: str | None = None)
             (spelled, c.code): c.path for c in abroad_cities(session) for spelled in c.spellings
         }
         counts: dict[str, Counter[str]] = {}
-        rows = session.execute(select(EventRow.city, EventRow.country, EventRow.genres).where(
-            upcoming_filter(), EventRow.country.is_not(None), EventRow.city.is_not(None), *_when_where(when, cfg)))  # fmt: skip
-        for city, code, genres in rows:
+        rows = _tally(session, (EventRow.city, EventRow.country, EventRow.genres), EventRow.country.is_not(None),
+                      EventRow.city.is_not(None), *_when_where(when, cfg))  # fmt: skip
+        for city, code, genres, n in rows:
             if (path := paths.get((city, code))) is not None:
-                counts.setdefault(path, Counter()).update(["", *cfg.enrichment.with_parents(genres or [])])
+                cnt = counts.setdefault(path, Counter())
+                for genre in ("", *cfg.enrichment.with_parents(genres or [])):
+                    cnt[genre] += n
         return {p: {g: n for g, n in cnt.most_common() if n >= cfg.seo.genre_page_min} for p, cnt in counts.items()}
 
     return _facet(("abroad_city_genres", id(cfg), when), build)
@@ -1363,15 +1405,16 @@ def cities_index(session: Session, cfg: Settings, lang: str) -> list[dict[str, A
     [{code, name, path, events, cities: [{path, name, events}]}]: what /cities shows."""
 
     def build() -> list[dict[str, Any]]:
-        rows = session.execute(select(EventRow.city, EventRow.area, EventRow.in_target_city).where(upcoming_filter(), EventRow.country.is_(None))).all()
-        counts = Counter(city for city, _, _ in rows)
+        rows = _tally(session, (EventRow.city, EventRow.area, EventRow.in_target_city), EventRow.country.is_(None))
+        counts: Counter[str | None] = Counter()
         # Each city's region (the page groups Israel's cities by it): its events' most common region area;
         # the target city's events carry neighbourhoods instead (Tel Aviv: Gush Dan), Eilat's its own area (the South).
         areas: dict[str, Counter[str]] = {}
-        for city, area, target in rows:
+        for city, area, target, n in rows:
+            counts[city] += n
             region = "gush_dan" if target else "negev" if area == "eilat" else area
             if city and region in REGION_NAMES:
-                areas.setdefault(city, Counter())[region] += 1
+                areas.setdefault(city, Counter())[region] += n
         israel = sorted(city_pages(session, cfg), key=lambda c: -counts[c.he])
         region_of = {c.he: (areas[c.he].most_common(1)[0][0] if c.he in areas else "other") for c in israel}
         out = [{
@@ -1381,7 +1424,7 @@ def cities_index(session: Session, cfg: Settings, lang: str) -> list[dict[str, A
             "regions": [{"key": k, "name": v[0] if lang == "he" else v[2].removeprefix("the ")} for k, v in REGION_NAMES.items()]
             + [{"key": "other", "name": "עוד ערים" if lang == "he" else "More cities"}],
         }]  # fmt: skip
-        countries = Counter(session.scalars(select(EventRow.country).where(upcoming_filter(), EventRow.country.is_not(None))))
+        countries = _counter(session, EventRow.country, EventRow.country.is_not(None))
         by_country: dict[str, list[AbroadCity]] = {}
         for c in abroad_cities(session):
             by_country.setdefault(c.code, []).append(c)
@@ -1752,12 +1795,12 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
                 out += [(f"/city/{c.key}/{g}/{rest[-1]}", f"{genre_label(g, lang)} {in_c} {whens[rest[-1]]}")
                         for g in list(city_genre_counts(session, cfg, rest[-1]).get(c.he, {}))[:12]]  # fmt: skip
             out += [(f"/city/{c.key}/{g}", f"{genre_label(g, lang)} {in_c}") for g in list(here)[:12]]
-            venues = Counter(session.scalars(select(EventRow.venue_name).where(upcoming_filter(), EventRow.city == c.he, EventRow.venue_name.is_not(None))))
+            venues = _counter(session, EventRow.venue_name, EventRow.city == c.he, EventRow.venue_name.is_not(None))
             out += [(venue_path(session, v), v) for v, _ in venues.most_common(8) if v]
             out += [(f"/city/{n.key}", n.he if he else n.en) for n in _nearby(c, cities)]
     elif head == "region" and rest:
         region = rest[0].replace("-", "_")
-        counts = Counter(session.scalars(select(EventRow.city).where(upcoming_filter(), EventRow.area == region)))
+        counts = _counter(session, EventRow.city, EventRow.area == region)
         out += sorted(((f"/city/{c.key}", c.he if he else c.en) for c in cities if counts[c.he]), key=lambda x: x[1].casefold())  # א-ת / A-Z
     elif head == "genre" and rest:
         # Its sub-genres' pages (nostalgia: the 80s, the 90s) and its umbrella's.
@@ -1789,8 +1832,8 @@ def _related(session: Session, cfg: Settings, lang: str, path: str) -> list[tupl
             out.append((f"/abroad/{world.country_slug}", f"כל האירועים ב{country_name(world.code, lang)}" if he else f"All events in {country_name(world.code, lang)}"))
         out += [(c.path, c.name(lang)) for c in abroad_cities(session) if code and c.code == code][:16]
         if world:
-            venues = Counter(session.scalars(select(EventRow.venue_name).where(
-                upcoming_filter(), EventRow.country == world.code, EventRow.city.in_(world.spellings), EventRow.venue_name.is_not(None))))  # fmt: skip
+            venues = _counter(session, EventRow.venue_name, EventRow.country == world.code, EventRow.city.in_(world.spellings),
+                              EventRow.venue_name.is_not(None))  # fmt: skip
             out += [(venue_path(session, v), v) for v, _ in venues.most_common(8) if v]
         out += [(f"/abroad/{slug}", country_name(c, lang)) for slug, c in countries.items()]
         out.append(("/cities", "כל הערים" if he else "All cities"))

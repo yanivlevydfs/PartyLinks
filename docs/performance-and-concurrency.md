@@ -89,7 +89,7 @@ page (a WhatsApp preview timed out on 26.10.2026 before this). A cache hit never
 | What | Where | Life |
 |---|---|---|
 | Home rows, each row's cards (`RowCache`) | `home_rails/__init__.py` | `home_rails.row_ttl_seconds` 900 s; at most `rows_per_build` (10) stale rows rebuilt per `/events/rails` build, worn rows first; a row's tag change (settings, a new day) rebuilds it at once. 81 rows built together took 42 s (26.11.2026). Seeded from the snapshot's last `/events/rails` after a deploy. |
-| SEO facets (which cities, genres, regions, countries have pages) | `seo.py _facets` | `TTLCache`, 256 entries, `api.cache_ttl_seconds` (60 s) |
+| SEO facets (which cities, genres, regions, countries have pages) | `seo.py _facets` | in-process dict with a lock per key, `api.cache_ttl_seconds` (60 s), the old answer served up to 10 min while one request recounts |
 | Venue profiles (~19k) | `venue_profiles.cached_profiles` | 300 s per process; dropped when a profile is saved |
 | Search name index (`NameIndex`) | `api.py _name_index` | 600 s, rebuilt in a background thread |
 | Search suggestions (`SuggestIndex`) | `api.py suggest_index` | rebuilt when the cached `/categories?anywhere=true` body changes |
@@ -194,6 +194,16 @@ on cold URLs, the site answered 503 for 10-15 minutes after each deploy (22-23.1
    said why.
 
 A deploy still costs warm-up time and cuts running scans: batch pushes into one deploy.
+
+### The page lists every page asks for
+
+Which cities, genres, regions and countries have a page (`seo.genre_counts`, `city_pages`, `abroad_cities`...) is kept in
+the process for `api.cache_ttl_seconds` (`seo._facet`). When it expires one request counts again and the others get the last
+answer (up to 10 minutes old). The database counts (`seo._tally`, GROUP BY): never read all events row by row for a count.
+Until 16.12.2026 `genre_counts` was not kept (315 ms twice per event page) and six lists read ~356,000 rows each, every
+minute, in each web process. The crawlers' build slots stayed taken and the rest got "busy" (1,204 answers of 503 in 105
+minutes without a deploy). Measured in production on the same pages: an event page in both languages ~45 ms instead of
+~640-1,980, all the lists from nothing 5.0 s instead of 10.5.
 
 ### HTTP cache headers
 

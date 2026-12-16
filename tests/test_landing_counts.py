@@ -3,10 +3,13 @@ over the primary (shown) copy only, and a sub-genre event also counts for its pa
 
 from __future__ import annotations
 
+import threading
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from partylinks import seo
 from partylinks.config import Settings
 from partylinks.db import Database, EventRow
 from partylinks.seo import city_genre_counts, genre_counts
@@ -54,3 +57,72 @@ def test_city_genre_counts_count_the_shown_copy_only_and_include_the_parent_genr
         by_city = city_genre_counts(session, settings)
     assert by_city[city]["eighties"] == 3
     assert by_city[city]["throwback"] == 3
+
+
+def test_an_event_page_does_not_count_the_genres_again(tmp_path: Path) -> None:
+    """Counted afresh for every event page in both languages: 315 ms of its build (production, 16.12.2026), so the
+    crawlers' build slots were taken and the rest got "busy"."""
+    from sqlalchemy import event as sa_event
+
+    settings, db = _seed_eighties(tmp_path, primary=3, duplicates=0)
+    asked: list[str] = []
+    sa_event.listen(db.engine, "before_cursor_execute", lambda c, cur, stmt, *_: asked.append(stmt))
+    with db.session(write=False) as session:
+        codes = [code for code, in session.query(EventRow.code).all() if code]
+        for lang in ("he", "en"):
+            for code in codes:
+                assert seo.event_page(session, settings, lang, code) is not None
+    assert len(codes) == 3
+    grouped = [q for q in asked if "GROUP BY events.genres" in q]
+    assert len(grouped) == 1
+    # No list is read row by row: every read of all upcoming events is a count.
+    assert not [q for q in asked if q.startswith(("SELECT events.city \n", "SELECT events.area \n", "SELECT events.country \n"))]
+
+
+def test_one_request_counts_and_the_others_get_the_last_answer() -> None:
+    store, counted, release = seo._facets(), [], threading.Event()
+
+    def slow() -> str:
+        counted.append(1)
+        release.wait(5)
+        return "new"
+
+    key = ("test",)
+    store.items[key] = (time.monotonic() - 120, "old")  # expired
+    first = threading.Thread(target=seo._facet, args=(key, slow))
+    first.start()
+    while not counted:
+        time.sleep(0.01)
+    assert seo._facet(key, slow) == "old" and len(counted) == 1  # served at once, not counted a second time
+    release.set()
+    first.join(5)
+    assert seo._facet(key, slow) == "new" and len(counted) == 1
+
+
+def test_the_first_answer_is_counted_once_for_all_who_wait() -> None:
+    counted: list[int] = []
+
+    def slow() -> int:
+        counted.append(1)
+        time.sleep(0.2)
+        return 7
+
+    answers: list[int] = []
+    threads = [threading.Thread(target=lambda: answers.append(seo._facet(("cold",), slow))) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(5)
+    assert answers == [7] * 8 and len(counted) == 1
+
+
+def test_a_count_that_fails_is_tried_again() -> None:
+    import pytest
+
+    def fails() -> int:
+        raise RuntimeError("database away")
+
+    with pytest.raises(RuntimeError):
+        seo._facet(("fails",), fails)
+    assert seo._facet(("fails",), lambda: 1) == 1  # its lock was released
+
