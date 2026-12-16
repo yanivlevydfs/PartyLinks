@@ -151,7 +151,7 @@ def test_seo_crawl_files_and_event_jsonld(tmp_path: Path) -> None:
     assert all(o["validFrom"] for o in data["offers"]) and data["endDate"]
     assert data["organizer"]["name"] and data["organizer"]["url"].startswith("http")
     assert data["performer"] and all(p["name"] for p in data["performer"])
-    # Google's Event rules: offers.url crawlable (robots.txt allows /go/), dates without microseconds,
+    # Google's Event rules: dates without microseconds,
     # availability InStock / SoldOut / PreOrder only.
     assert all("." not in o["validFrom"] for o in data["offers"])
     assert {o["availability"] for o in data["offers"]} <= {
@@ -167,7 +167,7 @@ def test_seo_crawl_files_and_event_jsonld(tmp_path: Path) -> None:
     with TestClient(create_app(settings, start_scheduler=False)) as client:
         robots = client.get("/robots.txt").text
         assert "Disallow: /admin" in robots and "Sitemap: http://localhost:8000/sitemap.xml" in robots
-        assert "Disallow: /go/" not in robots  # Google crawls offers.url
+        assert "Disallow: /go/" in robots  # crawlers read our site, not the sellers' (the owner, 16.12.2026)
         index = client.get("/sitemap.xml").text
         # Israel's landing pages, then its events of the coming two weeks, then the rest.
         parts = re.findall(r"/sitemap-([^<]+)\.xml", index)
