@@ -612,7 +612,7 @@ class EnrichmentSettings(BaseModel):
     # "ticket" is free for every practical purpose. The real price is kept (buy buttons / seller rows still show
     # it), but the event counts as free — it surfaces in the free-entry filter and is badged "free". 0 = only a
     # truly 0-price (or text-declared free) tier is free. Applies to a priced tier, never to pay-at-door.
-    free_price_max: Decimal = Field(default=Decimal(0), ge=0)
+    free_price_max: Decimal = Field(default=Decimal(0), ge=Decimal(0))
     free_entry_keywords: list[str] = Field(default_factory=list)
     pay_at_door_keywords: list[str] = Field(default_factory=list)
     # A discount code is on offer ("קוד הנחה"); a 0 price tier that says so is a code redemption, not free entry.
@@ -724,6 +724,9 @@ class DedupSettings(BaseModel):
     # Guides (sites that list other sites' events): their "free" does not make an event free while a seller in
     # the same group sells it (OGO's "free" Mitchell College lecture, ₪125 at the city's own box office).
     guide_sources: list[str] = Field(default_factory=list)
+    # Listing ids checked by hand to be one event, whose titles share nothing a rule can read (a guide's translation:
+    # OGO's "כל כך טעים" for the City Museum's "איך טעים"). Their groups join; other local dates or gone ids do nothing.
+    joined: list[list[str]] = Field(default_factory=list)
     kinds: dict[str, list[str]] = Field(default_factory=dict)
     # Weighted titles (off until the owner sees the numbers, docs/dedup.md): two sites naming one show their own
     # way ("אוזן על פטיפון ★ התקליט האחרון" / "אוזן על פטיפון 💿 מסיבת נוסטלגיה 80s 90s") match by the words

@@ -2109,6 +2109,13 @@ dedup:
                   liveisrael, makore, meety, mugics, music80s, intrance, muzi, nbn, ogo, ogo_de, ogo_us, parties247, plusparty, ra,
                   salsavida, secrettelaviv, secrettelavivapp, secrettelavivplaces, stayhappening, tarbut, tickster,
                   tiuli, tourgolan, westgalil, yotzim]
+  # One event by hand (listing ids): guides' translated titles no rule can match. Checked on the sites 16.12.2026.
+  joined:
+    # The City Museum's "איך טעים", 17.12.2026 20:00 (OGO "כל כך טעים"; Secret Tel Aviv "How delicious?", at 19:00)
+    - ["smarticket:tlv-citymuseum:7990", "ogo:ffspnmexQ2ymeS7dsdkGjm", "secrettelaviv:how-delicious-tel-aviv-yafo-city-museum"]
+    # Its "אוטרניק", 26.12.2026 11:00 (the city's page; Secret Tel Aviv "Morning Party") and 13:30 (Bonire)
+    - ["smarticket:tlv-citymuseum:8002", "telaviv:969f7de3-50146", "secrettelaviv:morning-party-tel-aviv-yafo-city-museum"]
+    - ["smarticket:tlv-citymuseum:8003", "bonire:bc5f7983-0c54-4643-94a9-606e5f086d42"]
   # Broad kinds of event: two listings whose genres share no kind (a kids' show and a lecture) are
   # different events unless their titles are near-identical (strong_title_similarity; genre tags are
   # noisy). Ambiguous tags (israeli, lgbt, culture...) belong to no kind.

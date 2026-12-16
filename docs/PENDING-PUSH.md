@@ -3,7 +3,7 @@
 עודכן: 16.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
 
 ## ⏳ ממתין לדחיפה
-- **רובוטים ממתינים רגע במקום לקבל שגיאה (503)** ([api.py](../src/partylinks/api.py), [config.py](../src/partylinks/config.py), [performance-and-concurrency.md](performance-and-concurrency.md), [test_open_to_ai.py](../tests/test_open_to_ai.py)): רובוט רגיל (Yandex, Reflection) ממתין עד 2 שניות לבניית דף, עד 4 בו-זמנית בכל תהליך.
+- **כפילויות של מוזיאון העיר תל אביב** ([dedup.py](../src/partylinks/dedup.py), [config.py](../src/partylinks/config.py), [settings.yaml](../config/settings.yaml), [dedup.md](dedup.md), [test_dedup.py](../tests/test_dedup.py)): "איך טעים" (17.12) ו"אוטרניק" (26.12, 11:00 ו-13:30) הופיעו בכמה כרטיסים כי כל אתר תרגם את השם אחרת. רשימה ידנית חדשה `dedup.joined` מאחדת אותם.
 
 ## ✅ נדחף ב-12–13.12.2026
 

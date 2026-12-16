@@ -1386,3 +1386,30 @@ def test_a_hebrew_title_keeping_its_english_one_joins_the_english_listing() -> N
     assert groups["secrettelavivapp:6b10"] == groups["secrettelaviv:tel-aviv-pride-2027"] != groups["thirdsite:beach"]
     alone = _groups([bare, rows[1]])
     assert alone["other:6b10"] != alone["secrettelaviv:tel-aviv-pride-2027"]
+
+
+def test_listings_joined_by_hand_are_one_event_whatever_their_titles_and_kinds() -> None:
+    """The City Museum's "איך טעים" (17.12.2026): three cards, each site translating the name its own way."""
+    from partylinks.config import get_settings
+
+    settings = get_settings().dedup.model_copy(update={"joined": [["smarticket:m:1", "ogo:a", "secrettelaviv:b", "gone:x"]]})
+
+    def row(id_: str, title: str, start: datetime, genres: list[str]) -> SimpleNamespace:
+        return SimpleNamespace(
+            id=id_, source=id_.split(":")[0], title=title, start_at=start, local_date=start.date(), latitude=32.0734915,
+            longitude=34.7710702, venue_slug="museum", city="תל אביב", url=f"https://{id_}.example/", genres=genres, extra={},
+            first_seen_at=START, min_price=None, max_price=None, entry_type="unknown", has_free_entry=False,
+            free_entry_until=None, is_sold_out=False, time_known=True, country=None, address=None, text_link=None,
+            is_listed=True,
+        )  # fmt: skip
+
+    at = datetime(2026, 12, 17, 18, 0, tzinfo=UTC)
+    _, rows = Deduplicator(settings).group([
+        row("smarticket:m:1", "איך טעים - מה עובר על סצנת הקולינריה בעיר?", at, ["culture"]),
+        row("ogo:a", "כל כך טעים", at, ["tours"]),
+        row("secrettelaviv:b", "How delicious?", at - timedelta(hours=1), ["meetups"]),
+        row("telaviv:c", "סיור קלאסי", at, ["tours"]),
+    ], {})  # fmt: skip
+    groups = {r["id"]: r["group_id"] for r in rows}
+    assert groups["smarticket:m:1"] == groups["ogo:a"] == groups["secrettelaviv:b"] != groups["telaviv:c"]
+    assert groups["secrettelaviv:b"] != "secrettelaviv:b"  # the hour most sites give fronts the card

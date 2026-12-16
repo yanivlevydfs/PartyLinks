@@ -1185,6 +1185,11 @@ class Deduplicator:
             for club, root in self._club_nights(listings, find, members_of):
                 parent[club.id] = root
                 members_of[root] += members_of.pop(club.id)
+            for ids in self.settings.joined:  # one event by hand, whatever the rules say
+                roots = list(dict.fromkeys(find(i) for i in ids if i in parent))
+                for root in roots[1:]:
+                    parent[root] = roots[0]
+                    members_of[roots[0]] += members_of.pop(root)
             groups: dict[str, list[_Listing]] = defaultdict(list)
             for item in listings:
                 groups[find(item.id)].append(item)
@@ -1308,7 +1313,7 @@ def _posters(session: Session, tz: ZoneInfo) -> dict[str, str]:
     posters: dict[str, str] = {}
     for event_id, url, value in rows:
         if event_id not in posters and value and not is_site_logo(url):
-            posters[str(event_id)] = str(value)
+            posters[event_id] = value
     return posters
 
 

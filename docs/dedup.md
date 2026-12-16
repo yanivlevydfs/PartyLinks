@@ -65,6 +65,10 @@ are joined closest first (hour, then distance), so a 20:00 copy joins the other 
 
 4. A club night (below): its doors or party hour at one hall, or one hour at a wrong hall.
 
+5. By hand (`dedup.joined`, 16.12.2026): listing ids checked on the sites to be one event whose titles share nothing
+   (OGO's "כל כך טעים" and Secret Tel Aviv's "How delicious?" for the City Museum's "איך טעים"). Their groups join
+   whatever the rules say, kinds and hours too; ids on other local dates or gone do nothing. Remove past ones.
+
 **Special cases:**
 
 - **A club night's doors, party hour, wrong halls and two scripts** (4.12.2026): "OMIKI: CROSSOVER • READING 3
