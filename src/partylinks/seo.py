@@ -68,7 +68,10 @@ AI_CRAWLERS = [
 
 # Operational / private endpoints crawlers have no business indexing.
 ROBOTS_PRIVATE = ["/admin", "/admin/api/", "/docs", "/redoc", "/openapi.json", "/health", "/runs", "/sources",
-                  "/maintenance", "/changes", "/account", "/alerts", "/saved", "/groups", "/row/", "/auth/", "/api/me"]  # not /go/: Google must crawl offers.url (the ticket redirect)
+                  "/maintenance", "/changes", "/account", "/alerts", "/saved", "/groups", "/row/", "/auth/", "/api/me",
+                  # The ticket redirect: crawlers read our site, not the sellers' (the owner, 16.12.2026). 449 of Googlebot's
+                  # 1,183 visits in four days went there. The links stay in the pages and the llms files.
+                  "/go/"]
 
 CURRENCY_SYMBOLS = {"ILS": "₪", "EUR": "€", "USD": "$", "GBP": "£"}
 
@@ -366,8 +369,8 @@ def _place(row: EventRow) -> dict[str, Any]:
 
 
 def _ticket_url(row: EventRow, cfg: Settings) -> str:
-    """Our /go/ redirect to the seller (seller links never sit in a page). Google wants offers.url
-    crawlable, so robots.txt allows /go/; crawlers' visits are not counted as clicks."""
+    """Our /go/ redirect to the seller (seller links never sit in a page). robots.txt closes it to
+    every crawler; those that come anyway are not counted as clicks."""
     return _url(cfg, go_path(row.id, row.code))
 
 

@@ -59,3 +59,18 @@ def test_an_ai_crawler_waits_for_the_slot_a_few_at_a_time_and_other_bots_do_not(
         assert gate.patient.acquire(blocking=False)  # its waiting place is free again while it builds
         with pytest.raises(CacheBusy), gate.crawler(8, ai_wait=3):  # no place to wait in: the quick 503
             pass
+
+
+def test_crawlers_read_our_pages_not_the_ticket_sellers() -> None:
+    """The owner, 16.12.2026. 449 of Googlebot's 1,183 visits went to /go/, the redirect to the sellers."""
+    from urllib.robotparser import RobotFileParser
+
+    from partylinks.config import Settings
+    from partylinks.seo import AI_CRAWLERS, robots
+
+    rules = RobotFileParser()
+    # Python's parser takes the first rule that matches, Google the longest: without "Allow: /" both read the same.
+    rules.parse(robots(Settings()).replace("Allow: /\n", "").splitlines())
+    for bot in [*AI_CRAWLERS, "Googlebot", "Applebot", "DuckDuckBot"]:
+        assert not rules.can_fetch(bot, "/go/abc") and not rules.can_fetch(bot, "/admin"), bot
+        assert all(rules.can_fetch(bot, p) for p in ("/", "/e/abc", "/city/tel-aviv", "/genre/techno", "/sitemap.xml", "/llms-full.txt")), bot
