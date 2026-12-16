@@ -250,6 +250,9 @@ class ApiSettings(BaseModel):
     # each kept this many days after the last version that had it. "": off.
     old_assets_dir: str = "data/old-assets"
     old_assets_days: float = Field(30, gt=0)
+    # A web process's first seconds in which its slow moments are logged with the code they stood on
+    # (partylinks.startup_watch). 0: off.
+    startup_watch_seconds: float = Field(300, ge=0)
 
 
 class SchedulerSettings(BaseModel):

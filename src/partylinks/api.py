@@ -56,7 +56,7 @@ from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, aliased, defer, load_only, selectinload, undefer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from partylinks import clicks, old_assets, page_guard, placecards, searches, seo, shortlinks, utm
+from partylinks import clicks, old_assets, page_guard, placecards, searches, seo, shortlinks, startup_watch, utm
 from partylinks import status as server_status
 from partylinks.accounts import install as install_accounts
 from partylinks.accounts import sign_in_state
@@ -1563,6 +1563,8 @@ def create_app(
         first = app.state.first_web is not None
         if visitors:  # last deploy's pages, before the first request
             await asyncio.to_thread(snapshot_caches, app, settings, "load")
+            if settings.api.startup_watch_seconds:
+                startup_watch.watch(asyncio.get_running_loop(), settings.api.startup_watch_seconds)
             if settings.api.old_assets_dir:
                 await asyncio.to_thread(old_assets.keep, SITE / "assets", Path(settings.api.old_assets_dir), settings.api.old_assets_days)
         jobs = [] if worker_process else [maintenance()]  # the worker runs the startup passes itself

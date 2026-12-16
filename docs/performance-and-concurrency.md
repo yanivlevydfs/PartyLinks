@@ -186,7 +186,12 @@ on cold URLs, the site answered 503 for 10-15 minutes after each deploy (22-23.1
    `api.warm_landing_minutes` (240), the `api.warm_landing_pages` (60) busiest city, genre, city + genre and weekend
    pages are read one at a time, 2 s apart. Cold, `/city/tel-aviv` and `/genre/g_tech` took 5.6-6 s.
 5. **Scans start late**: `scheduler.startup_delay_seconds` (300 s) before the first startup run, then
-   `startup_stagger_seconds` (20 s in settings.yaml) apart, so the first minutes go to building pages.
+   `startup_stagger_seconds` (20 s in settings.yaml) apart, so the first minutes go to building pages. The worker's
+   whole-table passes wait the same 300 s (16.12.2026).
+6. **What still holds a process** is named in the log (`partylinks.startup_watch`, `api.startup_watch_seconds` 300): for
+   every 15 s in which the event loop was late by 1 s or 20 threads stood in our code, one line `startup watch: ...` with
+   the lines they stood on. After the deploy of 16.12.2026, 14:46, the site answered almost nothing for 45 s and no log
+   said why.
 
 A deploy still costs warm-up time and cuts running scans: batch pushes into one deploy.
 
