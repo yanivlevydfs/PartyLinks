@@ -46,6 +46,10 @@ Every deploy restarts both processes. Pushes are batched for this reason:
   `/categories`, `/stores`, the sitemap and more). Until a page is built, it is slow or answers `503` with
   `Retry-After` (`CacheBusy`); this can last 10-15 minutes or more. Caches, pools and concurrency:
   [performance and concurrency](performance-and-concurrency.md).
+- **Pages from before it.** Every build renames the files in `/assets/`. Each start copies its own to
+  `api.old_assets_dir` (on the volume), and the site serves from there what the running version lacks, for
+  `api.old_assets_days` (30) after the last version that had it (`partylinks.old_assets`, 16.12.2026). A tab left
+  open, or a copy Google kept, still finds its scripts; they got 410 before.
 - **The sources.** Running scans are cut. The worker resumes them and starts the overdue ones by run priority,
   the first 5 minutes after start (`scheduler.startup_delay_seconds`). See [scheduler](scheduler.md).
 - **The `vpn` service** is not redeployed by a push (only by `railway up`, see [vpn](vpn.md)).

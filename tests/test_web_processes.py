@@ -14,7 +14,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from partylinks.api import _first_web_process, serve_app
+from partylinks.api import SITE, _first_web_process, serve_app
 from partylinks.config import Settings
 
 # The parent as `serve` runs it, with the scraping worker left out (a test never scrapes).
@@ -76,6 +76,7 @@ def test_two_web_processes_serve_one_socket(tmp_path: Path) -> None:
         "PARTYLINKS_API__HOST": "127.0.0.1",
         "PARTYLINKS_API__PORT": str(port),
         "PARTYLINKS_API__CACHE_SNAPSHOT_DIR": str(tmp_path / "cache"),
+        "PARTYLINKS_API__OLD_ASSETS_DIR": str(tmp_path / "old-assets"),
         "PARTYLINKS_API__WARM_FILTERS_MINUTES": "0",
         "PARTYLINKS_SCHEDULER__ENABLED": "true",
         "PARTYLINKS_SCHEDULER__SEPARATE_PROCESS": "true",
@@ -98,6 +99,8 @@ def test_two_web_processes_serve_one_socket(tmp_path: Path) -> None:
         assert answers == [200] * 20
         started = set(re.findall(r"Started server process \[(\d+)\]", log.read_text("utf-8", "replace")))
         assert len(started) == 2, log.read_text("utf-8", "replace")[-3000:]  # two web processes, each its own pid
+        built = {f.name for f in (SITE / "assets").glob("*")}  # both copied them at once; none when the site is not built
+        assert {f.name for f in (tmp_path / "old-assets").glob("*")} == built
         assert (tmp_path / "cache" / "web-first.lock").exists()
     finally:  # a stop signal, as a deploy sends: the parent stops its web processes itself
         parent.send_signal(signal.CTRL_BREAK_EVENT if os.name == "nt" else signal.SIGTERM)  # pyrefly: ignore[missing-attribute]

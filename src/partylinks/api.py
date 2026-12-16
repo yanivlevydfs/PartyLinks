@@ -56,7 +56,7 @@ from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, aliased, defer, load_only, selectinload, undefer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from partylinks import clicks, page_guard, placecards, searches, seo, shortlinks, utm
+from partylinks import clicks, old_assets, page_guard, placecards, searches, seo, shortlinks, utm
 from partylinks import status as server_status
 from partylinks.accounts import install as install_accounts
 from partylinks.accounts import sign_in_state
@@ -666,8 +666,16 @@ RANK_MAX = 3000  # a search with more matches is listed by date, unranked (see l
 
 
 # --------------------------------------------------------------------------- app
+SITE = Path(__file__).resolve().parents[2] / "web" / "dist"
+
+
 class _SiteFiles(StaticFiles):
-    """Static files with an SPA fallback: unknown paths get index.html (client-side routes)."""
+    """Static files with an SPA fallback: unknown paths get index.html (client-side routes). A script or style of an
+    earlier version comes from ``old`` (partylinks.old_assets)."""
+
+    def __init__(self, *, old: str = "", **options: Any) -> None:
+        super().__init__(**options)
+        self.old = StaticFiles(directory=old, check_dir=False) if old else None
 
     async def get_response(self, path: str, scope: Any) -> Response:
         try:
@@ -677,6 +685,12 @@ class _SiteFiles(StaticFiles):
         except StarletteHTTPException as exc:
             if exc.status_code != status.HTTP_404_NOT_FOUND:
                 raise
+        folder, _, name = path.replace(os.sep, "/").partition("/")
+        if self.old and folder == "assets" and name and not name.startswith("."):  # "." : a copy still being written
+            try:
+                return await self.old.get_response(name, scope)
+            except (OSError, RuntimeError, StarletteHTTPException):  # not there either, or no folder yet
+                pass
         response = await super().get_response("index.html", scope)
         response.status_code = status.HTTP_410_GONE  # client renders "not found"; crawlers drop it (gone_handler)
         return response
@@ -1549,6 +1563,8 @@ def create_app(
         first = app.state.first_web is not None
         if visitors:  # last deploy's pages, before the first request
             await asyncio.to_thread(snapshot_caches, app, settings, "load")
+            if settings.api.old_assets_dir:
+                await asyncio.to_thread(old_assets.keep, SITE / "assets", Path(settings.api.old_assets_dir), settings.api.old_assets_days)
         jobs = [] if worker_process else [maintenance()]  # the worker runs the startup passes itself
         if visitors:
             jobs.append(warm())
@@ -1667,10 +1683,10 @@ def create_app(
     install_accounts(app, settings)  # optional Google accounts: /auth, /api/me, the admin users tab
     install_bot(app)  # the Telegram bot's webhook (partylinks.bot); off until its secrets are set
     # The React site (web/), once built with `npm run build`. Mounted last so API routes win.
-    site = Path(__file__).resolve().parents[2] / "web" / "dist"
+    site = SITE
     seo.register(app, site)  # server-rendered pages + sitemap/robots/llms.txt, before the static catch-all
     if site.is_dir():
-        app.mount("/", _SiteFiles(directory=site, html=True), name="site")
+        app.mount("/", _SiteFiles(directory=site, html=True, old=settings.api.old_assets_dir), name="site")
     return app
 
 

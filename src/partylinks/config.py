@@ -246,6 +246,10 @@ class ApiSettings(BaseModel):
     cache_snapshot_dir: str = "data/page-cache"
     cache_snapshot_mb: int = Field(64, ge=0)  # per cache, most recently used first
     cache_snapshot_minutes: float = Field(15, ge=0)  # 0: only on shutdown
+    # The scripts and styles of earlier versions, still served to pages from before a deploy (partylinks.old_assets):
+    # each kept this many days after the last version that had it. "": off.
+    old_assets_dir: str = "data/old-assets"
+    old_assets_days: float = Field(30, gt=0)
 
 
 class SchedulerSettings(BaseModel):
