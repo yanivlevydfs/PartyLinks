@@ -741,7 +741,7 @@ scheduler:
   command_timeout_seconds: 20   # admin waits this long for the worker's answer
   restart_backoff_max_seconds: 60
   worker_stable_after_seconds: 600   # ran this long before exiting: restarted at once; sooner: backoff doubles
-  worker_stop_seconds: 30       # on shutdown: time for running sources to stop
+  worker_stop_seconds: 10       # on shutdown: time for running sources to stop (the site is down meanwhile)
   worker_hung_after_seconds: 300   # running but no heartbeat this long: hung, stopped and restarted
   worker_commands_keep_hours: 24   # answered admin commands are deleted after this
   # After a restart, interrupted / overdue sources start this far apart (max_parallel_runs still caps how

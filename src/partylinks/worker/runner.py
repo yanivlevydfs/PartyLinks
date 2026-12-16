@@ -24,7 +24,7 @@ from sqlalchemy.dialects.postgresql import insert
 from partylinks import page_codes, shortlinks
 from partylinks.config import Settings
 from partylinks.config_store import store as config_overrides
-from partylinks.db import Database, utcnow
+from partylinks.db import SHUTDOWN_ERROR, Database, utcnow
 from partylinks.run_priority.live import APPLY_COMMAND, QUEUE_COMMAND, with_levels
 from partylinks.scheduler import build_scheduler, retime_startup
 from partylinks.scrapers import configured_sources
@@ -72,12 +72,15 @@ class Worker:
                 task.cancel()
             self.service.shutdown()
             # The runs record "interrupted" at their next event; the supervisor kills the worker after
-            # worker_stop_seconds and Railway the container 30 s after its SIGTERM.
+            # worker_stop_seconds. The site is down until this process ends, so a run that does not stop by then is
+            # marked here: a clean stop (it starts again after the deploy), not one that died with the process.
             wait = max(0.0, min(20.0, self.settings.scheduler.worker_stop_seconds - 5))
-            if left := await asyncio.to_thread(self.service.wait_stopped, wait):
+            if left := await self._off_loop(self.service.wait_stopped, wait):
                 log.warning("worker: %d sources still running after %.0fs: %s", len(left), wait, ", ".join(sorted(left)))
+                with contextlib.suppress(Exception):
+                    await self._off_loop(self.db.mark_interrupted_runs, SHUTDOWN_ERROR)
             with contextlib.suppress(Exception):  # the database may be the reason we stop
-                await asyncio.to_thread(self._publish, "stopped")
+                await self._off_loop(self._publish, "stopped")
             self._beat_thread.shutdown(wait=False)
             self.db.engine.dispose()
 
@@ -94,19 +97,25 @@ class Worker:
             await asyncio.to_thread(self.service.media.move_to_files)
         except Exception:  # the scrapers run regardless
             log.exception("worker: startup step move_to_files failed")
+        self._spawn(self._passes())
+        retime_startup(self.scheduler, self.settings)  # their slots from now: the step above can take minutes
+        self.scheduler.start()
+        await asyncio.to_thread(self.service.geocode)
+
+    async def _passes(self) -> None:
+        """The whole-table passes, once the site had its first minutes (scheduler.startup_delay_seconds): they read every
+        event and every picture file beside the pages being built cold after a deploy (16.12.2026)."""
+        await asyncio.sleep(self.settings.scheduler.startup_delay_seconds)
         # Beside the scrapers, not before them: a changed genre config re-reads every stored event (~25 min at 343k
         # rows), and the scrapers waited for it after a deploy (2.12.2026). A source saving an event meanwhile may keep
         # its older genres until its next run (ScrapeService.recompute_genres); a restart midway re-reads it all.
         self._spawn(asyncio.to_thread(self.service.recompute_genres))
-        # WebP copies older files still lack: in the background, so the scrapers start now.
+        # WebP copies older files still lack: in the background.
         self._spawn(asyncio.to_thread(self.service.media.build_missing_variants))
         # Short-link codes for rows stored before events.code (new rows get theirs when stored): a no-op query once done.
         self._spawn(asyncio.to_thread(shortlinks.backfill, self.db))
         # Short /v/ and /a/ codes for the venues and artists with a page (partylinks.page_codes); again every ~15 min.
         self._spawn(asyncio.to_thread(page_codes.fill_all, self.db, self.settings.site.artists_verified_only))
-        retime_startup(self.scheduler, self.settings)  # their slots from now: the steps above can take minutes
-        self.scheduler.start()
-        await asyncio.to_thread(self.service.geocode)
 
     async def _beat(self) -> None:
         """Run pending commands and publish the state, every heartbeat; a failure never stops the loop."""
@@ -278,5 +287,13 @@ def main(settings: Settings) -> int:
     db = Database(settings.database.url, settings.database.echo, settings.database)
     db.create_schema()
     settings = config_overrides.load(db)  # settings.yaml + the admin's overrides from the database
-    asyncio.run(Worker(settings, db).run())
+    asyncio.run(_run_and_exit(Worker(settings, db)))
     return 0
+
+
+async def _run_and_exit(worker: Worker) -> None:
+    """Run until the stop signal, then end at once: asyncio.run would first join the threads of the passes still going
+    (WebP copies, geocoding: minutes), and the site stays down until this process is gone."""
+    await worker.run()
+    logging.shutdown()
+    os._exit(0)

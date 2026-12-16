@@ -141,8 +141,10 @@ are logged as a warning (not a bad run).
 
 ## After a restart (every deploy)
 
-A deploy stops the worker: waiting runs are cancelled, running ones are cut and marked `interrupted` at the next
-start. At startup (`build_scheduler`, `retime_startup`):
+A deploy stops the worker: waiting runs are cancelled, running ones get up to 5 s to end
+(`scheduler.worker_stop_seconds` 10, less 5), and the worker marks those still running `interrupted` ("service shutting
+down", a clean stop) and exits at once. The site is down until the old container ends, and at 30 s every deploy waited
+~19 s for the scans alone (16.12.2026). At startup (`build_scheduler`, `retime_startup`):
 
 - **Resume.** A source whose last run was interrupted runs again, unless its last `resume_max_in_a_row` (20)
   runs all died with the process (a deploy's clean stop does not count). 20, not 3, since 29.11.2026: most
@@ -161,6 +163,8 @@ start. At startup (`build_scheduler`, `retime_startup`):
   site's pages build first; the rest `startup_stagger_seconds` apart (20 in settings.yaml; code default 180).
   The slots are set when the scheduler starts, not when it is built: the worker's startup steps took 19+
   minutes on 28.11.2026 and every slot was dropped as missed (882d35d).
+- **Whole-table passes** (genres re-read, WebP copies, short codes) wait the same `startup_delay_seconds`, so they
+  never read every event and picture beside the pages a deploy left cold (16.12.2026).
 - **Missed jobs.** The other jobs' first runs (artist links, place info, artwork, alerts, films) that passed
   during the startup steps are moved to that same first time instead of being dropped as "missed"
   (8d644e4; place info would have waited a day).

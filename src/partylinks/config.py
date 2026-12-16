@@ -288,14 +288,16 @@ class SchedulerSettings(BaseModel):
     restart_backoff_max_seconds: float = Field(60, gt=0)  # longest wait before restarting a crashing worker
     # A worker that ran this long before exiting restarts at once; one that dies sooner backs off (doubling).
     worker_stable_after_seconds: float = Field(600, gt=0)
-    worker_stop_seconds: float = Field(30, gt=0)  # on shutdown, time for running sources to stop before a kill
+    # On shutdown, time for running sources to stop before a kill. The site is closed meanwhile (the old container has
+    # the volume until it ends): at 30 each deploy waited ~19 s for the scans alone (16.12.2026). What is cut runs again.
+    worker_stop_seconds: float = Field(10, gt=0)
     # A running worker whose heartbeat is this old is hung: stopped and restarted. Well above worker_stale_seconds,
     # so a busy worker is never killed; judged only after its first heartbeat.
     worker_hung_after_seconds: float = Field(300, gt=0)
     worker_commands_keep_hours: float = Field(24, gt=0)  # answered admin commands are deleted after this
     startup_stagger_seconds: float = Field(180, ge=0)  # run_on_startup: each source this long after the previous
     # The first startup run (resumed, overdue or run_on_startup) waits this long, so a deploy's first minutes
-    # go to building the site's pages, not to scans.
+    # go to building the site's pages, not to scans. The worker's whole-table passes (genres, WebP copies, codes) too.
     startup_delay_seconds: float = Field(300, ge=0)
     # Run manager (partylinks.runs): at most this many sources run at once, the rest wait in a queue.
     max_parallel_runs: int = Field(6, ge=1)

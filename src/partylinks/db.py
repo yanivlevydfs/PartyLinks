@@ -664,13 +664,14 @@ class Database:
         with self.engine.connect() as conn:
             return {"database_bytes": conn.scalar(select(func.pg_database_size(func.current_database()))) or 0}
 
-    def mark_interrupted_runs(self) -> int:
-        """Runs still 'running' when the process starts were killed mid-way: record that."""
+    def mark_interrupted_runs(self, error: str = "process stopped before the run finished") -> int:
+        """Runs still 'running' when the process starts were killed mid-way: record that. The stopping worker does it
+        itself, with ``SHUTDOWN_ERROR``, for the runs it no longer waits for."""
         with self.session() as session:
             result = session.execute(
                 update(ScrapeRunRow)
                 .where(ScrapeRunRow.status == "running")
-                .values(status="interrupted", error="process stopped before the run finished", finished_at=utcnow())
+                .values(status="interrupted", error=error, finished_at=utcnow())
             )
             count = cast("CursorResult[Any]", result).rowcount or 0
         if count:

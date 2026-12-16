@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import subprocess
+import sys
 import threading
 import time
 from datetime import UTC, datetime, timedelta
@@ -262,6 +263,7 @@ def test_the_scrapers_start_while_the_genres_are_still_re_read(tmp_path: Path, m
     """A changed genre config re-reads every stored event (~25 min at 343k rows); the scrapers waited for it
     after a deploy (2.12.2026). Now the scheduler starts first and the re-read runs beside it."""
     settings = settings_for(tmp_path)
+    settings.scheduler.startup_delay_seconds = 0.1
     db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
     db.create_schema()
     release, began = threading.Event(), threading.Event()
@@ -289,3 +291,73 @@ def test_the_scrapers_start_while_the_genres_are_still_re_read(tmp_path: Path, m
 
     running, still_reading = asyncio.run(scenario())
     assert running and still_reading
+
+
+def test_the_whole_table_passes_leave_the_sites_first_minutes_alone(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """They read every event and picture file beside the pages a deploy left cold (16.12.2026)."""
+    settings = settings_for(tmp_path)
+    settings.scheduler.startup_delay_seconds = 0.5
+    db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
+    db.create_schema()
+    ran: list[str] = []
+
+    async def scenario() -> list[str]:
+        worker = Worker(settings, db)
+        monkeypatch.setattr(worker.service, "recompute_genres", lambda: ran.append("genres"))
+        monkeypatch.setattr(worker.service.media, "build_missing_variants", lambda: ran.append("copies"))
+        monkeypatch.setattr(worker.service, "geocode", lambda: None)
+        await worker._startup()
+        early = list(ran)
+        await asyncio.sleep(1)
+        worker.scheduler.shutdown(wait=False)
+        worker.service.shutdown()
+        return early
+
+    assert asyncio.run(scenario()) == []
+    assert sorted(ran) == ["copies", "genres"]
+
+
+def test_a_run_the_stopping_worker_no_longer_waits_for_is_a_clean_stop(tmp_path: Path) -> None:
+    """The site is down while the worker stops: it waits a few seconds, records what is left and ends."""
+    from sqlalchemy import select
+
+    from partylinks.db import SHUTDOWN_ERROR, ScrapeRunRow, utcnow
+
+    settings = settings_for(tmp_path)
+    settings.scheduler.worker_stop_seconds = 5.5  # half a second's wait
+    db = Database(os.environ["PARTYLINKS_DATABASE__URL"])
+    db.create_schema()
+
+    async def scenario() -> float:
+        worker = Worker(settings, db)
+        worker.service.media.build_missing_variants = lambda: None  # type: ignore[method-assign]
+        with db.session() as session:
+            session.add(ScrapeRunRow(source="goout", trigger="manual", status="running", started_at=utcnow()))
+        worker.service._locks["goout"].acquire()  # goout runs and does not stop
+        worker._stop.set()
+        started = time.monotonic()
+        await worker.run()
+        return time.monotonic() - started
+
+    took = asyncio.run(scenario())
+    with Database(os.environ["PARTYLINKS_DATABASE__URL"]).session() as session:
+        run = session.scalars(select(ScrapeRunRow).where(ScrapeRunRow.source == "goout")).one()
+        assert (run.status, run.error) == ("interrupted", SHUTDOWN_ERROR) and run.finished_at is not None
+    assert took < 5
+
+
+def test_the_worker_process_ends_without_joining_its_threads() -> None:
+    """asyncio.run waits for every thread of a pass still going; the site waited for that at each deploy."""
+    code = """
+import asyncio, threading, time
+from partylinks.worker.runner import _run_and_exit
+
+class Busy:
+    async def run(self):
+        asyncio.get_running_loop().run_in_executor(None, time.sleep, 60)
+        await asyncio.sleep(0.1)
+
+asyncio.run(_run_and_exit(Busy()))
+"""
+    done = subprocess.run([sys.executable, "-c", code], timeout=40, check=False)
+    assert done.returncode == 0
