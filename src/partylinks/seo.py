@@ -16,7 +16,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from html import escape
 from pathlib import Path
@@ -1980,71 +1980,119 @@ def sitemap_sections(session: Session, cfg: Settings) -> dict[str, list[str]]:
         .where(upcoming_filter(), EventRow.is_primary.is_(True), _NOT_PLACE)
         .order_by(EventRow.start_at.asc().nulls_first())
     ).all()
-    paths: list[tuple[str, date | None]] = [("/", None), ("/map", None), ("/abroad", None), ("/venues", None), ("/artists", None), ("/accessibility", None), ("/privacy", None), ("/terms", None)]
-    paths += [(p, None) for p in INFO_PAGES]
     today = datetime.now(ZoneInfo(cfg.timezone))  # landing pages change every day
+    paths: list[tuple[str, date]] = [(p, today) for p in ("/", "/map", "/abroad", "/venues", "/artists", "/stores")]
+    paths += [(p, TEXT_PAGES_CHANGED.get(p, INFO_CHANGED)) for p in (*TEXT_PAGES_CHANGED, *INFO_PAGES) if p != "/stores"]
     last_day = today.date() + timedelta(days=cfg.seo.sitemap_soon_days)
-    soon: list[tuple[str, date | None]] = []
-    rest: list[tuple[str, date | None]] = []
+    soon: list[tuple[str, date]] = []
+    rest: list[tuple[str, date]] = []
     for p, _, _ in _landing_paths(session, cfg):
         (rest if p.startswith("/abroad/") else paths).append((p, today))
+    abroad = set()
     for r in rows:
         coming = r.country is None and r.local_date is not None and r.local_date <= last_day
-        (soon if coming else rest).append((event_path(r), r.last_seen_at.astimezone(today.tzinfo)))  # Israel's day, not UTC's
-    rest += [(venue_path(session, n), None) for n in _names(session, "venues")]
-    rest += [(artist_path(session, n), None) for n in _names(session, "artists", cfg.site.artists_verified_only)]
-    out = {name: _url_entries(cfg, group) for name, group in zip(SITEMAP_SECTIONS, (paths, soon, rest), strict=True)}
+        path = event_path(r)
+        if r.country is not None:
+            abroad.add(path)
+        (soon if coming else rest).append((path, r.last_seen_at.astimezone(today.tzinfo)))  # Israel's day, not UTC's
+    for kind, path_of in (("venues", venue_path), ("artists", artist_path)):
+        seen = _last_seen(session, kind)
+        names = _names(session, kind, kind == "artists" and cfg.site.artists_verified_only)
+        rest += [(path_of(session, n), seen.get(n.casefold(), today).astimezone(today.tzinfo)) for n in names]
+    near = {p for p, _ in soon}
+    rank = {p: ("daily", "0.8") for p in near} | {p: ("weekly", "0.4") for p in abroad}
+    out = {name: _url_entries(cfg, group, rank) for name, group in zip(SITEMAP_SECTIONS, (paths, soon, rest), strict=True)}
     out["pages"] += _blog_entries(cfg)
     return out
 
 
-def _url_entries(cfg: Settings, paths: list[tuple[str, date | None]]) -> list[str]:
-    urls = []
-    for path, modified in paths:
-        he, en = escape(_url(cfg, path, "he")), escape(_url(cfg, path, "en"))
-        lastmod = f"<lastmod>{modified:%Y-%m-%d}</lastmod>" if modified else ""
-        alternates = (
-            f'<xhtml:link rel="alternate" hreflang="he" href="{he}"/>'
-            f'<xhtml:link rel="alternate" hreflang="en" href="{en}"/>'
-            f'<xhtml:link rel="alternate" hreflang="x-default" href="{he}"/>'
-        )
-        urls += [f"<url><loc>{u}</loc>{lastmod}{alternates}</url>" for u in (he, en)]
-    return urls
+def _last_seen(session: Session, kind: str) -> dict[str, datetime]:
+    """Case-folded venue / artist name -> when one of its coming events was last read: its page's <lastmod>."""
+    where = (upcoming_filter(), EventRow.is_primary.is_(True))
+    if kind == "venues":
+        found = select(EventRow.venue_name, func.max(EventRow.last_seen_at)).where(*where).group_by(EventRow.venue_name)
+    else:
+        found = select(EventRow.lineup, EventRow.last_seen_at).where(*where)
+    out: dict[str, datetime] = {}
+    for value, seen in session.execute(found):
+        for name in [value] if isinstance(value, str) else value or []:
+            if name and seen > out.get(name.casefold(), datetime.min.replace(tzinfo=UTC)):
+                out[name.casefold()] = seen
+    return out
+
+
+# When the text of the pages no event changes was last edited: their <lastmod>. Move the date with the text.
+TEXT_PAGES_CHANGED = {"/accessibility": date(2026, 11, 13), "/privacy": date(2026, 12, 1), "/terms": date(2026, 11, 27)}
+INFO_CHANGED = date(2026, 12, 4)  # INFO_PAGES
+
+# <changefreq> and <priority> by the kind of page, the first pattern that matches; an event's by its date and country.
+PAGE_RANKS = [(re.compile(p), ranks) for p, ranks in (
+    (r"/$", ("hourly", "1.0")),
+    (r"/(now|tonight|weekend)$", ("hourly", "0.9")),
+    (r"/(accessibility|privacy|terms)$", ("yearly", "0.1")),
+    (rf"({'|'.join(p for p in INFO_PAGES if p != '/stores')})$", ("monthly", "0.3")),
+    (r"/blog$", ("weekly", "0.6")),
+    (r"/blog/", ("monthly", "0.6")),
+    (r"/abroad/", ("daily", "0.5")),
+    (r"/(e|event)/", ("weekly", "0.6")),  # Israel's later events
+    (r"/(venue|artist|v|a)/", ("weekly", "0.5")),
+    (r"/(city|genre)/[^/]+$", ("daily", "0.9")),
+    (r"", ("daily", "0.8")),
+)]  # fmt: skip
+
+
+def _url_entry(loc: str, modified: date, freq: str, priority: str) -> str:
+    """All four tags of the official schema (sitemaps.org), in its order, and nothing else: it rejects <xhtml:link>
+    hreflang tags, and browsers show a file that has them as bare text. Every page names its other language in its
+    own <head>."""
+    return f"<url><loc>{loc}</loc><lastmod>{modified:%Y-%m-%d}</lastmod><changefreq>{freq}</changefreq><priority>{priority}</priority></url>"
+
+
+def _rank(path: str) -> tuple[str, str]:
+    return next(ranks for pattern, ranks in PAGE_RANKS if pattern.match(path))
+
+
+def _url_entries(cfg: Settings, paths: list[tuple[str, date]], ranks: dict[str, tuple[str, str]] | None = None) -> list[str]:
+    known = ranks or {}
+    return [
+        _url_entry(escape(_url(cfg, path, lang)), modified, *(known.get(path) or _rank(path)))
+        for path, modified in paths for lang in ("he", "en")
+    ]  # fmt: skip
 
 
 def _blog_entries(cfg: Settings) -> list[str]:
     """Posts with an English version get both URLs, untranslated ones the Hebrew URL alone."""
     from partylinks import blog
 
-    urls = []
     posts = blog.load_posts(cfg)
+    if not posts:
+        return []
     english = {p.slug for p in blog.load_posts(cfg, lang="en") if p.lang == "en"}
-    blog_paths = [("/blog", posts[0].modified if posts else None, True)]
-    blog_paths += [(f"/blog/category/{k}", None, True) for k in sorted({p.category for p in posts})]
-    blog_paths += [(f"/blog/{p.slug}", p.modified, p.slug in english) for p in posts]
-    for path, modified, both in blog_paths:
-        he, en = escape(_url(cfg, path, "he")), escape(_url(cfg, path, "en"))
-        lastmod = f"<lastmod>{modified:%Y-%m-%d}</lastmod>" if modified else ""
-        if not both:
-            urls.append(f"<url><loc>{he}</loc>{lastmod}</url>")
-            continue
-        alternates = (
-            f'<xhtml:link rel="alternate" hreflang="he" href="{he}"/>'
-            f'<xhtml:link rel="alternate" hreflang="en" href="{en}"/>'
-            f'<xhtml:link rel="alternate" hreflang="x-default" href="{he}"/>'
-        )
-        urls += [f"<url><loc>{u}</loc>{lastmod}{alternates}</url>" for u in (he, en)]
+    newest = {c: max(p.modified for p in posts if p.category == c) for c in {p.category for p in posts}}
+    both = [("/blog", max(p.modified for p in posts)), *((f"/blog/category/{c}", d) for c, d in sorted(newest.items()))]
+    urls = _url_entries(cfg, both)
+    for p in posts:
+        path = f"/blog/{p.slug}"
+        langs = ("he", "en") if p.slug in english else ("he",)
+        urls += [_url_entry(escape(_url(cfg, path, lang)), p.modified, *_rank(path)) for lang in langs]
     return urls
 
 
-def sitemap_index(counts: dict[str, int], cfg: Settings) -> str:
-    """``counts``: each section's URLs."""
-    size = cfg.seo.sitemap_part_urls
-    parts = [f"{name}-{n}" if name else f"{n}" for name in SITEMAP_SECTIONS for n in range(1, (counts[name] + size - 1) // size + 1)]
+def sitemap_parts(sections: dict[str, list[str]], cfg: Settings) -> list[tuple[str, str]]:
+    """(part name, its newest <lastmod>) of every file of the index."""
+    size, out = cfg.seo.sitemap_part_urls, []
+    for name in SITEMAP_SECTIONS:
+        for n, start in enumerate(range(0, len(sections[name]), size), 1):
+            newest = max(u.partition("<lastmod>")[2][:10] for u in sections[name][start : start + size])
+            out.append((f"{name}-{n}" if name else f"{n}", newest))
+    return out
+
+
+def sitemap_index(parts: list[tuple[str, str]], cfg: Settings) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(f"<sitemap><loc>{cfg.site.base_url}/sitemap-{n}.xml</loc></sitemap>" for n in parts)
+        + "\n".join(f"<sitemap><loc>{cfg.site.base_url}/sitemap-{n}.xml</loc><lastmod>{day}</lastmod></sitemap>" for n, day in parts)
         + "\n</sitemapindex>\n"
     )
 
@@ -2057,7 +2105,7 @@ def sitemap_part(urls: list[str], part: int, cfg: Settings) -> str | None:
         return None
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "\n".join(chunk)
         + "\n</urlset>\n"
     )
@@ -2166,31 +2214,31 @@ def register(app: FastAPI, site_dir: Path) -> None:
     app.state.sitemap_cache = sitemap_cache
     sitemap_lock = threading.Lock()  # concurrent first requests wait for one build instead of starting their own
 
-    def cached_urls(request: Request) -> dict[str, list[str]]:
-        def build() -> bytes:  # the sections' sizes on the first line, then their URLs in order
+    def cached_urls(request: Request) -> tuple[list[tuple[str, str]], dict[str, list[str]]]:
+        def build() -> bytes:  # the sections' sizes, the index's parts, then the URLs in order, a line each
             with request.app.state.db.session(write=False) as session:
                 sections = sitemap_sections(session, cfg(request))
             sizes = " ".join(str(len(sections[name])) for name in SITEMAP_SECTIONS)
-            return "\n".join([sizes, *(u for name in SITEMAP_SECTIONS for u in sections[name])]).encode()
+            parts = " ".join(f"{n}={day}" for n, day in sitemap_parts(sections, cfg(request)))
+            return "\n".join([sizes, parts, *(u for name in SITEMAP_SECTIONS for u in sections[name])]).encode()
 
         with sitemap_lock:
-            sizes, *urls = sitemap_cache.get(("sitemap", ""), build)[0].decode().split("\n")
+            sizes, parts, *urls = sitemap_cache.get(("sitemap", ""), build)[0].decode().split("\n")
         out, start = {}, 0
         for name, size in zip(SITEMAP_SECTIONS, map(int, sizes.split()), strict=True):
             out[name] = urls[start : start + size]
             start += size
-        return out
+        return [(n, day) for n, _, day in (p.partition("=") for p in parts.split())], out
 
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_xml(request: Request) -> Response:
-        counts = {name: len(urls) for name, urls in cached_urls(request).items()}
-        return Response(sitemap_index(counts, cfg(request)), media_type="application/xml")
+        return Response(sitemap_index(cached_urls(request)[0], cfg(request)), media_type="application/xml")
 
     @app.get("/sitemap-{part}.xml", include_in_schema=False)
     def sitemap_part_xml(part: str, request: Request) -> Response:
         """/sitemap-3.xml, /sitemap-soon-1.xml."""
         known = re.fullmatch(r"(?:(pages|soon)-)?([0-9]{1,5})", part)
-        xml = sitemap_part(cached_urls(request)[known[1] or ""], int(known[2]), cfg(request)) if known else None
+        xml = sitemap_part(cached_urls(request)[1][known[1] or ""], int(known[2]), cfg(request)) if known else None
         return Response(xml, media_type="application/xml") if xml else Response(status_code=410)
 
     if key := app.state.settings.site.indexnow.key:  # IndexNow ownership proof (partylinks.indexnow)

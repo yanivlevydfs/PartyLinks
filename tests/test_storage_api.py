@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -175,7 +176,12 @@ def test_seo_crawl_files_and_event_jsonld(tmp_path: Path) -> None:
             assert client.get(f"/sitemap-{gone}.xml").status_code == 410, gone
         assert client.get("/event/party-2020-01-01-goout-0000").status_code == 410  # over and deleted: gone for good
         soon = client.get("/sitemap-soon-1.xml").text
-        assert "/e/" in soon and "/event/" not in soon and 'hreflang="en"' in soon  # short links
+        assert "/e/" in soon and "/event/" not in soon and "?lang=en</loc>" in soon  # short links
+        for name in ("sitemap-pages-1", "sitemap-soon-1"):  # sitemaps.org's schema: its own tags alone, in its order
+            xml = ElementTree.fromstring(client.get(f"/{name}.xml").content)
+            ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+            assert xml.tag == f"{ns}urlset" and {e.tag for e in xml} == {f"{ns}url"}
+            assert {tuple(e.tag for e in url) for url in xml} == {tuple(ns + t for t in ("loc", "lastmod", "changefreq", "priority"))}
         sitemap = client.get("/sitemap-pages-1.xml").text
         # Privacy and cookie policy: crawlable, and its contact comes from /site.
         assert "/privacy" in sitemap and "מדיניות פרטיות" in client.get("/privacy").text

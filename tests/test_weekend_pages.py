@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
@@ -98,3 +99,33 @@ def test_the_numbered_sitemaps_submitted_before_the_split_still_answer(tmp_path:
         assert "/abroad/" in found[0] and sum("/e/" in u for u in found) == 120
         for gone in ("3", "999"):
             assert client.get(f"/sitemap-{gone}.xml").status_code == 410 and f"/sitemap-{gone}.xml" not in index
+
+
+def test_every_sitemap_file_follows_the_official_schema(tmp_path: Path) -> None:
+    """sitemaps.org's sitemap.xsd / siteindex.xsd: its own tags alone, all of them, in its order (16.12.2026)."""
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    settings = settings_for(tmp_path)
+    now = datetime.now(ZoneInfo(settings.timezone)).replace(hour=21, minute=0)
+    paris = {"address": "Paris, France", "country": "FR", "venue_name": "C"}
+    seed(settings, [
+        event("near", now + timedelta(days=2), title="Near", venue_name="A", lineup=["Dana"]),
+        event("far", now + timedelta(days=40), title="Far", venue_name="B"),
+        event("abroad", now + timedelta(days=2), title="Abroad", **paris),
+    ])  # fmt: skip
+    today = date.today() + timedelta(days=1)  # the machine's day may trail Israel's
+    with TestClient(create_app(settings, start_scheduler=False)) as client:
+        index = ElementTree.fromstring(client.get("/sitemap.xml").content)
+        assert index.tag == f"{ns}sitemapindex"
+        assert {tuple(e.tag for e in part) for part in index} == {(f"{ns}loc", f"{ns}lastmod")}
+        ranks: dict[str, tuple[str, str]] = {}
+        for part in index:
+            xml = ElementTree.fromstring(client.get(urlsplit(part[0].text or "").path).content)
+            assert xml.tag == f"{ns}urlset" and part[1].text == max(url[1].text or "" for url in xml)
+            for url in xml:
+                assert [e.tag for e in url] == [ns + t for t in ("loc", "lastmod", "changefreq", "priority")]
+                loc, modified, freq, priority = (e.text or "" for e in url)
+                assert date.fromisoformat(modified) <= today and 0 <= float(priority) <= 1, loc
+                assert freq in {"always", "hourly", "daily", "weekly", "monthly", "yearly", "never"}, loc
+                ranks[loc.removeprefix(settings.site.base_url)] = (freq, priority)
+    assert ranks["/"] == ("hourly", "1.0") and ranks["/terms?lang=en"] == ("yearly", "0.1")
+    assert {r for loc, r in ranks.items() if loc.startswith(("/e/", "/event/"))} == {("daily", "0.8"), ("weekly", "0.6"), ("weekly", "0.4")}
