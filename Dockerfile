@@ -35,6 +35,9 @@ RUN pip install -r requirements.lock && rm requirements.lock \
  && useradd --system --no-create-home --shell /usr/sbin/nologin app
 
 COPY src/ src/
+# Compiled here, not at each start: PYTHONDONTWRITEBYTECODE left all of src/ to be compiled again by every one of the four
+# processes (loading the app: 5.2 s, 3.3 s compiled; measured in production, 16.12.2026).
+RUN python -m compileall -q -j 0 --invalidation-mode unchecked-hash src
 COPY config/ config/
 COPY content/ content/
 COPY --from=web /web/dist web/dist
@@ -50,5 +53,7 @@ EXPOSE 8000
 
 # $PORT is set by Railway; the public domain becomes the site's canonical URL unless set explicitly.
 # Starts as root only to hand the volume (mounted root-owned) and config/ (admin edits, backups) to
-# the unprivileged "app" user, then drops to it.
-CMD ["sh", "-c", "export PARTYLINKS_API__PORT=\"${PORT:-8000}\"; if [ -z \"$PARTYLINKS_SITE__BASE_URL\" ] && [ -n \"$RAILWAY_PUBLIC_DOMAIN\" ]; then export PARTYLINKS_SITE__BASE_URL=\"https://$RAILWAY_PUBLIC_DOMAIN\"; fi; mkdir -p data && chown -R app:app data config && exec setpriv --reuid=app --regid=app --clear-groups python -m partylinks serve"]
+# the unprivileged "app" user, then drops to it. The volume holds ~356,000 files, and the site waited for the walk over
+# them at every deploy: it runs before the start only while data/ itself is not app's (a new volume); otherwise 10 minutes
+# later, beside the site, for files a root shell (railway ssh) may have left.
+CMD ["sh", "-c", "export PARTYLINKS_API__PORT=\"${PORT:-8000}\"; if [ -z \"$PARTYLINKS_SITE__BASE_URL\" ] && [ -n \"$RAILWAY_PUBLIC_DOMAIN\" ]; then export PARTYLINKS_SITE__BASE_URL=\"https://$RAILWAY_PUBLIC_DOMAIN\"; fi; mkdir -p data && chown -R app:app config && if [ \"$(stat -c %U data)\" = app ]; then (sleep 600; exec nice -n 19 find data ! -user app -exec chown -h app:app {} +) & else chown -R app:app data; fi; exec setpriv --reuid=app --regid=app --clear-groups python -m partylinks serve"]

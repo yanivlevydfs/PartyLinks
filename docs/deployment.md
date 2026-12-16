@@ -50,6 +50,10 @@ Every deploy restarts both processes. Pushes are batched for this reason:
   `api.old_assets_dir` (on the volume), and the site serves from there what the running version lacks, for
   `api.old_assets_days` (30) after the last version that had it (`partylinks.old_assets`, 16.12.2026). A tab left
   open, or a copy Google kept, still finds its scripts; they got 410 before.
+- **The minute without a site.** Two versions cannot hold the volume, so the old one ends before the new one starts. What
+  the code adds is kept short (16.12.2026): the worker ends within 10 s, `src/` is compiled in the build, and the
+  ownership walk over the volume runs 10 minutes after the start (before it only when `data/` is not `app`'s).
+  Right after the start, look for `startup watch:` in the log.
 - **The sources.** Running scans are cut. The worker resumes them and starts the overdue ones by run priority,
   the first 5 minutes after start (`scheduler.startup_delay_seconds`). See [scheduler](scheduler.md).
 - **The `vpn` service** is not redeployed by a push (only by `railway up`, see [vpn](vpn.md)).
