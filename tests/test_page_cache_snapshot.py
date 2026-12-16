@@ -186,8 +186,8 @@ def test_search_engine_agents() -> None:
     assert search and person and ai
     assert search.search("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
     assert search.search("Mozilla/5.0 AppleWebKit/537.36 (compatible; bingbot/2.0)")
-    # Applebot brings visitors (233 quick 503s in an hour, 30.11.2026); the AI search engines have a slot of their own.
-    assert search.search("Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)")
+    # Applebot brings visitors: with the AI search engines, whose JSON waits, not on Google's slot (16.12.2026).
+    assert not search.search("Applebot/0.1") and ai.search("Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)")
     assert ai.search("Mozilla/5.0 (Macintosh) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4")
     assert not search.search("Mozilla/5.0 (compatible; YandexBot/3.0)")
     assert not search.search("Mozilla/5.0 (compatible; Amazonbot/0.1)")

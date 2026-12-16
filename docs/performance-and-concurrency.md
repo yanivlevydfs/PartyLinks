@@ -127,13 +127,14 @@ Slots (`api.*`):
   **Google alone waits** up to `api.google_json_wait_seconds` (5) for that slot (15.12.2026): it renders our pages,
   and 20 of its 96 `/events` and `/landing-info` calls got the 503, so the rendered page had an error for its list.
 - `search_build_slots` 1: search engines (user agents in `api.search_agents`: `googlebot`,
-  `google-inspectiontool`, `bingbot`, `applebot`). They
+  `google-inspectiontool`, `bingbot`). They
   wait up to 8 s for visitors' builds to end and for their own slot (server pages; the JSON API: no wait, Google 5 s). Applebot and OAI-SearchBot were added after
   233 of an hour's 503s were theirs (30.11.2026).
 - `ai_search_build_slots` 1: the AI assistants' search indexes (`api.ai_search_agents`: `oai-searchbot`,
-  `claude-searchbot`, `perplexitybot`, `meta-webindexer`, `amzn-searchbot`, `mistralai-index`), apart from Google's slot
+  `claude-searchbot`, `perplexitybot`, `meta-webindexer`, `amzn-searchbot`, `mistralai-index`, `applebot`), apart from Google's slot
   since 16.12.2026: OAI-SearchBot got a 503 for 57 of 370 requests, nearly all JSON. Their JSON waits up to
-  `ai_wait_seconds` (4), a bounded number at a time.
+  `ai_wait_seconds` (4), a bounded number at a time. Applebot moved here from Google's slot (16.12.2026), where its JSON
+  never waited: 104 of the 201 503s of 16:15-16:34 were its.
 - `refresh_build_slots` 2: background refreshes. A refresh waits up to 10 s for visitors to be quiet, then
   builds anyway.
 

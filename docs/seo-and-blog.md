@@ -185,9 +185,9 @@ request, read from the sitemap's list; the URLs already sent are remembered in
 `base_url`, never from localhost.
 
 **AI crawlers when the site is busy** (`api.search_agents`, `api.ai_search_agents`, `api.visitor_agents` in settings):
-a page not yet cached is built on a limited number of slots, visitors first. Googlebot, Bingbot and Applebot
+a page not yet cached is built on a limited number of slots, visitors first. Googlebot and Bingbot
 build on the search engines' own slot; the AI assistants' search indexes (OAI-SearchBot, Claude-SearchBot, PerplexityBot,
-meta-webindexer, Amzn-SearchBot, MistralAI-Index) on another (`api.ai_search_build_slots`, 16.12.2026), and wait
+meta-webindexer, Amzn-SearchBot, MistralAI-Index) and Applebot on another (`api.ai_search_build_slots`, 16.12.2026), and wait
 `api.ai_wait_seconds` for JSON too; a person's request through an assistant (ChatGPT-User, Claude-User, Perplexity-User,
 MistralAI-User, meta-externalfetcher, DuckAssistBot, Amzn-User, Google-Agent, Google-GeminiNotebook) is built like a
 visitor's; the other AI crawlers (`security.scraper_allowed_agents`: GPTBot, ClaudeBot, CCBot, Amazonbot,

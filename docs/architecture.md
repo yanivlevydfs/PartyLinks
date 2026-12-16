@@ -37,8 +37,9 @@ served from memory, stale copies at once while they are rebuilt behind; a build 
 
 - `api.build_slots` (4) for visitors. A person's request through an assistant (`api.visitor_agents`:
   ChatGPT-User, Claude-User, Perplexity-User) counts as a visitor.
-- `api.search_build_slots` (1) for the crawlers that bring visitors (`api.search_agents`: Googlebot, Bingbot,
-  Applebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot...). They wait for their slot.
+- `api.search_build_slots` (1) for the crawlers that bring visitors (`api.search_agents`: Googlebot, Bingbot),
+  and `api.ai_search_build_slots` (1) for `api.ai_search_agents` (Applebot, OAI-SearchBot, Claude-SearchBot,
+  PerplexityBot...). They wait for their slot.
 - `api.crawler_build_slots` (1) for every other bot, and for cloud networks that crawl with a browser's user
   agent (`api.crawler_networks`). A crawler's build never starts while a visitor waits; a busy bot gets a quick
   `503` with `Retry-After`.

@@ -16,6 +16,7 @@ from tests.test_storage_api import settings_for
 
 GOOGLE = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 BING = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+APPLE = "Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)"
 OPENAI = "Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)"
 
 
@@ -33,19 +34,20 @@ def test_only_google_waits_for_the_search_slot(tmp_path: Path, agent: str, statu
     assert took >= 0.5 if status == 200 else took < 0.9
 
 
-def test_chatgpts_search_has_a_slot_of_its_own_and_waits_for_it(tmp_path: Path) -> None:
+@pytest.mark.parametrize("agent", [OPENAI, APPLE])
+def test_an_assistants_search_has_a_slot_of_its_own_and_waits_for_it(tmp_path: Path, agent: str) -> None:
     app = create_app(settings_for(tmp_path), start_scheduler=False)
     with TestClient(app) as client:
         gate = app.state.build_gate
         assert gate.search.acquire(timeout=5)  # Google is building: not in its way
-        assert client.get("/events?q=one", headers={"user-agent": OPENAI}).status_code == 200
+        assert client.get("/events?q=one", headers={"user-agent": agent}).status_code == 200
         assert gate.ai_search.acquire(timeout=5)  # another assistant's index is building: it waits
         threading.Timer(0.5, gate.ai_search.release).start()
-        assert client.get("/events?q=two", headers={"user-agent": OPENAI}).status_code == 200
+        assert client.get("/events?q=two", headers={"user-agent": agent}).status_code == 200
         places = app.state.settings.api.ai_waiting_max  # every waiting place is free again
         assert all(gate.patient.acquire(blocking=False) for _ in range(places)) and not gate.patient.acquire(blocking=False)
         assert gate.ai_search.acquire(timeout=5)  # busy, and no place to wait in: the quick 503
-        assert client.get("/events?q=three", headers={"user-agent": OPENAI}).status_code == 503
+        assert client.get("/events?q=three", headers={"user-agent": agent}).status_code == 503
 
 
 def test_google_gets_the_503_when_the_slot_stays_busy(tmp_path: Path) -> None:

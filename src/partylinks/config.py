@@ -186,19 +186,20 @@ class ApiSettings(BaseModel):
     crawler_build_slots: int = Field(1, ge=1, le=32)
     search_build_slots: int = Field(1, ge=1, le=32)  # Googlebot's and Bingbot's, apart from the other bots'
     # User-agent words of the crawlers that bring visitors: they build on the search slot and wait for it, the
-    # other bots wait only a moment (bot_wait_seconds). Applebot (Siri / Spotlight) and OAI-SearchBot (ChatGPT search) were
-    # 233 of the 503s in an hour (30.11.2026).
+    # other bots wait only a moment (bot_wait_seconds).
     search_agents: list[str] = Field(
         default_factory=lambda: [
-            "googlebot", "google-inspectiontool", "bingbot", "applebot",
+            "googlebot", "google-inspectiontool", "bingbot",
         ]
     )  # fmt: skip
     # The AI assistants' search indexes build on a slot of their own (ai_search_build_slots), so they and Google never
     # queue each other, and the JSON of a page they render waits ai_wait_seconds too: OAI-SearchBot (ChatGPT search) got
-    # a 503 for 57 of 370 requests, nearly all of them /events and /landing-info, at once (16.12.2026).
+    # a 503 for 57 of 370 requests, nearly all of them /events and /landing-info, at once (16.12.2026). Applebot (Siri,
+    # Spotlight) renders our pages too: on Google's slot its JSON never waited, 104 of 201 503s in 20 minutes (16.12.2026).
     ai_search_agents: list[str] = Field(
         default_factory=lambda: [
             "oai-searchbot", "claude-searchbot", "perplexitybot", "meta-webindexer", "amzn-searchbot", "mistralai-index",
+            "applebot",
         ]
     )  # fmt: skip
     ai_search_build_slots: int = Field(1, ge=1, le=32)
