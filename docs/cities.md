@@ -40,6 +40,12 @@ radius), every other Israeli locality of at least `places_min_population` (2,000
 (`places.py`), and `enrichment.city_aliases` for spellings GeoNames lacks (West Bank towns, short names:
 "פרדס חנה-כרכור", "יקנעם עילית", "זכרון יעקב", "איירפורט סיטי", "אורנית", "מעלה אדומים"...).
 
+**A town in an English free text** (`localities.py`, `town_in`, 16.12.2026): "Bnei Brak (meeting point provided
+upon registration)". Knows every locality of the Central Bureau of Statistics (`localities.json`, 1,302, from
+data.gov.il), by its official Latin name, GeoNames' spellings, and then its sound ("Petach Tikva" = "PETAH TIQWA").
+A one-word name of a place under 2,000 people counts only as a whole part of the text ("Moshav Nov, Golan"): many are
+words or first names. Scrapers whose site writes places freely call it after their own list (`esra`).
+
 **Venue names in Arabic script** are made Hebrew first (`hebrew_places.py`, see
 [map and geocoding](map-and-geocoding.md#hebrew-place-names)).
 

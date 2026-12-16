@@ -14,7 +14,9 @@ The place is free text. It is read from the calendar title: a Zoom-only event is
 with no town is no place yet (not stored until it has one); a place in ``places`` (each measured: OSM / GovMap) gets
 its venue and pin; any other place keeps only its town (``towns``, the English spellings the site writes), with no
 venue and no pin (never guessed), and its text goes into the description: a private home, a trip's pick-up points
-(the first one's town), an outdoor meeting point. A place naming no known town fails that event only.
+(the first one's town), an outdoor meeting point. A town ``towns`` lacks is found among all Israeli localities
+(``partylinks.localities``); a place naming none is stored with its text and no town (16.12.2026: a tour of Bnei Brak
+was lost for a town missing from the list).
 
 Prices: "ESRA members: ₪45 | Non-members: ₪65": the non-members' price is the public one (the ticket's price), the
 members' a second tier. "Complimentary" is free; a bare number or a price for a group only ("Special Price for New Olim
@@ -36,6 +38,7 @@ from pydantic import BaseModel, Field
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from partylinks.config import RetentionSettings
+from partylinks.localities import town_in
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import clean_str, html_to_text, og_image, zone
 from partylinks.retention import is_current
@@ -69,7 +72,7 @@ class EsraSettings(SourceSettings):
     places: list[EsraPlace] = Field(default_factory=list)
     # The site's spellings of towns (folded: lower case, no apostrophes, spaces for dashes) -> the town.
     towns: dict[str, str] = Field(default_factory=dict)
-    # Arab-society towns: a place there is not stored.
+    # Arab-society towns (the site's spelling, or the Hebrew name): a place there is not stored.
     skip_towns: list[str] = Field(default_factory=list)
     online_words: list[str] = Field(default_factory=lambda: ["zoom", "online", "webinar", "virtual"])
     no_place_words: list[str] = Field(default_factory=lambda: ["tbc", "tbd", "to be confirmed", "to be announced"])
@@ -104,7 +107,7 @@ class CalendarEntry(BaseModel):
 class Place(BaseModel):
     venue_name: str | None = None
     address: str | None = None
-    city: str
+    city: str | None = None
     latitude: float | None = None
     longitude: float | None = None
     note: str | None = None  # the site's own place text, when it gives no venue
@@ -222,11 +225,11 @@ def find_place(place: str | None, s: EsraSettings) -> Place | None:
     for known in s.places:
         if all(fold(m) in folded for m in known.match):
             return Place(**known.model_dump(exclude={"match"}))
-    city = _first_town(folded, s)
-    if city is None:
-        if any(w in folded for w in s.no_place_words):
-            raise NoPlaceError(f"place not set: {place!r}")
-        raise ValueError(f"place {place!r} names no known town")
+    city = _first_town(folded, s) or town_in(place)
+    if city in s.skip_towns:
+        return None
+    if city is None and any(w in folded for w in s.no_place_words):
+        raise NoPlaceError(f"place not set: {place!r}")
     return Place(city=city, note=clean_str(place))
 
 

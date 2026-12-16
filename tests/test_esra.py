@@ -24,6 +24,7 @@ from partylinks.scrapers.esra import (
     CalendarEntry,
     EsraScraper,
     EsraSettings,
+    NoPlaceError,
     coming_dates,
     find_place,
     fold,
@@ -102,10 +103,17 @@ def test_places() -> None:
     assert trip is not None and trip.city == "רעננה" and trip.venue_name is None and trip.latitude is None
     home = find_place("Private home in Zichron Ya’akov (Details provided after registration)", cfg)
     assert home is not None and home.city == "זכרון יעקב" and home.venue_name is None and home.latitude is None
+    walk = find_place("Bnei Brak (meeting point provided upon registration)", cfg)
+    assert walk is not None and walk.city == "בני ברק" and walk.venue_name is None and walk.latitude is None
     assert find_place("Zoom", cfg) is None
     assert find_place("Community hall, Nazareth", cfg) is None  # an Arab-society town: not stored
-    with pytest.raises(ValueError, match="names no known town"):
-        find_place("Somewhere Unknown", cfg)
+    assert find_place("Village square, Kafr Qasim", cfg) is None  # the same, by the full list of localities
+    # Every Israeli locality is known, not only the config's ``towns``; a place naming none is kept, without a town.
+    assert (shmona := find_place("Meeting at Kiryat Shmona", cfg)) is not None and shmona.city == "קרית שמונה"
+    lost = find_place("Somewhere Unknown", cfg)
+    assert lost is not None and lost.city is None and lost.note == "Somewhere Unknown"
+    with pytest.raises(NoPlaceError):
+        find_place("Place TBC", cfg)
 
 
 def test_lecture_page() -> None:

@@ -9272,8 +9272,7 @@ sources:
       "tour": ["סיור מודרך"]
       "loop of": ["סיור מודרך"]
       "travel in": ["סיור מודרך"]
-      "musical": ["הרצאה"]
-      "meet the": ["הרצאה"]
+      "musical": ["מחזמר"]
     audiences:
       "gold": ["גמלאים"]   # "Gold - for retirees" (ESRA's retirees' programme)
     places:
@@ -9333,7 +9332,13 @@ sources:
       "rehovot": רחובות
       "ashdod": אשדוד
       "beer sheva": באר שבע
-    skip_towns: ["nazareth", "daliyat", "isfiya", "sakhnin", "umm al fahm", "tayibe", "rahat", "baqa"]
+      # any other town: partylinks.localities (all 1,300 of the Central Bureau of Statistics)
+    skip_towns: ["nazareth", "daliyat", "isfiya", "sakhnin", "umm al fahm", "tayibe", "rahat", "baqa",
+                 "שפרעם", "טמרה", "עראבה", "טייבה", "טירה", "כפר קאסם", "כפר כנא", "כפר קרע", "ערערה", "אום אל-פחם",
+                 "סח'נין", "נצרת", "באקה אל-גרביה", "ג'סר א-זרקא", "פוריידיס", "ירכא", "ג'ולס", "חורפיש", "בית ג'ן",
+                 "פקיעין (בוקייעה)", "מגאר", "ראמה", "אבו סנאן", "כפר יאסיף", "מג'ד אל-כרום", "דייר אל-אסד", "יפיע",
+                 "ריינה", "עיילבון", "מעיליא", "פסוטה", "דאלית אל-כרמל", "עספיא", "רהט", "לקיה", "חורה", "כסיפה",
+                 "תל שבע", "אבו גוש"]
     http:
       concurrency: 2
       request_delay_seconds: 1.0
