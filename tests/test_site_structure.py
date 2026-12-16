@@ -21,7 +21,7 @@ def test_the_home_page_links_every_main_section_by_name(tmp_path: Path) -> None:
             assert code == 200 or (code == 410 and path.startswith(("/city/", "/genre/"))), path
             if path.startswith("/genre/"):
                 assert genre_label(path.removeprefix("/genre/"), "he") != path.removeprefix("/genre/"), path  # a real genre
-        sitemap = c.get("/sitemap-1.xml").text  # /sitemap.xml is the index of these
+        sitemap = c.get("/sitemap-pages-1.xml").text  # /sitemap.xml is the index of these
         assert "/accessibility</loc>" in sitemap and "accessibility-statement" not in sitemap  # never a redirect
 
 
