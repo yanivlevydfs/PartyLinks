@@ -127,6 +127,7 @@ def test_api_filters_categories_and_stored_image(tmp_path: Path) -> None:
         assert body["total"] == 2  # real events, each once (not the sum of the stores' listings)
         assert stores and stores[0]["events"] > 0  # busiest first; enabled sources without events too, at 0
         assert {"goout", "airdrop"} <= {s["name"] for s in stores}
+        assert not {"curated", "community"} & {s["name"] for s in stores}  # SPOTX's own lists are no store
         assert "חנויות הכרטיסים" in client.get("/stores").text
 
 

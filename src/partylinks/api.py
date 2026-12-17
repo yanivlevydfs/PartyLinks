@@ -72,6 +72,7 @@ from partylinks.bot.core import understand
 from partylinks.bot.core.find import free_text
 from partylinks.bot.telegram.webhook import username as telegram_username
 from partylinks.box_offices import BoxOfficeOut, box_offices
+from partylinks.community import SOURCE as COMMUNITY_SOURCE
 from partylinks.config import Settings, get_settings
 from partylinks.config_store import store as config_overrides
 from partylinks.coupons import install as install_coupons
@@ -2849,6 +2850,9 @@ def _register_routes(app: FastAPI) -> None:
             listings = session.execute(
                 select(EventRow.group_id, EventRow.source).where(*where, placecards.first_opening(where)).distinct()
             ).all()  # a place once, not once per day it opens: the same count as its "their events" list
+            # SPOTX's own lists are no ticket site: the hand-made one (scrapers/curated.py) and what users post.
+            not_stores = {"curated", COMMUNITY_SOURCE}
+            listings = [(group, source) for group, source in listings if source not in not_stores]
             counts = Counter(source for _, source in listings)
             last_runs = (
                 select(ScrapeRunRow.source, func.max(ScrapeRunRow.finished_at))
@@ -2858,7 +2862,7 @@ def _register_routes(app: FastAPI) -> None:
             done = {source: finished for source, finished in session.execute(last_runs)}
             # Every enabled source shows, even with no upcoming events saved yet (a new one, a local copy).
             for name, cfg in configured_sources(request.app.state.settings).items():
-                if cfg.enabled:
+                if cfg.enabled and name not in not_stores:
                     counts.setdefault(name, 0)
             stores = [StoreOut(name=s, events=n, updated_at=done.get(s)) for s, n in counts.most_common()]
             sources = configured_sources(request.app.state.settings)
