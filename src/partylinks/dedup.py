@@ -1004,11 +1004,14 @@ class Deduplicator:
         top, votes = hours.most_common(1)[0] if hours else (None, 0)
         agreed = votes > 1 and votes * 2 > hours.total()
         # A club's "open today" card that joined the night's party never fronts it (_club_nights), nor a guide's
-        # copy of a seller listing (_seller_copies: its own hour may be wrong).
+        # copy of a seller listing (_seller_copies: its own hour may be wrong). Nor any guide while a seller is in
+        # the group: OGO's rewrite "מופע מנטליזם עם שלושה אמני מנטליזם" fronted Makefet's own "כששלושה מוחות
+        # נפגשים" (18.12.2026; 5,185 coming cards had a guide's title and link over a seller's).
         primary = min(
             members,
             key=lambda m: (
-                m.place, m.seller_copy, m.sold_out, not m.timed, agreed and m.start != top, *self._primary_rank(m)
+                m.place, m.seller_copy, m.sold_out, not m.timed, agreed and m.start != top,
+                m.source in self._guides, *self._primary_rank(m),
             ),
         )  # fmt: skip
         # A guide's free entry or ₪0 is no price while a seller in the group sells it: guides repeat other sites,

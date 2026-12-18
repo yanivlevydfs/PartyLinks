@@ -948,6 +948,17 @@ def test_a_guides_free_is_not_the_price_while_a_seller_sells_it(tmp_path: Path) 
         assert client.get("/events/ogo:c").json()["group_has_free_entry"] is True  # no seller: the guide's word stands
 
 
+def test_a_seller_fronts_the_event_over_a_guide_seen_first_with_more_tiers(tmp_path: Path) -> None:
+    """OGO's rewritten title fronted Makefet's own show at Gula (18.12.2026): the box office's listing fronts it."""
+    two = [TicketTier(name="A", price=Decimal(60)), TicketTier(name="B", price=Decimal(80))]
+    _, groups = grouped(tmp_path, [
+        listing("ogo", "b", "כששלושה מוחות נפגשים", tickets=two),
+        listing("smarticket", "a", "כששלושה מוחות נפגשים במועדון הגולה", tickets=[TicketTier(name="Entry", price=Decimal(60))]),
+    ])  # fmt: skip
+    assert groups["ogo:b"][0] == groups["smarticket:a"][0] == "smarticket:a"
+    assert groups["smarticket:a"][1] and not groups["ogo:b"][1]
+
+
 def test_one_sites_copies_of_one_event_linking_one_seller_page_join_it(tmp_path: Path) -> None:
     """OGO's three "RISING DUST • TEL AVIV" pages at 22:30, each sending to Eventer's "events/yxs4f", which Eventer
     lists as "yxs4f" (29.11.2026): copies of one event, not a venue page, and one seller page."""
