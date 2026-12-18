@@ -9805,6 +9805,8 @@ sources:
       - {match: חדרה מתחם אימונים, venue_name: מתחם האימונים חדרה, address: 'צה"ל 2', city: חדרה, latitude: 32.4444466, longitude: 34.9473677}   # OSM way 1282593297 "מתחם אימונים סינטטי" (Football Training Complex), צה"ל 2
       - {match: ירושלים עמק הארזים 2, venue_name: מגרש עמק הארזים 2, city: ירושלים}   # not in OSM (13.12.2026): city only, no pin
       - {match: 'חולון חדש ע"י בית העלמין', venue_name: 'המגרש החדש ע"י בית העלמין', city: חולון}   # not in OSM (13.12.2026): city only, no pin
+      - {match: רעננה, city: רעננה}   # the town only: Hapoel Ra'anana's women's home games (rounds 1-14, measured 19.12.2026);
+                                       # the site names no pitch: city only, no venue name, no pin
       - {match: סכנין אצטדיון דוחא, skip: true}   # Sakhnin: an Arab-society town, no events there
       - {match: נצרת אצטדיון עילוט, skip: true}   # Ilut: an Arab-society town
     http:

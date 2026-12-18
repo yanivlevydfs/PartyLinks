@@ -368,7 +368,8 @@ def build_event(game: Game, competition: str, suffix: str, s: IfaSettings, tz: s
         description="\n".join(lines),
         start_at=start,
         time_known=known,
-        venue_name=stadium.venue_name or game.ground,
+        # A ground the site names by its town only ("רעננה": Hapoel Ra'anana's women, every home game) is no venue's name.
+        venue_name=stadium.venue_name or (None if game.ground == stadium.city else game.ground),
         address=stadium.address,
         city=stadium.city,
         latitude=stadium.latitude,

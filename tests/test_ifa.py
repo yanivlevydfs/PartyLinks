@@ -146,6 +146,16 @@ def test_game_at_sakhnin_is_left_out_and_unknown_ground_fails() -> None:
         build_event(malachi, "גביע המדינה", "", _settings(), TZ)
 
 
+def test_a_ground_named_by_its_town_only_has_the_city_and_no_venue() -> None:
+    # Hapoel Ra'anana's women: the site's ground column says "רעננה" for every home game (19.12.2026).
+    game = next(g for g in parse_round(round_html(_read("round_637_9.xml")), "league637-28-10-9", PAGE, "מחזור 9"))
+    game.ground = "רעננה"
+    event = build_event(game, "ליגת העל לנשים", "(נשים)", _settings(), TZ)
+    assert event is not None
+    assert event.city == "רעננה" and event.venue_name is None
+    assert event.latitude is None and event.longitude is None
+
+
 def test_byes_are_no_games() -> None:
     games = parse_round(round_html(_read("cup_617_10_1.xml")), "cup617-28-10-1", PAGE, "סיבוב א")
     assert games and all("חופשית" not in (g.host, g.guest) for g in games)
