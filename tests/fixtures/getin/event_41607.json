@@ -1,0 +1,129 @@
+{
+ "data": {
+  "event_id": 41607,
+  "url_friendly": null,
+  "title": "Dixon / Maceo Plex / Mano Le Tough",
+  "user_id": 12,
+  "full_start_date": "2027-01-02 21:00:00",
+  "full_end_date": "2027-01-03 03:00:00",
+  "time_zone": "America/Los_Angeles",
+  "purchase_type": 1,
+  "attendee_validation": {
+   "min_age": 21,
+   "is_age_validation": true,
+   "is_gender": false,
+   "is_instagram_url": false,
+   "event_custom_inputs": []
+  },
+  "is_show_price_with_fee": false,
+  "type": {
+   "is_standard": true,
+   "is_recurring": false,
+   "purchase_state": "get_tickets",
+   "is_ended": false
+  },
+  "min_ticket_price": 80,
+  "max_ticket_price": 170,
+  "sale_starts_at": "2026-11-19T12:20:47-08:00",
+  "currency": {
+   "id": 2,
+   "name": "USD",
+   "symbol": "$",
+   "rate_usd": 1,
+   "active": true,
+   "description": null
+  },
+  "images": {
+   "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261119_185309_41607.png",
+   "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261119_185309_41607.png",
+   "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261119_185309_41607.png",
+   "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261119_185309_41607.jpg",
+   "preview_og": "https://static.getin.xyz/gallery/preview_og_cover_20261119_185309_41607.jpg"
+  },
+  "description_languages": [
+   {
+    "lang": "en",
+    "description": "<p><strong style=\"color: rgb(255, 255, 255);\">DIXON&nbsp;/&nbsp;MACEO&nbsp;PLEX&nbsp;/&nbsp;MANO&nbsp;LE&nbsp;TOUGH</strong></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">BRAND&nbsp;NEW&nbsp;VENUE:</strong></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">&nbsp;</span><strong style=\"color: rgb(255, 255, 255);\"><em>East&nbsp;End&nbsp;Studios&nbsp;-&nbsp;Mission&nbsp;Campus</em></strong></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">Saturday,&nbsp;January&nbsp;2nd</span></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">&nbsp;9PM&nbsp;-&nbsp;3AM</span></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">&nbsp;21+</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">Table&nbsp;Inquiries:</strong><span style=\"color: rgb(255, 255, 255);\">&nbsp;please&nbsp;email&nbsp;</span><a href=\"mailto:vip@stranger-than.com\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"color: rgb(255, 255, 255); background-color: transparent;\">vip@stranger-than.com</a></p>",
+    "html": "<p><strong style=\"color: rgb(255, 255, 255);\">DIXON&nbsp;/&nbsp;MACEO&nbsp;PLEX&nbsp;/&nbsp;MANO&nbsp;LE&nbsp;TOUGH</strong></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">BRAND&nbsp;NEW&nbsp;VENUE:</strong></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">&nbsp;</span><strong style=\"color: rgb(255, 255, 255);\"><em>East&nbsp;End&nbsp;Studios&nbsp;-&nbsp;Mission&nbsp;Campus</em></strong></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">Saturday,&nbsp;January&nbsp;2nd</span></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">&nbsp;9PM&nbsp;-&nbsp;3AM</span></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">&nbsp;21+</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">Table&nbsp;Inquiries:</strong><span style=\"color: rgb(255, 255, 255);\">&nbsp;please&nbsp;email&nbsp;</span><a href=\"mailto:vip@stranger-than.com\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"color: rgb(255, 255, 255); background-color: transparent;\">vip@stranger-than.com</a></p>"
+   }
+  ],
+  "event_categories": [
+   {
+    "id": 9,
+    "slug": "techno",
+    "name": "Techno",
+    "icon_url": "https://static.getin.xyz/event_category_icons/JIOAz9CL8dF5RxaXMgumpDQsY3y76VEGtHrTfwB1.svg"
+   },
+   {
+    "id": 42,
+    "slug": "melodic",
+    "name": "Melodic",
+    "icon_url": "https://static.getin.xyz/event_category_icons/lHj9W2KnVOZF0UgIBpYa4AuDfN1rbL8t5EdzkqMP.svg"
+   },
+   {
+    "id": 37,
+    "slug": "house",
+    "name": "House",
+    "icon_url": "https://static.getin.xyz/event_category_icons/So9xKZe1jiA7TRN2vsX6HWLUbOmyYPknfcQdwIlu.svg"
+   },
+   {
+    "id": 1,
+    "slug": "nightlife",
+    "name": "Nightlife",
+    "icon_url": "https://static.getin.xyz/event_category_icons/H06ElGCcgiJhv8KzSrIVLe5PkZRW1U9tOA72ywQT.svg"
+   }
+  ],
+  "videos": [],
+  "faqs": [],
+  "terms": [],
+  "venue": {
+   "name": "East End Studios - Mission Campus",
+   "slug": "east-end-studios-mission-campus",
+   "address": "2233 Jesse St, Los Angeles, CA 90023, USA",
+   "city": "Los Angeles",
+   "postal_code": "90023",
+   "image_url": null,
+   "country_code": "US",
+   "lat": "34.0371989",
+   "lon": "-118.22506840000001",
+   "place": {
+    "country_slug": "united-states",
+    "city_slug": "los-angeles"
+   }
+  },
+  "card_benefits": [],
+  "fourvenues": {
+   "is_active": false
+  },
+  "seatable": {
+   "is_seatable": false,
+   "uuid": null,
+   "kind": null,
+   "seatmap_url": null,
+   "summary": {
+    "enabled": false,
+    "kind": null,
+    "has_map": false,
+    "total": 0,
+    "sellable": 0,
+    "booked": 0,
+    "held": 0,
+    "available": 0,
+    "sold_out": false
+   }
+  },
+  "resale": {
+   "is_enabled": false,
+   "active_count": 0,
+   "from_buyer_total": null
+  },
+  "presale": {
+   "subscribed": false
+  },
+  "checkout_timeout_counter": 15,
+  "custom_data": {
+   "start_timer": 0,
+   "tickets_choice_flow": []
+  }
+ }
+}

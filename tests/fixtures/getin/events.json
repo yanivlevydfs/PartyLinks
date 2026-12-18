@@ -1,0 +1,205 @@
+{
+ "data": [
+  {
+   "event_id": 41288,
+   "title": "ChatGPT Review: Live Night (for testing)",
+   "url_friendly": "chatgpt-review-live-night",
+   "start_date": "2026-11-30 11:00:00",
+   "end_date": "2026-12-31 11:00:00",
+   "venue": {
+    "id": 24166,
+    "name": "ChatGPT Review Venue",
+    "slug": "chatgpt-review-venue",
+    "address": "100 Review Avenue",
+    "city": "Miami",
+    "postal_code": "33131",
+    "country_code": "US",
+    "image_url": null,
+    "lat": "25.7617",
+    "lon": "-80.1918",
+    "place": {
+     "country_slug": "united-states",
+     "city_slug": "miami"
+    }
+   },
+   "views": 54,
+   "images": {
+    "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261022_155306_41288.png",
+    "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261022_155306_41288.png",
+    "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261022_155306_41288.png",
+    "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261022_155306_41288.jpg"
+   },
+   "is_interested": false,
+   "seatable": {
+    "is_live": false,
+    "kind": null,
+    "units": null
+   }
+  },
+  {
+   "event_id": 41684,
+   "title": "מסיבת פיג'מות חורפית",
+   "url_friendly": null,
+   "start_date": "2026-12-13 19:15:00",
+   "end_date": "2026-12-26 15:00:00",
+   "venue": {
+    "id": 24229,
+    "name": "סט אפ - חללי צילום לטיקטוק, אירועים והפקות",
+    "slug": "venue-24229",
+    "address": "לזרוב 33, ראשון לציון, 7565435, ישראל",
+    "city": "ראשון לציון",
+    "postal_code": "7565435",
+    "country_code": "IL",
+    "image_url": null,
+    "lat": "31.9917521",
+    "lon": "34.7750287",
+    "place": {
+     "country_slug": "israel",
+     "city_slug": "city-94"
+    }
+   },
+   "views": 24,
+   "images": {
+    "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261213_190136_41684.png",
+    "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261213_190136_41684.png",
+    "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261213_190136_41684.png",
+    "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261213_190136_41684.jpg"
+   },
+   "is_interested": false,
+   "seatable": {
+    "is_live": false,
+    "kind": null,
+    "units": null
+   }
+  },
+  {
+   "event_id": 41641,
+   "title": "Brooklyn Bridge Soirée Sunset Series - House Music Party at 1 Hotel Rooftop",
+   "url_friendly": null,
+   "start_date": "2026-12-20 15:00:00",
+   "end_date": "2026-12-21 00:00:00",
+   "venue": {
+    "id": 24170,
+    "name": "1 Hotel Brooklyn Bridge",
+    "slug": "1-hotel-brooklyn-bridge",
+    "address": "60 Furman St, Brooklyn, NY 11201, USA",
+    "city": "Kings County",
+    "postal_code": "11201",
+    "country_code": "US",
+    "image_url": "https://static.getin.xyz/venue_files/i0qXw8RpfU6ZGh5xzI1QuYKjDVPoE324170.jpeg",
+    "lat": "40.7019131",
+    "lon": "-73.9955272",
+    "place": {
+     "country_slug": "united-states",
+     "city_slug": "kings-county"
+    }
+   },
+   "views": 80,
+   "images": {
+    "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261129_110810_41641.png",
+    "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261129_110810_41641.png",
+    "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261129_110810_41641.png",
+    "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261129_110810_41641.jpg"
+   },
+   "is_interested": false,
+   "seatable": {
+    "is_live": false,
+    "kind": null,
+    "units": null
+   }
+  },
+  {
+   "event_id": 41607,
+   "title": "Dixon / Maceo Plex / Mano Le Tough",
+   "url_friendly": null,
+   "start_date": "2027-01-02 21:00:00",
+   "end_date": "2027-01-03 03:00:00",
+   "venue": {
+    "id": 24197,
+    "name": "East End Studios - Mission Campus",
+    "slug": "east-end-studios-mission-campus",
+    "address": "2233 Jesse St, Los Angeles, CA 90023, USA",
+    "city": "Los Angeles",
+    "postal_code": "90023",
+    "country_code": "US",
+    "image_url": null,
+    "lat": "34.0371989",
+    "lon": "-118.22506840000001",
+    "place": {
+     "country_slug": "united-states",
+     "city_slug": "los-angeles"
+    }
+   },
+   "views": 170,
+   "images": {
+    "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261119_185309_41607.png",
+    "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261119_185309_41607.png",
+    "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261119_185309_41607.png",
+    "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261119_185309_41607.jpg"
+   },
+   "is_interested": false,
+   "seatable": {
+    "is_live": false,
+    "kind": null,
+    "units": null
+   }
+  },
+  {
+   "event_id": 41637,
+   "title": "Cipriani NYE // 04.01 WhoMadeWho",
+   "url_friendly": null,
+   "start_date": "2027-01-04 14:00:00",
+   "end_date": "2027-01-05 02:00:00",
+   "venue": null,
+   "views": 2694,
+   "images": {
+    "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261203_152121_41637.png",
+    "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261203_152121_41637.png",
+    "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261203_152121_41637.png",
+    "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261203_152121_41637.jpg"
+   },
+   "is_interested": false,
+   "seatable": {
+    "is_live": false,
+    "kind": null,
+    "units": null
+   }
+  },
+  {
+   "event_id": 41615,
+   "title": "ARENA FESTIVAL 15th ANIVERSARY 2027",
+   "url_friendly": "Arenafestival",
+   "start_date": "2027-01-28 16:00:00",
+   "end_date": "2027-02-01 06:00:00",
+   "venue": {
+    "id": 24138,
+    "name": "Playa del Carmen",
+    "slug": "playa-del-carmen",
+    "address": "Playa del Carmen, Quintana Roo, Mexico",
+    "city": "Playa del Carmen",
+    "postal_code": null,
+    "country_code": "MX",
+    "image_url": null,
+    "lat": "20.6295586",
+    "lon": "-87.0738851",
+    "place": {
+     "country_slug": "mexico",
+     "city_slug": "playa-del-carmen"
+    }
+   },
+   "views": 1998,
+   "images": {
+    "desktop": "https://static.getin.xyz/gallery/desktop_cover_20260729_234701_425627.png",
+    "tablet": "https://static.getin.xyz/gallery/tablet_cover_20260729_234701_425627.png",
+    "mobile": "https://static.getin.xyz/gallery/mobile_cover_20260729_234701_425627.png",
+    "carousel": "https://static.getin.xyz/gallery/mobile_cover_20260729_234701_425627.jpg"
+   },
+   "is_interested": false,
+   "seatable": {
+    "is_live": false,
+    "kind": null,
+    "units": null
+   }
+  }
+ ]
+}

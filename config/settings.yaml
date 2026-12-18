@@ -4784,23 +4784,18 @@ sources:
       concurrency: 4
 
   getin:
-    # sections: /explore (all events, trending: api/filter-events with no filter, Israel, week, trending and every
-    # category), getin.xyz's sitemap and every producer page - read (checked 2.12.2026); the home page's venue cards
-    # (/venue/*) list the same events; not read: dashboard / wallet / my tickets (accounts), help, blog, API docs
-    # GETIN (get-in.com / getin.xyz): ticketing platform for club nights and festivals, mostly abroad
-    # (Miami, NYC, Toronto, Dubai, Mexico, Thailand, Ibiza) plus a few Israeli nights. api/filter-events
-    # (the site's own call; ~35 a filter, so: none, Israel, week, trending, each category: ~15 requests),
-    # getin.xyz's sitemap + its ~53 producer pages (upcoming events the API leaves out), each event's page
-    # (JSON-LD: performers, venue, currency, categories), each new artist's page and each venue picture.
-    # ~110 requests a run (first run more: every artist page once). Producers sell here: the page is the seller.
+    # sections (checked 18.12.2026, after the platform moved ~13.12): api-new.getin.xyz/api/events is every upcoming
+    # public event in one answer (41; no paging, its filters answer subsets) - read; each event's /events/<id> and
+    # /tickets - read; every /artist/<slug> page of the sitemap (~240) for the lineups (its own upcoming_events) - read.
+    # Checked against the list: the sitemap's 165 event ids (118 past, 11 tests), the 168 explore / country / city /
+    # venue / producer pages (115 more links: 111 past, 4 tests) - nothing upcoming beyond it. Not read: account pages,
+    # help, blog, terms, apps. The old api.get-in.com filter-events answers {"events": []} since ~13.12.2026.
+    # GETIN (get-in.com): ticketing platform for club nights and festivals, mostly abroad (NYC, LA, Toronto,
+    # Dubai, Mexico, Uruguay, Thailand, Turkey, Ibiza) plus a few Israeli nights. Producers sell here: the page is
+    # the seller. ~2 requests an event + ~240 artist pages a run.
     enabled: true
     cron: "42 7,19 * * *"
-    # The producer-page discovery (sitemap + ~53 producer pages) is a safety net for events the API leaves
-    # out; measured twice (Nov 2026 and 8.12.2026) it added 0 events over the ~35 the API returns, so it is
-    # off -- the sitemap + up to 53 page fetches a run were pure waste. If the API ever starts dropping
-    # events, turn it back on.
-    discover_producers: false
-    skip_title_words: ["testing event", "test event", "stress test",  # the platform's own test listings
+    skip_title_words: ["testing event", "test event", "stress test", "for testing", "(demo)",  # the platform's own tests
                        "birthday", "יום הולדת", "יומולדת"]  # private birthdays ("Yuval's birthday", Nov 2026)
     http:
       concurrency: 2

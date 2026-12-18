@@ -1,46 +1,35 @@
-"""GETIN (get-in.com, and its new platform getin.xyz) - an Israeli-founded ticketing platform for club
-nights and festivals, now mostly abroad (Miami, New York, Toronto, Dubai, Mexico, Uruguay, Thailand,
-Japan, Ibiza) plus a few Israeli nights. Producers sell on it directly, so its pages are the seller.
+"""GETIN (get-in.com) - an Israeli-founded ticketing platform for club nights and festivals, now mostly abroad
+(New York, Los Angeles, Toronto, Dubai, Mexico, Uruguay, Thailand, Turkey, Ibiza) plus a few Israeli nights.
+Producers sell on it directly, so its pages are the seller.
 
-Listing: ``POST api.get-in.com/api/filter-events`` (the site's own call, no key) answers ~35 upcoming
-events per filter, so it is asked once without a filter, once for Israel, week and trending, and once per
-category from ``/api/categories`` (11); the rows are merged by id (~37 events, ~15 requests). A row gives
-title, local start/end with the venue's time zone, venue (id, slug, picture, coordinates), city, country
-code, price range, category ids, the cover file, and on the old platform the artists (name, photo).
-Events moved to the new platform carry ``new_platform_url`` (getin.xyz/event/<id>, the same id as the
-row's), their public page; the others live at get-in.com/en/<id>.
+The platform moved on ~13.12.2026: getin.xyz now redirects to get-in.com, the old ``api.get-in.com``
+``filter-events`` answers ``{"events": []}``, and the event pages render in the browser (no JSON-LD, no event
+data in the server's HTML). The site's own API is ``api-new.getin.xyz/api`` (robots.txt there allows all):
 
-Beyond the listing (``discover_producers``): getin.xyz's sitemap names every producer page, and each
-producer page's JSON-LD ItemList holds its upcoming events with their dates (past ones are not listed),
-so an event the API leaves out is found there and read from its page, never a past one. Measured Nov
-2026: the 53 producer pages listed the same 28 new-platform events the API gives. The sitemap's other
-event URLs are past events and developer test events (Lahore / Poltava "Seats testing event"), so
-they are not read.
+* ``GET /events``: every upcoming public event in one answer (41 on 18.12.2026; no paging: ``page``, ``limit``,
+  ``country_code`` and the like answer the same list). Measured 18.12.2026 that nothing is missing: the sitemap's
+  165 event ids add 118 past events and 11 of the platform's tests, and the 168 explore / country / city / venue /
+  producer pages link 115 events beyond the list, 111 past and 4 tests.
+* ``GET /events/<id>``: local start and end with the venue's time zone, the venue (address, city, country,
+  coordinates, slug, picture), the currency, the GETIN categories and the description.
+* ``GET /events/<id>/tickets``: each ticket type with its price, sold out / coming soon, and the site's own kind:
+  a registration ticket (``isRegistrationTicketType``, an RSVP: "Free before 11") is free entry, a regular one
+  is paid; a regular ticket at 0 is no price.
 
-Details: each event's page (one request each). getin.xyz pages give an Event JSON-LD with the local
-time and its true offset, the venue (its /venue/<slug> page, address, coordinates), the price currency
-and lowest price, the performers (each a /artist/<slug> page) and, in the page's Next state, the
-event's GETIN categories (the API's English names) and currency. Old get-in.com pages give the
-description and the currency (the page state's ``currency``); their JSON-LD stamps the local time with
-"Z", so times always come from the row.
+Artists: no API names them. Each artist page in the sitemap (/artist/<slug>, ~240) holds, in its Next state,
+the artist (photo, Spotify, links, genres) and its own ``upcoming_events``: that is how an event gets its lineup.
+The page's "Happening soon" carousel links other artists' events, so only ``upcoming_events`` counts.
 
-Artists: each performer's getin.xyz page (one request per artist this source has not profiled yet)
-gives photo, Spotify link, website / Instagram / Facebook and genres (``ArtistProfile``). Venues: the
-row's venue (and the page's location) give our venue profile (``VENUE_PROFILE``): name, address,
-coordinates, its getin.xyz page and its picture (one request per pictured venue).
-
-robots.txt: get-in.com has none; getin.xyz disallows /api/ (never called) and the account pages.
-Requests per run: ~15 listing + 1 sitemap + ~53 producer pages + 1 per event + new artists + venue pictures.
+Requests per run: 1 list + 2 per event + 1 sitemap + 1 per artist page + venue pictures.
 """
 
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime, timedelta
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
 from functools import cache
 from importlib import resources
@@ -48,51 +37,29 @@ from typing import Any
 from urllib.parse import quote, urlsplit, urlunsplit
 
 from pydantic import Field
-from tzfpy import get_tz
 
 from partylinks.artists import ArtistProfile
 from partylinks.config import RetentionSettings
-from partylinks.countries import UNKNOWN_COUNTRY, country_code
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
-from partylinks.parsing import (
-    ParseError,
-    clean_str,
-    html_to_text,
-    jsonld_nodes,
-    parse_iso,
-    schema_types,
-    slugify,
-    to_decimal,
-    to_float,
-    zone,
-)
+from partylinks.parsing import ParseError, clean_str, html_to_text, to_decimal, to_float, zone
 from partylinks.retention import is_current
 from partylinks.scrapers.abroad import local_zone
 from partylinks.scrapers.base import BaseScraper, SourceSettings
 from partylinks.venue_profiles import VENUE_PROFILE, VenueProfile
 
-_CURRENCY = re.compile(r'"(?:priceCurrency|currency)"\s*:\s*"([A-Z]{3})"')
-_EVENT_TYPES = {"event", "musicevent", "festival", "danceevent"}
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 _FLIGHT = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
-_EVENT_ID = re.compile(r"/event/(\d+)(?:[/?#]|$)")
 # Artist page links worth keeping (the rest of its *_url keys are its own pictures).
 _NOT_LINKS = {"image_url", "external_url"}
 
 
 class GetinSettings(SourceSettings):
-    api_url: str = "https://api.get-in.com/api"
-    site_url: str = "https://get-in.com"
-    xyz_url: str = "https://getin.xyz"  # the new platform: event, venue, artist and producer pages
+    api_url: str = "https://api-new.getin.xyz/api"
+    site_url: str = "https://get-in.com"  # event, venue and artist pages
     sitemap_path: str = "/sitemap.xml"
-    # Read the producer pages for upcoming events the API leaves out (~53 requests).
-    discover_producers: bool = True
-    # The filters asked besides "no filter": the listing caps each answer at ~35 events.
-    extra_filters: list[dict[str, Any]] = Field(
-        default_factory=lambda: [{"location": {"country": "IL"}}, {"type": "week"}, {"type": "trending"}]
-    )
-    image_base: str = "https://static.get-in.com/gallery/tablet"  # + the row's "file" (_cover_..._<id>.png)
-    # A row with no category and no artist genre (a private birthday night): it is a club night.
+    # Read every artist page in the sitemap for the events' lineups (~240 requests).
+    read_artists: bool = True
+    # An event with no category and no artist genre (a private birthday night): it is a club night.
     default_genre: str = "nightlife"
     # GETIN category names whose words name other genres as well: "indie dance" read as dance (ballet) and
     # as indie rock. Written as one word, it is indie dance alone (enrichment.genres.indie_dance).
@@ -100,17 +67,31 @@ class GetinSettings(SourceSettings):
     category_labels: dict[str, str] = Field(
         default_factory=lambda: {"indie dance": "indiedance", "afro tech": "afro house"}
     )
+    # GETIN has no kids' category: an event whose title or text names one of these is a family event, not the
+    # default club night (a parent-and-child pajama party in Rishon LeZion at 11:00 read as nightclubs, 18.12.2026).
+    family_words: list[str] = Field(
+        default_factory=lambda: [
+            "לכל המשפחה",
+            "הורה וילד",
+            "הורים וילדים",
+            "חוויה משפחתית",
+            "for the whole family",
+            "family-friendly",
+            "family friendly",
+            "kids party",
+        ]
+    )
+    family_genre: str = "kids"
     # Artist genres (a Spotify match) dropped: a club night's "&friends" matched a metal band (Nov 2026).
     artist_genres_skip: list[str] = Field(default_factory=lambda: ["metal"])
 
 
-@dataclass
-class _Run:
-    """What one run learns as it goes: artist pages read (by URL) and venue profiles (by key)."""
+@dataclass(frozen=True)
+class ArtistPage:
+    """One artist page: its profile and the ids of its own upcoming events."""
 
-    artist_slugs: set[str] = field(default_factory=set)
-    artist_pages: dict[str, asyncio.Task[ArtistProfile | None]] = field(default_factory=dict)
-    venues: dict[str, VenueProfile] = field(default_factory=dict)
+    profile: ArtistProfile
+    events: tuple[str, ...]
 
 
 class GetinScraper(BaseScraper[GetinSettings]):
@@ -118,114 +99,51 @@ class GetinScraper(BaseScraper[GetinSettings]):
     settings_model = GetinSettings
 
     def default_headers(self) -> dict[str, str]:
-        return {"X-Requested-With": "XMLHttpRequest", "Origin": self.settings.site_url}
+        return {"X-Requested-With": "XMLHttpRequest", "Origin": self.settings.site_url, "Accept": "application/json"}
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
-        url = f"{s.api_url}/filter-events"
-        first = await self.post_json(url, json={"tab": "events"})
-        rows = merge_rows([], first)
+        rows = event_rows(await self.get_json(f"{s.api_url}/events"))
         if not rows:
-            raise ParseError("filter-events lists no event")
-        categories = await self.optional("categories", self.get_json(f"{s.api_url}/categories"))
-        filters = [*s.extra_filters, *({"categories": [c["id"]]} for c in category_list(categories))]
-        for body in filters:
-            answer = await self.optional(f"filter {body}", self.post_json(url, json={"tab": "events", **body}))
-            rows = merge_rows(rows, answer)
-        names = {c["id"]: c["name"] for c in category_list(categories)}
-        run = _Run()
-        found: list[tuple[str, str]] = []  # (local start, event page) of upcoming events the API left out
-        if s.discover_producers:
-            sitemap = await self.optional("sitemap", self.get_text(s.xyz_url + s.sitemap_path))
-            locs = sitemap_locs(sitemap or "", s.xyz_url)
-            run.artist_slugs = set(locs["artist"])
-            listed = {str(r["event_id"]) for r in rows}
-            found = await self._producer_events(locs["producer"], listed)
-        self.log.debug("listed %d events, %d more from producer pages", len(rows), len(found))
+            raise ParseError("events lists no event")
+        lineups = await self._lineups() if s.read_artists else {}
         retention = RetentionSettings()
-        # Nearest first: the API rows and the producer pages' events in one date order.
-        work: list[tuple[str, dict[str, Any] | str]] = [(str(r.get("start_date") or ""), r) for r in rows]
-        work += [(day.replace("T", " "), page) for day, page in found]
-        work.sort(key=lambda item: item[0])
+        venues: dict[str, VenueProfile] = {}
 
-        async def fetch(item: tuple[str, dict[str, Any] | str]) -> ScrapedEvent | None:
-            _, what = item
-            if isinstance(what, str):  # a producer page's event: its own page is all there is
-                html = await self.get_text(what)
-                event = event_from_page(html, what, s, self.timezone)
-            else:
-                event = parse_row(what, names, s, self.timezone)
-                if event is None or not is_current(event.start_at, event.end_at, retention, self.timezone, now=_now()):
-                    return None
-                html = await self.optional(str(event.url), self.get_text(str(event.url)))
-                event = with_page(event, html, s) if html else event
+        async def fetch(row: dict[str, Any]) -> ScrapedEvent | None:
+            event_id = str(row["event_id"])
+            detail = await self.get_json(f"{s.api_url}/events/{event_id}")
+            tickets = await self.optional(
+                f"tickets {event_id}", self.get_json(f"{s.api_url}/events/{event_id}/tickets")
+            )
+            event = parse_event(row, detail, tickets, s, self.timezone)
             if event is None or not is_current(event.start_at, event.end_at, retention, self.timezone, now=_now()):
                 return None
-            event = await self._with_artists(event, html or "", run)
-            if profile := venue_of(what, html or "", s):
-                run.venues.setdefault(profile.key, profile)
+            event = with_artists(event, lineups.get(event_id, []), s)
+            if profile := venue_of(_data(detail).get("venue") or row.get("venue"), s):
+                venues.setdefault(profile.key, profile)
                 event = event.model_copy(update={"extra": {**event.extra, VENUE_PROFILE: profile.key}})
             return event
 
-        def label(item: tuple[str, dict[str, Any] | str]) -> str:
-            return item[1] if isinstance(item[1], str) else str(item[1].get("event_id"))
-
-        async for event in self.stream_isolated(work, fetch, label=label):
+        async for event in self.stream_isolated(rows, fetch, label=lambda r: str(r.get("event_id"))):
             yield event
-        self.venue_profiles = await self._with_logos(list(run.venues.values()))
-        self.log.debug("%d artist pages read, %d venue profiles", len(run.artist_pages), len(self.venue_profiles))
+        self.venue_profiles = await self._with_logos(list(venues.values()))
+        self.log.debug("%d events listed, %d with a lineup, %d venue profiles", len(rows), len(lineups), len(venues))
 
-    async def _producer_events(self, producers: list[str], listed: set[str]) -> list[tuple[str, str]]:
-        """(local start, page) of the producers' upcoming events not in ``listed``, from yesterday on."""
-        since = (_now() - timedelta(days=1)).date().isoformat()
+    async def _lineups(self) -> dict[str, list[ArtistProfile]]:
+        """Event id -> its artists, from every artist page the sitemap names (each page's own upcoming events)."""
+        sitemap = await self.optional("sitemap", self.get_text(self.settings.site_url + self.settings.sitemap_path))
+        pages = artist_pages(sitemap or "", self.settings.site_url)
 
-        async def read(page: str) -> list[tuple[str, str]]:
-            return producer_events(await self.get_text(page), self.settings.xyz_url)
+        async def read(url: str) -> ArtistPage | None:
+            return parse_artist_page(await self.get_text(url), url)
 
-        out: dict[str, tuple[str, str]] = {}
-        async for items in self.stream_isolated(producers, read, label=lambda p: p):
-            for day, page in items:
-                event_id = (m := _EVENT_ID.search(page)) and m.group(1)
-                if event_id and event_id not in listed and day[:10] >= since:
-                    out.setdefault(event_id, (day, page))
-        return list(out.values())
-
-    async def _with_artists(self, event: ScrapedEvent, html: str, run: _Run) -> ScrapedEvent:
-        """The event's artists, each with its getin.xyz page's profile when it has one."""
-        pages = performers(html, self.settings.xyz_url) if html else []
-        names = [n for n, _ in pages] or list(event.artists)
-        urls = dict(pages)
-        for name in names:  # an old-platform artist: its page by the sitemap's slug for its name
-            slug = slugify(name)
-            if name not in urls and slug and slug in run.artist_slugs:
-                urls[name] = f"{self.settings.xyz_url}/artist/{quote(slug)}"
-        given = {p.name.casefold(): p for p in event.artist_profiles}
-        profiles = []
-        for name in names:
-            base = given.get(name.casefold()) or ArtistProfile(name=name, source=self.name)
-            known = self.known_artists.get(name.casefold())
-            page = urls.get(name)
-            if page and not (known and known.profile_url == page):
-                read = await self._artist_page(page, name, run)
-                base = merge_profile(base, read) if read else base
-            if page and not base.profile_url:
-                base.profile_url = page
-            profiles.append(base)
-        return event.model_copy(update={"artists": names, "artist_profiles": profiles})
-
-    async def _artist_page(self, url: str, name: str, run: _Run) -> ArtistProfile | None:
-        """One request per artist page a run: events sharing an artist wait for the same answer."""
-        if url not in run.artist_pages:
-
-            async def read() -> ArtistProfile | None:
-                html = await self.optional(f"artist {url}", self.get_text(url))
-                return parse_artist_page(html, url, name) if html else None
-
-            run.artist_pages[url] = asyncio.ensure_future(read())
-        profile = await run.artist_pages[url]
-        if profile is None:
-            return None
-        return replace(profile, name=name, links=list(profile.links))
+        out: dict[str, list[ArtistProfile]] = {}
+        async for page in self.stream_isolated(pages, read, label=lambda u: u):
+            if page is not None:
+                for event_id in page.events:
+                    out.setdefault(event_id, []).append(page.profile)
+        return out
 
     async def _with_logos(self, profiles: list[VenueProfile]) -> list[VenueProfile]:
         async def logo(profile: VenueProfile) -> VenueProfile:
@@ -237,26 +155,19 @@ class GetinScraper(BaseScraper[GetinSettings]):
         return [p async for p in self.stream_isolated(profiles, logo, label=lambda p: p.key)]
 
 
-def category_list(answer: Any) -> list[dict[str, Any]]:
-    """``/api/categories``: id and English name of each category with active events."""
-    rows = answer.get("data") if isinstance(answer, dict) else answer
-    out = []
-    for c in rows if isinstance(rows, list) else []:
-        if isinstance(c, dict) and isinstance(c.get("id"), int):
-            names = c.get("name") if isinstance(c.get("name"), dict) else {}
-            out.append({"id": c["id"], "name": clean_str(names.get("en") or names.get("he")) or ""})
-    return out
+def _data(answer: Any) -> dict[str, Any]:
+    data = answer.get("data") if isinstance(answer, dict) else None
+    return data if isinstance(data, dict) else {}
 
 
-def merge_rows(rows: list[dict[str, Any]], answer: Any) -> list[dict[str, Any]]:
-    """The answer's event rows added to ``rows``, once per id, in order."""
-    seen = {r.get("event_id") for r in rows}
-    events = answer.get("events") if isinstance(answer, dict) else None
-    for row in events if isinstance(events, list) else []:
-        if isinstance(row, dict) and row.get("event_id") is not None and row["event_id"] not in seen:
-            seen.add(row["event_id"])
-            rows.append(row)
-    return rows
+def event_rows(answer: Any) -> list[dict[str, Any]]:
+    """``/events``: its rows with an id, once each, in order."""
+    rows = answer.get("data") if isinstance(answer, dict) else None
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows if isinstance(rows, list) else []:
+        if isinstance(row, dict) and row.get("event_id") is not None:
+            out.setdefault(str(row["event_id"]), row)
+    return list(out.values())
 
 
 def genre_labels(names: list[str], s: GetinSettings) -> list[str]:
@@ -266,186 +177,137 @@ def genre_labels(names: list[str], s: GetinSettings) -> list[str]:
     return list(dict.fromkeys(s.category_labels.get(n, n) for n in out))
 
 
-def sitemap_locs(xml: str, xyz_url: str) -> dict[str, list[str]]:
-    """getin.xyz's sitemap: producer page URLs and artist slugs, in order."""
-    out: dict[str, list[str]] = {"producer": [], "artist": []}
+def artist_pages(xml: str, site_url: str) -> list[str]:
+    """The sitemap's artist pages (/artist/<slug>), in order."""
+    out = []
     for loc in dict.fromkeys(_LOC.findall(xml)):
         path = urlsplit(loc).path.strip("/").split("/")
-        if loc.startswith(xyz_url) and len(path) == 2 and path[0] in out:
-            out[path[0]].append(loc if path[0] == "producer" else path[1])
+        if loc.startswith(site_url) and len(path) == 2 and path[0] == "artist":
+            out.append(loc)
     return out
 
 
-def producer_events(html: str, xyz_url: str) -> list[tuple[str, str]]:
-    """A producer page's ItemList: (local start "2027-01-20T21:00:00", event page) of its upcoming events."""
+def tiers(answer: Any, currency: str) -> list[TicketTier]:
+    """``/events/<id>/tickets`` as tiers: a registration (RSVP) ticket is free entry, a regular one its price; a
+    regular ticket at 0 or without a price, a donation and a waiting list say nothing of the price."""
+    rows = _data(answer).get("tickets")
     out = []
-    for node in jsonld_nodes(html):
-        if (
-            "event" in schema_types(node)
-            and (start := clean_str(node.get("startDate")))
-            and (url := clean_str(node.get("url")))
-        ):
-            page = _plain(url if url.startswith("http") else xyz_url + url)
-            if _EVENT_ID.search(page):
-                out.append((start, page))
-    return list(dict.fromkeys(out))
+    for t in rows if isinstance(rows, list) else []:
+        if not isinstance(t, dict) or not (name := clean_str(t.get("name"))):
+            continue
+        status = (
+            TierStatus.SOLD_OUT
+            if t.get("isSoldOut")
+            else TierStatus.COMING_SOON
+            if t.get("isComingSoon")
+            else TierStatus.ON_SALE
+            if t.get("isActive", True)
+            else TierStatus.CLOSED
+        )
+        price = to_decimal(t.get("price"))
+        common = {"source_ticket_id": str(t["id"]) if t.get("id") is not None else None, "name": name, "status": status}
+        if t.get("isRegistrationTicketType") and not price:
+            out.append(TicketTier(**common, price=Decimal(0), is_free=True, currency=currency))
+        elif t.get("isRegularTicketType") and price:
+            out.append(TicketTier(**common, price=price, currency=currency))
+    return out
 
 
-def _venue(row: dict[str, Any]) -> dict[str, Any]:
-    return row["venue"] if isinstance(row.get("venue"), dict) else {}
+def city_only(venue: dict[str, Any]) -> bool:
+    """A "venue" that is its city alone ("Tel Aviv-Yafo, Israel", "Beverly Hills", "Playa del Carmen", 18.12.2026):
+    its point is the city's centre, never a place to pin."""
+    name, city = clean_str(venue.get("name")), clean_str(venue.get("city"))
+    return bool(name and city and name.split(",")[0].strip().casefold() == city.casefold())
 
 
-def parse_row(row: dict[str, Any], categories: dict[int, str], s: GetinSettings, timezone: str) -> ScrapedEvent | None:
-    """One listing row; None without a title or a start."""
-    venue = _venue(row)
-    country = (clean_str(row.get("country_short_name")) or clean_str(venue.get("country_code")) or "").upper() or None
-    abroad = country not in (None, "IL")
-    city = clean_str(row.get("city")) or clean_str(venue.get("city"))
-    tz = clean_str(row.get("time_zone")) or (local_zone(country, timezone, city) if abroad else timezone)
-    title, start, end = clean_str(row.get("title")), _local(row.get("start_date"), tz), _local(row.get("end_date"), tz)
+def _description(detail: dict[str, Any]) -> str | None:
+    texts = detail.get("description_languages")
+    for text in texts if isinstance(texts, list) else []:
+        if isinstance(text, dict) and (body := html_to_text(str(text.get("description") or text.get("html") or ""))):
+            return body
+    return None
+
+
+def parse_event(
+    row: dict[str, Any], detail_answer: Any, tickets_answer: Any, s: GetinSettings, timezone: str
+) -> ScrapedEvent | None:
+    """One event from its list row, its detail and its tickets; None without a title or a start, or ended."""
+    detail = _data(detail_answer)
+    kind = detail.get("type") if isinstance(detail.get("type"), dict) else {}
+    if kind.get("is_ended"):
+        return None
+    venue = detail.get("venue") if isinstance(detail.get("venue"), dict) else row.get("venue")
+    venue = venue if isinstance(venue, dict) else {}
+    tz = clean_str(detail.get("time_zone"))
+    country = (clean_str(venue.get("country_code")) or "").upper() or (_zone_countries().get(tz) if tz else None)
+    abroad = country not in (None, "IL", "PS")
+    city = clean_str(venue.get("city"))
+    tz = tz or (local_zone(country or "", timezone, city) if abroad else timezone)
+    title = clean_str(detail.get("title")) or clean_str(row.get("title"))
+    start = _local(detail.get("full_start_date") or row.get("start_date"), tz)
+    end = _local(detail.get("full_end_date") or row.get("end_date"), tz)
     if not title or not start:
         return None
-    new = row.get("is_new_platform") and clean_str(row.get("new_platform_url"))
-    page = _plain(new) if new else f"{s.site_url}/en/{row['event_id']}"
-    lat = to_float(venue.get("lat") or row.get("lat"))
-    lon = to_float(venue.get("lon") or row.get("lon"))
-    images = row.get("new_platform_images") if isinstance(row.get("new_platform_images"), dict) else {}
-    image = clean_str(images.get("desktop")) or (f"{s.image_base}{row['file']}" if clean_str(row.get("file")) else None)
-    # New-platform rows name no artist (the page's performers do), but give each one's genres.
-    artists = [a for a in row.get("artists") or [] if isinstance(a, dict) and clean_str(a.get("name"))]
-    genres = [categories[c] for c in row.get("categories") or [] if categories.get(c)]
-    genres += [
-        g
-        for a in row.get("artists") or []
-        if isinstance(a, dict)
-        for g in a.get("genres") or []
-        if isinstance(g, str) and not any(w in g.lower() for w in s.artist_genres_skip)
-    ]
-    low, high = to_decimal(row.get("min_price")), to_decimal(row.get("max_price"))
+    place = {} if city_only(venue) else venue  # the city stands; no venue, no point
+    lat, lon = to_float(place.get("lat")), to_float(place.get("lon"))
+    images = detail.get("images") if isinstance(detail.get("images"), dict) else row.get("images")
+    image = clean_str(images.get("desktop")) if isinstance(images, dict) else None
+    categories = detail.get("event_categories") if isinstance(detail.get("event_categories"), list) else []
+    names = [str(c["name"]) for c in categories if isinstance(c, dict) and c.get("name")]
+    money = detail.get("currency") if isinstance(detail.get("currency"), dict) else {}
+    currency = clean_str(money.get("name")) or "ILS"
+    tickets = tiers(tickets_answer, currency)
+    paid = [t.price for t in tickets if t.price]
+    if not tickets and (low := to_decimal(detail.get("min_ticket_price"))):  # the tickets call failed
+        high = to_decimal(detail.get("max_ticket_price")) or low
+        paid = [low, high]
+        tickets = [TicketTier(name="כרטיס", price=low, currency=currency)]
+    slug = clean_str(detail.get("url_friendly")) or clean_str(row.get("url_friendly"))
+    description = _description(detail)
+    text = f"{title}\n{description or ''}".casefold()
+    family = any(w.casefold() in text for w in s.family_words)
+    genres = genre_labels(names, s) or [s.family_genre if family else s.default_genre]
     return ScrapedEvent(
         source=GetinScraper.name,
         source_event_id=str(row["event_id"]),
-        url=page,
+        url=f"{s.site_url}/event/{quote(slug or str(row['event_id']))}",
         title=title,
+        description=description,
         start_at=start,
         end_at=end if end and end > start else None,
         time_known=True,
-        venue_name=clean_str(venue.get("name"))
-        or clean_str(row.get("venue") if isinstance(row.get("venue"), str) else None),
-        address=clean_str(venue.get("address")) or clean_str(row.get("address")),
-        city=city,
-        country=country if abroad else None,
-        time_zone=tz if abroad else None,
-        latitude=lat if lat is not None and lon is not None else None,
-        longitude=lon if lat is not None and lon is not None else None,
-        source_genres=genre_labels(genres, s) or [s.default_genre],
-        artists=[a["name"].strip() for a in artists],
-        artist_profiles=[
-            ArtistProfile(name=a["name"].strip(), source=GetinScraper.name, image_url=clean_str(a.get("image")))
-            for a in artists
-        ],
-        images=[image] if image else [],
-        organizer=clean_str(row.get("producer_name")),
-        # Prices only once the page names the currency (abroad it is the venue's, not ILS).
-        extra={"price_range": [str(low) if low else None, str(high) if high else None]} if low or high else {},
-    )
-
-
-def _event_node(page_html: str) -> dict[str, Any]:
-    return next((n for n in jsonld_nodes(page_html) if schema_types(n) & _EVENT_TYPES and n.get("startDate")), {})
-
-
-def with_page(event: ScrapedEvent, page_html: str, s: GetinSettings | None = None) -> ScrapedEvent:
-    """The event page's description, currency (then the listing's prices) and GETIN categories."""
-    node = _event_node(page_html)
-    description = html_to_text(str(node.get("description") or "")) or event.description
-    currency = (m := _CURRENCY.search(page_html)) and m.group(1)
-    update: dict[str, Any] = {"description": description}
-    low, high = (event.extra.get("price_range") or [None, None]) if event.extra else (None, None)
-    if currency and (low or high):
-        lo, hi = Decimal(low) if low else None, Decimal(high) if high else None
-        update |= {
-            "currency": currency,
-            "min_price": lo or hi,
-            "max_price": hi or lo,
-            "tickets": [TicketTier(name="כרטיס", price=lo or hi, status=TierStatus.ON_SALE)],
-        }
-    s = s or GetinSettings(cron="0 0 * * *")
-    if page_categories := genre_labels(page_config(page_html).get("categories") or [], s):
-        # The page's categories are the row's (by name): the default stands in only when neither has one.
-        known = [g for g in event.source_genres if g != s.default_genre or g in page_categories]
-        update["source_genres"] = list(dict.fromkeys([*page_categories, *known]))
-    update["extra"] = {k: v for k, v in (event.extra or {}).items() if k != "price_range"}
-    return event.model_copy(update=update)
-
-
-def event_from_page(page_html: str, url: str, s: GetinSettings, timezone: str) -> ScrapedEvent | None:
-    """A getin.xyz event page alone (an event the listing left out); None without an Event JSON-LD."""
-    node = _event_node(page_html)
-    title, event_id = clean_str(node.get("name")), (m := _EVENT_ID.search(url)) and m.group(1)
-    start = parse_iso(node.get("startDate"), timezone)
-    if not node or not title or not event_id or start is None:
-        return None
-    place = node.get("location") if isinstance(node.get("location"), dict) else {}
-    postal = place.get("address") if isinstance(place.get("address"), dict) else {}
-    address = clean_str(postal.get("streetAddress")) or clean_str(
-        place.get("address") if isinstance(place.get("address"), str) else None
-    )
-    city = clean_str(postal.get("addressLocality"))
-    geo = place.get("geo") if isinstance(place.get("geo"), dict) else {}
-    lat, lon = to_float(geo.get("latitude")), to_float(geo.get("longitude"))
-    # The venue's zone from its coordinates; the country from the address, else from that zone.
-    pinned = get_tz(lon, lat) if lat is not None and lon is not None else None
-    country = address_country(address)
-    if country == UNKNOWN_COUNTRY and pinned:
-        country = _zone_countries().get(pinned, UNKNOWN_COUNTRY)
-    abroad = country not in ("IL", "PS")
-    tz = (pinned or local_zone(country, timezone, city)) if abroad else timezone
-    end = parse_iso(node.get("endDate"), timezone)
-    offers = node.get("offers") if isinstance(node.get("offers"), dict) else {}
-    config = page_config(page_html)
-    currency = clean_str(offers.get("priceCurrency")) or clean_str(config.get("currency"))
-    low = to_decimal(offers.get("lowPrice"))
-    images = node.get("image") if isinstance(node.get("image"), list) else [node.get("image")]
-    organizer = node.get("organizer") if isinstance(node.get("organizer"), dict) else {}
-    priced = bool(currency and low)
-    return ScrapedEvent(
-        source=GetinScraper.name,
-        source_event_id=event_id,
-        url=_plain(url),
-        title=title,
-        description=html_to_text(str(node.get("description") or "")),
-        start_at=start.astimezone(zone(tz)),
-        end_at=end.astimezone(zone(tz)) if end and end > start else None,
-        time_known=True,
         venue_name=clean_str(place.get("name")),
-        address=address,
+        address=clean_str(place.get("address")),
         city=city,
         country=country if abroad else None,
         time_zone=tz if abroad else None,
         latitude=lat if lat is not None and lon is not None else None,
         longitude=lon if lat is not None and lon is not None else None,
-        source_genres=genre_labels(config.get("categories") or [], s) or [s.default_genre],
-        images=[i for i in (clean_str(x) for x in images) if i and i.startswith("http")][:1],
-        organizer=clean_str(organizer.get("name")),
-        currency=(currency or "ILS") if priced else "ILS",
-        min_price=low if priced else None,
-        tickets=[TicketTier(name="כרטיס", price=low, status=TierStatus.ON_SALE)] if priced else [],
+        source_genres=genres,
+        images=[image] if image else [],
+        currency=currency if paid else "ILS",
+        min_price=min(paid) if paid else None,
+        max_price=max(paid) if paid else None,
+        tickets=tickets,
     )
 
 
-def address_country(address: str | None) -> str:
-    """ISO country of a getin.xyz address: its last part that names one ("..., Uruguay", "Japan, 〒153...",
-    "Dubai - United Arab Emirates"); ``UNKNOWN_COUNTRY`` when none does."""
-    parts = [p.strip() for p in re.split(r",| - ", address or "") if p.strip()]
-    return next((c for p in reversed(parts) if (c := country_code(p)) != UNKNOWN_COUNTRY), UNKNOWN_COUNTRY)
+def with_artists(event: ScrapedEvent, artists: list[ArtistProfile], s: GetinSettings) -> ScrapedEvent:
+    """The event with its lineup; the artists' genres join the event's when GETIN gave it no category."""
+    if not artists:
+        return event
+    genres = [a.genre for a in artists if a.genre and not any(w in a.genre.lower() for w in s.artist_genres_skip)]
+    update: dict[str, Any] = {"artists": [a.name for a in artists], "artist_profiles": list(artists)}
+    if event.source_genres == [s.default_genre] and genres:
+        update["source_genres"] = genre_labels(genres, s)
+    return event.model_copy(update=update)
 
 
 @cache
 def _zone_countries() -> dict[str, str]:
     """IANA time zone -> ISO country, from tzdata's zone.tab ("Asia/Bangkok" -> "TH")."""
     table = resources.files("tzdata.zoneinfo").joinpath("zone.tab").read_text(encoding="utf-8")
-    rows = (line.split("	") for line in table.splitlines() if line and not line.startswith("#"))
+    rows = (line.split("\t") for line in table.splitlines() if line and not line.startswith("#"))
     return {row[2]: row[0] for row in rows if len(row) >= 3}
 
 
@@ -474,84 +336,46 @@ def _flight_object(page_html: str, key: str, first: str) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def page_config(page_html: str) -> dict[str, Any]:
-    """An event page's own config: ``{"eventId", "title", "categories": ["Techno", ...], "currency"}``."""
-    return _flight_object(page_html, "config", "eventId")
-
-
-def performers(page_html: str, xyz_url: str) -> list[tuple[str, str | None]]:
-    """(name, artist page) of each performer in the event page's JSON-LD."""
-    out: dict[str, str | None] = {}
-    raw = _event_node(page_html).get("performer")
-    for p in raw if isinstance(raw, list) else [raw]:
-        if isinstance(p, dict) and (name := clean_str(p.get("name"))):
-            url = clean_str(p.get("url"))
-            out.setdefault(name, _plain(url if url.startswith("http") else xyz_url + url) if url else None)
-    return list(out.items())
-
-
-def parse_artist_page(page_html: str, url: str, name: str) -> ArtistProfile | None:
-    """A getin.xyz artist page: its Next state's artist (photo, Spotify, links, genres), else its Person JSON-LD."""
+def parse_artist_page(page_html: str, url: str) -> ArtistPage | None:
+    """An artist page: its Next state's artist (name, photo, Spotify, links, genres) and its upcoming events."""
     artist = _flight_object(page_html, "artist", "id")
-    person = next((n for n in jsonld_nodes(page_html) if "person" in schema_types(n)), {})
-    artist = artist if isinstance(artist, dict) else {}
-    if not artist and not person:
+    if not (name := clean_str(artist.get("name"))):
         return None
     external = clean_str(artist.get("external_url"))
     links = [clean_str(v) for k, v in artist.items() if k.endswith("_url") and k not in _NOT_LINKS]
-    same = person.get("sameAs") if isinstance(person.get("sameAs"), list) else []
-    links += [clean_str(v) for v in same]
     if external and "spotify.com" not in external:
         links.append(external)
     genres = [g for g in (clean_str(x) for x in artist.get("genres") or []) if g]
-    return ArtistProfile(
+    upcoming = artist.get("upcoming_events") if isinstance(artist.get("upcoming_events"), list) else []
+    profile = ArtistProfile(
         name=name,
         source=GetinScraper.name,
         genre=genres[0] if genres else None,
-        image_url=clean_str(artist.get("image_url")) or clean_str(person.get("image")),
+        image_url=clean_str(artist.get("image_url")),
         spotify_url=external if external and "spotify.com" in external else None,
-        profile_url=url,
+        profile_url=_plain(url),
         links=list(dict.fromkeys(u for u in links if u and u.startswith("http"))),
     )
+    events = (str(e["id"]) for e in upcoming if isinstance(e, dict) and e.get("id") is not None)
+    return ArtistPage(profile, tuple(dict.fromkeys(events)))
 
 
-def merge_profile(base: ArtistProfile, page: ArtistProfile) -> ArtistProfile:
-    """The page's profile, with what only the listing gave (its photo) kept."""
-    return ArtistProfile(
-        name=base.name,
-        source=base.source,
-        kind=page.kind or base.kind,
-        genre=page.genre or base.genre,
-        image_url=page.image_url or base.image_url,
-        spotify_url=page.spotify_url or base.spotify_url,
-        profile_url=page.profile_url or base.profile_url,
-        links=list(dict.fromkeys([*page.links, *base.links])),
-    )
-
-
-def venue_of(what: dict[str, Any] | str, page_html: str, s: GetinSettings) -> VenueProfile | None:
-    """The event's venue as a profile: the row's venue (id, slug, picture), else the page's location."""
-    venue = _venue(what) if isinstance(what, dict) else {}
-    place = _event_node(page_html).get("location") if page_html else None
-    place = place if isinstance(place, dict) else {}
-    page_slug = urlsplit(clean_str(place.get("url")) or "").path.rstrip("/").rpartition("/venue/")[2]
-    slug = clean_str(venue.get("slug")) or clean_str(page_slug)
-    name = clean_str(venue.get("name")) or clean_str(place.get("name"))
-    if not slug or not name:
+def venue_of(venue: Any, s: GetinSettings) -> VenueProfile | None:
+    """The event's venue as a profile: name, address, coordinates, its GETIN page and its picture."""
+    venue = venue if isinstance(venue, dict) else {}
+    slug, name = clean_str(venue.get("slug")), clean_str(venue.get("name"))
+    if not slug or not name or city_only(venue):
         return None
-    postal = place.get("address") if isinstance(place.get("address"), dict) else {}
-    geo = place.get("geo") if isinstance(place.get("geo"), dict) else {}
-    lat = to_float(venue.get("lat")) if venue.get("lat") is not None else to_float(geo.get("latitude"))
-    lon = to_float(venue.get("lon")) if venue.get("lon") is not None else to_float(geo.get("longitude"))
+    lat, lon = to_float(venue.get("lat")), to_float(venue.get("lon"))
     return VenueProfile(
         key=f"{GetinScraper.name}-{quote(slug, safe='-_.')}",
         name=name,
         source=GetinScraper.name,
         aliases=[name],
-        address=clean_str(venue.get("address")) or clean_str(postal.get("streetAddress")),
+        address=clean_str(venue.get("address")),
         latitude=lat if lat is not None and lon is not None else None,
         longitude=lon if lat is not None and lon is not None else None,
-        profile_url=f"{s.xyz_url}/venue/{quote(slug)}",
+        profile_url=f"{s.site_url}/venue/{quote(slug)}",
         logo_url=clean_str(venue.get("image_url")),
     )
 
@@ -570,5 +394,5 @@ def _local(value: Any, tz: str) -> datetime | None:
 
 
 def _plain(url: str) -> str:
-    """The page without the platform's seller code (?seller_code=getin)."""
+    """The page without its query (?seller_code=getin)."""
     return urlunsplit(urlsplit(url)._replace(query="", fragment=""))

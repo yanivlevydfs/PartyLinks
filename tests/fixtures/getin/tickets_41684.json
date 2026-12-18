@@ -1,0 +1,149 @@
+{
+ "data": {
+  "tickets": [
+   {
+    "id": 77977,
+    "name": "כניסה הורה וילד",
+    "price": 100,
+    "type": 1,
+    "sort": 0,
+    "is_sale_dates": false,
+    "start_date": "",
+    "end_date": "",
+    "donation_min": 0,
+    "donation_max": 0,
+    "is_waiting_list": false,
+    "categories": [],
+    "comments": [
+     {
+      "lang": "en",
+      "comment": "כרטיס זה מאפשר כניסה לילד אחד והורה אחד בלבד.",
+      "html": "<p>כרטיס&nbsp;זה&nbsp;מאפשר&nbsp;כניסה&nbsp;לילד&nbsp;אחד&nbsp;והורה&nbsp;אחד&nbsp;בלבד.</p>"
+     }
+    ],
+    "availability": 1,
+    "start_timer": false,
+    "limits": [
+     1,
+     2,
+     3
+    ],
+    "custom_choice": null,
+    "pricing_id": null,
+    "pricing_remaining": null,
+    "next_tier_price": null,
+    "next_tier_price_with_fees": null,
+    "ticket_price_with_fees": null,
+    "ticket_limit_for_purchase": 3,
+    "image": "https://static.getin.xyz/ticket_images/Vy6AdLpR7OevQGlWb3scgXkZzCNt5Y.PNG",
+    "isActive": true,
+    "isSoldOut": false,
+    "isComingSoon": false,
+    "isRegularTicketType": true,
+    "isRegistrationTicketType": false,
+    "isDonationTicketType": false,
+    "isWaitingListTicketType": false,
+    "isRegularPurchase": true,
+    "isRegistrationPurchase": false,
+    "isDonationPurchase": false,
+    "isWaitingListPurchase": false
+   },
+   {
+    "id": 77978,
+    "name": "כיסה ילד",
+    "price": 30,
+    "type": 1,
+    "sort": 0,
+    "is_sale_dates": false,
+    "start_date": "",
+    "end_date": "",
+    "donation_min": 0,
+    "donation_max": 0,
+    "is_waiting_list": false,
+    "categories": [],
+    "comments": [
+     {
+      "lang": "en",
+      "comment": "כרטיס זה מאפשר כניסה לילד אחד בלבד.",
+      "html": "<p>כרטיס&nbsp;זה&nbsp;מאפשר&nbsp;כניסה&nbsp;לילד&nbsp;אחד&nbsp;בלבד.</p>"
+     }
+    ],
+    "availability": 1,
+    "start_timer": false,
+    "limits": [
+     1,
+     2,
+     3
+    ],
+    "custom_choice": null,
+    "pricing_id": null,
+    "pricing_remaining": null,
+    "next_tier_price": null,
+    "next_tier_price_with_fees": null,
+    "ticket_price_with_fees": null,
+    "ticket_limit_for_purchase": 3,
+    "image": "https://static.getin.xyz/ticket_images/psy9S6zMhxuFtdOHIZfK0bckm7R8AX.PNG",
+    "isActive": true,
+    "isSoldOut": false,
+    "isComingSoon": false,
+    "isRegularTicketType": true,
+    "isRegistrationTicketType": false,
+    "isDonationTicketType": false,
+    "isWaitingListTicketType": false,
+    "isRegularPurchase": true,
+    "isRegistrationPurchase": false,
+    "isDonationPurchase": false,
+    "isWaitingListPurchase": false
+   },
+   {
+    "id": 77979,
+    "name": "כניה להורה",
+    "price": 50,
+    "type": 1,
+    "sort": 0,
+    "is_sale_dates": false,
+    "start_date": "",
+    "end_date": "",
+    "donation_min": 0,
+    "donation_max": 0,
+    "is_waiting_list": false,
+    "categories": [],
+    "comments": [
+     {
+      "lang": "en",
+      "comment": "כרטיס זה מאפשר כניסה להורה אחד בלבד.",
+      "html": "<p>כרטיס&nbsp;זה&nbsp;מאפשר&nbsp;כניסה&nbsp;להורה&nbsp;אחד&nbsp;בלבד.</p>"
+     }
+    ],
+    "availability": 1,
+    "start_timer": false,
+    "limits": [
+     1,
+     2,
+     3
+    ],
+    "custom_choice": null,
+    "pricing_id": null,
+    "pricing_remaining": null,
+    "next_tier_price": null,
+    "next_tier_price_with_fees": null,
+    "ticket_price_with_fees": null,
+    "ticket_limit_for_purchase": 3,
+    "image": "https://static.getin.xyz/ticket_images/XM9r3SEoFJpQdBGbT7eKlPh8vzVY64.PNG",
+    "isActive": true,
+    "isSoldOut": false,
+    "isComingSoon": false,
+    "isRegularTicketType": true,
+    "isRegistrationTicketType": false,
+    "isDonationTicketType": false,
+    "isWaitingListTicketType": false,
+    "isRegularPurchase": true,
+    "isRegistrationPurchase": false,
+    "isDonationPurchase": false,
+    "isWaitingListPurchase": false
+   }
+  ],
+  "categories": [],
+  "multi_dates": []
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "data": {
+  "event_id": 41641,
+  "url_friendly": null,
+  "title": "Brooklyn Bridge Soirée Sunset Series - House Music Party at 1 Hotel Rooftop",
+  "user_id": 152,
+  "full_start_date": "2026-12-20 15:00:00",
+  "full_end_date": "2026-12-21 00:00:00",
+  "time_zone": "America/New_York",
+  "purchase_type": 1,
+  "attendee_validation": {
+   "min_age": 21,
+   "is_age_validation": true,
+   "is_gender": false,
+   "is_instagram_url": false,
+   "event_custom_inputs": []
+  },
+  "is_show_price_with_fee": false,
+  "type": {
+   "is_standard": true,
+   "is_recurring": false,
+   "purchase_state": "get_tickets",
+   "is_ended": false
+  },
+  "min_ticket_price": 0,
+  "max_ticket_price": 135,
+  "sale_starts_at": "2026-11-29T08:21:19-05:00",
+  "currency": {
+   "id": 2,
+   "name": "USD",
+   "symbol": "$",
+   "rate_usd": 1,
+   "active": true,
+   "description": null
+  },
+  "images": {
+   "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261129_110810_41641.png",
+   "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261129_110810_41641.png",
+   "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261129_110810_41641.png",
+   "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261129_110810_41641.jpg",
+   "preview_og": "https://static.getin.xyz/gallery/preview_og_cover_20261129_110810_41641.jpg"
+  },
+  "description_languages": [
+   {
+    "lang": "en",
+    "description": "<h2><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/the.aziman.tribe/\" rel=\"noopener noreferrer\" target=\"_blank\">Aziman&nbsp;Tribe</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">,&nbsp;</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/theornateproject/\" rel=\"noopener noreferrer\" target=\"_blank\">Ornate&nbsp;Project</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">,&nbsp;&amp;&nbsp;</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/echotemple/\" rel=\"noopener noreferrer\" target=\"_blank\">Echo&nbsp;Temple</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Presents:&nbsp;Brooklyn&nbsp;Bridge&nbsp;Soirée&nbsp;Sunset&nbsp;Series&nbsp;-&nbsp;A&nbsp;House&nbsp;Music&nbsp;Party&nbsp;at&nbsp;1&nbsp;Hotel</span></h2><p><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Join&nbsp;us&nbsp;for&nbsp;an&nbsp;unforgettable&nbsp;evening&nbsp;at&nbsp;the&nbsp;</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/1hotel.bklynbridge/\" rel=\"noopener noreferrer\" target=\"_blank\">One&nbsp;Hotel&nbsp;Brooklyn&nbsp;Bridge</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">,&nbsp;with&nbsp;an&nbsp;unobstructed&nbsp;panoramic&nbsp;view&nbsp;of&nbsp;the&nbsp;bridge&nbsp;and&nbsp;Manhattan&nbsp;skyline.&nbsp;At&nbsp;the&nbsp;house&nbsp;music&nbsp;party,&nbsp;you&#39;ll&nbsp;find&nbsp;an&nbsp;eclectic&nbsp;mix&nbsp;of&nbsp;talented&nbsp;DJs&nbsp;playing&nbsp;variety&nbsp;of&nbsp;House&nbsp;including&nbsp;Afro,&nbsp;Progressive,&nbsp;Melodic,&nbsp;Tech,&nbsp;Pop,&nbsp;and&nbsp;Techno.&nbsp;Dance&nbsp;the&nbsp;Sunday&nbsp;away&nbsp;in&nbsp;celebration&nbsp;or&nbsp;simply&nbsp;revel&nbsp;in&nbsp;the&nbsp;vibrant&nbsp;atmosphere,&nbsp;and&nbsp;connect&nbsp;with&nbsp;like-minded&nbsp;individuals.</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Date:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Sunday,&nbsp;December&nbsp;20th,&nbsp;2026</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Time:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Heated&nbsp;Rooftop&nbsp;3:00pm-10pm&nbsp;|&nbsp;Indoor&nbsp;Afterparty&nbsp;10:00pm-12am</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Address:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;1&nbsp;Hotel&nbsp;Brooklyn&nbsp;Bridge&nbsp;|&nbsp;60&nbsp;Furman&nbsp;Street,&nbsp;Brooklyn,&nbsp;NY&nbsp;11201</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Age&nbsp;Requirement:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;21+</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Dress&nbsp;Code:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Trendy&nbsp;Casual</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Music:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Afro&nbsp;House,&nbsp;Progressive&nbsp;House,&nbsp;Melodic&nbsp;House,&nbsp;Tech&nbsp;House,&nbsp;House,&nbsp;Latin&nbsp;House,&nbsp;Melodic&nbsp;Techno</span></p><h3><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">DJ&nbsp;Line-up:</span></h3><ul><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/bruce.wayne.us/\" rel=\"noopener noreferrer\" target=\"_blank\">Bruce&nbsp;Wayne</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;(</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/saxmax.usa/\" rel=\"noopener noreferrer\" target=\"_blank\">Hybrid&nbsp;Sax&nbsp;Set</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">)</span></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/thenanosmusik/\" rel=\"noopener noreferrer\" target=\"_blank\">The&nbsp;ÑaÑos&nbsp;Music</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/shawnvane.music/\" rel=\"noopener noreferrer\" target=\"_blank\">Shawn&nbsp;Vane</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"http://instagram.com/thephantttom/\" rel=\"noopener noreferrer\" target=\"_blank\">Phantom</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/djmoonl/\" rel=\"noopener noreferrer\" target=\"_blank\">Moon&nbsp;L</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/stephb_ofc/\" rel=\"noopener noreferrer\" target=\"_blank\">Steph&nbsp;B</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/hirum.wav/\" rel=\"noopener noreferrer\" target=\"_blank\">Hi-Rum</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/dj_gera_aka_gary_the_russian/\" rel=\"noopener noreferrer\" target=\"_blank\">Gera</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/aliefedinler/\" rel=\"noopener noreferrer\" target=\"_blank\">AED</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/igp.sounds/\" rel=\"noopener noreferrer\" target=\"_blank\">IGP</a></u></li></ul><p><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"http://www.instagram.com/the.aziman.tribe\" rel=\"noopener noreferrer\" target=\"_blank\">Follow&nbsp;us&nbsp;on&nbsp;Instagram</a></u></p><blockquote><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><em>Requirement:&nbsp;Must&nbsp;have&nbsp;a&nbsp;21+&nbsp;valid&nbsp;photo&nbsp;ID.&nbsp;Entry&nbsp;may&nbsp;be&nbsp;denied&nbsp;if&nbsp;intoxicated&nbsp;prior&nbsp;to&nbsp;arrival.&nbsp;All&nbsp;tickets&nbsp;are&nbsp;nonrefundable.&nbsp;By&nbsp;attending,&nbsp;you&nbsp;consent&nbsp;to&nbsp;being&nbsp;photographed&nbsp;and&nbsp;filmed&nbsp;for&nbsp;promotional&nbsp;purposes.</em></strong></blockquote><blockquote><em style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Disclaimer:&nbsp;Ticket&nbsp;purchase&nbsp;automatically&nbsp;subscribes&nbsp;you&nbsp;to&nbsp;our&nbsp;text&nbsp;service.&nbsp;Reply&nbsp;STOP&nbsp;to&nbsp;opt&nbsp;out</em></blockquote><blockquote><em style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Tickets&nbsp;are&nbsp;non-refundable</em></blockquote>",
+    "html": "<h2><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/the.aziman.tribe/\" rel=\"noopener noreferrer\" target=\"_blank\">Aziman&nbsp;Tribe</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">,&nbsp;</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/theornateproject/\" rel=\"noopener noreferrer\" target=\"_blank\">Ornate&nbsp;Project</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">,&nbsp;&amp;&nbsp;</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/echotemple/\" rel=\"noopener noreferrer\" target=\"_blank\">Echo&nbsp;Temple</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Presents:&nbsp;Brooklyn&nbsp;Bridge&nbsp;Soirée&nbsp;Sunset&nbsp;Series&nbsp;-&nbsp;A&nbsp;House&nbsp;Music&nbsp;Party&nbsp;at&nbsp;1&nbsp;Hotel</span></h2><p><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Join&nbsp;us&nbsp;for&nbsp;an&nbsp;unforgettable&nbsp;evening&nbsp;at&nbsp;the&nbsp;</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/1hotel.bklynbridge/\" rel=\"noopener noreferrer\" target=\"_blank\">One&nbsp;Hotel&nbsp;Brooklyn&nbsp;Bridge</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">,&nbsp;with&nbsp;an&nbsp;unobstructed&nbsp;panoramic&nbsp;view&nbsp;of&nbsp;the&nbsp;bridge&nbsp;and&nbsp;Manhattan&nbsp;skyline.&nbsp;At&nbsp;the&nbsp;house&nbsp;music&nbsp;party,&nbsp;you&#39;ll&nbsp;find&nbsp;an&nbsp;eclectic&nbsp;mix&nbsp;of&nbsp;talented&nbsp;DJs&nbsp;playing&nbsp;variety&nbsp;of&nbsp;House&nbsp;including&nbsp;Afro,&nbsp;Progressive,&nbsp;Melodic,&nbsp;Tech,&nbsp;Pop,&nbsp;and&nbsp;Techno.&nbsp;Dance&nbsp;the&nbsp;Sunday&nbsp;away&nbsp;in&nbsp;celebration&nbsp;or&nbsp;simply&nbsp;revel&nbsp;in&nbsp;the&nbsp;vibrant&nbsp;atmosphere,&nbsp;and&nbsp;connect&nbsp;with&nbsp;like-minded&nbsp;individuals.</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Date:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Sunday,&nbsp;December&nbsp;20th,&nbsp;2026</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Time:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Heated&nbsp;Rooftop&nbsp;3:00pm-10pm&nbsp;|&nbsp;Indoor&nbsp;Afterparty&nbsp;10:00pm-12am</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Address:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;1&nbsp;Hotel&nbsp;Brooklyn&nbsp;Bridge&nbsp;|&nbsp;60&nbsp;Furman&nbsp;Street,&nbsp;Brooklyn,&nbsp;NY&nbsp;11201</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Age&nbsp;Requirement:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;21+</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Dress&nbsp;Code:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Trendy&nbsp;Casual</span></p><p><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Music:</strong><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;Afro&nbsp;House,&nbsp;Progressive&nbsp;House,&nbsp;Melodic&nbsp;House,&nbsp;Tech&nbsp;House,&nbsp;House,&nbsp;Latin&nbsp;House,&nbsp;Melodic&nbsp;Techno</span></p><h3><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">DJ&nbsp;Line-up:</span></h3><ul><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/bruce.wayne.us/\" rel=\"noopener noreferrer\" target=\"_blank\">Bruce&nbsp;Wayne</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">&nbsp;(</span><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/saxmax.usa/\" rel=\"noopener noreferrer\" target=\"_blank\">Hybrid&nbsp;Sax&nbsp;Set</a></u><span style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">)</span></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/thenanosmusik/\" rel=\"noopener noreferrer\" target=\"_blank\">The&nbsp;ÑaÑos&nbsp;Music</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/shawnvane.music/\" rel=\"noopener noreferrer\" target=\"_blank\">Shawn&nbsp;Vane</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"http://instagram.com/thephantttom/\" rel=\"noopener noreferrer\" target=\"_blank\">Phantom</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/djmoonl/\" rel=\"noopener noreferrer\" target=\"_blank\">Moon&nbsp;L</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/stephb_ofc/\" rel=\"noopener noreferrer\" target=\"_blank\">Steph&nbsp;B</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/hirum.wav/\" rel=\"noopener noreferrer\" target=\"_blank\">Hi-Rum</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/dj_gera_aka_gary_the_russian/\" rel=\"noopener noreferrer\" target=\"_blank\">Gera</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/aliefedinler/\" rel=\"noopener noreferrer\" target=\"_blank\">AED</a></u></li><li><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"https://www.instagram.com/igp.sounds/\" rel=\"noopener noreferrer\" target=\"_blank\">IGP</a></u></li></ul><p><u style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><a href=\"http://www.instagram.com/the.aziman.tribe\" rel=\"noopener noreferrer\" target=\"_blank\">Follow&nbsp;us&nbsp;on&nbsp;Instagram</a></u></p><blockquote><strong style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\"><em>Requirement:&nbsp;Must&nbsp;have&nbsp;a&nbsp;21+&nbsp;valid&nbsp;photo&nbsp;ID.&nbsp;Entry&nbsp;may&nbsp;be&nbsp;denied&nbsp;if&nbsp;intoxicated&nbsp;prior&nbsp;to&nbsp;arrival.&nbsp;All&nbsp;tickets&nbsp;are&nbsp;nonrefundable.&nbsp;By&nbsp;attending,&nbsp;you&nbsp;consent&nbsp;to&nbsp;being&nbsp;photographed&nbsp;and&nbsp;filmed&nbsp;for&nbsp;promotional&nbsp;purposes.</em></strong></blockquote><blockquote><em style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Disclaimer:&nbsp;Ticket&nbsp;purchase&nbsp;automatically&nbsp;subscribes&nbsp;you&nbsp;to&nbsp;our&nbsp;text&nbsp;service.&nbsp;Reply&nbsp;STOP&nbsp;to&nbsp;opt&nbsp;out</em></blockquote><blockquote><em style=\"color: rgb(255, 255, 255); background-color: rgb(0, 0, 0);\">Tickets&nbsp;are&nbsp;non-refundable</em></blockquote>"
+   }
+  ],
+  "event_categories": [
+   {
+    "id": 39,
+    "slug": "afro-house",
+    "name": "Afro House",
+    "icon_url": "https://static.getin.xyz/event_category_icons/aD3phRQlfZdtHT2Jx0UXEWmOqP4v7bM1LwzANk6S.svg"
+   },
+   {
+    "id": 42,
+    "slug": "melodic",
+    "name": "Melodic",
+    "icon_url": "https://static.getin.xyz/event_category_icons/lHj9W2KnVOZF0UgIBpYa4AuDfN1rbL8t5EdzkqMP.svg"
+   },
+   {
+    "id": 38,
+    "slug": "tech-house",
+    "name": "Tech House",
+    "icon_url": "https://static.getin.xyz/event_category_icons/gMK50QyBdszIvS8wPJk6pOUfqoxheF9tEmL4Tirj.svg"
+   },
+   {
+    "id": 37,
+    "slug": "house",
+    "name": "House",
+    "icon_url": "https://static.getin.xyz/event_category_icons/So9xKZe1jiA7TRN2vsX6HWLUbOmyYPknfcQdwIlu.svg"
+   },
+   {
+    "id": 40,
+    "slug": "latin-house",
+    "name": "Latin House",
+    "icon_url": "https://static.getin.xyz/event_category_icons/LEH3Ieloip2Yjw1Q7TDtGChPfs4FKukb9W5xVA6q.svg"
+   },
+   {
+    "id": 1,
+    "slug": "nightlife",
+    "name": "Nightlife",
+    "icon_url": "https://static.getin.xyz/event_category_icons/H06ElGCcgiJhv8KzSrIVLe5PkZRW1U9tOA72ywQT.svg"
+   }
+  ],
+  "videos": [
+   {
+    "id": 36,
+    "file_url": "https://static.getin.xyz/event_videos/Q0KMdsnqfhiOVjPrg9zvkANYu1ctTpHyI572WwlF.mp4",
+    "poster_url": "https://static.getin.xyz/event_video_posters/3ELD2J5XYohdw8sFNkI74G1BvUjaqHfKbST0RxWt.jpg"
+   }
+  ],
+  "faqs": [],
+  "terms": [],
+  "venue": {
+   "name": "1 Hotel Brooklyn Bridge",
+   "slug": "1-hotel-brooklyn-bridge",
+   "address": "60 Furman St, Brooklyn, NY 11201, USA",
+   "city": "Kings County",
+   "postal_code": "11201",
+   "image_url": "https://static.getin.xyz/venue_files/i0qXw8RpfU6ZGh5xzI1QuYKjDVPoE324170.jpeg",
+   "country_code": "US",
+   "lat": "40.7019131",
+   "lon": "-73.9955272",
+   "place": {
+    "country_slug": "united-states",
+    "city_slug": "kings-county"
+   }
+  },
+  "card_benefits": [],
+  "fourvenues": {
+   "is_active": false
+  },
+  "seatable": {
+   "is_seatable": false,
+   "uuid": null,
+   "kind": null,
+   "seatmap_url": null,
+   "summary": {
+    "enabled": false,
+    "kind": null,
+    "has_map": false,
+    "total": 0,
+    "sellable": 0,
+    "booked": 0,
+    "held": 0,
+    "available": 0,
+    "sold_out": false
+   }
+  },
+  "resale": {
+   "is_enabled": false,
+   "active_count": 0,
+   "from_buyer_total": null
+  },
+  "presale": {
+   "subscribed": false
+  },
+  "checkout_timeout_counter": 15,
+  "custom_data": {
+   "start_timer": 0,
+   "tickets_choice_flow": []
+  }
+ }
+}

@@ -1,5 +1,5 @@
-"""GETIN: filter-events rows, getin.xyz event / producer / artist pages and the sitemap to ScrapedEvent,
-artist profiles and venue profiles; GETIN's categories to our genres."""
+"""GETIN: api-new.getin.xyz's events list, event detail and tickets to ScrapedEvent; artist pages to lineups and
+profiles; venue profiles; GETIN's categories to our genres. Fixtures saved from production on 18.12.2026."""
 
 from __future__ import annotations
 
@@ -9,70 +9,52 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 
-from partylinks.artists import ArtistProfile
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
-from partylinks.models import ScrapedEvent
-from partylinks.scrapers import getin
+from partylinks.models import ScrapedEvent, TierStatus
+from partylinks.scrapers import configured_sources, getin
 from partylinks.scrapers.getin import (
     GetinScraper,
     GetinSettings,
-    address_country,
-    category_list,
-    event_from_page,
+    artist_pages,
+    event_rows,
     genre_labels,
-    merge_rows,
-    page_config,
     parse_artist_page,
-    parse_row,
-    performers,
-    producer_events,
-    sitemap_locs,
+    parse_event,
+    tiers,
     venue_of,
-    with_page,
+    with_artists,
 )
 from partylinks.venue_profiles import VENUE_PROFILE
 
 TZ = "Asia/Jerusalem"
-XYZ = "https://getin.xyz"
+SITE = "https://get-in.com"
 S = GetinSettings(cron="42 7,19 * * *")
 FIXTURES = Path(__file__).parent / "fixtures/getin"
-CATS = {
-    c["id"]: c["name"]
-    for c in category_list({"data": [{"id": 9, "name": {"en": "Techno"}}, {"id": 1, "name": {"en": "Nightlife"}}]})
-}
-# The day the fixtures were saved: their events are upcoming then.
-NOW = datetime(2026, 11, 19, 8, tzinfo=UTC)
+NOW = datetime(2026, 12, 18, 10, tzinfo=UTC)  # the day the fixtures were saved
 
-OLD = {
-    "event_id": 425771, "title": "unKommon events Presents | Guy Gerber | Rumors", "start_date": "2026-12-02 20:00:00",
-    "end_date": "2026-12-03 03:00:00", "time_zone": "America/New_York", "address": "300 NE 71st St, Miami, FL 33138, USA",
-    "lat": "25.8403145", "lon": "-80.19", "min_price": "40.00", "max_price": "225.00", "country_short_name": "US",
-    "city": "Miami", "categories": [1, 9], "file": "_cover_20260819_162449_425771.png", "producer_name": "Rumors",
-    "artists": [{"name": "Guy Gerber", "image": "https://i.scdn.co/image/a", "genres": ["techno melódico"]}], "is_new_platform": False,
-}  # fmt: skip
-NEW = {
-    "event_id": 41328, "title": "Roger Sanchez - Nov 20 inside FUTURE", "start_date": "2026-11-20 22:00:00",
-    "end_date": "2026-11-21 04:30:00", "time_zone": "America/Toronto", "country_short_name": "CA", "city": "Toronto",
-    "min_price": 35, "max_price": 35, "categories": [], "artists": [], "is_new_platform": True,
-    "new_platform_url": "https://getin.xyz/event/41328?seller_code=getin",
-    "new_platform_images": {"desktop": "https://static.getin.xyz/gallery/desktop_cover_41328.png"},
-    "venue": {"name": "Future Nightlife", "address": "570 Queen St W, Toronto", "lat": "43.64", "lon": "-79.40"},
-}  # fmt: skip
-ISRAEL = {"event_id": 7, "title": "מסיבת גג", "start_date": "2026-12-10 23:00:00", "end_date": "", "country_short_name": "IL",
-          "city": "הרצליה", "address": "מרטין בובר 6, הרצליה, ישראל", "lat": "32.16", "lon": "34.84", "categories": [9]}  # fmt: skip
+
+def _json(name: str) -> Any:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
 def _page(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
-def _json(name: str) -> dict:
-    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+def _row(event_id: int) -> dict[str, Any]:
+    return next(r for r in event_rows(_json("events.json")) if r["event_id"] == event_id)
+
+
+def _event(event_id: int) -> ScrapedEvent:
+    e = parse_event(_row(event_id), _json(f"event_{event_id}.json"), _json(f"tickets_{event_id}.json"), S, TZ)
+    assert e is not None
+    return e
 
 
 @cache
@@ -83,7 +65,7 @@ def _enricher() -> Enricher:
 
 def _genres(source_genres: list[str], title: str = "Saturday") -> set[str]:
     event = ScrapedEvent(
-        source="getin", source_event_id="1", url=f"{XYZ}/event/1", title=title, country="US",
+        source="getin", source_event_id="1", url=f"{SITE}/event/1", title=title, country="US",
         time_zone="America/New_York", city="Miami", source_genres=source_genres,
         start_at=datetime(2027, 1, 9, 22, tzinfo=getin.zone("America/New_York")),
     )  # fmt: skip
@@ -92,56 +74,107 @@ def _genres(source_genres: list[str], title: str = "Saturday") -> set[str]:
     return set(enriched.genres)
 
 
-def test_rows_merged_once_per_id() -> None:
-    rows = merge_rows([], {"events": [OLD, NEW]})
-    assert [r["event_id"] for r in merge_rows(rows, {"events": [NEW, ISRAEL]})] == [425771, 41328, 7]
+# ------------------------------------------------------------------ the API
+def test_rows_once_per_id_and_an_empty_or_changed_answer_gives_none() -> None:
+    rows = _json("events.json")["data"]
+    assert [r["event_id"] for r in event_rows({"data": [*rows, rows[0]]})] == [r["event_id"] for r in rows]
+    assert event_rows({"events": []}) == [] and event_rows({"data": {"x": 1}}) == [] and event_rows(None) == []
 
 
-def test_old_platform_event_abroad_in_its_zone_priced_once_the_page_names_the_currency() -> None:
-    e = parse_row(OLD, CATS, S, TZ)
-    assert e is not None and str(e.url) == "https://get-in.com/en/425771" and e.country == "US"
-    assert e.time_zone == "America/New_York" and e.start_at.isoformat() == "2026-12-02T20:00:00-05:00"
-    assert e.images == ["https://static.get-in.com/gallery/tablet_cover_20260819_162449_425771.png"]
-    assert e.source_genres == ["nightlife", "techno", "techno melódico"] and e.artists == ["Guy Gerber"]
-    assert e.min_price is None  # no currency yet: never priced as shekels
-    page = '<script id="ng-state" type="application/json">{"event_details": {"currency": "USD"}}</script>'
-    priced = with_page(e, page)
-    assert priced.currency == "USD" and priced.min_price == Decimal(40) and priced.max_price == Decimal(225)
-    assert "price_range" not in priced.extra
+def test_event_abroad_in_the_venue_zone_with_its_venue_price_and_categories() -> None:
+    e = _event(41607)
+    assert e.title == "Dixon / Maceo Plex / Mano Le Tough" and str(e.url) == f"{SITE}/event/41607"
+    assert e.start_at is not None and e.start_at.isoformat() == "2027-01-02T21:00:00-08:00" and e.end_at is not None
+    assert (e.country, e.time_zone, e.city) == ("US", "America/Los_Angeles", "Los Angeles")
+    assert e.latitude is not None and e.longitude is not None and e.venue_name and e.address
+    assert e.currency == "USD" and e.min_price == Decimal(80) and e.tickets[0].price == Decimal(80)
+    assert e.source_genres == ["techno", "melodic", "house", "nightlife"]
+    assert e.description and e.images and e.images[0].startswith("https://static.getin.xyz/")
 
 
-def test_new_platform_page_without_seller_code_and_default_genre() -> None:
-    e = parse_row(NEW, CATS, S, TZ)
-    assert e is not None and str(e.url) == "https://getin.xyz/event/41328"
-    assert e.venue_name == "Future Nightlife" and (e.latitude, e.longitude) == (43.64, -79.40)
-    assert e.images == ["https://static.getin.xyz/gallery/desktop_cover_41328.png"] and e.source_genres == ["nightlife"]
+def test_israeli_event_has_no_country_and_its_hebrew_city() -> None:
+    e = _event(41684)
+    assert e.country is None and e.time_zone is None and e.city == "ראשון לציון"
+    assert e.start_at is not None and e.start_at.isoformat() == "2026-12-13T19:15:00+02:00"
+    assert e.currency == "ILS" and e.min_price is not None
+    assert e.source_genres == ["kids"]  # "חוויה משפחתית ... ההורים והילדים": a family morning, not a club night
+    enriched = _enricher().enrich(e)
+    assert enriched is not None and "nightclubs" not in enriched.genres
 
 
-def test_israeli_night_has_no_country_and_no_placeholder_end() -> None:
-    e = parse_row(ISRAEL, CATS, S, TZ)
-    assert e is not None and e.country is None and e.time_zone is None and e.end_at is None
-    assert e.start_at.isoformat() == "2026-12-10T23:00:00+02:00" and e.city == "הרצליה"
+def test_rsvp_ticket_is_free_entry_and_a_regular_one_its_price() -> None:
+    e = _event(41641)
+    free = [t for t in e.tickets if t.is_free]
+    assert [t.name for t in free] == ["RSVP (Entry before 5pm)", "RSVP (Entry after 9pm)"]
+    assert all(t.price == 0 for t in free) and e.min_price == Decimal(17) and e.currency == "USD"
+
+
+def test_a_bare_zero_is_no_price_and_sold_out_is_sold_out() -> None:
+    answer = {"data": {"tickets": [
+        {"id": 1, "name": "GA", "price": 0, "isRegularTicketType": True, "isActive": True},  # 0 = unknown
+        {"id": 2, "name": "Donation", "price": 0, "isDonationTicketType": True},
+        {"id": 3, "name": "VIP", "price": 120, "isRegularTicketType": True, "isSoldOut": True},
+        {"id": 4, "name": "Soon", "price": 50, "isRegularTicketType": True, "isComingSoon": True},
+    ]}}  # fmt: skip
+    out = tiers(answer, "USD")
+    assert [(t.name, t.price, t.status) for t in out] == [
+        ("VIP", Decimal(120), TierStatus.SOLD_OUT),
+        ("Soon", Decimal(50), TierStatus.COMING_SOON),
+    ]
+    assert tiers({"data": {"tickets": "x"}}, "USD") == [] and tiers(None, "USD") == []
+
+
+def test_no_tickets_answer_takes_the_events_own_price_range() -> None:
+    e = parse_event(_row(41607), _json("event_41607.json"), None, S, TZ)
+    assert e is not None and e.min_price == Decimal(80) and e.currency == "USD"
+
+
+def test_sold_out_event_without_tickets_has_no_price() -> None:
+    e = _event(41615)
+    assert e.min_price is None and e.tickets == [] and e.currency == "ILS"
+
+
+def test_event_without_a_venue_takes_its_country_from_its_zone() -> None:
+    e = _event(41637)
+    assert e.venue_name is None and e.country == "UY" and e.time_zone == "America/Montevideo"
+
+
+def test_ended_or_dateless_events_are_none() -> None:
+    detail = _json("event_41607.json")
+    ended = {"data": {**detail["data"], "type": {"is_ended": True}}}
+    assert parse_event(_row(41607), ended, None, S, TZ) is None
+    bare = {"event_id": 9, "title": "x"}
+    assert parse_event(bare, {"data": {"title": "x"}}, None, S, TZ) is None
+
+
+def test_the_platforms_test_listings_are_skipped_by_title() -> None:
+    words = configured_sources(Settings())["getin"].skip_title_words
+    title = _row(41288)["title"]  # "ChatGPT Review: Live Night (for testing)"
+    assert any(w.casefold() in title.casefold() for w in words)
 
 
 # ------------------------------------------------------------------ categories
-# Every GETIN category (api/categories, Nov 2026; getin.xyz explore ids in brackets) -> our genres.
+# Every GETIN category (api-new /categories, 18.12.2026) -> our genres.
 CATEGORY_GENRES = {
-    "Techno": {"techno"},  # techno
-    "Pacha": {"nightclubs"},  # pacha: Pacha's club nights
-    "Melodic": {"melodic_techno"},  # melodic
-    "House": {"house"},  # house
-    "Indie Dance": {"indie_dance"},  # indie-dance: not dance (ballet) nor indie rock
-    "Travel destinations": set(),  # travel-destinations: where, not what - no party, no genre
-    "Nightlife": {"nightclubs"},  # nightlife
-    "Afro House": {"afro_house", "house"},  # afro-house
-    "Festivals": {"festival"},  # festivals
-    "Experiences": set(),  # experiences: no party, no genre
-    "Live Shows": {"live_show"},  # live-shows: concerts
+    "Techno": {"techno"},
+    "Pacha": {"nightclubs"},  # Pacha's club nights
+    "New Year's Eve": {"holidays", "new_year_eve"},
+    "Melodic": {"melodic_techno"},
+    "Latin House": {"house"},
+    "Afro House": {"afro_house", "house"},
+    "Tech House": {"house", "tech_house"},
+    "House": {"house"},
+    "Travel destinations": set(),  # where, not what: no genre
+    "Live Shows": {"live_show"},
+    "Nightlife": {"nightclubs"},
+    "Festivals": {"festival"},
+    "Experiences": set(),  # no genre
 }
 
 
 def test_the_fixture_holds_every_getin_category() -> None:
-    assert {c["name"] for c in category_list(_json("categories.json"))} == set(CATEGORY_GENRES)
+    names = {next(t["name"] for t in c["titles"] if t["lang"] == "en") for c in _json("categories.json")["data"]}
+    assert names == set(CATEGORY_GENRES)
 
 
 @pytest.mark.parametrize(("category", "genres"), CATEGORY_GENRES.items())
@@ -154,134 +187,68 @@ def test_category_labels_lower_case_once_each() -> None:
     assert _genres(genre_labels(["afro tech"], S)) == {"afro_house", "house"}  # not hi-tech
 
 
-def test_metal_artist_genres_are_no_club_nights_genre() -> None:
-    row = {**NEW, "artists": [{"genres": ["metalcore", "christian metal", "melodic techno"]}]}
-    e = parse_row(row, CATS, S, TZ)
-    assert e is not None and e.source_genres == ["melodic techno"]
+# ------------------------------------------------------------------ artists and venues
+def test_sitemap_artist_pages() -> None:
+    assert sorted(artist_pages(_page("sitemap.xml"), SITE)) == [f"{SITE}/artist/dixon", f"{SITE}/artist/solomun"]
+    assert artist_pages(_page("sitemap.xml"), "https://other.example") == []
 
 
-# ------------------------------------------------------------------ getin.xyz pages
-def test_event_page_alone_in_the_venue_zone_with_its_categories_and_currency() -> None:
-    e = event_from_page(_page("event_41499.html"), f"{XYZ}/event/41499?seller_code=getin", S, TZ)
-    assert e is not None and e.source_event_id == "41499" and str(e.url) == f"{XYZ}/event/41499"
-    assert e.start_at.isoformat() == "2027-01-20T21:00:00+07:00" and e.end_at.isoformat() == "2027-01-21T07:00:00+07:00"
-    assert (e.country, e.time_zone, e.city, e.venue_name) == ("TH", "Asia/Bangkok", "Than sadet", "UTOPIA EVENTS")
-    assert (e.latitude, e.longitude) == (9.7409336, 100.0517324) and e.address and e.address.endswith("Thailand")
-    assert e.source_genres == ["travel destinations", "festivals", "experiences"]
-    assert e.currency == "USD" and e.min_price == Decimal(60) and e.tickets[0].price == Decimal(60)
-    assert e.organizer == "UTOPIA" and e.images == [
-        "https://static.getin.xyz/gallery/desktop_cover_20261029_162255_41499.png"
-    ]
-    assert _genres(e.source_genres, e.title) >= {"festival"} and "nightclubs" not in _genres(e.source_genres, e.title)
+def test_artist_page_profile_and_its_own_upcoming_events() -> None:
+    page = parse_artist_page(_page("artist_dixon.html"), f"{SITE}/artist/dixon?seller_code=getin")
+    assert page is not None and page.events == ("41607",)
+    p = page.profile
+    assert p.name == "Dixon" and p.profile_url == f"{SITE}/artist/dixon" and p.image_url
+    assert p.spotify_url and "spotify.com" in p.spotify_url
+    assert parse_artist_page("<html>no state</html>", f"{SITE}/artist/x") is None
 
 
-def test_country_by_the_venue_zone_when_the_address_names_it_in_its_own_language() -> None:
-    page = _page("event_15.html")
-    assert address_country("Av. 8 d'Agost, 27, 07800 Eivissa, Illes Balears, España") == "ZZ"
-    e = event_from_page(page, f"{XYZ}/event/15", S, TZ)
-    assert e is not None and (e.country, e.time_zone) == ("ES", "Europe/Madrid")
-    assert e.start_at.isoformat() == "2026-12-31T23:00:00+01:00" and e.source_genres == [
-        "pacha",
-        "nightlife",
-        "experiences",
-    ]
-    assert performers(page, XYZ)[1] == ("Marco Carola", f"{XYZ}/artist/marco-carola")
+def test_lineup_genres_stand_in_only_for_the_default_genre() -> None:
+    page = parse_artist_page(_page("artist_dixon.html"), f"{SITE}/artist/dixon")
+    assert page is not None
+    e = with_artists(_event(41607), [page.profile], S)
+    assert e.artists == ["Dixon"] and e.source_genres == ["techno", "melodic", "house", "nightlife"]
+    bare = _event(41684).model_copy(update={"source_genres": [S.default_genre]})
+    metal = page.profile.__class__(name="X", source="getin", genre="christian metal")
+    assert with_artists(bare, [metal], S).source_genres == [S.default_genre]
 
 
-def test_israeli_event_page_has_no_country() -> None:
-    e = event_from_page(_page("event_41596.html"), f"{XYZ}/event/41596", S, TZ)
-    assert e is not None and e.country is None and e.time_zone is None and e.city == "הרצליה"
-    assert e.start_at.isoformat() == "2026-11-21T17:00:00+02:00" and e.source_genres == ["nightlife"]
-    assert (
-        address_country("Dubai - United Arab Emirates") == "AE" and address_country("Japan, 〒153-0051 Tokyo") == "JP"
-    )
+def test_a_venue_that_is_its_city_alone_has_no_name_no_point_and_no_profile() -> None:
+    city = {"name": "Tel Aviv-Yafo, Israel", "slug": "tel-aviv-yafo-israel", "address": "Tel Aviv-Yafo, Israel, IL",
+            "city": "Tel Aviv-Yafo", "country_code": "IL", "lat": "32.0852999", "lon": "34.7817676"}  # fmt: skip
+    detail = _json("event_41607.json")
+    e = parse_event(_row(41607), {"data": {**detail["data"], "venue": city}}, None, S, TZ)
+    assert e is not None and e.city == "Tel Aviv-Yafo" and e.venue_name is None and e.latitude is None
+    assert venue_of(city, S) is None
 
 
-def test_page_config_skips_the_share_button_with_the_same_id() -> None:
-    assert page_config(_page("event_41556.html")) == {
-        "eventId": 41556, "title": "Surf Club: MIND AGAINST", "categories": ["Nightlife", "Experiences"], "currency": "AED",
-    }  # fmt: skip
-    assert page_config("<html></html>") == {}
-
-
-def test_api_row_with_its_page_keeps_the_rows_categories_and_takes_the_currency() -> None:
-    row = next(r for r in _json("filter_events.json")["events"] if r["event_id"] == 41556)
-    names = {c["id"]: c["name"] for c in category_list(_json("categories.json"))}
-    e = parse_row(row, names, S, TZ)
-    # The row names no artist, but gives their genres.
-    genres = ["nightlife", "experiences", "melodic techno", "melodic house", "techno", "minimal techno"]
-    assert e is not None and e.source_genres == genres and e.artists == []
-    e = with_page(e, _page("event_41556.html"), S)
-    assert e.source_genres == genres and e.currency == "AED" and e.min_price == Decimal(100)
-    assert e.start_at.isoformat() == "2026-11-21T20:00:00+04:00" and e.time_zone == "Asia/Dubai"
-
-
-def test_page_categories_replace_the_default_genre_only() -> None:
-    e = parse_row(NEW, CATS, S, TZ)
-    assert e is not None and e.source_genres == ["nightlife"]
-    page = '<script>self.__next_f.push([1,"1c:{\\"config\\":{\\"eventId\\":41328,\\"categories\\":[\\"Indie Dance\\"]}}"])</script>'
-    assert with_page(e, page, S).source_genres == ["indiedance"]
-
-
-def test_artist_page_profile() -> None:
-    p = parse_artist_page(_page("artist_solomun.html"), f"{XYZ}/artist/solomun", "Solomun")
-    assert p == ArtistProfile(
-        name="Solomun", source="getin", genre="טכנו מלודי",
-        image_url="https://i.scdn.co/image/ab6761610000e5ebbfbacb40dced09ead13a3fa4",
-        spotify_url="https://open.spotify.com/artist/5wJK4kQAkVGjqM9x46KQOC", profile_url=f"{XYZ}/artist/solomun",
-        links=["https://www.solomunmusic.com/", "https://www.instagram.com/solomun/", "https://www.facebook.com/SolomunMusic/"],
-    )  # fmt: skip
-    assert parse_artist_page("<html></html>", f"{XYZ}/artist/x", "X") is None
-
-
-def test_sitemap_producers_and_artist_slugs_and_a_producers_upcoming_events() -> None:
-    locs = sitemap_locs(_page("sitemap.xml"), XYZ)
-    assert locs == {"producer": [f"{XYZ}/producer/utopia"], "artist": ["solomun", "monolink"]}
-    assert producer_events(_page("producer_utopia.html"), XYZ) == [("2027-01-20T21:00:00", f"{XYZ}/event/41499")]
-
-
-def test_venue_profile_from_the_row_else_from_the_page() -> None:
-    row = next(r for r in _json("filter_events.json")["events"] if r["event_id"] == 41556)
-    v = venue_of(row, "", S)
-    assert v is not None and (v.key, v.name, v.profile_url) == (
-        "getin-surf-club",
-        "Surf Club",
-        f"{XYZ}/venue/surf-club",
-    )
-    assert v.logo_url and v.logo_url.startswith("https://static.getin.xyz/venue_files/") and v.latitude == 25.1065625
-    v = venue_of(f"{XYZ}/event/41499", _page("event_41499.html"), S)
-    assert v is not None and (v.key, v.name, v.logo_url) == ("getin-utopia-events", "UTOPIA EVENTS", None)
-    assert (v.latitude, v.longitude) == (9.7409336, 100.0517324) and v.address and v.address.endswith("Thailand")
-    assert venue_of({"event_id": 1}, "", S) is None  # old platform: the row names no venue
+def test_venue_profile() -> None:
+    v = venue_of(_json("event_41607.json")["data"]["venue"], S)
+    assert v is not None and v.key.startswith("getin-") and v.profile_url and v.profile_url.startswith(f"{SITE}/venue/")
+    assert v.latitude is not None and venue_of(None, S) is None
 
 
 # ------------------------------------------------------------------ one run
 def _run(
-    monkeypatch: pytest.MonkeyPatch, known: dict[str, ArtistProfile] | None = None
+    monkeypatch: pytest.MonkeyPatch, list_answer: Any = None
 ) -> tuple[GetinScraper, list[ScrapedEvent], list[str]]:
     monkeypatch.setattr(getin, "_now", lambda: NOW)
     fast = {"request_delay_seconds": 0, "backoff_seconds": 0, "concurrency": 4}
     scraper = GetinScraper(GetinSettings(cron="42 7,19 * * *", http=fast), Settings().http, TZ)
-    scraper.known_artists = known or {}
     asked: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        url, path = str(request.url), request.url.path
+        path = request.url.path
         asked.append(f"{request.url.host}{path}")
-        if path == "/api/filter-events":
-            return httpx.Response(200, json=_json("filter_events.json"))
-        if path == "/api/categories":
-            return httpx.Response(200, json=_json("categories.json"))
+        if path == "/api/events":
+            return httpx.Response(200, json=list_answer if list_answer is not None else _json("events.json"))
+        if path.startswith("/api/events/"):
+            parts = path.split("/")
+            name = f"tickets_{parts[3]}.json" if path.endswith("/tickets") else f"event_{parts[3]}.json"
+            return httpx.Response(200, json=_json(name)) if (FIXTURES / name).exists() else httpx.Response(404)
         if path == "/sitemap.xml":
             return httpx.Response(200, text=_page("sitemap.xml"))
-        if path == "/producer/utopia":
-            return httpx.Response(200, text=_page("producer_utopia.html"))
-        if path in ("/event/41556", "/event/41499", "/event/41596"):
-            return httpx.Response(200, text=_page(f"event_{path.rsplit('/', 1)[1]}.html"))
-        if path == "/artist/monolink":
-            return httpx.Response(200, text=_page("artist_solomun.html"))
-        if "venue_files" in url:
-            return httpx.Response(200, content=b"\x89PNG")
+        if path == "/artist/dixon":
+            return httpx.Response(200, text=_page("artist_dixon.html"))
         return httpx.Response(404)
 
     async def go() -> list[ScrapedEvent]:
@@ -292,32 +259,20 @@ def _run(
     return scraper, asyncio.run(go()), asked
 
 
-def test_a_run_reads_the_api_the_producer_pages_artists_and_venues(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_run_reads_the_list_each_event_and_the_artist_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     scraper, events, asked = _run(monkeypatch)
     by_id = {e.source_event_id: e for e in events}
-    # The API's five rows and the producer page's one event the API left out, nearest first.
-    assert set(by_id) == {"41556", "425771", "41581", "41596", "418639", "41499"}
-    assert by_id["41499"].source_genres == ["travel destinations", "festivals", "experiences"]
-    # Performers from the event page, each with its artist page (404 here: the bare profile keeps the link).
-    surf = by_id["41556"]
-    assert surf.artists == ["Mind Against", "KatyaGur", "KayteK", "Darmon"]
-    assert surf.artist_profiles[0].profile_url == f"{XYZ}/artist/mind-against"
-    assert surf.extra[VENUE_PROFILE] == "getin-surf-club" and surf.currency == "AED"
-    # An old-platform artist found by its sitemap slug gets the page's profile, the listing's photo kept as fallback.
-    mono = next(p for p in by_id["425771"].artist_profiles if p.name == "Monolink")
-    assert mono.profile_url == f"{XYZ}/artist/monolink" and mono.spotify_url and mono.links
-    guy = next(p for p in by_id["425771"].artist_profiles if p.name == "Guy Gerber")
-    assert guy.profile_url is None and guy.image_url  # not in the sitemap: the listing's photo only
-    venues = {v.key: v for v in scraper.venue_profiles}
-    assert {"getin-surf-club", "getin-utopia-events", "getin-6-3", "getin-304-e-3rd-st"} <= set(venues)
-    assert venues["getin-surf-club"].logo == b"\x89PNG"
-    assert asked.count("getin.xyz/artist/mind-against") == 1 and "getin.xyz/artist/monolink" in asked
-    assert not scraper.failures
+    assert "41288" not in by_id  # the platform's own test listing
+    assert {"41607", "41641", "41637", "41615"} <= set(by_id)
+    assert "41684" not in by_id  # on sale from 13.12 to 26.12: a span the retention rules do not list
+    assert by_id["41607"].artists == ["Dixon"] and by_id["41641"].artists == []
+    assert by_id["41607"].extra.get(VENUE_PROFILE, "").startswith("getin-")
+    assert "api-new.getin.xyz/api/events/41607/tickets" in asked and "get-in.com/artist/dixon" in asked
+    assert any(p.key == by_id["41607"].extra[VENUE_PROFILE] for p in scraper.venue_profiles)
 
 
-def test_known_artist_pages_are_not_read_again(monkeypatch: pytest.MonkeyPatch) -> None:
-    known = {"monolink": ArtistProfile(name="Monolink", source="getin", profile_url=f"{XYZ}/artist/monolink")}
-    _, events, asked = _run(monkeypatch, known)
-    assert "getin.xyz/artist/monolink" not in asked
-    mono = next(p for e in events if e.source_event_id == "425771" for p in e.artist_profiles if p.name == "Monolink")
-    assert mono.profile_url == f"{XYZ}/artist/monolink"
+def test_an_empty_list_fails_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    from partylinks.parsing import ParseError
+
+    with pytest.raises(ParseError):
+        _run(monkeypatch, {"data": []})

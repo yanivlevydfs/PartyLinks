@@ -1,0 +1,165 @@
+{
+ "data": {
+  "event_id": 41615,
+  "url_friendly": "Arenafestival",
+  "title": "ARENA FESTIVAL 15th ANIVERSARY 2027",
+  "user_id": 25366,
+  "full_start_date": "2027-01-28 16:00:00",
+  "full_end_date": "2027-02-01 06:00:00",
+  "time_zone": "America/Cancun",
+  "purchase_type": 1,
+  "attendee_validation": {
+   "min_age": 18,
+   "is_age_validation": true,
+   "is_gender": true,
+   "is_instagram_url": false,
+   "event_custom_inputs": []
+  },
+  "is_show_price_with_fee": false,
+  "type": {
+   "is_standard": true,
+   "is_recurring": false,
+   "purchase_state": "sold_out",
+   "is_ended": false
+  },
+  "min_ticket_price": null,
+  "max_ticket_price": null,
+  "sale_starts_at": "2026-08-03T12:05:24-05:00",
+  "currency": {
+   "id": 6,
+   "name": "MXN",
+   "symbol": "MX$",
+   "rate_usd": 19.922981,
+   "active": true,
+   "description": null
+  },
+  "images": {
+   "desktop": "https://static.getin.xyz/gallery/desktop_cover_20260729_234701_425627.png",
+   "tablet": "https://static.getin.xyz/gallery/tablet_cover_20260729_234701_425627.png",
+   "mobile": "https://static.getin.xyz/gallery/mobile_cover_20260729_234701_425627.png",
+   "carousel": "https://static.getin.xyz/gallery/mobile_cover_20260729_234701_425627.jpg"
+  },
+  "description_languages": [
+   {
+    "lang": "en",
+    "description": "Welcome to Arena Festival: The 15th Anniversary  - Jan 28th to Feb 1st, 2027 \n\n5 events • 8 Parties • 30+ DJs • Best Venues\nMain Party - Zamna, Tulum |\nGet ready for the most monumental chapter in our history. For 15 years, we have danced together, created unforgettable memories, and built a global family under the sun and stars of the Riviera Maya.\n\nNow, it’s time to celebrate our 15th Anniversary with an unprecedented electronic music experience. From January 28th to February 1st, 2027, Arena Festival will transform into a legendary celebration. Expect mind-blowing production, immersive art direction, and a world-class lineup that will redefine the dancefloor.\n\nThis year, legends return. Will you be part of history? Secure your tickets now and join the ultimate anniversary celebration.",
+    "html": "<p><span style=\"color: white;\">Welcome</span><strong style=\"color: white;\"> </strong><span style=\"color: white;\">to </span><strong style=\"color: white;\">Arena Festival: The 15th Anniversary </strong><span style=\"color: white;\"> - Jan 28th to Feb 1st, 2027 </span></p><p><br></p><p><strong>5 events • 8 Parties • 30+ DJs • Best Venues</strong></p><p><strong>Main Party - Zamna, Tulum</strong> |</p><p><span style=\"color: white;\">Get ready for the most monumental chapter in our history. For 15 years, we have danced together, created unforgettable memories, and built a global family under the sun and stars of the Riviera Maya.</span></p><p><br></p><p><span style=\"color: white;\">Now, it’s time to celebrate our 15th Anniversary with an unprecedented electronic music experience. From January 28th to February 1st, 2027, Arena Festival will transform into a legendary celebration. Expect mind-blowing production, immersive art direction, and a world-class lineup that will redefine the dancefloor.</span></p><p><br></p><p><span style=\"color: white;\">This year, legends return. Will you be part of history? Secure your tickets now and join the ultimate anniversary celebration.</span></p>"
+   },
+   {
+    "lang": "es",
+    "description": "Bienvenidos a Arena Festival: The 15th Anniversary, del 28 de enero al 1 de febrero de 2027.\n\n5 eventos • 8 fiestas • Más de 30 DJs • Los mejores venues\nFiesta principal: Zamna, Tulum\n\nPrepárate para vivir el capítulo más monumental de nuestra historia. Durante 15 años hemos bailado juntos, creado recuerdos inolvidables y construido una familia global bajo el sol y las estrellas de la Riviera Maya.\n\nAhora es momento de celebrar nuestro 15.º aniversario con una experiencia de música electrónica sin precedentes. Del 28 de enero al 1 de febrero de 2027, Arena Festival se transformará en una celebración legendaria. Disfruta de una producción espectacular, una dirección artística inmersiva y un lineup de talla mundial que redefinirá la pista de baile.\n\nEste año regresan las leyendas. ¿Serás parte de la historia? Asegura tus boletos ahora y únete a la celebración definitiva de nuestro aniversario.",
+    "html": "<p>Bienvenidos a <strong>Arena Festival: The 15th Anniversary</strong>, del 28 de enero al 1 de febrero de 2027.</p><p><br></p><p><strong>5 eventos • 8 fiestas • Más de 30 DJs • Los mejores venues</strong></p><p><strong>Fiesta principal: Zamna, Tulum</strong></p><p><br></p><p>Prepárate para vivir el capítulo más monumental de nuestra historia. Durante 15 años hemos bailado juntos, creado recuerdos inolvidables y construido una familia global bajo el sol y las estrellas de la Riviera Maya.</p><p><br></p><p>Ahora es momento de celebrar nuestro 15.º aniversario con una experiencia de música electrónica sin precedentes. Del 28 de enero al 1 de febrero de 2027, Arena Festival se transformará en una celebración legendaria. Disfruta de una producción espectacular, una dirección artística inmersiva y un lineup de talla mundial que redefinirá la pista de baile.</p><p><br></p><p>Este año regresan las leyendas. ¿Serás parte de la historia? Asegura tus boletos ahora y únete a la celebración definitiva de nuestro aniversario.</p>"
+   },
+   {
+    "lang": "fr",
+    "description": null,
+    "html": null
+   },
+   {
+    "lang": "it",
+    "description": null,
+    "html": null
+   },
+   {
+    "lang": "ar",
+    "description": null,
+    "html": null
+   },
+   {
+    "lang": "ja",
+    "description": null,
+    "html": null
+   }
+  ],
+  "event_categories": [
+   {
+    "id": 1,
+    "slug": "nightlife",
+    "name": "Nightlife",
+    "icon_url": "https://static.getin.xyz/event_category_icons/H06ElGCcgiJhv8KzSrIVLe5PkZRW1U9tOA72ywQT.svg"
+   },
+   {
+    "id": 3,
+    "slug": "festivals",
+    "name": "Festivals",
+    "icon_url": "https://static.getin.xyz/event_category_icons/Buk7woSOCi0lZK6p3MfvQH5GxzWsYrhUnydmDb91.svg"
+   },
+   {
+    "id": 5,
+    "slug": "experiences",
+    "name": "Experiences",
+    "icon_url": "https://static.getin.xyz/event_category_icons/UnhvSIDom4pXYMW3AzLa0O218rueiytZQG6CdqHV.svg"
+   },
+   {
+    "id": 9,
+    "slug": "techno",
+    "name": "Techno",
+    "icon_url": "https://static.getin.xyz/event_category_icons/JIOAz9CL8dF5RxaXMgumpDQsY3y76VEGtHrTfwB1.svg"
+   },
+   {
+    "id": 23,
+    "slug": "travel-destinations",
+    "name": "Travel destinations",
+    "icon_url": "https://static.getin.xyz/event_category_icons/wvCjWskK4tUdXzyONq6uoBLrMePTSZR19V57g08F.svg"
+   },
+   {
+    "id": 37,
+    "slug": "house",
+    "name": "House",
+    "icon_url": "https://static.getin.xyz/event_category_icons/So9xKZe1jiA7TRN2vsX6HWLUbOmyYPknfcQdwIlu.svg"
+   }
+  ],
+  "videos": [],
+  "faqs": [],
+  "terms": [],
+  "venue": {
+   "name": "Playa del Carmen",
+   "slug": "playa-del-carmen",
+   "address": "Playa del Carmen, Quintana Roo, Mexico",
+   "city": "Playa del Carmen",
+   "postal_code": null,
+   "image_url": null,
+   "country_code": "MX",
+   "lat": "20.6295586",
+   "lon": "-87.0738851",
+   "place": {
+    "country_slug": "mexico",
+    "city_slug": "playa-del-carmen"
+   }
+  },
+  "card_benefits": [],
+  "fourvenues": {
+   "is_active": false
+  },
+  "seatable": {
+   "is_seatable": false,
+   "uuid": null,
+   "kind": null,
+   "seatmap_url": null,
+   "summary": {
+    "enabled": false,
+    "kind": null,
+    "has_map": false,
+    "total": 0,
+    "sellable": 0,
+    "booked": 0,
+    "held": 0,
+    "available": 0,
+    "sold_out": false
+   }
+  },
+  "resale": {
+   "is_enabled": false,
+   "active_count": 0,
+   "from_buyer_total": null
+  },
+  "presale": {
+   "subscribed": false
+  },
+  "checkout_timeout_counter": 15,
+  "custom_data": {
+   "start_timer": 0,
+   "tickets_choice_flow": []
+  }
+ }
+}

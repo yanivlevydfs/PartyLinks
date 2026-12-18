@@ -1,0 +1,113 @@
+{
+ "data": {
+  "event_id": 41637,
+  "url_friendly": null,
+  "title": "Cipriani NYE // 04.01 WhoMadeWho",
+  "user_id": 25578,
+  "full_start_date": "2027-01-04 14:00:00",
+  "full_end_date": "2027-01-05 02:00:00",
+  "time_zone": "America/Montevideo",
+  "purchase_type": 1,
+  "attendee_validation": {
+   "min_age": 0,
+   "is_age_validation": false,
+   "is_gender": false,
+   "is_instagram_url": false,
+   "event_custom_inputs": []
+  },
+  "is_show_price_with_fee": false,
+  "type": {
+   "is_standard": true,
+   "is_recurring": false,
+   "purchase_state": "get_tickets",
+   "is_ended": false
+  },
+  "min_ticket_price": 150,
+  "max_ticket_price": 200,
+  "sale_starts_at": "2026-11-27T12:47:46-03:00",
+  "currency": {
+   "id": 2,
+   "name": "USD",
+   "symbol": "$",
+   "rate_usd": 1,
+   "active": true,
+   "description": null
+  },
+  "images": {
+   "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261203_152121_41637.png",
+   "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261203_152121_41637.png",
+   "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261203_152121_41637.png",
+   "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261203_152121_41637.jpg",
+   "preview_og": "https://static.getin.xyz/gallery/preview_og_cover_20261203_152121_41637.jpg"
+  },
+  "description_languages": [
+   {
+    "lang": "en",
+    "description": "<p><strong style=\"color: rgb(255, 255, 255);\">From&nbsp;sunset&nbsp;to&nbsp;late&nbsp;night&nbsp;at&nbsp;Casablanca&nbsp;by&nbsp;Cipriani.</strong></p><p><span style=\"color: rgb(255, 255, 255);\">An&nbsp;exclusive&nbsp;beachfront&nbsp;experience&nbsp;in&nbsp;Punta&nbsp;del&nbsp;Este,&nbsp;featuring&nbsp;WhoMadeWho&nbsp;(Hybrid&nbsp;DJ&nbsp;Set).&nbsp;Where&nbsp;music,&nbsp;the&nbsp;ocean&nbsp;and&nbsp;the&nbsp;golden&nbsp;hour&nbsp;come&nbsp;together.</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">January&nbsp;4,&nbsp;2027&nbsp;|&nbsp;2&nbsp;PM&nbsp;–&nbsp;2&nbsp;AM</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Dress&nbsp;code:&nbsp;Smart&nbsp;Casual</span></p><p><span style=\"color: rgb(255, 255, 255);\">18+&nbsp;only.&nbsp;Valid&nbsp;physical&nbsp;ID&nbsp;required.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Food&nbsp;and&nbsp;beverages&nbsp;are&nbsp;available&nbsp;for&nbsp;purchase&nbsp;and&nbsp;are&nbsp;not&nbsp;included&nbsp;in&nbsp;the&nbsp;ticket&nbsp;price.</span></p><p></p>",
+    "html": "<p><strong style=\"color: rgb(255, 255, 255);\">From&nbsp;sunset&nbsp;to&nbsp;late&nbsp;night&nbsp;at&nbsp;Casablanca&nbsp;by&nbsp;Cipriani.</strong></p><p><span style=\"color: rgb(255, 255, 255);\">An&nbsp;exclusive&nbsp;beachfront&nbsp;experience&nbsp;in&nbsp;Punta&nbsp;del&nbsp;Este,&nbsp;featuring&nbsp;WhoMadeWho&nbsp;(Hybrid&nbsp;DJ&nbsp;Set).&nbsp;Where&nbsp;music,&nbsp;the&nbsp;ocean&nbsp;and&nbsp;the&nbsp;golden&nbsp;hour&nbsp;come&nbsp;together.</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">January&nbsp;4,&nbsp;2027&nbsp;|&nbsp;2&nbsp;PM&nbsp;–&nbsp;2&nbsp;AM</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Dress&nbsp;code:&nbsp;Smart&nbsp;Casual</span></p><p><span style=\"color: rgb(255, 255, 255);\">18+&nbsp;only.&nbsp;Valid&nbsp;physical&nbsp;ID&nbsp;required.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Food&nbsp;and&nbsp;beverages&nbsp;are&nbsp;available&nbsp;for&nbsp;purchase&nbsp;and&nbsp;are&nbsp;not&nbsp;included&nbsp;in&nbsp;the&nbsp;ticket&nbsp;price.</span></p><p></p>"
+   },
+   {
+    "lang": "es",
+    "description": "<p><strong style=\"color: rgb(255, 255, 255);\">Del&nbsp;atardecer&nbsp;a&nbsp;la&nbsp;noche&nbsp;en&nbsp;Casablanca&nbsp;by&nbsp;Cipriani.</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Una&nbsp;experiencia&nbsp;exclusiva&nbsp;frente&nbsp;al&nbsp;mar&nbsp;en&nbsp;Punta&nbsp;del&nbsp;Este,&nbsp;con&nbsp;WhoMadeWho&nbsp;(Hybrid&nbsp;DJ&nbsp;Set).&nbsp;Un&nbsp;encuentro&nbsp;donde&nbsp;la&nbsp;música,&nbsp;el&nbsp;océano&nbsp;y&nbsp;la&nbsp;magia&nbsp;del&nbsp;atardecer&nbsp;se&nbsp;fusionan.</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">4&nbsp;de&nbsp;enero&nbsp;de&nbsp;2027&nbsp;|&nbsp;14:00&nbsp;a&nbsp;02:00&nbsp;h</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Dress&nbsp;code:&nbsp;Smart&nbsp;Casual.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Evento&nbsp;exclusivo&nbsp;para&nbsp;mayores&nbsp;de&nbsp;18&nbsp;años.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Es&nbsp;obligatorio&nbsp;presentar&nbsp;documento&nbsp;de&nbsp;identidad&nbsp;físico.</span></p><p><span style=\"color: rgb(255, 255, 255);\">La&nbsp;entrada&nbsp;no&nbsp;incluye&nbsp;alimentos&nbsp;ni&nbsp;bebidas,&nbsp;que&nbsp;podrán&nbsp;adquirirse&nbsp;durante&nbsp;el&nbsp;evento.</span></p>",
+    "html": "<p><strong style=\"color: rgb(255, 255, 255);\">Del&nbsp;atardecer&nbsp;a&nbsp;la&nbsp;noche&nbsp;en&nbsp;Casablanca&nbsp;by&nbsp;Cipriani.</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Una&nbsp;experiencia&nbsp;exclusiva&nbsp;frente&nbsp;al&nbsp;mar&nbsp;en&nbsp;Punta&nbsp;del&nbsp;Este,&nbsp;con&nbsp;WhoMadeWho&nbsp;(Hybrid&nbsp;DJ&nbsp;Set).&nbsp;Un&nbsp;encuentro&nbsp;donde&nbsp;la&nbsp;música,&nbsp;el&nbsp;océano&nbsp;y&nbsp;la&nbsp;magia&nbsp;del&nbsp;atardecer&nbsp;se&nbsp;fusionan.</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">4&nbsp;de&nbsp;enero&nbsp;de&nbsp;2027&nbsp;|&nbsp;14:00&nbsp;a&nbsp;02:00&nbsp;h</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Dress&nbsp;code:&nbsp;Smart&nbsp;Casual.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Evento&nbsp;exclusivo&nbsp;para&nbsp;mayores&nbsp;de&nbsp;18&nbsp;años.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Es&nbsp;obligatorio&nbsp;presentar&nbsp;documento&nbsp;de&nbsp;identidad&nbsp;físico.</span></p><p><span style=\"color: rgb(255, 255, 255);\">La&nbsp;entrada&nbsp;no&nbsp;incluye&nbsp;alimentos&nbsp;ni&nbsp;bebidas,&nbsp;que&nbsp;podrán&nbsp;adquirirse&nbsp;durante&nbsp;el&nbsp;evento.</span></p>"
+   },
+   {
+    "lang": "pt",
+    "description": "<p><strong style=\"color: rgb(255, 255, 255);\">Do&nbsp;pôr&nbsp;do&nbsp;sol&nbsp;à&nbsp;noite&nbsp;no&nbsp;Casablanca&nbsp;by&nbsp;Cipriani.</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Uma&nbsp;experiência&nbsp;exclusiva&nbsp;à&nbsp;beira-mar&nbsp;em&nbsp;Punta&nbsp;del&nbsp;Este,&nbsp;com&nbsp;WhoMadeWho&nbsp;(Hybrid&nbsp;DJ&nbsp;Set).&nbsp;Um&nbsp;encontro&nbsp;onde&nbsp;a&nbsp;música,&nbsp;o&nbsp;oceano&nbsp;e&nbsp;a&nbsp;magia&nbsp;do&nbsp;pôr&nbsp;do&nbsp;sol&nbsp;se&nbsp;conectam.</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">4&nbsp;de&nbsp;janeiro&nbsp;de&nbsp;2027&nbsp;|&nbsp;Das&nbsp;14h&nbsp;às&nbsp;2h</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Dress&nbsp;code:&nbsp;Smart&nbsp;Casual.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Evento&nbsp;exclusivo&nbsp;para&nbsp;maiores&nbsp;de&nbsp;18&nbsp;anos.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Obrigatória&nbsp;a&nbsp;apresentação&nbsp;de&nbsp;documento&nbsp;de&nbsp;identidade&nbsp;físico.</span></p><p><span style=\"color: rgb(255, 255, 255);\">O&nbsp;ingresso&nbsp;não&nbsp;inclui&nbsp;alimentos&nbsp;e&nbsp;bebidas,&nbsp;que&nbsp;poderão&nbsp;ser&nbsp;adquiridos&nbsp;durante&nbsp;o&nbsp;evento.</span></p><p></p>",
+    "html": "<p><strong style=\"color: rgb(255, 255, 255);\">Do&nbsp;pôr&nbsp;do&nbsp;sol&nbsp;à&nbsp;noite&nbsp;no&nbsp;Casablanca&nbsp;by&nbsp;Cipriani.</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Uma&nbsp;experiência&nbsp;exclusiva&nbsp;à&nbsp;beira-mar&nbsp;em&nbsp;Punta&nbsp;del&nbsp;Este,&nbsp;com&nbsp;WhoMadeWho&nbsp;(Hybrid&nbsp;DJ&nbsp;Set).&nbsp;Um&nbsp;encontro&nbsp;onde&nbsp;a&nbsp;música,&nbsp;o&nbsp;oceano&nbsp;e&nbsp;a&nbsp;magia&nbsp;do&nbsp;pôr&nbsp;do&nbsp;sol&nbsp;se&nbsp;conectam.</span></p><p></p><p><strong style=\"color: rgb(255, 255, 255);\">4&nbsp;de&nbsp;janeiro&nbsp;de&nbsp;2027&nbsp;|&nbsp;Das&nbsp;14h&nbsp;às&nbsp;2h</strong></p><p><span style=\"color: rgb(255, 255, 255);\">Dress&nbsp;code:&nbsp;Smart&nbsp;Casual.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Evento&nbsp;exclusivo&nbsp;para&nbsp;maiores&nbsp;de&nbsp;18&nbsp;anos.</span></p><p><span style=\"color: rgb(255, 255, 255);\">Obrigatória&nbsp;a&nbsp;apresentação&nbsp;de&nbsp;documento&nbsp;de&nbsp;identidade&nbsp;físico.</span></p><p><span style=\"color: rgb(255, 255, 255);\">O&nbsp;ingresso&nbsp;não&nbsp;inclui&nbsp;alimentos&nbsp;e&nbsp;bebidas,&nbsp;que&nbsp;poderão&nbsp;ser&nbsp;adquiridos&nbsp;durante&nbsp;o&nbsp;evento.</span></p><p></p>"
+   }
+  ],
+  "event_categories": [
+   {
+    "id": 23,
+    "slug": "travel-destinations",
+    "name": "Travel destinations",
+    "icon_url": "https://static.getin.xyz/event_category_icons/wvCjWskK4tUdXzyONq6uoBLrMePTSZR19V57g08F.svg"
+   },
+   {
+    "id": 5,
+    "slug": "experiences",
+    "name": "Experiences",
+    "icon_url": "https://static.getin.xyz/event_category_icons/UnhvSIDom4pXYMW3AzLa0O218rueiytZQG6CdqHV.svg"
+   }
+  ],
+  "videos": [],
+  "faqs": [],
+  "terms": [],
+  "venue": null,
+  "card_benefits": [],
+  "fourvenues": {
+   "is_active": false
+  },
+  "seatable": {
+   "is_seatable": false,
+   "uuid": null,
+   "kind": null,
+   "seatmap_url": null,
+   "summary": {
+    "enabled": false,
+    "kind": null,
+    "has_map": false,
+    "total": 0,
+    "sellable": 0,
+    "booked": 0,
+    "held": 0,
+    "available": 0,
+    "sold_out": false
+   }
+  },
+  "resale": {
+   "is_enabled": true,
+   "active_count": 0,
+   "from_buyer_total": null
+  },
+  "presale": {
+   "subscribed": false
+  },
+  "checkout_timeout_counter": 15,
+  "custom_data": {
+   "start_timer": 0,
+   "tickets_choice_flow": []
+  }
+ }
+}

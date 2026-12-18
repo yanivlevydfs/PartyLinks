@@ -1,0 +1,104 @@
+{
+ "data": {
+  "event_id": 41684,
+  "url_friendly": null,
+  "title": "מסיבת פיג'מות חורפית",
+  "user_id": 11293,
+  "full_start_date": "2026-12-13 19:15:00",
+  "full_end_date": "2026-12-26 15:00:00",
+  "time_zone": "Asia/Jerusalem",
+  "purchase_type": 1,
+  "attendee_validation": {
+   "min_age": null,
+   "is_age_validation": null,
+   "is_gender": null,
+   "is_instagram_url": null,
+   "event_custom_inputs": []
+  },
+  "is_show_price_with_fee": false,
+  "type": {
+   "is_standard": true,
+   "is_recurring": false,
+   "purchase_state": "get_tickets",
+   "is_ended": false
+  },
+  "min_ticket_price": 30,
+  "max_ticket_price": 100,
+  "sale_starts_at": "2026-12-13T21:21:49+02:00",
+  "currency": {
+   "id": 1,
+   "name": "ILS",
+   "symbol": "₪",
+   "rate_usd": 3.333043,
+   "active": true,
+   "description": null
+  },
+  "images": {
+   "desktop": "https://static.getin.xyz/gallery/desktop_cover_20261213_190136_41684.png",
+   "tablet": "https://static.getin.xyz/gallery/tablet_cover_20261213_190136_41684.png",
+   "mobile": "https://static.getin.xyz/gallery/mobile_cover_20261213_190136_41684.png",
+   "carousel": "https://static.getin.xyz/gallery/mobile_cover_20261213_190136_41684.jpg",
+   "preview_og": "https://static.getin.xyz/gallery/preview_og_cover_20261213_190136_41684.jpg"
+  },
+  "description_languages": [
+   {
+    "lang": "en",
+    "description": "<h2 class=\"ql-direction-rtl ql-align-center\"><strong class=\"ql-size-huge\">SET&nbsp;UP&nbsp;-&nbsp;מתחם&nbsp;הטיקטוק&nbsp;הגדול&nbsp;בישראל&nbsp;</strong></h2><h2 class=\"ql-direction-rtl ql-align-center\"><strong class=\"ql-size-huge\">&nbsp;מסיבת&nbsp;פיג׳מות&nbsp;חורפית&nbsp;לכל&nbsp;המשפחה!</strong><span class=\"ql-size-huge\">&nbsp;</span></h2><h3 class=\"ql-direction-rtl ql-align-center\"><span class=\"ql-size-large\">הוציאו&nbsp;את&nbsp;הפיג׳מות&nbsp;הכי&nbsp;שוות&nbsp;מהארון&nbsp;ובואו&nbsp;לחגוג&nbsp;במוזיאון&nbsp;הטיקטוק&nbsp;של&nbsp;SET&nbsp;UP&nbsp;–&nbsp;</span></h3><h3 class=\"ql-direction-rtl ql-align-center\"><span class=\"ql-size-large\">חוויה&nbsp;משפחתית&nbsp;מטורפת&nbsp;שבה&nbsp;ההורים&nbsp;והילדים&nbsp;רוקדים,&nbsp;מצטלמים,&nbsp;משתגעים&nbsp;ונהנים&nbsp;יחד!</span></h3><p class=\"ql-direction-rtl ql-align-center\"><strong class=\"ql-size-large\">✨&nbsp;מה&nbsp;כולל&nbsp;כרטיס&nbsp;הכניסה&nbsp;ללא&nbsp;תוספת&nbsp;תשלום?</strong></p><p class=\"ql-direction-rtl ql-align-center\">📸&nbsp;14&nbsp;מתחמי&nbsp;צילום&nbsp;מרהיבים&nbsp;ליצירת&nbsp;סרטוני&nbsp;טיקטוק&nbsp;ותמונות&nbsp;משפחתיות.</p><p class=\"ql-direction-rtl ql-align-center\">🎧&nbsp;מסיבה&nbsp;עם&nbsp;דיג׳יי,&nbsp;להיטי&nbsp;שנות&nbsp;ה־80&nbsp;וה־90&nbsp;בשילוב&nbsp;הלהיטים&nbsp;האהובים&nbsp;על&nbsp;הילדים.</p><p class=\"ql-direction-rtl ql-align-center\">🎨&nbsp;איפור&nbsp;פול&nbsp;מון&nbsp;זוהר&nbsp;וציורי&nbsp;פנים.</p><p class=\"ql-direction-rtl ql-align-center\">🌟&nbsp;זוהרים&nbsp;ואביזרים&nbsp;חגיגיים.</p><p class=\"ql-direction-rtl ql-align-center\">🪩&nbsp;רחבת&nbsp;דיסקו&nbsp;עם&nbsp;תאורה&nbsp;צבעונית&nbsp;ואווירה&nbsp;מחשמלת.</p><p class=\"ql-direction-rtl ql-align-center\">🧸&nbsp;בובות&nbsp;ענק&nbsp;שירקדו&nbsp;איתכם&nbsp;ברחבה.</p><p class=\"ql-direction-rtl ql-align-center\"><strong>🍿&nbsp;מתחם&nbsp;אוכל&nbsp;ופינוקים</strong></p><p class=\"ql-direction-rtl ql-align-center\">דוכני&nbsp;מזון&nbsp;במחירים&nbsp;נוחים&nbsp;לכל&nbsp;המשפחה:&nbsp;פופקורן,&nbsp;שערות&nbsp;סבתא,&nbsp;ברד,&nbsp;ופל&nbsp;בלגי&nbsp;על&nbsp;שיפוד,&nbsp;נקניקייה&nbsp;בלחמנייה,&nbsp;שניצלונים,&nbsp;צ׳יפס&nbsp;ושתייה&nbsp;קלה.</p><p class=\"ql-direction-rtl ql-align-center\"><em>המזון&nbsp;והשתייה&nbsp;בתשלום&nbsp;נפרד.</em></p><h2 class=\"ql-direction-rtl ql-align-center\"><strong>🎟️&nbsp;מחיר&nbsp;כרטיס&nbsp;זוגי&nbsp;להורה&nbsp;וילד&nbsp;–&nbsp;100&nbsp;₪&nbsp;בלבד!</strong></h2><p class=\"ql-align-center ql-direction-rtl\">ניתן&nbsp;לרכוש&nbsp;כרטיס&nbsp;לילד&nbsp;נוסף&nbsp;ב30&nbsp;ש&quot;ח.</p><p class=\"ql-align-center ql-direction-rtl\">📍&nbsp;SET&nbsp;UP&nbsp;–&nbsp;לזרוב&nbsp;33,&nbsp;ראשון&nbsp;לציון.</p><p class=\"ql-align-center ql-direction-rtl\">🚗&nbsp;חנייה&nbsp;חופשית,&nbsp;בסמוך&nbsp;לקניון&nbsp;הזהב.</p><p class=\"ql-align-center ql-direction-rtl\">👕&nbsp;קוד&nbsp;לבוש:&nbsp;פיג׳מות&nbsp;כמובן!</p><p class=\"ql-align-center ql-direction-rtl\">מגיעים&nbsp;בפיג׳מות,&nbsp;משאירים&nbsp;את&nbsp;השגרה&nbsp;בבית&nbsp;ויוצרים&nbsp;זיכרונות&nbsp;משפחתיים&nbsp;בלתי&nbsp;נשכחים!&nbsp;💜</p><p class=\"ql-align-center ql-direction-rtl\"><span class=\"ql-size-large\">שימו&nbsp;לב&nbsp;יש&nbsp;שני&nbsp;סבבים&nbsp;של&nbsp;מסיבה&nbsp;בשעה&nbsp;11:00&nbsp;ובשעה&nbsp;15:00&nbsp;</span></p><p class=\"ql-align-center ql-direction-rtl\"><span class=\"ql-size-large\">כל&nbsp;מסיבה&nbsp;עורכת&nbsp;כשעתיים</span></p><p class=\"ql-direction-rtl ql-align-center\"><strong>מספר&nbsp;המקומות&nbsp;מוגבל&nbsp;–&nbsp;הכניסה&nbsp;בהרשמה&nbsp;וברכישת&nbsp;כרטיסים&nbsp;מראש&nbsp;בלבד!</strong></p><p></p>",
+    "html": "<h2 class=\"ql-direction-rtl ql-align-center\"><strong class=\"ql-size-huge\">SET&nbsp;UP&nbsp;-&nbsp;מתחם&nbsp;הטיקטוק&nbsp;הגדול&nbsp;בישראל&nbsp;</strong></h2><h2 class=\"ql-direction-rtl ql-align-center\"><strong class=\"ql-size-huge\">&nbsp;מסיבת&nbsp;פיג׳מות&nbsp;חורפית&nbsp;לכל&nbsp;המשפחה!</strong><span class=\"ql-size-huge\">&nbsp;</span></h2><h3 class=\"ql-direction-rtl ql-align-center\"><span class=\"ql-size-large\">הוציאו&nbsp;את&nbsp;הפיג׳מות&nbsp;הכי&nbsp;שוות&nbsp;מהארון&nbsp;ובואו&nbsp;לחגוג&nbsp;במוזיאון&nbsp;הטיקטוק&nbsp;של&nbsp;SET&nbsp;UP&nbsp;–&nbsp;</span></h3><h3 class=\"ql-direction-rtl ql-align-center\"><span class=\"ql-size-large\">חוויה&nbsp;משפחתית&nbsp;מטורפת&nbsp;שבה&nbsp;ההורים&nbsp;והילדים&nbsp;רוקדים,&nbsp;מצטלמים,&nbsp;משתגעים&nbsp;ונהנים&nbsp;יחד!</span></h3><p class=\"ql-direction-rtl ql-align-center\"><strong class=\"ql-size-large\">✨&nbsp;מה&nbsp;כולל&nbsp;כרטיס&nbsp;הכניסה&nbsp;ללא&nbsp;תוספת&nbsp;תשלום?</strong></p><p class=\"ql-direction-rtl ql-align-center\">📸&nbsp;14&nbsp;מתחמי&nbsp;צילום&nbsp;מרהיבים&nbsp;ליצירת&nbsp;סרטוני&nbsp;טיקטוק&nbsp;ותמונות&nbsp;משפחתיות.</p><p class=\"ql-direction-rtl ql-align-center\">🎧&nbsp;מסיבה&nbsp;עם&nbsp;דיג׳יי,&nbsp;להיטי&nbsp;שנות&nbsp;ה־80&nbsp;וה־90&nbsp;בשילוב&nbsp;הלהיטים&nbsp;האהובים&nbsp;על&nbsp;הילדים.</p><p class=\"ql-direction-rtl ql-align-center\">🎨&nbsp;איפור&nbsp;פול&nbsp;מון&nbsp;זוהר&nbsp;וציורי&nbsp;פנים.</p><p class=\"ql-direction-rtl ql-align-center\">🌟&nbsp;זוהרים&nbsp;ואביזרים&nbsp;חגיגיים.</p><p class=\"ql-direction-rtl ql-align-center\">🪩&nbsp;רחבת&nbsp;דיסקו&nbsp;עם&nbsp;תאורה&nbsp;צבעונית&nbsp;ואווירה&nbsp;מחשמלת.</p><p class=\"ql-direction-rtl ql-align-center\">🧸&nbsp;בובות&nbsp;ענק&nbsp;שירקדו&nbsp;איתכם&nbsp;ברחבה.</p><p class=\"ql-direction-rtl ql-align-center\"><strong>🍿&nbsp;מתחם&nbsp;אוכל&nbsp;ופינוקים</strong></p><p class=\"ql-direction-rtl ql-align-center\">דוכני&nbsp;מזון&nbsp;במחירים&nbsp;נוחים&nbsp;לכל&nbsp;המשפחה:&nbsp;פופקורן,&nbsp;שערות&nbsp;סבתא,&nbsp;ברד,&nbsp;ופל&nbsp;בלגי&nbsp;על&nbsp;שיפוד,&nbsp;נקניקייה&nbsp;בלחמנייה,&nbsp;שניצלונים,&nbsp;צ׳יפס&nbsp;ושתייה&nbsp;קלה.</p><p class=\"ql-direction-rtl ql-align-center\"><em>המזון&nbsp;והשתייה&nbsp;בתשלום&nbsp;נפרד.</em></p><h2 class=\"ql-direction-rtl ql-align-center\"><strong>🎟️&nbsp;מחיר&nbsp;כרטיס&nbsp;זוגי&nbsp;להורה&nbsp;וילד&nbsp;–&nbsp;100&nbsp;₪&nbsp;בלבד!</strong></h2><p class=\"ql-align-center ql-direction-rtl\">ניתן&nbsp;לרכוש&nbsp;כרטיס&nbsp;לילד&nbsp;נוסף&nbsp;ב30&nbsp;ש&quot;ח.</p><p class=\"ql-align-center ql-direction-rtl\">📍&nbsp;SET&nbsp;UP&nbsp;–&nbsp;לזרוב&nbsp;33,&nbsp;ראשון&nbsp;לציון.</p><p class=\"ql-align-center ql-direction-rtl\">🚗&nbsp;חנייה&nbsp;חופשית,&nbsp;בסמוך&nbsp;לקניון&nbsp;הזהב.</p><p class=\"ql-align-center ql-direction-rtl\">👕&nbsp;קוד&nbsp;לבוש:&nbsp;פיג׳מות&nbsp;כמובן!</p><p class=\"ql-align-center ql-direction-rtl\">מגיעים&nbsp;בפיג׳מות,&nbsp;משאירים&nbsp;את&nbsp;השגרה&nbsp;בבית&nbsp;ויוצרים&nbsp;זיכרונות&nbsp;משפחתיים&nbsp;בלתי&nbsp;נשכחים!&nbsp;💜</p><p class=\"ql-align-center ql-direction-rtl\"><span class=\"ql-size-large\">שימו&nbsp;לב&nbsp;יש&nbsp;שני&nbsp;סבבים&nbsp;של&nbsp;מסיבה&nbsp;בשעה&nbsp;11:00&nbsp;ובשעה&nbsp;15:00&nbsp;</span></p><p class=\"ql-align-center ql-direction-rtl\"><span class=\"ql-size-large\">כל&nbsp;מסיבה&nbsp;עורכת&nbsp;כשעתיים</span></p><p class=\"ql-direction-rtl ql-align-center\"><strong>מספר&nbsp;המקומות&nbsp;מוגבל&nbsp;–&nbsp;הכניסה&nbsp;בהרשמה&nbsp;וברכישת&nbsp;כרטיסים&nbsp;מראש&nbsp;בלבד!</strong></p><p></p>"
+   }
+  ],
+  "event_categories": [],
+  "videos": [],
+  "faqs": [],
+  "terms": [],
+  "venue": {
+   "name": "סט אפ - חללי צילום לטיקטוק, אירועים והפקות",
+   "slug": "venue-24229",
+   "address": "לזרוב 33, ראשון לציון, 7565435, ישראל",
+   "city": "ראשון לציון",
+   "postal_code": "7565435",
+   "image_url": null,
+   "country_code": "IL",
+   "lat": "31.9917521",
+   "lon": "34.7750287",
+   "place": {
+    "country_slug": "israel",
+    "city_slug": "city-94"
+   }
+  },
+  "card_benefits": [],
+  "fourvenues": {
+   "is_active": false
+  },
+  "seatable": {
+   "is_seatable": false,
+   "uuid": null,
+   "kind": null,
+   "seatmap_url": null,
+   "summary": {
+    "enabled": false,
+    "kind": null,
+    "has_map": false,
+    "total": 0,
+    "sellable": 0,
+    "booked": 0,
+    "held": 0,
+    "available": 0,
+    "sold_out": false
+   }
+  },
+  "resale": {
+   "is_enabled": false,
+   "active_count": 0,
+   "from_buyer_total": null
+  },
+  "presale": {
+   "subscribed": false
+  },
+  "checkout_timeout_counter": 15,
+  "custom_data": {
+   "start_timer": 0,
+   "tickets_choice_flow": []
+  }
+ }
+}
