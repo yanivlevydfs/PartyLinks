@@ -138,6 +138,24 @@ def test_copies_keep_alpha_never_upscale_and_follow_exif(tmp_path: Path) -> None
     assert make_variants(cmyk, 78) and width_of(cmyk.with_name("print.jpg.960.webp")) == 800
 
 
+def test_a_jpeg_whose_exif_lacks_the_tiff_header_still_gets_its_copies(tmp_path: Path) -> None:
+    # The APP1 block of a mugics / tarbut poster (a screenshot, 18.12.2026): no "MM\0*" / "II*\0" TIFF header,
+    # so Pillow's getexif raised "not a TIFF file" and the poster never got its WebP copies.
+    exif = bytes.fromhex(
+        "4578696600000008000187690004000000010000001a000000000003928600070000001200000044a002000400000001000000e8"
+        "a003000400000001000000ef00000000415343494900000053637265656e73686f74"
+    )
+    # With a JFIF density Pillow reads the EXIF only when asked (no DPI: it reads it, quietly, on open).
+    jpeg = picture((1200, 900), dpi=(72, 72))
+    at = 4 + int.from_bytes(jpeg[4:6], "big")  # after SOI and APP0 (JFIF), as the site's file has it
+    poster = tmp_path / "poster.jpg"
+    poster.write_bytes(jpeg[:at] + b"\xff\xe1" + (len(exif) + 2).to_bytes(2, "big") + exif + jpeg[at:])
+    with Image.open(poster) as im:
+        assert im.info["exif"] == exif
+    assert make_variants(poster, 78)
+    assert width_of(poster.with_name("poster.jpg.960.webp")) == 960
+
+
 def test_animations_become_animated_webp_and_broken_files_keep_only_the_original(tmp_path: Path) -> None:
     gif = tmp_path / "loop.gif"
     frames = [Image.new("RGB", (50, 50), c) for c in ("red", "blue")]

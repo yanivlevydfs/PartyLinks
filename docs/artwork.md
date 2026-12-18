@@ -51,7 +51,8 @@ logos at `/venue-logos/`. A picture not stored yet, a failed download, or a site
 - Each stored file becomes two WebP copies made with Pillow (`pillow_heif` opens HEIC): **640** wide for cards and
   **960** for the event page (`VARIANT_WIDTHS`), quality `media.webp_quality` (78); an animation becomes an animated
   WebP. The original is then deleted. A picture over `media.max_pixels` (50,000,000) or unreadable keeps its
-  original. Old 1280 copies (made before 23.11.2026) are shrunk to 960.
+  original. Old 1280 copies (made before 23.11.2026) are shrunk to 960. A copy follows the EXIF orientation; a
+  broken EXIF block (no TIFF header: mugics / tarbut screenshots, 18.12.2026) is ignored, the picture as stored.
 - Files are named by URL, so the same flyer for several events is stored once; writes are atomic (a temp file,
   then rename).
 - **Poster fingerprint** (4.12.2026, step 2 of the owner's dedup plan): `MediaStore._store` hashes the 640 copy as

@@ -121,6 +121,16 @@ def _animated(im: Image.Image) -> bool:
     return bool(getattr(im, "is_animated", False)) and im.format != "MPO"
 
 
+def _upright(im: Image.Image) -> Image.Image:
+    """The picture turned as its EXIF orientation says; as stored when its EXIF is broken: an APP1 block without
+    the TIFF header ("not a TIFF file", mugics / tarbut posters, 18.12.2026) names no orientation, and Pillow's
+    getexif raised on it, so the picture never got its WebP copies."""
+    try:
+        return ImageOps.exif_transpose(im)
+    except SyntaxError:
+        return im
+
+
 def make_variants(path: Path, quality: int, targets: dict[int, Path] | None = None) -> bool:
     """Write the resized WebP copies of ``path`` beside it (animated WebP for an animation), or to
     ``targets`` (width -> file). Returns False (the original stays the only version) for pictures too
@@ -145,7 +155,7 @@ def make_variants(path: Path, quality: int, targets: dict[int, Path] | None = No
                 loop = im.info.get("loop", 0)
             else:
                 alpha = im.mode in _ALPHA_MODES or (im.mode == "P" and "transparency" in im.info)
-                pictures = [ImageOps.exif_transpose(im).convert("RGBA" if alpha else "RGB")]
+                pictures = [_upright(im).convert("RGBA" if alpha else "RGB")]
         for width, target in targets.items():
             copies = []
             for picture in pictures:
