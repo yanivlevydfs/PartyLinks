@@ -14,6 +14,7 @@ import httpx
 from apscheduler.triggers.interval import IntervalTrigger
 
 from partylinks.films import releases, seret, store
+from partylinks.scrapers.base import proxy_list, redact
 
 if TYPE_CHECKING:
     from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -36,9 +37,10 @@ def refresh(db: Database, settings: Settings, stop: threading.Event | None = Non
             known = {f.mid for f in store.seret_films(session)}
         if last is None or now - last >= timedelta(hours=cfg.seret_hours):
             try:
-                films = seret.fetch(cfg, known, today, stop)
+                proxies = proxy_list(settings.http.municipal_proxy) if cfg.seret_municipal_proxy else []
+                films = seret.fetch(cfg, known, today, stop, proxy=proxies[0] if proxies else None)
             except httpx.HTTPError as exc:
-                log.warning("films: Seret's new-films list failed (%s); its stored dates stand", exc)
+                log.warning("films: Seret's new-films list failed (%s); its stored dates stand", redact(str(exc)))
             else:
                 with db.session() as session:
                     store.save_seret(session, films)

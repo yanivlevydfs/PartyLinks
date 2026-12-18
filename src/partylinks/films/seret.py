@@ -126,14 +126,16 @@ def fetch(
     today: date,
     stop: threading.Event | None = None,
     client: httpx.Client | None = None,
+    proxy: str | None = None,
 ) -> list[Film]:
     """The list's films, each dated; the pages of films in ``known`` (already read) are not asked again, and
     those films carry no genres (the stored ones stand).
 
-    Raises httpx.HTTPError when the list itself fails; a film page that fails dates its film by its week."""
+    Raises httpx.HTTPError when the list itself fails; a film page that fails dates its film by its week.
+    ``proxy``: the route asked through (Cloudflare refuses Railway's own IP since 11.12.2026: 403)."""
     own = client is None
     http = client or httpx.Client(
-        headers={"user-agent": cfg.user_agent}, timeout=cfg.timeout_seconds, follow_redirects=True
+        headers={"user-agent": cfg.user_agent}, timeout=cfg.timeout_seconds, follow_redirects=True, proxy=proxy
     )
     try:
         response = http.get(cfg.seret_list_url)

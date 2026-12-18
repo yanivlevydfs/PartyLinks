@@ -1,8 +1,9 @@
 # PartyLinks: רשימת משימות
 
-עודכן: 16.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
+עודכן: 18.12.2026 (שעון ישראל). ההיסטוריה של הרשימה ב-git (`git log -- docs/PENDING-PUSH.md`).
 
 ## ⏳ ממתין לדחיפה
+- **Seret (תאריכי סרטים) דרך הפרוקסי הישראלי בתשלום** ([seret.py](../src/partylinks/films/seret.py), [jobs.py](../src/partylinks/films/jobs.py), [films/config.py](../src/partylinks/films/config.py), [test_films_jobs.py](../tests/test_films_jobs.py)): מ-11.12 Cloudflare מחזיר 403 לכתובת של Railway (ניסיון כל 30 דק', הרשימה האחרונה 11.12 08:26). נמדד בפרודקשן 18.12: ישיר ו-source_proxy ‏403, israel_proxy ‏timeout, ‏`municipal_proxy` ‏200 עם הרשימה. ~120KB לרשימה, פעם ב-6 שעות.
 - **Applebot ממתין במקום לקבל שגיאה (503)** ([config.py](../src/partylinks/config.py), [performance-and-concurrency.md](performance-and-concurrency.md), [test_google_json_wait.py](../tests/test_google_json_wait.py)): עבר למקום הבנייה של חיפושי ה-AI, עם המתנה של עד 4 שניות, ולא חולק עוד מקום עם גוגל.
 - **כפילויות של מוזיאון העיר תל אביב** ([dedup.py](../src/partylinks/dedup.py), [config.py](../src/partylinks/config.py), [settings.yaml](../config/settings.yaml), [dedup.md](dedup.md), [test_dedup.py](../tests/test_dedup.py)): "איך טעים" (17.12) ו"אוטרניק" (26.12, 11:00 ו-13:30) הופיעו בכמה כרטיסים כי כל אתר תרגם את השם אחרת. רשימה ידנית חדשה `dedup.joined` מאחדת אותם.
 

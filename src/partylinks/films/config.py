@@ -16,6 +16,9 @@ class FilmsSettings(BaseModel):
     seret_list_url: str = "https://www.seret.co.il/movies/newmovies.asp"
     seret_movie_url: str = "https://www.seret.co.il/movies/s_movies.asp?MID={mid}"
     seret_delay_seconds: float = Field(3.0, ge=0)
+    # Through the paid static Israeli proxy (http.municipal_proxy, when set): Cloudflare answers Railway's own IP 403
+    # (since 11.12.2026; measured 18.12: direct and source_proxy 403, the paid proxy 200). ~120 KB a list, every seret_hours.
+    seret_municipal_proxy: bool = True
     timeout_seconds: float = Field(20, gt=0)
     user_agent: str = "Mozilla/5.0 (compatible; SPOTX/1.0; +https://spotx.fun)"
     # Listings older than this (their start) are not read: the coming screenings and today's.

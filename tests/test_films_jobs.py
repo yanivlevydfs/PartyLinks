@@ -74,3 +74,23 @@ def test_save_seret_keeps_the_first_date_but_takes_a_rerelease(tmp_path: Path) -
     with db.session(write=False) as session:
         assert [f.released for f in store.seret_films(session)] == [date(2026, 11, 5)]
         assert store.last_listed(session) is not None
+
+
+def test_seret_goes_through_the_paid_proxy(tmp_path: Path, monkeypatch: Any) -> None:
+    """Cloudflare answers Railway's own IP 403 (11.12.2026): Seret is asked through http.municipal_proxy."""
+    settings = settings_for(tmp_path)
+    settings.http.municipal_proxy = "http://u:p@il.example:1, http://u:p@il2.example:2"
+    db = seed(settings, [])
+    asked: list[str | None] = []
+
+    def fetch(*_: Any, proxy: str | None = None, **__: Any) -> list[Film]:
+        asked.append(proxy)
+        return []
+
+    monkeypatch.setattr(jobs.seret, "fetch", fetch)
+    jobs.refresh(db, settings)
+    settings.films.seret_municipal_proxy = False
+    with db.session() as session:  # due again: nothing was listed
+        assert store.last_listed(session) is None
+    jobs.refresh(db, settings)
+    assert asked == ["http://u:p@il.example:1", None]
