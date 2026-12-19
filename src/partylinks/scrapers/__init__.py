@@ -231,6 +231,7 @@ from partylinks.scrapers.tlvjazzfest import TlvJazzFestScraper
 from partylinks.scrapers.tomix import TomixScraper
 from partylinks.scrapers.tourgolan import TourGolanScraper
 from partylinks.scrapers.towerofdavid import TowerOfDavidScraper
+from partylinks.scrapers.trancefamily import TranceFamilyScraper
 from partylinks.scrapers.tribe import BabeBarScraper, GagarinScraper
 from partylinks.scrapers.tzavta import TzavtaScraper
 from partylinks.scrapers.tzkrti import TzkrtiScraper
@@ -292,6 +293,7 @@ SCRAPERS: dict[str, type[BaseScraper]] = {
         IwantScraper,
         Music80sScraper,
         InTranceScraper,
+        TranceFamilyScraper,
         PartiqScraper,
         JerusalemTheatreScraper,
         JprintScraper,
