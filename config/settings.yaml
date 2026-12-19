@@ -5184,6 +5184,8 @@ sources:
     cron: "16 10,22 * * *"
     proxied: false  # the evomi pool answers these hosts with 500s; Railway's own IP gets 200 (Nov 2026)
     http:
+      impersonate: chrome   # from 18.12.2026 a plain client gets 403; Chrome's TLS 200 (measured in prod 19.12.2026: VPN,
+                            # source / Israeli / paid proxies all 403 or timeout)
       concurrency: 1
       request_delay_seconds: 10
 
