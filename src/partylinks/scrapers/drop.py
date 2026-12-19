@@ -38,10 +38,11 @@ from partylinks.parsing import (
     to_decimal,
     to_int,
 )
+from partylinks.places import city_abroad
 from partylinks.retention import is_current
 from partylinks.scrapers.abroad import local_zone
 from partylinks.scrapers.base import BaseScraper, SourceSettings
-from partylinks.scrapers.standupist import find_city
+from partylinks.scrapers.partiq import israel_city
 
 _URL = re.compile(r"<url>\s*<loc>\s*(https://[^<\s]+/events/([0-9A-Za-z]{8,}))\s*</loc>\s*(?:<lastmod>\s*([^<\s]+))?")
 _PREFIX = re.compile(r"^\s*\[HTMLDESC\]\s*")
@@ -106,9 +107,12 @@ def parse_event(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     venue = clean_str(location.get("name"))
     venue = None if venue and venue.casefold() in _NO_PLACE else venue
     street = clean_str(address.get("streetAddress"))
-    city = clean_str(address.get("addressLocality")) or find_city(street, venue)
     country = (clean_str(address.get("addressCountry")) or "").upper()
     country = _abroad(venue) if country in ("", "IL") else country
+    # Israel: a town the place names, a kibbutz / moshav of the CBS list too ("עין החורש", 19.12.2026). Abroad: the
+    # place's part that is a city there ("Hilltop - Goa - India" -> Goa); Israel's towns never name one abroad.
+    locality = clean_str(address.get("addressLocality"))
+    city = locality or (_city_abroad(venue, country) if country else israel_city(street, venue))
     tz = local_zone(country, timezone, city) if country else timezone
     title, start = clean_str(event.get("name")), _wall_clock(event.get("startDate"), tz)
     if not title or not start:
@@ -145,6 +149,12 @@ def _abroad(venue: str | None) -> str | None:
     parts = re.split(r"\s+-\s+|\s*,\s*", venue or "")
     code = country_code(parts[-1]) if len(parts) > 1 else None
     return None if code in (None, "IL", UNKNOWN_COUNTRY) else code
+
+
+def _city_abroad(venue: str | None, country: str) -> str | None:
+    """The part of "Hilltop - Goa - India" / "Pushkar , rajastan , India" that GeoNames knows as a city of ``country``."""
+    parts = [p for p in re.split(r"\s+-\s+|\s*,\s*", venue or "") if p and country_code(p) != country]
+    return next((p for p in parts if city_abroad(p, country)), None)
 
 
 def _tier(offer: dict[str, Any]) -> TicketTier:

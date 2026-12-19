@@ -62,6 +62,7 @@ def test_an_event_abroad_keeps_the_clock_in_its_own_zone() -> None:
     e = parse_event(page, url, TZ)
     assert e is not None and e.country == "IN" and e.time_zone == "Asia/Kolkata"
     assert e.start_at is not None and e.start_at.isoformat() == "2026-12-27T10:00:00+05:30"
+    assert e.city == "Goa"  # an event abroad has a city: the place's part GeoNames knows there
 
 
 def test_sitemap_reads_older_base62_ids_too() -> None:
@@ -97,6 +98,19 @@ def test_a_place_named_with_a_foreign_country_last_is_abroad() -> None:
     assert _abroad("Pushkar , rajastan , India") == "IN"
     assert _abroad("החרש 8, ישראל") is None
     assert _abroad("ירדן") is None  # one word: a place, not a country
+
+
+def test_the_city_is_the_places_town_abroad_or_a_kibbutz_of_the_cbs_list() -> None:
+    # 19.12.2026 in production: these places named a city, none was stored.
+    page = (FIXTURES / "event_edb2b19a0dd34733.html").read_text("utf-8")
+    for place, city in [
+        ("Goa,india", "Goa"),
+        ("Pushkar , rajastan , India", "Pushkar"),
+        ("עין החורש", "עין החורש"),
+        ("מרכז", None),  # a region only: the location goes to ticket holders
+    ]:
+        e = parse_event(page.replace("שטח פרטי - מרכז הארץ", place), "https://tdrop.net/events/1a2b3c4d5e6f7a8b", TZ)
+        assert e is not None and e.city == city, place
 
 
 def test_api_description_keeps_the_producers_lines() -> None:
