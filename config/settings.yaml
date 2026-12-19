@@ -2096,7 +2096,10 @@ dedup:
   subset_min_chars: 6
   subset_max_start_gap_minutes: 15
   # Direct sellers before aggregators; first listed wins as the primary listing.
-  source_priority: [goout, eventer, zygo, selector, barby, grayclub, chillz, tickchak]
+  # coing (20.12.2026, the owner): a community centre's Coing page is where one registers, so it fronts over the
+  # city's listing (Tel Aviv's page of "עד חצות בטמפלר" had no link) and over the box offices not listed here
+  # (measured then: telaviv 259, munievents 133, smarticket 53, friendshist 7, others 6 cards).
+  source_priority: [goout, eventer, zygo, selector, barby, grayclub, chillz, tickchak, coing]
   promoter_page_sources: [goout, zygo, popit, drop]
   # Venues' own box offices (Smarticket tenants are each a venue's): when one lists a show once on a date,
   # other sites' copies of it there (same name) take its hour - Mevalim's "14:00" for Shablul's 20:30.

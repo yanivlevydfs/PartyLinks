@@ -257,7 +257,9 @@ last complete run did not find them), and an unlisted listing stands alone and i
   title fronted Makefet's own show at Gula; 5,185 coming cards had a guide's title and link), then by `_primary_rank`: a sold-out listing, or one whose sale is over (every tier closed,
   sold out or past its sale end), never fronts the event while another sells it (4db6ecf: GO-OUT's FRIDAY GOAT 04.12
   was fronted by a reused page, 30.11.2026); then `source_priority` (goout, eventer, zygo, selector, barby,
-  grayclub, chillz, tickchak), more tiers, first seen, id.
+  grayclub, chillz, tickchak, coing: a community centre's Coing page is where one registers, so it fronts over the
+  city's listing and the box offices not listed, 20.12.2026: Tel Aviv's page of "עד חצות בטמפלר" had no link), more
+  tiers, first seen, id.
 - **Price:** the lowest of the listings still on sale. A guide's (`guide_sources`, 40 sources) free entry or ₪0
   never prices an event a seller sells (Funzing's ₪330 workshop free on OGO and Tickster, 29.11.2026). A tierless
   listing's price under `secondhand_price_min_ratio` (30%) of the lowest tiered price is a typo there (Makore's

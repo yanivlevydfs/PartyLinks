@@ -959,6 +959,16 @@ def test_a_seller_fronts_the_event_over_a_guide_seen_first_with_more_tiers(tmp_p
     assert groups["smarticket:a"][1] and not groups["ogo:b"][1]
 
 
+def test_the_coing_page_one_registers_on_fronts_over_the_citys_listing_seen_first(tmp_path: Path) -> None:
+    """Tel Aviv's page of "עד חצות בטמפלר" (no link, seen first) fronted the Templer's Coing page (20.12.2026)."""
+    _, groups = grouped(tmp_path, [
+        listing("telaviv", "a", "עד חצות בטמפלר", tickets=[]),
+        listing("coing", "b", "עד חצות בטמפלר", tickets=[], extra={"purchase_url": "https://coing.example/b"}),
+    ])  # fmt: skip
+    assert groups["telaviv:a"][0] == groups["coing:b"][0] == "coing:b"
+    assert groups["coing:b"][1] and not groups["telaviv:a"][1]
+
+
 def test_one_sites_copies_of_one_event_linking_one_seller_page_join_it(tmp_path: Path) -> None:
     """OGO's three "RISING DUST • TEL AVIV" pages at 22:30, each sending to Eventer's "events/yxs4f", which Eventer
     lists as "yxs4f" (29.11.2026): copies of one event, not a venue page, and one seller page."""
