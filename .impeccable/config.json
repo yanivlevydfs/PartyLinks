@@ -2123,6 +2123,42 @@
         ],
         "createdAt": "2026-12-13T21:56:25.135Z",
         "reason": "saved third-party page used as a scraper fixture"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/trancefamily/event_edc.html"
+        ],
+        "createdAt": "2026-12-19T18:33:26.296Z",
+        "reason": "Claude: trance-family.com page saved as a scraper test fixture, not our design (new-source skill rule)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/trancefamily/event_edc.html"
+        ],
+        "createdAt": "2026-12-19T18:33:26.402Z",
+        "reason": "Claude: trance-family.com page saved as a scraper test fixture, not our design (new-source skill rule)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tests/fixtures/trancefamily/event_hamburg.html"
+        ],
+        "createdAt": "2026-12-19T18:33:26.517Z",
+        "reason": "Claude: trance-family.com page saved as a scraper test fixture, not our design (new-source skill rule)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/fixtures/trancefamily/event_hamburg.html"
+        ],
+        "createdAt": "2026-12-19T18:33:26.641Z",
+        "reason": "Claude: trance-family.com page saved as a scraper test fixture, not our design (new-source skill rule)"
       }
     ]
   }
