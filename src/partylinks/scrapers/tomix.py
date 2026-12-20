@@ -374,15 +374,24 @@ class TomixScraper(BaseScraper[TomixSettings]):
         return product
 
     # ------------------------------------------------------------------ Eventer
+    async def _eventer_user(self, user: str) -> Any:
+        """A profile's getData; None for a profile with no events, which Eventer answers 204 with an empty body
+        (matomi, 20.12.2026: two runs recorded "expected JSON, got ?")."""
+        s = self.settings
+        response = await self.request("GET", s.eventer_url + s.eventer_user_path.format(user=user))
+        if response.status_code == 204 or not response.content.strip():
+            return None
+        payload = response.json()
+        if not isinstance(payload, dict | str):
+            raise ParseError(f"{response.request.url}: expected a JSON object, got {type(payload).__name__}")
+        return payload
+
     async def _eventer(self, products: list[Product]) -> list[ScrapedEvent]:
         s = self.settings
         users = list(dict.fromkeys([*s.eventer_users, *(u for p in products for u, _ in p.eventer_tags)]))
         listed: dict[str, dict[str, Any]] = {}
         for user in users:
-            payload = await self.optional(
-                f"eventer user {user}",
-                self.get_json(s.eventer_url + s.eventer_user_path.format(user=user), expect=dict | str),
-            )
+            payload = await self.optional(f"eventer user {user}", self._eventer_user(user))
             for raw in (payload.get("events") or []) if isinstance(payload, dict) else []:
                 if isinstance(raw, dict) and raw.get("linkName"):
                     listed.setdefault(str(raw["linkName"]), {**raw, "_user": user})

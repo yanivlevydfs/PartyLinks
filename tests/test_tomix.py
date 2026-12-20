@@ -176,3 +176,31 @@ def test_windows() -> None:
         (date(2027, 5, 1), date(2027, 5, 1)),
     ]
     assert windows([], 59) == []
+
+
+def test_an_eventer_profile_with_no_events_is_no_failure() -> None:
+    """Eventer answers a profile with no events 204 and an empty body (matomi, 20.12.2026)."""
+    import asyncio
+
+    import httpx
+
+    from partylinks.scrapers import build_scraper
+    from partylinks.scrapers.tomix import TomixScraper
+
+    built = build_scraper("tomix", Settings())
+    assert isinstance(built, TomixScraper)
+    scraper: TomixScraper = built
+    scraper.http.request_delay_seconds = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/user/matomi/getData":
+            return httpx.Response(204)
+        return httpx.Response(200, json={"events": [{"linkName": "a-show"}]})
+
+    async def go() -> tuple[object, object]:
+        async with scraper:
+            scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            return await scraper._eventer_user("matomi"), await scraper._eventer_user("tomix")
+
+    empty, listed = asyncio.run(go())
+    assert empty is None and listed == {"events": [{"linkName": "a-show"}]}
