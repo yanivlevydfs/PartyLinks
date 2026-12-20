@@ -3523,43 +3523,21 @@ sources:
     enabled: true
     cron: "21 6,18 * * *"
     site_url: https://www.mevalim.co.il
-    # Every region page (prints the ajax nonce and hosts the performances table) with the
-    # data-table-id of its "upcoming shows" load-more button. Regions overlap; ids are merged.
-    regions:
-      - {path: /central/, table_id: 40265}
-      - {path: /hasharon/, table_id: 39960}
-      - {path: /hashfela/, table_id: 40275}
-      - {path: /north/, table_id: 39956}
-      - {path: /haifa/, table_id: 44229}
-      - {path: /jerusalem/, table_id: 44247}
-      - {path: /jerusalem-district/, table_id: 40285}
-      - {path: /south/, table_id: 40298}
-      - {path: /beer-sheva/, table_id: 43956}
-      - {path: /shows/, table_id: 39747}     # nationwide "upcoming live shows"
-      # Category pages with shows no region lists (kids ~20+, films, dance; Nov 2026).
-      - {path: /kids-shows/, table_id: 210695}
-      - {path: /movies/, table_id: 639535}
-      - {path: /dance/, table_id: 505881}
-    # Region tables are curated: Rehovot / Ness Ziona / Gedera shows sit only in their city's table, Tel
-    # Aviv's table holds shows /central/ lacks, a home carousel held a lecture no table lists (27 shows
-    # missed, Nov 2026). So every /<slug>/ page these link to is read too, with every table and carousel on it.
-    index_pages: [/, /cities/, /holidays/]
-    skip_paths: [/accessibility/, /cancellation-policy/, /contact/, /feed/, /privacy-policy/, /terms/, /halls/]
-    # sections: read: home + its carousels, the 13 region/category pages above, every city page of /cities/
-    #   (~60), every category of the menu (concerts, stand-up, theater, musicals, lectures, kids-shows, movies,
-    #   dance, hanuka, weekend, vacation, dates, discount), every holiday page of /holidays/ (sylvester,
-    #   passover, purim, sukkot, shavuot, independence-day, tu-beav, valentines-day, ...), each with every
-    #   table to its last page; not read: /halls/ venue pages (each a subset of its city's table: sampled,
-    #   0 extra), single show pages under /theater/ /shows/ /kids-shows/ (their dates are in the tables),
-    #   terms / contact / accessibility / feed; the sitemap holds only pages and tags.
-    ajax_path: /wp-admin/admin-ajax.php
-    ajax_action: mevalim_load_more_events
+    # sections (20.12.2026, the site's new theme): the search index /wp-json/mvn/v1/search-index holds every
+    #   performance every page of the site shows (3,822: the region, city, category and holiday pages print cards
+    #   from it, with no table, nonce or load-more call any more); read: its 1,977 shows sold on Mevalim's box
+    #   office (tickets.mevalim.co.il, the only ones the old tables linked); not read: the 1,845 with no box office
+    #   page (sold elsewhere: Habima, Eynan Azrieli; their seller's own source reads them), the artist and venue
+    #   pages (no dates of their own). A box office page not stored yet is read once for its event id.
+    search_index_path: /wp-json/mvn/v1/search-index
+    # The index's category slugs -> the labels the old tables wrote (the genre keywords read these).
+    category_labels: {theater: תיאטרון, stand-up: סטנדאפ, kids-shows: הצגות ילדים, shows: הופעות חיות, musicals: מחזות זמר,
+                      concerts: קונצרטים, dance: מחול ובלט, lectures: הרצאות, movies: סרטים}
     # Artist pages (WordPress children of /shows/ and /stand-up/): name, photo, page link.
     artist_catalogs:
       - {parent: 10993, kind: singer}     # /shows/
       - {parent: 10296, kind: comedian}   # /stand-up/
     placeholder_media: [10786, 115240]    # site star / logo shown when a page has no photo
-    page_size: 20
     max_pages: 200
     http:
       concurrency: 3          # artwork pages: a burst got 429 Too Many Requests

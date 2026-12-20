@@ -1,69 +1,58 @@
-"""Mevalim: every /<slug>/ page of the index pages, and carousel items next to table rows."""
+"""Mevalim: the site's search index (20.12.2026 theme), and box office pages read for their event id."""
 
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from partylinks.scrapers import mevalim
 
 TZ = "Asia/Jerusalem"
-SITE = "https://www.mevalim.co.il"
-
-# Shape of a home-page carousel item (thumbnail shortcode), as the load-more call returns it.
-CAROUSEL = """
-<a class="rgbcode_table_shortcode_thumbnail_item gtm_view_list_item"
-   href="https://tickets.mevalim.co.il/event/mPAlVaSHTddrJad?referrer=x&#038;idx=8"
-   data-mvlm-brand="Adiel" data-mvlm-event-category="הרצאות" data-mvlm-table-id="187892"
-   data-mvlm-event-id="133268" data-mvlm-event-name="איתי אנגל" data-mvlm-event-date="20.01.27 20:30"
-   data-mvlm-event-domain="tickets.mevalim.co.il">
-  <div class="rgbcode_table_shortcode_thumbnail_thumbnail">
-    <div class="mevalim_badge"><span class="mevalim_badge__text"><s>65₪</s> 45₪</span></div>
-  </div>
-  <div class="rgbcode_table_shortcode_thumbnail_date_wrap">
-    <div class="rgbcode_table_shortcode_thumbnail_city">בית שמש</div>
-    <div class="rgbcode_table_shortcode_thumbnail_hour">20:30</div>
-  </div>
-  <div class="rgbcode_table_shortcode_thumbnail_event_name">איתי אנגל</div>
-</a>
-"""
+INDEX = json.loads((Path(__file__).parent / "fixtures" / "mevalim_index.json").read_text(encoding="utf-8"))
+LABELS = {"theater": "תיאטרון", "kids-shows": "הצגות ילדים", "lectures": "הרצאות", "movies": "סרטים"}
 
 
-def test_linked_pages_are_the_single_segment_pages() -> None:
-    page = (
-        f'<a href="{SITE}/rehovot/">רחובות</a><a href="{SITE}/stand-up/">סטנדאפ</a>'
-        f'<a href="{SITE}/tel-aviv/%d7%a6%d7%95%d7%95%d7%aa%d7%90/">צוותא</a>'  # a hall: under its city
-        f'<a href="{SITE}/wp-json/">api</a><a href="{SITE}/rehovot/">again</a><a href="https://other.example/x/">x</a>'
-    )
-    assert mevalim.linked_pages(page, SITE) == ["/rehovot/", "/stand-up/"]
+def _row(url_end: str) -> dict:
+    return next(r for r in INDEX["events"] if str(r.get("l", "")).endswith(url_end))
 
 
-def test_carousel_item_is_an_event() -> None:
-    (item,) = mevalim.parse_rows(CAROUSEL)
-    event = mevalim.parse_row(item, SITE + "/", TZ)
-    assert event.source_event_id == "133268"
-    assert event.title == "איתי אנגל"
-    assert event.city == "בית שמש"
-    assert event.venue_name is None
-    assert str(event.url) == "https://tickets.mevalim.co.il/event/mPAlVaSHTddrJad"
-    assert event.min_price == Decimal(45)  # the badge's deal price, not the struck-out one
-    assert event.event_types == ["הרצאות"]
-    assert event.start_at is not None and event.start_at.year == 2027
+def test_an_index_row_is_the_stored_event_with_the_index_data() -> None:
+    row = _row("po_booi5Wv72uO7")
+    e = mevalim.parse_index_event(row, "134001", LABELS, TZ)
+    assert e.source_event_id == "134001" and str(e.url) == "https://tickets.mevalim.co.il/event/po_booi5Wv72uO7"
+    assert e.title == "משחקים בחצר האחורית - תיאטרון בית ליסין"
+    assert e.start_at is not None and e.start_at.isoformat() == "2026-12-20T20:00:00+02:00"  # Israel's wall clock
+    assert (e.venue_name, e.city, e.event_types) == ("תיאטרון בית ליסין", "תל אביב", ["תיאטרון"])
+    assert e.min_price == Decimal(75) and len(e.tickets) == 1 and not e.tickets[0].is_free
 
 
-def test_table_rows_still_parse_next_to_carousels() -> None:
-    from pathlib import Path
+def test_index_categories_take_the_old_labels_then_the_index_names() -> None:
+    names = {c["s"]: c["t"] for c in INDEX["cats"]}
+    e = mevalim.parse_index_event(_row("DXJvEMumEyZjFTg"), "1", names | LABELS, TZ)
+    assert e.event_types == ["הרצאות", "סרטים"]
+    e = mevalim.parse_index_event(_row("Uq_HWvWuAtSH66_"), "2", names | LABELS, TZ)
+    assert e.event_types == []  # an uncategorised pub show
+    assert names["concerts"] == "קונצרטים"  # a slug with no old label takes the index's name
 
-    rows_html = (Path(__file__).parent / "fixtures" / "mevalim_rows.html").read_text(encoding="utf-8")
-    rows = mevalim.parse_rows(rows_html + CAROUSEL)
-    assert sorted(str(r.tag) for r in rows) == ["a", "tr", "tr"]
+
+def test_a_zero_price_is_no_price_never_free() -> None:
+    row = dict(_row("po_booi5Wv72uO7"), p=0)
+    e = mevalim.parse_index_event(row, "3", LABELS, TZ)
+    assert e.min_price is None and e.tickets == []
 
 
-def test_past_rows_are_site_typos() -> None:
-    (item,) = mevalim.parse_rows(CAROUSEL.replace("20.01.27 20:30", "19.02.00 21:30"))
-    assert mevalim.is_past(mevalim.parse_row(item, SITE + "/", TZ))
-    (item,) = mevalim.parse_rows(CAROUSEL)
-    assert not mevalim.is_past(mevalim.parse_row(item, SITE + "/", TZ))
+def test_only_shows_on_mevalims_box_office_have_a_page() -> None:
+    linked = [mevalim.box_office_url(r) for r in INDEX["events"]]
+    assert linked[0] == "https://tickets.mevalim.co.il/event/1O6trTaACxi1Pni"  # tracking query dropped
+    assert linked[-2:] == [None, None]  # sold elsewhere (Habima, Eynan Azrieli)
+
+
+def test_past_rows_are_dropped() -> None:
+    e = mevalim.parse_index_event(_row("po_booi5Wv72uO7"), "4", LABELS, TZ)
+    assert mevalim.is_past(e.model_copy(update={"start_at": datetime.now(UTC) - timedelta(days=2)}))
+    assert not mevalim.is_past(e.model_copy(update={"start_at": datetime.now(UTC) + timedelta(days=2)}))
 
 
 def _box_office_page(status: str, public: bool) -> str:

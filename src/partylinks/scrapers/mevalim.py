@@ -1,23 +1,21 @@
-"""Mevalim (mevalim.co.il) - show listings for every region, city, category and holiday page.
+"""Mevalim (mevalim.co.il) - every show the site lists, from its search index.
 
-Each page (e.g. ``/central/``, ``/rehovot/``, ``/stand-up/``) holds tables of upcoming performances
-fed by ``admin-ajax.php`` (``action=mevalim_load_more_events``, 20 rows per page, 1-based ``page``),
-plus thumbnail carousels served by the same call. The request needs the ``mevalimAjax.nonce``
-printed on the page. The region tables are curated: a city's own table holds shows its region's
-table misses (Rehovot, Ness Ziona, Gedera: Nov 2026), and a carousel can hold a show no table
-lists. So every single-segment page linked from the index pages (home menu, /cities/, /holidays/)
-is read with every table on it; each table once.
-Each row carries everything we keep: performance id, title, date+time, hall, city,
-category, producer, deal + original price (base64 JSON in ``data-item``) and the
-purchase link (``#updates`` when sold out). A carousel item has no hall: a table row wins.
-Artwork: each event's own page (tickets.mevalim.co.il, Next.js) is fetched in parallel
-for its main image (the ``/_next/image?url=`` source) and ``og:image``; a page that
-fails only leaves that event without artwork. Sold-out rows have no page to fetch.
-Only events that will be kept (``wanted``: e.g. in the target city) and have no stored
-artwork are fetched (``refetch_artwork`` forces every page). Fetching every listed event
-each hour got the source to answer 429 Too Many Requests.
+Since 20.12.2026 the site (a new theme) has no performance tables, no ``mevalimAjax`` nonce and no
+load-more call: its pages print cards (``article[data-event]``: name, date without a year, city, box office
+link) and the theme's search reads one JSON index, ``/wp-json/mvn/v1/search-index``. The index's ``events``
+hold every performance the site shows (3,822 on 20.12.2026): name ``n``, Israel's wall clock ``t``
+(``2026-12-20T17:30``), hall ``h``, city ``c``, price ``p`` (0 = none given), category slugs ``k``
+(``theater,musicals``; ``cats`` names them) and, for a show Mevalim's own box office sells (1,977), its page
+``l``. A show with no ``l`` (1,845) is sold elsewhere (Habima, Eynan Azrieli): not read, as before (the
+tables linked only the box office). The index carries the site's post id (``e``), not the box office's
+event id that identifies our stored rows, so a box office page already stored (``own_pages``: 1,764 of 1,977)
+keeps its id and the index's data, and a new page is read once (its RSC state: id, status, hall, tickets).
+Artwork: each event's own page (tickets.mevalim.co.il, Next.js) is fetched for its main image (the
+``/_next/image?url=`` source) and ``og:image`` when none is stored yet (``refetch_artwork`` forces every
+page); a page that fails only leaves that event without artwork. Fetching every listed event each hour got
+the source to answer 429 Too Many Requests.
 Box office pages no listing names: the box office (tickets.mevalim.co.il) has no listing, sitemap or page by id, so
-the pages other sources link to (``linked_urls``) are read: the page's RSC state holds the event (id, status, start
+the pages other sources link to (``linked_urls``) are read too: the page's RSC state holds the event (id, status, start
 as Israel's wall clock written in UTC, hall, tickets). Only a page on sale to the public (``status`` active,
 ``canCheckout.public``) is an event: of 89 linked pages no table listed (13.12.2026), 5 were on sale; 55 on hold,
 22 cancelled, 5 closed, 1 postponed.
@@ -29,38 +27,26 @@ per page; the site's placeholder images are dropped.
 
 from __future__ import annotations
 
-import base64
 import html
 import json
 import re
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from urllib.parse import parse_qs, urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
-from selectolax.lexbor import LexborHTMLParser, LexborNode
+from selectolax.lexbor import LexborHTMLParser
 
 from partylinks.artists import ArtistProfile
 from partylinks.models import ScrapedEvent, TicketTier, TierStatus
 from partylinks.parsing import ParseError, clean_str, to_decimal
-from partylinks.scrapers.base import BaseScraper, SourceSettings, gather_or_cancel
+from partylinks.scrapers.base import BaseScraper, SourceSettings
 
-_NONCE = re.compile(r'var mevalimAjax\s*=\s*\{[^}]*"nonce"\s*:\s*"([^"]+)"')
-_PRICE = re.compile(r"\d+(?:\.\d+)?")
-# Load-more buttons (data-table-id) and the rows / carousel items of every table (data-mvlm-table-id).
-_TABLE_ID = re.compile(r'data-(?:mvlm-)?table-id="(\d+)"')
-_ROWS = "tr[data-mvlm-event-id], a[data-mvlm-event-id]"
 _BOX_OFFICE_PAGE = re.compile(r"^https://tickets\.mevalim\.co\.il/(?:[a-z]{2}/)?event/([\w-]+)/?$")
 _FLIGHT = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
 _FLIGHT_ROW = re.compile(r"^([0-9a-f]+):([\[{].*)$", re.MULTILINE)
-
-
-class MevalimRegion(BaseModel):
-    path: str
-    # data-table-id on the page's load-more button; None reads every table on the page.
-    table_id: int | None = None
 
 
 class MevalimArtistCatalog(BaseModel):
@@ -70,13 +56,10 @@ class MevalimArtistCatalog(BaseModel):
 
 class MevalimSettings(SourceSettings):
     site_url: str
-    regions: list[MevalimRegion]
-    ajax_path: str
-    ajax_action: str
-    # Pages whose single-segment links (/<slug>/: cities, categories, holidays) are read too.
-    index_pages: list[str] = Field(default_factory=list)
-    skip_paths: list[str] = Field(default_factory=list)  # linked pages with no events (terms, contact)
-    page_size: int = Field(20, ge=1)
+    search_index_path: str = "/wp-json/mvn/v1/search-index"
+    # The index's category slug -> the label stored (the old tables' own labels, which the genre keywords read);
+    # a slug not here takes the index's ``cats`` name.
+    category_labels: dict[str, str] = Field(default_factory=dict)
     max_pages: int = Field(100, ge=1)
     # Fetch each event page for its artwork (one extra request per event)...
     fetch_artwork: bool = True
@@ -93,22 +76,40 @@ class MevalimScraper(BaseScraper[MevalimSettings]):
     name = "mevalim"
     settings_model = MevalimSettings
     reads_linked_urls = True
+    reads_own_pages = True
     link_hosts = ("tickets.mevalim.co.il",)
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
+        s = self.settings
+        index = await self.get_json(s.site_url + s.search_index_path, expect=dict)
+        names = {c["s"]: str(c.get("t") or "") for c in index.get("cats") or [] if isinstance(c, dict) and c.get("s")}
+        labels = names | s.category_labels
+        stored = {url.split("?")[0].rstrip("/"): sid for sid, url in self.own_pages.items()}
         events: dict[str, ScrapedEvent] = {}
-        for event in await self._list_events():  # pages overlap (a Tel Aviv show is also "central")
-            known = events.get(event.source_event_id)
-            if known is None or (not known.venue_name and event.venue_name):  # a table row over a carousel item
-                events[event.source_event_id] = event
-        self.log.debug("listed %d events", len(events))
-        # Box office pages other sources link to that no table lists (an event the site does not show yet or any
-        # more): the page says whether it is on sale.
-        listed = {str(e.url).rstrip("/") for e in events.values()}
+        new_pages: list[str] = []
+        rows = [r for r in index.get("events") or [] if isinstance(r, dict)]
+        for row in rows:
+            url = box_office_url(row)
+            if url is None:  # sold elsewhere: no page on Mevalim's box office
+                continue
+            if (event_id := stored.get(url)) is None:
+                new_pages.append(url)
+                continue
+            try:
+                event = parse_index_event(row, event_id, labels, self.timezone)
+            except Exception as exc:  # noqa: BLE001 - one bad row never drops the listing
+                self.record_failure(url, exc)
+                continue
+            if not is_past(event):
+                events[event_id] = event
+        self.log.debug("index: %d events, %d stored pages, %d new pages", len(rows), len(events), len(new_pages))
+        # New box office pages, and the pages other sources link to that the index does not list (an event the
+        # site does not show yet or any more): the page says whether it is on sale.
+        listed = {str(e.url) for e in events.values()}
         linked = (u.split("?")[0].rstrip("/") for u in self.linked_urls)
-        pages = [u for u in dict.fromkeys(linked) if _BOX_OFFICE_PAGE.match(u) and u not in listed]
+        pages = [u for u in dict.fromkeys([*new_pages, *linked]) if _BOX_OFFICE_PAGE.match(u) and u not in listed]
         async for event in self.stream_isolated(pages, self._box_office_page, label=str):
-            if event is not None and event.source_event_id not in events:
+            if event is not None and event.source_event_id not in events and not is_past(event):
                 events[event.source_event_id] = event
         for catalog in self.settings.artist_catalogs:
             self.artist_profiles += await self.optional(f"artists {catalog.kind}", self._list_artists(catalog)) or []
@@ -118,79 +119,10 @@ class MevalimScraper(BaseScraper[MevalimSettings]):
             for event in events.values():
                 yield event
             return
-        # Regions are listed one after another: the artwork pages (and saves) go soonest first, so a
-        # cut run holds the nearest week (Nov 2026).
-        listed = soonest_first(list(events.values()))
-        async for event in self.stream_isolated(listed, self._with_artwork, label=lambda e: e.source_event_id):
+        # The artwork pages (and saves) go soonest first, so a cut run holds the nearest week (Nov 2026).
+        ordered = soonest_first(list(events.values()))
+        async for event in self.stream_isolated(ordered, self._with_artwork, label=lambda e: e.source_event_id):
             yield event
-
-    async def _list_events(self) -> list[ScrapedEvent]:
-        s = self.settings
-        pages: dict[str, int | None] = {r.path: r.table_id for r in s.regions}
-        html_of: dict[str, str] = {}
-        for index in s.index_pages:
-            page_html = await self.optional(f"index {index}", self.get_text(s.site_url + index))
-            if page_html is None:
-                continue
-            html_of[index] = page_html
-            pages.setdefault(index, None)
-            for path in linked_pages(page_html, s.site_url):
-                if path not in s.skip_paths:
-                    pages.setdefault(path, None)
-        self.log.debug("reading %d pages", len(pages))
-
-        async def tables(path: str, table_id: int | None) -> list[tuple[int, str, str]]:
-            page_html = html_of.get(path) or await self.get_text(s.site_url + path)
-            ids = [table_id] if table_id is not None else list(dict.fromkeys(map(int, _TABLE_ID.findall(page_html))))
-            if not ids:  # a link list (/cities/, /holidays/): no table, no nonce
-                return []
-            match = _NONCE.search(page_html)
-            if not match:
-                raise ParseError("mevalimAjax nonce not found on the page")
-            return [(t, match.group(1), s.site_url + path) for t in ids]
-
-        found = await gather_or_cancel(self.optional(f"page {p}", tables(p, t)) for p, t in pages.items())
-        todo: dict[int, tuple[str, str]] = {}
-        for page_tables in found:
-            for table_id, nonce, page_url in page_tables or []:
-                todo.setdefault(table_id, (nonce, page_url))  # a table shared by several pages is read once
-        self.log.debug("reading %d tables", len(todo))
-        listed = await gather_or_cancel(
-            self.optional(f"table {t}", self._table_events(t, nonce, url)) for t, (nonce, url) in todo.items()
-        )
-        return [event for table in listed for event in table or []]
-
-    async def _table_events(self, table_id: int, nonce: str, page_url: str) -> list[ScrapedEvent]:
-        s = self.settings
-
-        async def page(index: int) -> tuple[list[LexborNode], None]:
-            payload = await self.post_json(
-                s.site_url + s.ajax_path,
-                data={
-                    "action": s.ajax_action,
-                    "nonce": nonce,
-                    "is_passed": 0,
-                    "post_id": table_id,
-                    "page": index + 1,
-                    "source_type": "mevalim",
-                },
-                headers={"X-Requested-With": "XMLHttpRequest"},
-                expect=dict,
-            )
-            if not payload.get("success"):
-                raise ParseError(f"load more refused: {payload.get('data')}")
-            return parse_rows(str((payload.get("data") or {}).get("content") or "")), None
-
-        events: dict[str, ScrapedEvent] = {}
-        for row in await self.paginate(page, s.page_size, s.max_pages):
-            try:
-                event = parse_row(row, page_url, self.timezone)
-            except Exception as exc:  # noqa: BLE001 - one bad row never drops the listing
-                self.record_failure(row.attributes.get("data-mvlm-event-id") or "row", exc)
-                continue
-            if not is_past(event):
-                events[event.source_event_id] = event  # pages overlap by a row or two
-        return list(events.values())
 
     async def _box_office_page(self, url: str) -> ScrapedEvent | None:
         return parse_box_office_page(await self.get_text(url), url, self.timezone)
@@ -200,15 +132,14 @@ class MevalimScraper(BaseScraper[MevalimSettings]):
         if known and not self.settings.refetch_artwork:  # artwork rarely changes: no request
             event.image_url, event.images = known[0], known
             return event
-        # Sold-out rows point at their region page on the main site: no event page to fetch.
-        if str(event.url).startswith(self.settings.site_url) or not self.wanted(event):
+        # A box office page read this run already gave its picture.
+        if event.images or not self.wanted(event):
             return event
         page = await self.optional(f"{event.source_event_id} artwork", self.get_text(str(event.url)))
         images = parse_artwork(page) if page else []
         if images:
             event.image_url, event.images = images[0], images
         return event
-
 
     async def _list_artists(self, catalog: MevalimArtistCatalog) -> list[ArtistProfile]:
         s = self.settings
@@ -230,7 +161,9 @@ class MevalimScraper(BaseScraper[MevalimSettings]):
         for start in range(0, len(media_ids), per_page):
             chunk = ",".join(map(str, media_ids[start : start + per_page]))
             params = {"include": chunk, "per_page": per_page, "_fields": "id,source_url"}
-            media = await self.optional("artist photos", self.get_json(s.site_url + s.media_api_path, params=params, expect=list))
+            media = await self.optional(
+                "artist photos", self.get_json(s.site_url + s.media_api_path, params=params, expect=list)
+            )
             photos |= {m["id"]: m["source_url"] for m in media or [] if isinstance(m, dict) and m.get("source_url")}
         return [a for p in pages if (a := parse_artist_page(p, catalog.kind, photos))]
 
@@ -276,55 +209,36 @@ def parse_artwork(page_html: str) -> list[str]:
     return list(dict.fromkeys(found))
 
 
-def linked_pages(page_html: str, site_url: str) -> list[str]:
-    """The site's single-segment pages linked from a page (``/rehovot/``, ``/stand-up/``), in order."""
-    pattern = 'href="' + re.escape(site_url) + r'(/[^/"#?\s]+/)"'
-    return list(dict.fromkeys(p for p in re.findall(pattern, page_html) if not p.startswith("/wp-")))
+def box_office_url(row: dict[str, Any]) -> str | None:
+    """An index row's page on Mevalim's box office, without the tracking query; None when sold elsewhere."""
+    link = str(row.get("l") or "").split("?")[0].rstrip("/")
+    return link if _BOX_OFFICE_PAGE.match(link) else None
 
 
-def parse_rows(fragment: str) -> list[LexborNode]:
-    """Table rows and carousel items. A table fragment is bare <tr>s, dropped outside a table."""
-    if "<tr" in fragment and "<table" not in fragment:
-        fragment = f"<table><tbody>{fragment}</tbody></table>"
-    return LexborHTMLParser(fragment).css(_ROWS)
-
-
-def parse_row(row: LexborNode, region_url: str, timezone: str) -> ScrapedEvent:
-    attrs = row.attributes
-    event_id = clean_str(attrs.get("data-mvlm-event-id"))
-    if not event_id:
-        raise ParseError("event id missing")
-    link = row if row.tag == "a" else row.css_first("a[href]")  # a carousel item is the link itself
-    href = (link.attributes.get("href") or "") if link else ""
-    sold_out = link is not None and "link-sold" in (link.attributes.get("class") or "")
-    item = _item(attrs.get("data-item"))
-    price = to_decimal(item.get("discount")) or _price_text(row)
-    original = to_decimal(item.get("price"))
-    categories = [c for c in (clean_str(x) for x in (attrs.get("data-mvlm-event-category") or "").split(",")) if c]
-    # Drop tracking parameters; sold-out rows have no purchase link, so they point at the region page.
-    url = urlunsplit(urlsplit(href)._replace(query="", fragment="")) if href.startswith("http") else region_url
+def parse_index_event(row: dict[str, Any], event_id: str, labels: dict[str, str], timezone: str) -> ScrapedEvent:
+    """A search-index row whose box office page is stored under ``event_id``."""
+    url = box_office_url(row)
+    if url is None:
+        raise ParseError("no box office page")
+    # Israel's wall clock: "2026-12-20T17:30".
+    start = datetime.fromisoformat(str(row["t"])).replace(tzinfo=ZoneInfo(timezone))
+    slugs = [k for k in (clean_str(x) for x in str(row.get("k") or "").split(",")) if k]
+    # A 0 is no price given, never free (the 29.11.2026 rule): the index has no free flag.
+    price = to_decimal(row.get("p"))
+    price = price if price is not None and price > 0 else None
     return ScrapedEvent(
         source=MevalimScraper.name,
         source_event_id=event_id,
         url=url,
-        title=clean_str(attrs.get("data-mvlm-event-name")) or "",
-        start_at=_parse_start(attrs.get("data-mvlm-event-date"), timezone),
-        venue_name=_text(row, ".rgbcode_table_shortcode_table_hall"),
-        city=_text(row, ".rgbcode_table_shortcode_table_city") or _text(row, ".rgbcode_table_shortcode_thumbnail_city"),
-        event_types=categories,
-        organizer=clean_str(attrs.get("data-mvlm-brand")),
+        title=clean_str(row.get("n")) or "",
+        start_at=start,
+        venue_name=clean_str(row.get("h")),
+        city=clean_str(row.get("c")),
+        event_types=list(dict.fromkeys(labels.get(k) or k for k in slugs)),
         min_price=price,
         max_price=price,
-        is_sold_out=sold_out,
-        tickets=(
-            [TicketTier(name="כרטיס", price=price, is_free=price == 0, status=TierStatus.SOLD_OUT if sold_out else TierStatus.ON_SALE)]
-            if price is not None
-            else []
-        ),
-        extra={
-            "original_price": float(original) if original is not None and original != price else None,
-            "ticket_site": clean_str(attrs.get("data-mvlm-event-domain")),
-        },
+        tickets=[TicketTier(name="כרטיס", price=price, is_free=False, status=TierStatus.ON_SALE)] if price else [],
+        extra={"ticket_site": "tickets.mevalim.co.il"},
     )
 
 
@@ -383,32 +297,3 @@ def parse_box_office_page(page_html: str, url: str, timezone: str) -> ScrapedEve
         images=[image] if image else [],
         extra={"ticket_site": "tickets.mevalim.co.il"},
     )
-
-
-def _item(raw: str | None) -> dict[str, Any]:
-    """Analytics payload: base64 JSON with ``price`` (original) and ``discount`` (deal price)."""
-    try:
-        data = json.loads(base64.b64decode(raw or ""))
-    except ValueError:
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
-def _price_text(row: LexborNode) -> Any:
-    """The row's price, or a carousel badge's (``<s>65₪</s> 45₪``: the last number is the deal)."""
-    text = _text(row, ".rgbcode_table_shortcode_table_link_price") or _text(row, ".mevalim_badge__text") or ""
-    found = _PRICE.findall(text)
-    return to_decimal(found[-1]) if found else None
-
-
-def _text(row: LexborNode, selector: str) -> str | None:
-    node = row.css_first(selector)
-    return clean_str(node.text()) if node else None
-
-
-def _parse_start(value: Any, timezone: str) -> datetime | None:
-    """Local ``dd.mm.yy HH:MM``."""
-    text = clean_str(value)
-    if not text:
-        return None
-    return datetime.strptime(text, "%d.%m.%y %H:%M").replace(tzinfo=ZoneInfo(timezone))

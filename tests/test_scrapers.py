@@ -241,30 +241,6 @@ def test_hulyo_feed_filters_areas_and_merges_promoted() -> None:
     assert f"id={deals[0]['id']}" in str(event.url)
 
 
-def test_mevalim_rows_deal_price_and_sold_out() -> None:
-    from partylinks.scrapers import mevalim
-
-    rows = mevalim.parse_rows((FIXTURES / "mevalim_rows.html").read_text(encoding="utf-8"))
-    region = "https://www.mevalim.co.il/central/"
-    on_sale, sold = (mevalim.parse_row(r, region, TZ) for r in rows)
-
-    assert on_sale.source_event_id == "131652" and on_sale.title == "חידון חברים"
-    assert (on_sale.venue_name, on_sale.city) == ("ספוט הוסטל", "תל אביב")
-    assert on_sale.start_at is not None and (on_sale.start_at.day, on_sale.start_at.hour) == (20, 21)
-    assert on_sale.min_price == Decimal(54) and on_sale.extra["original_price"] == 66
-    assert str(on_sale.url) == "https://tickets.mevalim.co.il/event/dV8dtbEB15BVjYo"  # tracking query dropped
-    assert not on_sale.is_sold_out
-
-    assert sold.is_sold_out and str(sold.url) == region and sold.min_price is None
-
-
-def test_mevalim_artwork_pages_soonest_first() -> None:
-    rows = mevalim.parse_rows((FIXTURES / "mevalim_rows.html").read_text(encoding="utf-8"))
-    events = [mevalim.parse_row(r, "https://www.mevalim.co.il/central/", TZ) for r in rows]
-    events[0].start_at, events[1].start_at = events[1].start_at, None
-    assert mevalim.soonest_first(events[::-1]) == events  # dated before undated
-
-
 def test_mevalim_artwork_from_event_page() -> None:
     from partylinks.scrapers import mevalim
 
