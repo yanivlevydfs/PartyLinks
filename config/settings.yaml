@@ -3521,6 +3521,9 @@ sources:
 
   mevalim:
     enabled: true
+    # Direct: through the source proxy every box office page answers a bot check ("רק רגע, בבקשה…", 21.12.2026,
+    # measured in production); Railway's own IP gets the index and the pages.
+    proxied: false
     cron: "21 6,18 * * *"
     site_url: https://www.mevalim.co.il
     # sections (20.12.2026, the site's new theme): the search index /wp-json/mvn/v1/search-index holds every

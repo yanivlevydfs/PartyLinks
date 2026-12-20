@@ -7,6 +7,9 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
+from partylinks.parsing import ParseError
 from partylinks.scrapers import mevalim
 
 TZ = "Asia/Jerusalem"
@@ -88,3 +91,12 @@ def test_a_linked_box_office_page_on_sale_is_an_event() -> None:
     assert mevalim.parse_box_office_page(_box_office_page("hold", False), url, "Asia/Jerusalem") is None
     assert mevalim.parse_box_office_page(_box_office_page("cancelled", False), url, "Asia/Jerusalem") is None
     assert mevalim.parse_box_office_page(_box_office_page("active", False), url, "Asia/Jerusalem") is None
+
+
+def test_a_show_taken_off_the_box_office_is_skipped_but_a_bot_check_is_a_failure() -> None:
+    url = "https://tickets.mevalim.co.il/event/1F3-_yEaJhVFPQn"
+    gone = "<html><head><title>No data found - מבלים כרטיסים</title></head><body></body></html>"
+    assert mevalim.parse_box_office_page(gone, url, "Asia/Jerusalem") is None
+    bot_check = "<html><head><title>רק רגע, בבקשה…</title></head><body></body></html>"
+    with pytest.raises(ParseError):
+        mevalim.parse_box_office_page(bot_check, url, "Asia/Jerusalem")

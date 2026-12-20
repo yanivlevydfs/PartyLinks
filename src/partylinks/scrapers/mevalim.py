@@ -242,6 +242,9 @@ def parse_index_event(row: dict[str, Any], event_id: str, labels: dict[str, str]
     )
 
 
+_NO_DATA = re.compile(r"<title>\s*No data found", re.IGNORECASE)
+
+
 def parse_box_office_page(page_html: str, url: str, timezone: str) -> ScrapedEvent | None:
     """The event of a box office page (its RSC state); None unless on sale to the public."""
     payload = "".join(json.loads(row) for row in _FLIGHT.findall(page_html))
@@ -257,6 +260,8 @@ def parse_box_office_page(page_html: str, url: str, timezone: str) -> ScrapedEve
 
     found = [v for v in rows.values() if isinstance(v, dict) and "startTime" in v and "uuid" in v and "status" in v]
     if not found:
+        if _NO_DATA.search(page_html):
+            return None  # "No data found": the show was taken off the box office
         raise ParseError(f"{url}: no event in the page state")
     event = found[0]
     checkout = ref(event.get("canCheckout"))
