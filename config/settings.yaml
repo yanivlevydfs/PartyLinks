@@ -11517,7 +11517,7 @@ sources:
     skip_title_words: ["סדנה", "סדנת", "קורס", "חוג "]
     venues:
       "4244": {venue_name: תיאטרון דוואי, address: "פרנצויז 12, תל אביב-יפו", city: תל אביב-יפו,
-               latitude: 32.0556060, longitude: 34.7636290, names: ["סטודיו דוואי", "דוואי"]}   # Nominatim: Franzos 12, Jaffa
+               latitude: 32.0556060, longitude: 34.7636290, names: ["סטודיו דוואי", "דוואי", "Studio Davai"]}   # Nominatim: Franzos 12, Jaffa; "@ Studio Davai": an English title with no venue (40170, 20.12.2026)
       "5538": {venue_name: בית הגפן, address: "הגפן 2, חיפה", city: חיפה,
                latitude: 32.8159280, longitude: 34.9926260}   # OSM way 190304539, Beit HaGefen
       "38316": {venue_name: סטודיו למשחק ניסן נתיב ירושלים, address: "מנורה 3, ירושלים", city: ירושלים,

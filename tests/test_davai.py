@@ -143,3 +143,15 @@ def test_run_reads_the_api_from_israels_today() -> None:
     assert not scraper.failures
     assert "start_date=" in asked[0]
     assert {e.title for e in events} <= {"אור", "רם – 2", "Under Construction", "גוש", "עומאר טריו"}
+
+
+def test_an_english_title_names_the_studio_too() -> None:
+    """40170 (20.12.2026): no venue, title "Under Construction (12+) @ Studio Davai"; the configured names hold it."""
+    from partylinks.config import Settings
+    from partylinks.scrapers import source_settings
+
+    cfg = source_settings("davai", Settings())
+    assert isinstance(cfg, DavaiSettings)
+    item = {**_by_title("עומאר"), "title": "Under Construction (12+) @ Studio Davai", "venue": []}
+    event = parse_event(item, cfg, TZ)
+    assert event is not None and event.venue_name == "תיאטרון דוואי"
