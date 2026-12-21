@@ -32,7 +32,7 @@ Every request goes through `BaseScraper.request` (`get_json`, `get_text`, `post_
   `http.pace.max_delay_seconds`, 10 s); `pace.up_after` (50) answers in a row without one speed it up again. A
   direct source still throttled at the slowest pace moves to the proxy for the rest of the run
   (`pace.proxy_when_slowest`). The pace lives for one run.
-- **Retries:** 408, 425, 429, 500, 502, 503, 504 and Cloudflare's 520-524 are retried `http.max_retries` (3)
+- **Retries:** 408, 425, 429, 500, 502, 503, 504 and Cloudflare's 520-524 and 530 (its 1xxx origin errors: never a refusal of our IP, so never `blocked`) are retried `http.max_retries` (3)
   times with exponential backoff from `http.backoff_seconds` (2 s), or after the site's `Retry-After`. A page
   that answers 200 without its data (`ParseError`) is tried once more.
 - **Routes:** by default through `http.source_proxy` (the Evomi pool on Railway), moving to the next proxy when a

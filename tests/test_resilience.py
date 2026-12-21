@@ -995,6 +995,14 @@ def test_a_site_refusing_our_vpn_is_blocked_at_once_without_a_probe() -> None:
     assert calls == ["https://site/x"]  # one request: no probe, no retries
 
 
+def test_cloudflares_530_is_the_sites_own_outage_not_a_refusal_of_our_vpn() -> None:
+    http = HttpSettings(israel_vpn="http://vpn:8888", request_delay_seconds=0, backoff_seconds=0)
+    scraper = _Probe(SourceSettings(cron="0 * * * *", vpn=True), http, "UTC")
+    answers = iter([httpx.Response(530), httpx.Response(200, text="ok")])
+    scraper._client = httpx.AsyncClient(transport=httpx.MockTransport(lambda r: next(answers)))
+    assert asyncio.run(scraper.get_text("https://site/x")) == "ok"  # retried, never SourceBlockedError
+
+
 def test_impersonating_transport_asks_again_when_curl_hands_over_103_early_hints() -> None:
     from types import SimpleNamespace
 

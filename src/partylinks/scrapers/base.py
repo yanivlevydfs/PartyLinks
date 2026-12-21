@@ -70,7 +70,9 @@ def skipped_title(title: str, words: Iterable[str]) -> bool:
 # Cloudflare could not get the page from the site's own server (520 unknown, 521 down, 522 / 524 timed out, 523
 # unreachable): the site's trouble, mostly gone in a minute, not a refusal (tarbut.events: one 522 after 3,600
 # events ended the run, Nov 2026).
-CLOUDFLARE_ORIGIN = frozenset({520, 521, 522, 523, 524})
+# 530: Cloudflare's 1xxx origin errors (us.ogo.events, 21.12.2026: 7 pages at one second, 200 again on the
+# same VPN minutes later), never a refusal of our IP.
+CLOUDFLARE_ORIGIN = frozenset({520, 521, 522, 523, 524, 530})
 RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504}) | CLOUDFLARE_ORIGIN
 THROTTLED = (429, 503)  # a proxied source moves to the next proxy on these
 
