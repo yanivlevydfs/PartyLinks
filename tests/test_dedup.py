@@ -492,6 +492,23 @@ def test_one_sites_hour_just_after_midnight_joins_the_others_and_the_agreed_hour
     assert not groups["goout:typo"][1]  # goout outranks them, but only its hour is the odd one out
 
 
+def test_guides_agreeing_on_an_hour_never_outvote_the_seller(tmp_path: Path) -> None:
+    # JustLoveIt's Minus One NYE party, 21.12.2026: Airdrop, Bonire and HappyTLV at 22:00, GO-OUT and the producer at
+    # 22:30; the guides' hour (and Airdrop's page, with another party's venue) fronted the event.
+    tz = ZoneInfo("Asia/Jerusalem")
+    day = datetime.now(tz).date() + timedelta(days=5)
+    guess, doors = datetime.combine(day, time(22, 0), tz), datetime.combine(day, time(22, 30), tz)
+    genres = {"source_genres": ["mainstream"]}
+    _, groups = grouped(tmp_path, [
+        listing("airdrop", "a", "NEW YEAR GRAND EVENT", start=guess, **genres),
+        listing("bonire", "b", "NEW YEAR GRAND EVENT", start=guess, **genres),
+        listing("happytlv", "c", "NEW YEAR GRAND EVENT", start=guess, **genres),
+        listing("goout", "d", "NEW YEAR GRAND EVENT", start=doors, **genres),
+    ])  # fmt: skip
+    assert len({g for g, _ in groups.values()}) == 1
+    assert groups["goout:d"][1] and not groups["airdrop:a"][1]
+
+
 def test_a_partys_copy_at_the_next_morning_groups_with_its_night_and_the_nights_hour_fronts(tmp_path: Path) -> None:
     # PETTRA • FRIDAY TEL AVIV, 30.11.2026: GO-OUT and the others at 23:00 on Friday at Moonchild; a Zygo producer's
     # private page at 06:00:11 on Saturday (its own startDate 2026-12-19T04:00:11Z), copied by OGO and Popit at 06:00.

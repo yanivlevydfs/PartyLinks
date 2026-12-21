@@ -1000,7 +1000,11 @@ class Deduplicator:
     def _group_rows(self, members: list[_Listing]) -> list[dict[str, Any]]:
         """Group id, primary flag and the best deal across all members, written to every member."""
         # The hour most of the sites agree on fronts the event, not one site's typo.
-        hours = Counter(start for _, start in {(m.source, m.start) for m in members if m.timed and not m.place})
+        # Only the sellers vote while one in the group gives an hour: guides copy each other, and three guides'
+        # 22:00 outvoted Go-Out's and the producer's own 22:30 (JustLoveIt's Minus One NYE party, 21.12.2026).
+        timed = [m for m in members if m.timed and not m.place]
+        voters = [m for m in timed if m.source not in self._guides] or timed
+        hours = Counter(start for _, start in {(m.source, m.start) for m in voters})
         top, votes = hours.most_common(1)[0] if hours else (None, 0)
         agreed = votes > 1 and votes * 2 > hours.total()
         # A club's "open today" card that joined the night's party never fronts it (_club_nights), nor a guide's

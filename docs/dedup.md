@@ -253,7 +253,8 @@ last complete run did not find them), and an unlisted listing stands alone and i
 `group_has_free_entry`, `group_free_entry_until`, `group_entry_type`, `best_listing_id`.
 
 - **Primary:** not a place card, not sold out, timed, at the hour most sites agree on (when more than one site
-  and a majority agree), not a guide (`guide_sources`) while a seller is in the group (18.12.2026: OGO's rewritten
+  and a majority agree; only sellers vote while one gives an hour, since guides copy each other: three guides' 22:00
+  outvoted GO-OUT's and the producer's 22:30 on JustLoveIt's Minus One NYE party, 21.12.2026), not a guide (`guide_sources`) while a seller is in the group (18.12.2026: OGO's rewritten
   title fronted Makefet's own show at Gula; 5,185 coming cards had a guide's title and link), then by `_primary_rank`: a sold-out listing, or one whose sale is over (every tier closed,
   sold out or past its sale end), never fronts the event while another sells it (4db6ecf: GO-OUT's FRIDAY GOAT 04.12
   was fronted by a reused page, 30.11.2026); then `source_priority` (goout, eventer, zygo, selector, barby,
