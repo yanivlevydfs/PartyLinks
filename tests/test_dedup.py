@@ -509,6 +509,22 @@ def test_guides_agreeing_on_an_hour_never_outvote_the_seller(tmp_path: Path) -> 
     assert groups["goout:d"][1] and not groups["airdrop:a"][1]
 
 
+def test_the_producers_own_site_fronts_its_party_over_its_go_out_page(tmp_path: Path) -> None:
+    # JustLoveIt, 22.12.2026: GO-OUT names the building ("אוזן בר"), the producer's site the club (Minus One).
+    tz = ZoneInfo("Asia/Jerusalem")
+    doors = datetime.combine(datetime.now(tz).date() + timedelta(days=5), time(22, 30), tz)
+    genres = {"source_genres": ["mainstream"]}
+    page = "https://www.go-out.co/event/1795013598608"
+    _, groups = grouped(tmp_path, [
+        listing("goout", "d", "NEW YEAR GRAND EVENT", start=doors, url=page, venue_name="אוזן בר", **genres),
+        listing("airdrop", "a", "NEW YEAR GRAND EVENT", start=doors, **genres),
+        listing("justloveit", "j", "MILLENNIUM NIGHT — NEW YEAR’S EVE OF JUSTLOVEIT | מינוס וואן", start=doors,
+                venue_name="מינוס וואן", extra={"purchase_url": "https://go-out.co/event/1795013598608"}, **genres),
+    ])  # fmt: skip
+    assert len({g for g, _ in groups.values()}) == 1
+    assert groups["justloveit:j"][1]
+
+
 def test_a_partys_copy_at_the_next_morning_groups_with_its_night_and_the_nights_hour_fronts(tmp_path: Path) -> None:
     # PETTRA • FRIDAY TEL AVIV, 30.11.2026: GO-OUT and the others at 23:00 on Friday at Moonchild; a Zygo producer's
     # private page at 06:00:11 on Saturday (its own startDate 2026-12-19T04:00:11Z), copied by OGO and Popit at 06:00.

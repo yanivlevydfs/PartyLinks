@@ -2099,7 +2099,9 @@ dedup:
   # coing (20.12.2026, the owner): a community centre's Coing page is where one registers, so it fronts over the
   # city's listing (Tel Aviv's page of "עד חצות בטמפלר" had no link) and over the box offices not listed here
   # (measured then: telaviv 259, munievents 133, smarticket 53, friendshist 7, others 6 cards).
-  source_priority: [goout, eventer, zygo, selector, barby, grayclub, chillz, tickchak, coing]
+  # justloveit (22.12.2026): a producer's own site fronts its party over its own Go-Out page: GO-OUT names the
+  # building ("אוזן בר"), the producer the club (Minus One), as JustLoveIt asked.
+  source_priority: [justloveit, goout, eventer, zygo, selector, barby, grayclub, chillz, tickchak, coing]
   promoter_page_sources: [goout, zygo, popit, drop]
   # Venues' own box offices (Smarticket tenants are each a venue's): when one lists a show once on a date,
   # other sites' copies of it there (same name) take its hour - Mevalim's "14:00" for Shablul's 20:30.

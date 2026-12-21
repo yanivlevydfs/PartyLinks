@@ -257,7 +257,7 @@ last complete run did not find them), and an unlisted listing stands alone and i
   outvoted GO-OUT's and the producer's 22:30 on JustLoveIt's Minus One NYE party, 21.12.2026), not a guide (`guide_sources`) while a seller is in the group (18.12.2026: OGO's rewritten
   title fronted Makefet's own show at Gula; 5,185 coming cards had a guide's title and link), then by `_primary_rank`: a sold-out listing, or one whose sale is over (every tier closed,
   sold out or past its sale end), never fronts the event while another sells it (4db6ecf: GO-OUT's FRIDAY GOAT 04.12
-  was fronted by a reused page, 30.11.2026); then `source_priority` (goout, eventer, zygo, selector, barby,
+  was fronted by a reused page, 30.11.2026); then `source_priority` (justloveit: a producer's own site fronts its party over its Go-Out page, 22.12.2026; goout, eventer, zygo, selector, barby,
   grayclub, chillz, tickchak, coing: a community centre's Coing page is where one registers, so it fronts over the
   city's listing and the box offices not listed, 20.12.2026: Tel Aviv's page of "עד חצות בטמפלר" had no link), more
   tiers, first seen, id.
