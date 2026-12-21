@@ -37,7 +37,7 @@ sources are never changed to make room for a new one.
    | Data | Where to look | Example sources |
    | --- | --- | --- |
    | A JSON API the page calls | Browser network tab; `/api/`, `/wp-json/`, GraphQL | `barby`, `eventer`, `funzing` |
-   | App backends (Base44, Supabase, Firebase) | `/api/apps/<id>/entities/<Entity>` with `?q=<json filter>` | `secrettelavivapp` |
+   | App backends (Base44, Supabase, Firebase) | `/api/apps/<id>/entities/<Entity>` with `?q=<json filter>` | `secrettelavivapp`, `justloveit` |
    | `__NEXT_DATA__` / Nuxt state | `parsing.next_data(html)` | several box offices |
    | schema.org JSON-LD `Event` | `parsing.jsonld_nodes(html)` | `chillz`, `makore` |
    | iCal feed | `/?ical=1`, `.ics` links | `secrettelaviv` |

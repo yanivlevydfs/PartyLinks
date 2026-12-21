@@ -3077,6 +3077,7 @@ search:
     hamiffal: ["hamiffal", "ha miffal", "המפעל ירושלים"]
     hansen: ["בית הנסן", "hansen house", "hansen.co.il"]
     jprint: ["סדנת ההדפס ירושלים", "סדנת ההדפס", "jerusalem print workshop", "jprint"]
+    justloveit: ["justloveit", "just love it", "ג'אסט לאב איט", "גאסט לאב איט"]
     esra: ["esra.org.il", "esra israel", "esra herzliya", "אסר\"א", "english speaking residents association"]   # not "esra" alone: artists abroad (Esra Dalfidan)
     rabincenter: ["מרכז רבין", "מרכז יצחק רבין", "rabin center", "המוזיאון הישראלי"]
     ybz: ["יד בן צבי", "יד בן-צבי", "יד יצחק בן צבי", "יד יצחק בן-צבי", "yad ben zvi", "yad ben-zvi"]
@@ -9241,6 +9242,37 @@ sources:
     may_be_empty: true      # one event a month or so: weeks with nothing coming
     skip_title_words: ["קורס", "סדנת הדפס", "השתלמות"]
     proxied: false
+    http:
+      concurrency: 1
+      request_delay_seconds: 1.0
+
+  justloveit:
+    # JustLoveIt Productions (justloveit.co.il): a youth-party producer's own site (parties for grades 10-12 and
+    # pre-army), a Base44 app. Read from the public entities API its pages call (Event: one request a run): date,
+    # doors / end / last-entry times, venue name, audience, price, the Go-Out ticket link (the seller; dedup merges
+    # it with goout's own listing) and poster. Added 22.12.2026 at the producer's request (their Minus One NYE party
+    # was mixed with their Hangar 17 one through a guide's page).
+    # sections (22.12.2026): sitemap / , /new-year, /about, /Contact, /JliGalleries, /Visit, /Tickets,
+    # /events/nye-hangar/, /events/nye-minus/. Read: the Event entity (2 rows = the two /events/ pages; /new-year and
+    # /Tickets show the same rows). Not read: about, contact, galleries (past photos), visit. Hidden rows (ids the
+    # bundle names as /events/night-<id>) are not returned by the API. robots.txt allows all.
+    # The descriptions' "שעות: יפורסמו בקרוב" and "[... יתווספו כאן]" lineup lines are dropped (placeholders).
+    enabled: true
+    cron: "54 10,22 * * *"
+    run_priority: mid
+    may_be_empty: true      # a producer's page: between parties it lists nothing coming
+    skip_title_words: ["גלריה", "גלריית"]
+    proxied: false
+    page_slugs:             # the bundle's id -> slug map (assets/index-*.js, 22.12.2026)
+      "6afee632dd07a58104f8fd35": nye-hangar
+      "6afee632dd07a58104f8fd36": nye-minus
+    venues:
+      # Points: what basalon / ozen / happytlv (King George 48) and bonire / chillz / makore (Ben Avigdor 17) store for
+      # the same addresses (prod DB, 22.12.2026). Minus One is the club under King George 48 (the producer's page).
+      "מינוס וואן": {venue_name: מינוס וואן, address: "קינג ג'ורג' 48, תל אביב-יפו", city: תל אביב-יפו,
+                     latitude: 32.0743905, longitude: 34.7758641}
+      "האנגר 17": {venue_name: האנגר 17, address: "בן אביגדור 17, תל אביב-יפו", city: תל אביב-יפו,
+                   latitude: 32.067078, longitude: 34.790634}
     http:
       concurrency: 1
       request_delay_seconds: 1.0
