@@ -215,6 +215,13 @@ class ScrapedEvent(BaseModel):
             raise ValueError("event datetimes must be timezone-aware")
         return value
 
+    @field_validator("min_age")
+    @classmethod
+    def _age_limit_or_none(cls, value: int | None) -> int | None:
+        # Box offices write 0 or 1 for "no age limit" (Eventer's ageLimit, GO-OUT's MinimumAge): shown as "מגיל 1" on
+        # 6,160 coming events, JustLoveIt's grades 10-12 party among them (22.12.2026).
+        return value if value is not None and value > 1 else None
+
     @model_validator(mode="after")
     def _end_after_start(self) -> ScrapedEvent:
         """An end before the start is a time on the start's calendar day (Zygo, 22:00 to 02:00): the next day's
