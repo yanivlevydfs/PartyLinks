@@ -2159,6 +2159,15 @@
         ],
         "createdAt": "2026-12-19T18:33:26.641Z",
         "reason": "Claude: trance-family.com page saved as a scraper test fixture, not our design (new-source skill rule)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/fixtures/eventati/he_events.html"
+        ],
+        "createdAt": "2026-12-22T20:05:47.289Z",
+        "reason": "Claude: test fixture, a verbatim copy of eventati.org's /he/events page saved from production; not our design"
       }
     ]
   }
