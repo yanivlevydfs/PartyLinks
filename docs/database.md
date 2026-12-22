@@ -118,7 +118,7 @@ artwork sweep).
 10 minutes). It holds no row locks, so it blocks no writer. Read and judge inside it; write only the changed
 rows afterwards, in a normal session. Users now: the geocoding passes (`geo.py`), the areas pass
 (`service.py`), the facet counts behind `/categories` (`api.py`), the IndexNow sitemap read (`indexnow.py`),
-and the artwork sweep and variant check (`media.py`). The regroup has its own longer idle limit,
+the artwork sweep and variant check (`media.py`), and the artist-links cache read (`artist_links/lookup.py`). The regroup has its own longer idle limit,
 `database.regroup_idle_timeout_ms` (30 minutes).
 
 ## Local PostgreSQL (`localpg.py`)

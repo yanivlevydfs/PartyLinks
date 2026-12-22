@@ -205,7 +205,9 @@ def run_pass(
     if not cfg.enabled:
         return stats
     names = [n for n in upcoming_artists(db) if len(name_key(n)) >= cfg.min_name_length]
-    with db.session(write=False) as session:
+    # Whole-table read (~87k rows, 22.12.2026): under load the web process is slow to take the rows and the wait
+    # (Postgres ClientWrite) counts toward the 2-minute statement cut-off, which cancelled the pass at 04:40.
+    with db.long_read() as session:
         cache = {r.key: r for r in session.scalars(select(ArtistLinkRow))}
         session.expunge_all()
     now = utcnow()
