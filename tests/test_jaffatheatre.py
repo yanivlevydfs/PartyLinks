@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from partylinks.parsing import ParseError
-from partylinks.scrapers.jaffatheatre import JaffaTheatreSettings, event_sections, parse_page, tickets
+from partylinks.scrapers.jaffatheatre import JaffaTheatreSettings, event_sections, parse_page, sales_over, tickets
 
 FIXTURES = Path(__file__).parent / "fixtures" / "jaffatheatre"
 TZ = "Asia/Jerusalem"
@@ -52,3 +52,10 @@ def test_each_price_zone_once() -> None:  # event 914: two zones in the legend
 def test_a_page_without_a_date_is_a_parse_error() -> None:
     with pytest.raises(ParseError):
         parse_page("<title>תיאטרון יפו</title>", "1", "https://x/1", SETTINGS, TZ)
+
+
+def test_a_performance_off_sale_is_skipped_not_a_failure() -> None:
+    # Performance 905, 22.12.2026: TicketTool's message page under the theatre's own title.
+    page = "<title>תיאטרון יפו | במה לתרבות ערבית-עברית</title><p>מכירות להופעה הנבחר תמו, נא לבחור הופעה אחרת</p>"
+    assert sales_over(page)
+    assert not sales_over((FIXTURES / "event_887.html").read_text(encoding="utf-8"))

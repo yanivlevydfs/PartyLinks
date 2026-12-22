@@ -67,12 +67,25 @@ class JaffaTheatreScraper(BaseScraper[JaffaTheatreSettings]):
 
         async def read(event_id: str) -> ScrapedEvent | None:
             url = s.box_office_url + s.event_path.format(id=event_id)
-            event = parse_page(await self.get_text(url), event_id, url, s, self.timezone)
+            page = await self.get_text(url)
+            if sales_over(page):
+                return None  # not on sale any more: skipped, not a failure
+            event = parse_page(page, event_id, url, s, self.timezone)
             event.source_genres = [*event.source_genres, *s.section_genres.get(sections[event_id] or "", [])]
             return event if is_current(event.start_at, event.end_at, RetentionSettings(), self.timezone) else None
 
         async for event in self.stream_isolated(list(sections), read, lambda i: f"performance {i}"):
             yield event
+
+
+# A performance off sale redirects to TicketTool's message page (/web/message/mes/2/event_id/905, 22.12.2026):
+# "מכירות להופעה הנבחר תמו, נא לבחור הופעה אחרת", under the theatre's own title only.
+_SALES_OVER = re.compile(r"מכירות להופעה הנבחר[הו]? תמו")
+
+
+def sales_over(page_html: str) -> bool:
+    """TicketTool's "sales for this performance are over" page."""
+    return bool(_SALES_OVER.search(page_html))
 
 
 def event_sections(page_html: str, site_url: str) -> dict[str, str | None]:
