@@ -7660,6 +7660,8 @@ sources:
     cron: "11 6,18 * * *"
     site_url: https://www.habama.co.il
     day_path: /Pages/EventAllforDay.aspx
+    vpn: true   # 22.12.2026 17:13: every page (the home page too) answered Railway's IP 406 Not Acceptable, with our
+                # headers, bare or a full Chrome set; the morning run (02:33) read 837. Our Israeli VPN: 200 (home, day page)
     days: 80  # the site lists ~2.5 months; pages answer in 1-8 s now (Nov 2026)
     http:
       concurrency: 2
