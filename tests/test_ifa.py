@@ -157,6 +157,10 @@ def test_a_ground_named_by_its_town_only_has_the_city_and_no_venue() -> None:
     game.ground = "ערד"  # a cup game at Arad (20.12.2026): the town only, too
     event = build_event(game, "גביע המדינה", "", _settings(), TZ)
     assert event is not None and event.city == "ערד" and event.venue_name is None
+    game.ground = "תל אביב ספורטק צפון מגרש מזרחי"  # a cup game (22.12.2026): a pitch with no measured pin
+    event = build_event(game, "גביע המדינה", "", _settings(), TZ)
+    assert event is not None and event.city == "תל אביב" and event.venue_name == "ספורטק צפון - המגרש המזרחי"
+    assert event.latitude is None and event.longitude is None
 
 
 def test_byes_are_no_games() -> None:
