@@ -1,4 +1,6 @@
-"""Eventati: the events widget, the event sitemap and one Hebrew event page, trimmed real answers (27.11.2026)."""
+"""Eventati: the Hebrew events page of the new site (he_events.html, 22.12.2026), and the Wix Events page helpers the
+old site used and other Wix sources still use: the events widget, the event sitemap and one Hebrew event page, trimmed
+real answers (27.11.2026)."""
 
 from __future__ import annotations
 
@@ -7,7 +9,15 @@ from pathlib import Path
 from partylinks.config import Settings
 from partylinks.enrichment import Enricher
 from partylinks.event_text import description_layout
-from partylinks.scrapers.eventati import list_slugs, parse_event, rich_text, sitemap_slugs
+from partylinks.models import ScrapedEvent
+from partylinks.scrapers.eventati import (
+    EventatiSettings,
+    list_slugs,
+    parse_cards,
+    parse_event,
+    rich_text,
+    sitemap_slugs,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "eventati"
 TZ = "Asia/Jerusalem"
@@ -87,3 +97,32 @@ def test_rich_text_lists_headings_and_no_pictures() -> None:
     }  # fmt: skip
     assert rich_text(doc) == "**התוכנית**\n• א\n• ב\n\nסוף הערב"
     assert rich_text(None) is None and rich_text({"nodes": []}) is None
+
+
+def _cards() -> dict[str, ScrapedEvent]:
+    return {
+        str(e.source_event_id): e
+        for e in parse_cards(_read("he_events.html"), EventatiSettings(cron="8 9,21 * * *"), TZ)
+    }
+
+
+def test_new_site_cards_are_the_events() -> None:
+    """22.12.2026: /allevents and /he/event-details/ answer 404; the cards of /he/events are every upcoming event."""
+    events = _cards()
+    assert len(events) == 7  # 9 cards: "מעדתש אעידהא" and the Haifa disco have no date yet
+    e = events["ghnwa-m-byat-2"]
+    assert e.title == "שרים עם ביאת (2)" and e.venue_name == "תיאטרון בוקעאתא" and e.city == "בוקעאתא"
+    assert e.start_at is not None and e.start_at.isoformat() == "2026-12-21T19:00:00+02:00"
+    assert e.min_price == 0 and e.has_free_entry and not e.is_sold_out and e.source_genres == ["מוזיקה"]
+    assert str(e.url) == "https://www.eventati.org/he/events-details?slug=ghnwa-m-byat-2"
+    assert e.images and e.images[0].startswith("https://static.wixstatic.com/media/")
+
+
+def test_new_site_towns_and_prices() -> None:
+    events = _cards()
+    umm = events["mhmd-n-mt-fy-am-alfhm"]
+    assert umm.city == "אום אל-פחם" and umm.min_price == 90 and umm.country is None
+    assert umm.start_at is not None and umm.start_at.isoformat() == "2027-01-21T20:00:00+02:00"
+    amman = events["new-years-eve"]  # the W Amman: abroad, in Jordan's time
+    assert amman.country == "JO" and amman.city == "עמאן" and amman.min_price == 350
+    assert amman.start_at is not None and amman.start_at.isoformat() == "2026-12-31T20:00:00+03:00"

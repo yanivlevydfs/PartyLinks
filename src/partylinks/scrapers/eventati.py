@@ -1,20 +1,17 @@
 """Eventati (eventati.org, إڤنتاتي) - a box office for culture in Arab society in Israel (Nazareth, Haifa,
-Umm al-Fahm, Shefa-Amr, Jerusalem...): concerts, plays, children's shows, film screenings.
+Umm al-Fahm, Bu'eine, Daliyat al-Karmel, Jerusalem...): concerts, plays, children's shows, film screenings.
 
-A Wix site whose events are Wix Events. Read, gently (the site answers a burst of requests with a
-"Checking Your Request" page, 403): 1) ``/allevents``, the events widget, whose page carries every listed
-upcoming event as JSON (``"events":[{...}]``, ``hasMore: false``: the whole list, ~10); 2) the event
-pages of ``/event-pages-sitemap.xml`` changed in the last ``sitemap_days`` (an upcoming event can be
-missing from the widget: a sold-out or unlisted copy, 27.11.2026 ``mhmd-n-mt-fy-sfya-2``) and every
-event slug on the organisers' pages (``dynamic-organization`` sitemap). Each event is read from its
-Hebrew page (``/he/event-details/<slug>``: the Hebrew title when the organiser wrote one), which embeds
-the Wix event object (``"event":{...}``: schedule with time zone, venue with coordinates, town, price,
-sold out, status) and the JSON-LD Event (its ticket tiers). The description is the event's summary and its
-"פרטי האירוע" text (the event object's ``longDescription``, Wix rich content: paragraphs, headings, lists), which
-holds most of what the page says (the programme, date and place lines, free entry; only the summary was kept
-before, 4.12.2026). No categories: genres come from the text,
-and ``source_default_genres`` when it names none. A page that is only the challenge stops the run as
-blocked; the source goes direct (``proxied: false``), never through another IP.
+On 22.12.2026 the site moved from a Wix site to its own pages built from its Wix dashboard ("headless"): the old
+``/allevents`` widget, the event sitemap and ``/he/event-details/<slug>`` answer 404. Every upcoming event is now a
+card of ``/he/events`` (the Hebrew copy of ``/events``): title, category, town, venue, date and time, the lowest
+price, the booking state, the poster and the slug of its page. The event page (``/he/events-details?slug=<slug>``)
+is the same file for every slug, filled in the browser: nothing more to read there without the Wix API, so the card
+is the event. No coordinates: the town is the card's (Hebrew) town, an Israeli one by ``localities.town_in``; a town
+abroad ("עמאן") by ``abroad``. A card with no date yet ("יפורסם בהמשך") is skipped. A page that is only the
+"Checking Your Request" challenge stops the run as blocked; the source goes direct (``proxied: false``).
+
+The Wix Events page helpers below (``list_slugs``, ``sitemap_slugs``, ``parse_event``) read the Wix sites of
+aspaklaria, blackowl, hamiflezet, lewinsohn and mots; eventati itself no longer uses them.
 """
 
 from __future__ import annotations
@@ -22,12 +19,16 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import AsyncIterator
-from datetime import datetime, timedelta
+from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 import httpx
+from pydantic import BaseModel, Field
+from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from partylinks.config import RetentionSettings
+from partylinks.localities import town_in
 from partylinks.models import ScrapedEvent, TicketTier
 from partylinks.parsing import clean_str, jsonld_nodes, parse_iso, schema_types, to_decimal, zone
 from partylinks.retention import is_current
@@ -41,14 +42,17 @@ _PRICE = re.compile(r"(\d+(?:[.,]\d+)?)")
 _CANCELED = 3
 
 
+class Abroad(BaseModel):
+    country: str  # ISO code, as the other sources write it
+    timezone: str
+
+
 class EventatiSettings(SourceSettings):
     site_url: str = "https://www.eventati.org"
-    list_path: str = "/allevents"
-    event_path: str = "/he/event-details/{slug}"
-    event_sitemap: str = "/event-pages-sitemap.xml"
-    organizer_sitemap: str = "/dynamic-organization_p_c4b5f417_3712_4370_8507_28c6aefd5ce9_0_5000-sitemap.xml"
-    # Event pages of the sitemap changed within this many days are read (older ones are past events).
-    sitemap_days: int = 365
+    list_path: str = "/he/events"
+    event_path: str = "/he/events-details?slug={slug}"
+    # Towns abroad as the Hebrew cards write them (22.12.2026: a New Year's Eve at the W Amman).
+    abroad: dict[str, Abroad] = Field(default_factory=lambda: {"עמאן": Abroad(country="JO", timezone="Asia/Amman")})
     block_marker: str = "Checking Your Request"
 
 
@@ -61,33 +65,59 @@ class EventatiScraper(BaseScraper[EventatiSettings]):
 
     async def scrape(self) -> AsyncIterator[ScrapedEvent]:
         s = self.settings
-        listed = list_slugs(await self.get_text(s.site_url + s.list_path))
-        since = (datetime.now(zone(self.timezone)).date() - timedelta(days=s.sitemap_days)).isoformat()  # Israel's day
-        sitemap = await self.optional("event sitemap", self.get_text(s.site_url + s.event_sitemap)) or ""
-        recent = sitemap_slugs(sitemap, since)
-        organizers = await self.optional("organizer sitemap", self.get_text(s.site_url + s.organizer_sitemap)) or ""
-        named: list[str] = []
-        for page_url, _ in _LOC.findall(organizers):
-            page = await self.optional(f"organizer {page_url}", self.get_text(page_url)) or ""
-            named += _EVENT_SLUG.findall(page)
-        slugs = list(dict.fromkeys([*listed, *named, *recent]))
-        self.log.debug(
-            "%d listed, %d on organiser pages, %d recent in the sitemap: %d pages",
-            len(listed),
-            len(named),
-            len(recent),
-            len(slugs),
-        )
         retention = RetentionSettings()
-        async for event in self.stream_isolated(slugs, self._event, label=lambda slug: f"event {slug}"):
-            if event and is_current(
-                event.start_at, event.end_at, retention, self.timezone, time_known=event.time_known
-            ):
+        for event in parse_cards(await self.get_text(s.site_url + s.list_path), s, self.timezone):
+            if is_current(event.start_at, event.end_at, retention, self.timezone, time_known=event.time_known):
                 yield event
 
-    async def _event(self, slug: str) -> ScrapedEvent | None:
-        url = self.settings.site_url + self.settings.event_path.format(slug=slug)
-        return parse_event(await self.get_text(url), url, self.timezone)
+
+def _text(card: LexborNode, selector: str) -> str | None:
+    node = card.css_first(selector)
+    return clean_str(node.text()) if node is not None else None
+
+
+def parse_cards(page_html: str, s: EventatiSettings, timezone: str) -> list[ScrapedEvent]:
+    """The events of the ``/he/events`` cards; a card without a date or a slug is left out."""
+    out = []
+    for card in LexborHTMLParser(page_html).css("li.event-card[data-event]"):
+        if (event := _card(card, s, timezone)) is not None:
+            out.append(event)
+    return out
+
+
+def _card(card: LexborNode, s: EventatiSettings, timezone: str) -> ScrapedEvent | None:
+    link = card.css_first("a.card__link")
+    href = (link.attributes.get("href") or "") if link is not None else ""
+    slug = href.partition("slug=")[2].strip()
+    date = (card.attributes.get("data-date") or "").strip()
+    if not slug or not date:
+        return None
+    town = _text(card, ".event-card__city")
+    abroad = s.abroad.get(town or "")
+    start = datetime.fromisoformat(date).replace(tzinfo=zone(abroad.timezone if abroad else timezone))
+    price = to_decimal(card.attributes.get("data-price"))
+    image = card.css_first("img.card__image")
+    image_url = (image.attributes.get("src") or "") if image is not None else ""
+    category = _text(card, ".event-card__category")
+    url = s.site_url + s.event_path.format(slug=slug)
+    return ScrapedEvent(
+        source="eventati",
+        source_event_id=slug,
+        url=url,
+        title=clean_str(link.text() if link is not None else None) or slug,
+        start_at=start,
+        time_known=True,
+        venue_name=_text(card, ".event-card__place span"),
+        city=town if abroad else (town_in(town) or town),
+        country=abroad.country if abroad else None,
+        images=[image_url] if image_url.startswith("https://") else [],
+        source_genres=[category] if category else [],
+        min_price=price,
+        max_price=None,
+        has_free_entry=price == Decimal(0),
+        is_sold_out=card.attributes.get("data-status") == "closed",
+        extra={"purchase_url": url},
+    )
 
 
 def _objects(page_html: str, marker: str) -> Any:
