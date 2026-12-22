@@ -13,6 +13,12 @@ in ``price_hosts`` (Comedy Bar and other Smarticket box offices, Tickchak, Tarbu
 JSON-LD ``offers``; else a price the text writes out ("עלות: 999 ₪") is used (text_prices). The other
 sellers' own sources bring theirs to the group. Exhibitions (``/exhibition/``) are not read.
 
+Since 22.12.2026 ``/event/`` redirects to the events board (``/לוח-אירועים/``): one page, every upcoming
+event (170 on that day, into July 2027) as an ``article.zoa-ev-card`` with ``data-date`` (ISO), the hall, the
+categories (``data-cats``, slugs) and a chip (the main one), the title, subtitle, "יום ראשון · 10.1.2027 ·
+21:30" and the artwork. Both card kinds are read (``/event/page/N/`` and the category archives still give
+the old ones).
+
 The archive stops short: its pagination links pages that redirect to ``/event/`` (6 real pages, ~180
 cards, November 2026), so later events (a weekly series into 2027) are missing. So the Yoast
 ``event-sitemap*.xml`` files changed lately are read too, and each event page they list (``lastmod`` within
@@ -53,6 +59,7 @@ from partylinks.scrapers.text_prices import text_tickets
 from partylinks.search import MONTHS
 
 _MONTH_YEAR = re.compile(r"(\S+)\s+(\d{4})")
+_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _PAGE = re.compile(r"/page/(\d+)/?$")
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>\s*(?:<lastmod>\s*([^<\s]+)\s*</lastmod>)?")
 
@@ -92,7 +99,7 @@ class ZoaTlvScraper(BaseScraper[ZoaTlvSettings]):
         first = await self.get_text(s.site_url + s.listing_path)
         cards = {c["url"]: c for c in parse_listing(first)}
         if not cards:
-            raise ParseError("no a.event-loop card on the listing page (markup changed?)")
+            raise ParseError("no event card (a.event-loop, article.zoa-ev-card) on the listing page (markup changed?)")
         await self._walk(first, lambda page: s.site_url + s.page_path.format(page=page), cards)
         self.log.debug("listed %d events", len(cards))
         for archive in await self._type_archives():
@@ -111,7 +118,9 @@ class ZoaTlvScraper(BaseScraper[ZoaTlvSettings]):
                 self.record_failure(f"event {unquote(card['url'])}", exc)
                 continue
             if event is not None:
-                events.append(event)
+                # The board lists today's events all day, those already over too (22.12.2026).
+                if not card["date"] or is_current(event.start_at, None, RetentionSettings(), self.timezone):
+                    events.append(event)
             else:
                 problem = ParseError(f"no date or title: {card['day']} {card['month']}")
                 self.record_failure(f"event {unquote(card['url'])}", problem)
@@ -206,6 +215,7 @@ def page_card(page_html: str, url: str) -> dict[str, str]:
         "hall": _text(info, ".hall-name") if info else "",
         "tags": "",
         "image": (image.attributes.get("src") or "") if image else "",
+        "date": "",
     }
 
 
@@ -215,9 +225,31 @@ def _text(node: LexborNode, selector: str) -> str:
 
 
 def parse_listing(page_html: str) -> list[dict[str, str]]:
-    """Archive page -> one dict per event: url, title, subtitle, day, month, time, hall, tags, image."""
+    """Archive page -> one dict per event: url, title, subtitle, day, month, time, hall, tags, image, date
+    (ISO, the board's cards; the archive's give day and month)."""
     cards: dict[str, dict[str, str]] = {}
-    for node in LexborHTMLParser(page_html).css("a.event-loop[href]"):
+    tree = LexborHTMLParser(page_html)
+    for node in tree.css("article.zoa-ev-card"):
+        link = node.css_first("h3 a[href]")
+        url = (link.attributes.get("href") or "") if link else ""
+        if not url or url in cards:
+            continue
+        chip = _text(node, ".zoa-ev-chip")
+        slugs = [unquote(c).replace("-", " ").strip() for c in (node.attributes.get("data-cats") or "").split("|")]
+        image = node.css_first(".zoa-ev-media img")
+        cards[url] = {
+            "url": url,
+            "title": _text(node, "h3"),
+            "subtitle": _text(node, ".zoa-ev-sub"),
+            "day": "",
+            "month": "",
+            "time": _text(node, ".zoa-ev-meta").rsplit("·", 1)[-1],
+            "hall": _text(node, ".zoa-ev-hall") or (node.attributes.get("data-hall") or ""),
+            "tags": ", ".join(dict.fromkeys(t for t in [chip, *slugs] if t)),
+            "image": (image.attributes.get("src") or "") if image else "",
+            "date": node.attributes.get("data-date") or "",
+        }
+    for node in tree.css("a.event-loop[href]"):
         url = node.attributes.get("href") or ""
         if not url or url in cards:
             continue
@@ -233,20 +265,25 @@ def parse_listing(page_html: str) -> list[dict[str, str]]:
             "hall": _text(node, ".hall-name"),
             "tags": _text(node, ".event-tags"),
             "image": (image.attributes.get("src") or "") if image else "",
+            "date": "",
         }
     return list(cards.values())
 
 
 def parse_card(card: dict[str, str], s: ZoaTlvSettings, timezone: str) -> ScrapedEvent | None:
     """An archive card -> event (text and the seller's link come from its page); None without a date or title."""
-    month = _MONTH_YEAR.search(card["month"])
-    if not (month and card["day"].isdigit() and card["title"] and month.group(1) in MONTHS):
+    if not card["title"]:
+        return None
+    if _ISO_DAY.fullmatch(card.get("date", "")):
+        year, month_no, day = (int(p) for p in card["date"].split("-"))
+    elif (month := _MONTH_YEAR.search(card["month"])) and card["day"].isdigit() and month.group(1) in MONTHS:
+        year, month_no, day = int(month.group(2)), MONTHS[month.group(1)], int(card["day"])
+    else:
         return None
     clock = read_clock(card["time"])
     start = datetime(
-        int(month.group(2)), MONTHS[month.group(1)], int(card["day"]),
-        clock.hour if clock else 0, clock.minute if clock else 0, tzinfo=zone(timezone),
-    )  # fmt: skip
+        year, month_no, day, clock.hour if clock else 0, clock.minute if clock else 0, tzinfo=zone(timezone)
+    )
     tags = [t for raw in card["tags"].split(",") if (t := raw.strip())]
     return ScrapedEvent(
         source=ZoaTlvScraper.name,

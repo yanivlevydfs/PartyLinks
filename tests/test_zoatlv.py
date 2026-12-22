@@ -182,3 +182,18 @@ def test_zoatlv_category_archives_add_what_the_archive_cuts_off() -> None:
     events = {e.source_event_id: e for e in asyncio.run(run())}
     assert set(events) == {"listed", "feb", "feb2"}
     assert events["feb"].source_genres == ["הצגות"] and f"{stand}page/2/" in asked
+
+
+def test_zoatlv_the_events_board_cards() -> None:
+    # 22.12.2026: /event/ redirects to the events board (/לוח-אירועים/), every event as an article.zoa-ev-card.
+    cfg = zoatlv.ZoaTlvSettings.model_validate(Settings().sources["zoatlv"])
+    cards = zoatlv.parse_listing(_read("board.html"))
+    assert len(cards) == 2
+    events = [zoatlv.parse_card(c, cfg, TZ) for c in cards]
+    mic, workshop = events
+    assert mic and mic.title == "Open Mic | בהנחיית שחר חסון | סטנדאפ"
+    assert mic.start_at == datetime(2027, 1, 10, 21, 30, tzinfo=ZoneInfo(TZ))
+    assert mic.source_event_id == "open-mic-2" and mic.extra and mic.extra["hall"] == "סטודיו"
+    assert mic.source_genres == ["סטנדאפ ובידור"] and mic.images
+    assert workshop and workshop.source_genres == ["סמינר", "קורס"]
+    assert workshop.start_at is not None and workshop.start_at.hour == 19
