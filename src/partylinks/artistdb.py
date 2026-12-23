@@ -97,7 +97,9 @@ class ArtistBook:
 
     def load(self) -> tuple[builtins.set[str], builtins.set[str]]:  # builtins: the class's own set() shadows it
         """(known names, blocked names), both casefolded. Profiled artists are always known."""
-        with self.db.session(write=False) as session:
+        # Whole-table reads at every run's start (~95k + ~47k rows): long_read, as the run's 2-minute statement
+        # cut-off also counts a busy worker's slow taking of the rows (mjc, 23.12.2026 19:42).
+        with self.db.long_read() as session:
             rows = session.execute(select(ArtistRow.key, ArtistRow.blocked)).all()
             profiled = set(session.scalars(select(ArtistProfileRow.key)))
         blocked = {k for k, b in rows if b}
@@ -105,7 +107,7 @@ class ArtistBook:
 
     def profiles(self) -> dict[str, ArtistProfile]:
         """Curated artists by casefolded name."""
-        with self.db.session(write=False) as session:
+        with self.db.long_read() as session:  # whole-table read: see load()
             rows = session.scalars(select(ArtistProfileRow)).all()  # photo is deferred: never loaded here
             stored = _stored_keys(session)
         return {
