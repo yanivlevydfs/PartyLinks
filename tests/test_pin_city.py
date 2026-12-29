@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from partylinks.config import get_settings
-from partylinks.pin_city import PinCities
+from partylinks.pin_city import PinCities, cities_by_point, point_key
 
 
 @pytest.fixture(scope="module")
@@ -77,3 +77,14 @@ def test_settlements_beyond_the_green_line_get_their_town_but_palestinian_towns_
     }  # fmt: skip
     for name, (lat, lon) in palestinian.items():
         assert pc.city_at(lat, lon) is None, name
+
+
+def test_the_other_listings_at_a_point_name_its_city(pins: PinCities) -> None:
+    """Prod, 29.12.2026: Menora Arena in Tel Aviv is nearer Givatayim's centre, so listings with no city went there."""
+    arena = (32.0611271, 34.7913062)
+    assert pins.city_at(*arena) == "גבעתיים"
+    cfg = get_settings().enrichment.pin_city
+    said = cities_by_point([(*arena, "תל אביב")] * 92 + [(*arena, "גבעתיים")] * 7 + [(32.08, 34.78, "חולון")], cfg)
+    assert said == {point_key(*arena): "תל אביב"}  # one listing alone says nothing
+    # nor does a bare majority: Kiryat Motzkin's theatre is not in Haifa
+    assert cities_by_point([(*arena, "חיפה")] * 8 + [(*arena, "קריית מוצקין")] * 5, cfg) == {}

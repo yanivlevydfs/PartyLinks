@@ -486,6 +486,9 @@ class PinCitySettings(BaseModel):
     # A GeoNames town reaches at least this far from its centre (its own radius by size when bigger); a
     # configured city reaches its ``radius_m``. Farther from every town (open country): no city.
     min_radius_m: float = Field(3000, gt=0)
+    # The city this share of a point's listings name, at least this many of them, wins over the nearest town.
+    point_share: float = Field(0.9, gt=0.5, le=1)
+    point_min: int = Field(5, ge=2)
     # GeoNames "towns" that are neighbourhoods of a bigger city or carry an unofficial name: never a pin's city.
     skip_towns: list[str] = Field(default_factory=list)
     # Polygons ([lat, lon] corners) where a nearby Israeli town says nothing about the point: beyond the Green

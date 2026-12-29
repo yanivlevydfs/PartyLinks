@@ -974,6 +974,10 @@ enrichment:
   pin_city:
     enabled: true
     min_radius_m: 3000
+    # Beside a border the nearest centre may be the neighbour's: the city this share of the listings at that very
+    # point name, at least this many, wins (Menora Arena: 92 of 99 say Tel Aviv, the centre is nearer Givatayim's).
+    point_share: 0.9
+    point_min: 5
     # Neighbourhoods GeoNames lists as towns (Jaffa, Abu Tor, Beit HaKerem, Shtulim's odd name) and an
     # unofficial name (Peki'in): their pins take the city around them, or none.
     skip_towns: ["יפא", "אבו תור", "בית כרם", "ביתניה הדרומית", "אל-בוקיעה"]
@@ -2357,7 +2361,11 @@ geocoding:
     "מלון הקומה ה-21, מגדל העיר": [31.7811283, 35.2157765]  # מלון הקומה ה-21 (מגדל העיר), בן יהודה 34, ירושלים
     "שמורת טבע חי-בר יטבתה": [29.8569181, 35.0367667]  # שמורת טבע חי-בר יטבתה, חי-בר יטבתה, יטבתה
     "בית ספר שדה הר מירון": [33.010762, 35.388986]  # בית ספר שדה הר מירון, בית ספר שדה הר מירון, מירון
-    "the spot hostel tel aviv": [32.0732386, 34.7975311]  # The Spot Hostel, התרוכה 3, תל אביב-יפו
+    # The Tel Aviv port's north end: Yosef Yekutieli 6 (OSM house), the club's own address on reading3.co.il. The
+    # hostel stands at the same HaTa'arucha 3; its earlier pin was by Givatayim, 3.8 km off, and the club took it.
+    "the spot hostel tel aviv": [32.1017615, 34.7760555]
+    "רידינג 3": [32.1017615, 34.7760555]
+    "reading 3": [32.1017615, 34.7760555]
     "ספרייה אזורית באר טוביה": [31.7279665, 34.7315348]  # ספרייה אזורית באר טוביה, קריית החינוך באר טוביה, באר טוביה
     "להקת מחול בת־שבע": [32.060346, 34.764483]  # להקת מחול בת-שבע (מרכז סוזן דלל), יחיאלי 6, תל אביב-יפו
     "בית הספר לחברה ואמנויות": [32.0364337, 34.8654131]  # בית הספר לחברה ואמנויות, הקריה האקדמית אונו, השדרה האקדמית 1, קרית אונו

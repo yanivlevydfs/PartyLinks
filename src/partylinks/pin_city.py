@@ -7,7 +7,8 @@ geocoding pass) gives each one the town of its point, so stored rows fill in wit
 Towns: the configured cities (``enrichment.cities``, their ``radius_m``) and every GeoNames town the city text
 knows (``places.all_cities``, ``places_min_population``+), each reaching its size radius but at least
 ``pin_city.min_radius_m``. The point takes the town whose centre is nearest among those it lies within; none
-(open country): no city. Never:
+(open country): no city. Near a border the nearest centre can be the neighbour's (Menora Arena, Tel Aviv, is nearer
+Givatayim's): the city nearly all listings at that very point name wins (``cities_by_point``). Never:
 
 * nearest a smaller village (GeoNames, 500+ people, within its own radius): the point is in that village;
 * a GeoNames spelling of a configured city ("פתח תיקוה"), a neighbourhood or an unofficial name
@@ -24,8 +25,10 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
+from collections.abc import Iterable
 
-from partylinks.config import EnrichmentSettings
+from partylinks.config import EnrichmentSettings, PinCitySettings
 from partylinks.enrichment import meters
 from partylinks.places import PlaceIndex, all_cities, israeli_places
 
@@ -48,6 +51,24 @@ def _inside(point: Point, polygon: list[tuple[float, float]]) -> bool:
         if (lat1 > lat) != (lat2 > lat) and lon < lon1 + (lat - lat1) * (lon2 - lon1) / (lat2 - lat1):
             inside = not inside
     return inside
+
+
+def point_key(lat: float, lon: float) -> Point:
+    """One place: ~10 m."""
+    return round(lat, 4), round(lon, 4)
+
+
+def cities_by_point(
+    rows: Iterable[tuple[float | None, float | None, str | None]], cfg: PinCitySettings
+) -> dict[Point, str]:
+    """Point -> the city that ``cfg.point_share`` of the listings there (that name one) give, ``cfg.point_min`` or
+    more of them. A bare majority is no proof: 8 of 13 put Kiryat Motzkin's theatre in Haifa."""
+    votes: dict[Point, Counter[str]] = {}
+    for lat, lon, city in rows:
+        if city and lat is not None and lon is not None:
+            votes.setdefault(point_key(lat, lon), Counter())[city] += 1
+    top = {point: (*cities.most_common(1)[0], cities.total()) for point, cities in votes.items()}
+    return {point: city for point, (city, n, total) in top.items() if n >= cfg.point_min and n >= cfg.point_share * total}
 
 
 class PinCities:

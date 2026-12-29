@@ -6,6 +6,9 @@
 
 אין.
 
+## ✅ נדחף ב-30.12.2026
+- **רידינג 3: נקודה במפה, עיר ושם** ([settings.yaml](../config/settings.yaml), [pin_city.py](../src/partylinks/pin_city.py), [service.py](../src/partylinks/service.py), [venues.py](../src/partylinks/venues.py), [test_pin_city.py](../tests/test_pin_city.py), [cities.md](cities.md)): הנקודה הידנית של The Spot Hostel הייתה ליד גבעתיים, ו-185 אירועים של רידינג 3 ירשו אותה (נמדד בפרודקשן 29.12). עכשיו יוסף יקותיאלי 6, נמל תל אביב. אירוע בלי עיר לוקח את העיר ש-90% מהרישומים באותה נקודה נותנים (`pin_city.point_share`, לפחות `point_min` 5), ורק אחר כך את העיר הקרובה: 7 אירועים בהיכל מנורה מבטחים היו בגבעתיים. גם Happy Hour של מקום ב-`own_venues` מקבל את שמו בעברית.
+
 ## ✅ נדחף עד 29.12.2026
 - **מועדון שחולק כתובת עם מקום אחר שומר על שמו** ([venues.py](../src/partylinks/venues.py), [config.py](../src/partylinks/config.py), [settings.yaml](../config/settings.yaml), [test_venues.py](../tests/test_venues.py), [map-and-geocoding.md](map-and-geocoding.md)): "רידינג 3" נקרא ככתובת והוצג כ-"The Spot Hostel Tel Aviv"; הצוללת הצהובה הוצגה כמגדל דוד, קומדי בר כבית ציוני אמריקה, מובילנד חיפה כזאפה חיפה. עכשיו מספר בשם של מועדון אינו מספר בית, ומקומות ב-`enrichment.own_venues` לא מתאחדים עם שם אחר. נמדד על 150,138 שורות מהפרודקשן (29.12): כ-1,900 אירועים מקבלים שם אחר.
 - **מספר בית אחר הוא מקום אחר** ([venues.py](../src/partylinks/venues.py), [config.py](../src/partylinks/config.py), [settings.yaml](../config/settings.yaml), [test_venues.py](../tests/test_venues.py), [map-and-geocoding.md](map-and-geocoding.md)): "התנופה" בלי מספר שרשר את בתי הרחוב, ו-Sexy Puma (שביל התנופה 11) ופיש פאש (3) הוצגו כ"אודיופיל" (7). עכשיו כתובת בשם לא מתאחדת עם מקום במספר אחר, ושם רחוב בלבד לא מחבר. נמדד על 150,138 שורות מהפרודקשן (29.12): כ-1,100 אירועים מקבלים שם אחר, רובם סטודיו אנט (המרץ 2) שהוצג כסטנדאפ פקטורי (5), ובית המכולות / תיאטרון אלמינא שהוצגו כבארבי. `enrichment.address_venues`: שביל התנופה 11 = SEXY PUMA.

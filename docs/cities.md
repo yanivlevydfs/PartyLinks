@@ -52,7 +52,8 @@ words or first names. Scrapers whose site writes places freely call it after the
 **From the point** (`pin_city.py`, `enrichment.pin_city`, 2.12.2026). An event in Israel (no country, not an
 `abroad_only` source) whose text names no town takes the town of its point, in `recompute_areas` (after every
 geocoding pass, so only points `drop_bad_points` kept): the town whose centre is nearest among those the point
-lies within. Towns: the configured cities (their `radius_m`) and the GeoNames towns of `places_min_population`+
+lies within. When nearly all listings at that very point (~10 m; `point_share` 0.9, at least `point_min` 5) name
+another city, theirs wins (`cities_by_point`: Menora Arena, Tel Aviv, is nearer Givatayim's centre). Towns: the configured cities (their `radius_m`) and the GeoNames towns of `places_min_population`+
 (their size radius, at least `min_radius_m`, 3 km). Never: a smaller village's point (GeoNames 500+, within its
 own radius: Kibbutz Yifat is not the town next door), `skip_towns` (neighbourhoods GeoNames lists as towns: יפא,
 אבו תור, בית כרם; an unofficial name), a GeoNames spelling of a configured city, open country (no town in

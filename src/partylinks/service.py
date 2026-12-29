@@ -69,7 +69,7 @@ from partylinks.geo import Geocoder
 from partylinks.media import MediaStore
 from partylinks.models import ScrapedEvent
 from partylinks.parsing import is_site_logo
-from partylinks.pin_city import PinCities
+from partylinks.pin_city import PinCities, cities_by_point, point_key
 from partylinks.places import all_cities
 from partylinks.popularity import models as popularity
 from partylinks.retention import is_current, purge_expired
@@ -342,10 +342,18 @@ class ScrapeService:
         town_at = functools.lru_cache(maxsize=None)(pins.city_at)
         beyond = functools.lru_cache(maxsize=None)(pins.beyond)
         abroad_only = {name for name, scraper in SCRAPERS.items() if scraper.abroad_only}
-        cities = [
-            c or (None if r.country or r.source in abroad_only else town_at(r.latitude, r.longitude))
-            for r, c in zip(rows, cities, strict=True)
-        ]
+        named = cities_by_point(
+            ((r.latitude, r.longitude, c) for r, c in zip(rows, cities, strict=True) if not r.country),
+            self.settings.enrichment.pin_city,
+        )
+
+        def point_city(r: Any) -> str | None:
+            """The town of the event's point: what the other listings there say, else the nearest one."""
+            if r.country or r.source in abroad_only or (town := town_at(r.latitude, r.longitude)) is None:
+                return None
+            return named.get(point_key(r.latitude, r.longitude), town)
+
+        cities = [c or point_city(r) for r, c in zip(rows, cities, strict=True)]
         inside = [inside_of(c, r.address, r.venue_name) for r, c in zip(rows, cities, strict=True)]
         # Venues whose events give a city or address: the most common answer per venue name.
         votes = Counter(

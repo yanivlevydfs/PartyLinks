@@ -547,7 +547,11 @@ def venue_updates(session: Session) -> list[dict[str, Any]]:
     own = frozenset(name for venues in enrichment.own_venues.values() for name in venues)
     current = {r.id: (r.venue_name, r.venue_slug, r.extra or {}) for r in db_rows}
     updates = []
-    for event_id, name in infer_venues(inputs, enrichment.venue_max_spread_degrees, own=own).items():
+    names = infer_venues(inputs, enrichment.venue_max_spread_degrees, own=own)
+    for r in db_rows:  # a place's own offer: its name, in the spelling of ``own_venues``
+        if extras[r.id].get(PLACE_LISTING) and (said := sources[r.id]):
+            names[r.id] = own_venue(said, enrichment.own_venues.get(r.city or "", {})) or said
+    for event_id, name in names.items():
         extra = dict(extras[event_id])
         extra.pop("venue_inferred", None)  # marker of the previous version
         if name == sources[event_id]:
