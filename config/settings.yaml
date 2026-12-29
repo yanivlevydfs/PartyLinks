@@ -819,6 +819,10 @@ http:
 # Post-scrape normalization. Runs after a scraper has finished and never
 # influences how any source is fetched.
 enrichment:
+  # City -> {street + number: the venue there}, for a place whose sources give only its address.
+  address_venues:
+    תל אביב:
+      "שביל התנופה 11": SEXY PUMA   # Eventer gives the street alone (the owner, 29.12.2026)
   # A "purchase link" on these hosts is a profile or a post, not a seller: dropped for every source.
   social_hosts: [instagram.com, facebook.com, fb.com, fb.me, linktr.ee, wa.me, whatsapp.com, chat.whatsapp.com, t.me,
                  youtube.com, youtu.be, tiktok.com, x.com, twitter.com]

@@ -9,6 +9,8 @@ No alias lists: names are tied together by *where* they are.
   that is just an address, "שדרות רוטשילד 24", only wins when there is nothing else). A hall ("צוותא 2") is its venue.
 * Links never chain from one place to another: a name found at several places ties none of them together,
   a name ties by street only at its own house number, and no venue grows past ``2 * max_spread``.
+  Two house numbers of one street are two places: an address in a name ("התנופה 3") never joins a venue at
+  another number, and a name that is only a street ("התנופה") joins no address and no unrelated name on it.
   A spot or street + number shared by several unrelated names (a building of venues: Ibn Gabirol 30 holds
   Tzavta, Gray, Bar Giyora and BABU; a site's default point) merges only the spellings of one name.
 * An event without a name takes the venue at its spot / street + number, or else
@@ -51,6 +53,8 @@ _HALL_NUMBER = re.compile(r"^(?P<venue>.+?)\s+(?:אולם\s+|hall\s+)?\d$", re.I
 _AFTER_NAME = re.compile(r"\s+[-–—|]\s+|\s*,\s*")
 _HALL_PART = re.compile(r"\d|אולם|סטודיו|\b(?:hall|studio|stage|room)\b", re.IGNORECASE)
 _HALL_WORD = re.compile(r"(?:אולם|hall)\b", re.IGNORECASE)  # "אולם רקאנטי": a hall of whatever venue it is in
+_HALL_NAME = re.compile(r"\s[-–—|]|[-–—|]\s|אולם|סטודיו|\b(?:hall|studio|stage|room)\b", re.IGNORECASE)  # no address
+_SAYS_STREET = re.compile(r"(?<![א-ת])(?:רחוב|רח['׳])\s")  # "FOMA- רח׳ התנופה 6 (קומה 2)": its address in the name
 _VOWEL_LETTERS = re.compile(r"[וי]")  # written or left out: "תיאטרון" / "תאטרון"
 _ARTICLE = re.compile(r"(?<!\S)ה(?=\S\S)")  # "אולם המופעים" / "אולם מופעים"
 _LEADING_PAREN = re.compile(r"^\s*\([^)]*\)\s*")  # OGO: "(Nagler House) Ben-Zvi Yitzchak St 14, Haifa"
@@ -284,6 +288,42 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
             if other[0] in cities and _distance_m(point, at) <= RADIUS_M
         ))  # fmt: skip
 
+    # The houses of each name, {street: numbers}: written in the name itself ("שביל התנופה 11"), or where most of
+    # its addresses are. A street is one that another name's address gives: "צוותא 2, תל אביב" is the address of
+    # "צוותא 2" alone, so that is a hall and no house.
+    at_house: dict[Node, Counter[str]] = {}
+    streets: set[tuple[str, str]] = set()
+    for r in rows:
+        if key := street_key(r.address):
+            city = city_of[r.city or ""]
+            street = _place(key).rsplit("-", 1)[0]
+            if r.source_name and not _alike(keys[node[r.id]], street.replace("-", "")):
+                streets.add((city, street))
+            if r.source_name:
+                at_house.setdefault(node[r.id], Counter())[_place(key)] += 1
+    in_name: dict[Node, dict[str, set[str]]] = {}
+    homes: dict[Node, dict[str, set[str]]] = {}
+    bare: set[Node] = set()  # only a street, no number: "התנופה"
+    for n in count:
+        first = n[1].split(",")[0].strip()
+        glued = re.sub(r"(?<=[א-ת])(?=\d)", " ", first)  # "שביל התנופה7 תל אביב"
+        if (_SAYS_STREET.search(first) or not _HALL_NAME.search(first)) and (key := street_key(glued)):
+            street, number = _place(key).rsplit("-", 1)
+            if (n[0], street) in streets:
+                in_name[n] = {street: {number}}
+        elif not re.search(r"\d", n[1]) and (
+            _STREET_WORDS.match(first) or (n[0], slugify(_STREET_WORDS.sub(" ", first))) in streets
+        ):
+            bare.add(n)
+        if n not in in_name and n in at_house:
+            (place, votes_for), total = at_house[n].most_common(1)[0], at_house[n].total()
+            if votes_for * 2 > total:
+                street, number = place.rsplit("-", 1)
+                homes[n] = {street: {number}}
+
+    def other_house(a: dict[str, set[str]], b: dict[str, set[str]]) -> bool:
+        return any(street in b and not numbers & b[street] for street, numbers in a.items())
+
     # Union-find over names in a city: same spot or same street + number -> same venue. Never across
     # cities: a producer's name ("הקאמרי") on its touring shows is not one venue country-wide.
     parent: dict[Node, Node] = {n: n for n in count}
@@ -295,7 +335,20 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
         return n
 
     def union(a: Node, b: Node) -> None:
-        parent[find(a)] = find(b)
+        for one, two in ((a, b), (b, a)):
+            if one in bare and two not in bare and (re.search(r"\d", two[1]) or not spell_alike(one, two)):
+                return
+        a, b = find(a), find(b)
+        if a == b:
+            return
+        written_a, written_b, home_a, home_b = (d.get(n, {}) for d in (in_name, homes) for n in (a, b))
+        if other_house(written_a, written_b) or other_house(written_a, home_b) or other_house(home_a, written_b):
+            return
+        parent[a] = b
+        for houses in (in_name, homes):
+            merged = houses.setdefault(b, {})
+            for street, numbers in houses.get(a, {}).items():
+                merged[street] = merged.get(street, set()) | numbers
 
     def spell_alike(a: Node, b: Node) -> bool:
         """Two spellings of one name: alike letters, or (in two scripts) alike sounds."""
@@ -309,7 +362,7 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
         """The venues among the names at one place, most common first, each with the names that spell it.
         A name that spells two of them (Tzavta's "צוותא BABU בר") is neither's, and a hall that spells none is
         a venue only where no other venue is."""
-        ordered = tuple(sorted((n for n in names if n in venues), key=lambda n: (n in halls, -count[n], n[1])))
+        ordered = tuple(sorted((n for n in names if n in venues), key=lambda n: (n in halls, n in bare, -count[n], n[1])))
         if (found := seen.get(ordered)) is not None:
             return found
         found = []
@@ -341,7 +394,7 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
             union(n, house)
     # An address is one place: the names there are one venue, unless ``crowd`` venues share it (a building of
     # venues, a site's default address) - then each venue takes only the names that spell it.
-    for names in map(list, by_street.values()):
+    for names in (sorted(found, key=bare.__contains__) for found in by_street.values()):
         if len(groups := venues_at(names)) < crowd:
             for other in names[1:]:
                 union(names[0], other)
@@ -427,12 +480,18 @@ def venue_updates(session: Session) -> list[dict[str, Any]]:
         for r in db_rows
     }
 
-    def venue_said(name: str | None, city: str | None) -> str | None:
-        """What the site said, unless it only named the town ("תל אביב"): that is no venue."""
+    known = {(city, street_key(a)): name for city, at in enrichment.address_venues.items() for a, name in at.items()}
+
+    def venue_said(name: str | None, city: str | None, address: str | None) -> str | None:
+        """What the site said, unless it only named the town ("תל אביב"): that is no venue. A bare address (or no
+        name) at one of ``address_venues`` is the venue known to be there."""
+        address_only = not name or bool(_STREET_NUMBER.match(name.split(",")[0].strip()))
+        if address_only and (there := known.get((city or "", street_key(name or address)))):
+            return there
         return None if name and (places.is_place(name) or slugify(name) == slugify(city)) else name
 
     inputs = [
-        VenueInput(r.id, r.venue_name, venue_said(sources[r.id], r.city), r.address, r.latitude, r.longitude, r.city)
+        VenueInput(r.id, r.venue_name, venue_said(sources[r.id], r.city, r.address), r.address, r.latitude, r.longitude, r.city)
         for r in db_rows
         # A bar's own happy hour names its bar exactly: bars 20 m apart on Dizengoff stay apart, and
         # the bar's name never spreads to a club next door.

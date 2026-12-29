@@ -103,7 +103,9 @@ Arabic name not in `names` is not shown (kept in `extra["arabic_venue"]` / `extr
 later). Titles and descriptions are never translated.
 
 Venue spellings of the same place merge by location (`venues.py`: the same spot, or the same street and
-number), not by alias lists.
+number), not by alias lists. Two house numbers of one street are two places: an address in a name ("התנופה 3")
+never joins a venue at another number, and a bare street name ("התנופה") ties nothing together. A place whose
+sources give only its address gets its name from `enrichment.address_venues` (city -> street + number -> name).
 
 ## The map page (`/map`)
 

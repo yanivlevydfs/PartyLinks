@@ -510,6 +510,8 @@ class EnrichmentSettings(BaseModel):
     town_abroad_min_population: int = Field(100_000, ge=0)
     # A venue name whose events span more than this (degrees, ~100 m) is no one place: it ties no names together.
     venue_max_spread_degrees: float = 0.001
+    # City -> {street + number: the venue there}, for a place whose sources give only its address (partylinks.venues).
+    address_venues: dict[str, dict[str, str]] = Field(default_factory=dict)
     # A venue name longer than this is a description a site put in the place field: no venue (and no geocoding).
     venue_name_max_chars: int = Field(130, ge=10)
     # Venue names / addresses in Arabic script -> Hebrew (partylinks.hebrew_places), before anything reads them.

@@ -134,3 +134,28 @@ def test_spellings_at_one_place_still_merge() -> None:
         VenueInput("club", "מועדון הבארבי", "מועדון הבארבי", "נמל יפו 1", None, None, "תל אביב"),
     ]
     assert infer_venues(rows) == {"latin": "בארבי", "club": "בארבי"}
+
+
+def test_two_house_numbers_are_two_places() -> None:
+    """Prod, 29.12.2026: a bare "התנופה" chained the street's houses into one, and Sexy Puma (no. 11) and
+    "פיש פאש" (no. 3) showed as "אודיופיל" (no. 7). "צוותא 2" is still a hall of its venue."""
+    tlv, spot = "תל אביב", (32.051191, 34.773632)
+
+    def at(id: str, name: str | None, address: str | None, pin: tuple[float, float] | tuple[None, None] = spot) -> VenueInput:
+        return VenueInput(id, name, name, address, *pin, tlv)
+
+    rows = [
+        *[at(f"phil{i}", "אודיופיל", "התנופה 7") for i in range(4)],
+        at("phil-street", "התנופה 7", "התנופה 7, תל אביב-יפו"),
+        *[at(f"foma{i}", "FOMA", "התנופה 6") for i in range(2)],
+        at("bare1", "התנופה", None),
+        at("bare2", "התנופה", "התנופה, תל אביב"),
+        at("fish", "פיש פאש", "התנופה 3, תל אביב"),
+        at("no3", "התנופה 3, תל אביב-יפו", "התנופה 3, תל אביב-יפו"),
+        at("foma-floor", "FOMA- רח׳ התנופה 6 (קומה 2) . ת״א", None),
+        at("no4", "התנופה 4", None),
+        at("no11", "שביל התנופה 11", "שביל התנופה 11, תל אביב-יפו"),
+        *[at(f"tz{i}", "צוותא", "אבן גבירול 30", (None, None)) for i in range(3)],
+        at("tz-hall", "צוותא 2", "צוותא 2, תל אביב", (None, None)),
+    ]
+    assert infer_venues(rows) == {"phil-street": "אודיופיל", "no3": "פיש פאש", "tz-hall": "צוותא"}
