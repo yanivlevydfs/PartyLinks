@@ -106,6 +106,8 @@ Venue spellings of the same place merge by location (`venues.py`: the same spot,
 number), not by alias lists. Two house numbers of one street are two places: an address in a name ("התנופה 3")
 never joins a venue at another number, and a bare street name ("התנופה") ties nothing together. A place whose
 sources give only its address gets its name from `enrichment.address_venues` (city -> street + number -> name).
+A club with a number in its own name ("Reading 3") is no address, and two clubs at one address stay apart when they
+are in `enrichment.own_venues` (city -> venue -> its other spellings).
 
 ## The map page (`/map`)
 

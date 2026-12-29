@@ -16,6 +16,8 @@ No alias lists: names are tied together by *where* they are.
 * An event without a name takes the venue at its spot / street + number, or else
   its street address ("Rothschild Blvd 24"). A bare "Tel Aviv" says nothing: its
   coordinates are the city centre, so it stays without a venue.
+* A number in a club's own name ("Reading 3", on HaTa'arucha St) is no house number, and a venue of
+  ``enrichment.own_venues`` never shares its name with the other venue at its address.
 * A pin shared by several unrelated streets is a site's default location and is ignored.
 
 The scraper's own name is kept in ``extra["venue_source_name"]`` whenever we change
@@ -145,9 +147,10 @@ def _place_only(name: str) -> bool:
     return bool(_STREET_NUMBER.match(first)) and bool(_STREET_WORDS.search(first) or rest and not re.search(r"\d", "".join(rest)))
 
 
-def _best(votes: Counter[str]) -> str | None:
-    """Most common name, preferring real names over ones that are just an address."""
-    real = Counter({n: c for n, c in votes.items() if not (_place_only(n) or _STREET_NUMBER.match(n))})
+def _best(votes: Counter[str], numbered: set[str]) -> str | None:
+    """Most common name, preferring real names over ones that are just an address. ``numbered``: the names that
+    look like one but are a venue's own ("Reading 3")."""
+    real = Counter({n: c for n, c in votes.items() if n in numbered or not (_place_only(n) or _STREET_NUMBER.match(n))})
     return (real or votes).most_common(1)[0][0] if votes else None
 
 
@@ -205,8 +208,20 @@ def _halls_of(name: str, town: str) -> list[str]:
     return [key for venue in found if len(key := _key(venue, town)) >= 3]
 
 
-def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int = CROWD) -> dict[str, str | None]:
-    """The venue name each row should have, for the rows where it differs from now."""
+def own_venue(name: str, spellings: dict[str, list[str]]) -> str | None:
+    """The venue of ``enrichment.own_venues`` this name spells: "Reading 3 | רידינג 3", never "רידינג 34"."""
+    text = _letters(name)
+    return next(
+        (venue for venue, also in spellings.items()
+         if any(re.search(re.escape(_letters(s)) + r"(?!\d)", text) for s in (venue, *also))), None,
+    )  # fmt: skip
+
+
+def infer_venues(
+    rows: list[VenueInput], max_spread: float = 0.001, crowd: int = CROWD, own: frozenset[str] = frozenset()
+) -> dict[str, str | None]:
+    """The venue name each row should have, for the rows where it differs from now. ``own``: names that never
+    share a venue with another name."""
     # A row without a city is in the venue's city when that name is known in one city only.
     cities_of: dict[str, set[str]] = {}
     for r in rows:
@@ -321,6 +336,18 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
                 street, number = place.rsplit("-", 1)
                 homes[n] = {street: {number}}
 
+    # "Reading 3" stands on HaTa'arucha St, "תיאטרון בית 9" on no street called "תיאטרון בית": a number in a name
+    # is its house only on a street that is there, and only if its own addresses do not put it on another one.
+    numbered: set[Node] = set()
+    for n in count:
+        if n in venues and _STREET_NUMBER.match(n[1]) and not (_STREET_WORDS.search(n[1]) or _HALL_NAME.search(n[1])) and (key := street_key(n[1])):
+            street = _place(key).rsplit("-", 1)[0]
+            votes = at_house.get(n, Counter())
+            away = sum(c for place, c in votes.items() if not _alike(place.rsplit("-", 1)[0], street))
+            if (n[0], street) not in streets or away * 2 > votes.total():
+                numbered.add(n)
+                in_name.pop(n, None)
+
     def other_house(a: dict[str, set[str]], b: dict[str, set[str]]) -> bool:
         return any(street in b and not numbers & b[street] for street, numbers in a.items())
 
@@ -334,6 +361,13 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
             n = parent[n]
         return n
 
+    # A venue of ``own`` takes addresses, never another venue's name (The Spot Hostel and Reading 3, HaTa'arucha 3).
+    own_in = {n: n for n in count if n[1] in own}
+    real = {
+        n for n in venues
+        if n not in halls and n not in bare and n not in in_name and (n in numbered or not _STREET_NUMBER.match(n[1]))
+    }  # fmt: skip
+
     def union(a: Node, b: Node) -> None:
         for one, two in ((a, b), (b, a)):
             if one in bare and two not in bare and (re.search(r"\d", two[1]) or not spell_alike(one, two)):
@@ -344,7 +378,14 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
         written_a, written_b, home_a, home_b = (d.get(n, {}) for d in (in_name, homes) for n in (a, b))
         if other_house(written_a, written_b) or other_house(written_a, home_b) or other_house(home_a, written_b):
             return
+        own_a, own_b = own_in.get(a), own_in.get(b)
+        if own_a != own_b and (own_a and b in real or own_b and a in real):
+            return
         parent[a] = b
+        if a in real:
+            real.add(b)
+        if own_a:
+            own_in[b] = own_a
         for houses in (in_name, homes):
             merged = houses.setdefault(b, {})
             for street, numbers in houses.get(a, {}).items():
@@ -394,7 +435,10 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
             union(n, house)
     # An address is one place: the names there are one venue, unless ``crowd`` venues share it (a building of
     # venues, a site's default address) - then each venue takes only the names that spell it.
-    for names in (sorted(found, key=bare.__contains__) for found in by_street.values()):
+    # Its address is another venue's too: a venue of ``own`` takes it only where no other is.
+    for found in by_street.values():
+        shared = [n for n in found if n[1] not in own]
+        names = sorted(shared if any(n in real for n in shared) else found, key=bare.__contains__)
         if len(groups := venues_at(names)) < crowd:
             for other in names[1:]:
                 union(names[0], other)
@@ -428,7 +472,8 @@ def infer_venues(rows: list[VenueInput], max_spread: float = 0.001, crowd: int =
     clusters: dict[Node, Counter[str]] = {}
     for r in named:
         clusters.setdefault(find(node[r.id]), Counter())[r.source_name] += 1  # type: ignore[index]
-    canonical = {n: _best(clusters[find(n)]) for n in parent}
+    own_number = {n[1] for n in numbered}
+    canonical = {n: own_in[r][1] if (r := find(n)) in own_in else _best(clusters[r], own_number) for n in parent}
 
     def one_venue(names: list[Node], shared_by: int) -> Node | None:
         """The venue at a place of these names, if it holds fewer than ``shared_by`` venues."""
@@ -488,6 +533,8 @@ def venue_updates(session: Session) -> list[dict[str, Any]]:
         address_only = not name or bool(_STREET_NUMBER.match(name.split(",")[0].strip()))
         if address_only and (there := known.get((city or "", street_key(name or address)))):
             return there
+        if name and (mine := own_venue(name, enrichment.own_venues.get(city or "", {}))):
+            return mine
         return None if name and (places.is_place(name) or slugify(name) == slugify(city)) else name
 
     inputs = [
@@ -497,9 +544,10 @@ def venue_updates(session: Session) -> list[dict[str, Any]]:
         # the bar's name never spreads to a club next door.
         if not extras[r.id].get(PLACE_LISTING)
     ]
+    own = frozenset(name for venues in enrichment.own_venues.values() for name in venues)
     current = {r.id: (r.venue_name, r.venue_slug, r.extra or {}) for r in db_rows}
     updates = []
-    for event_id, name in infer_venues(inputs, enrichment.venue_max_spread_degrees).items():
+    for event_id, name in infer_venues(inputs, enrichment.venue_max_spread_degrees, own=own).items():
         extra = dict(extras[event_id])
         extra.pop("venue_inferred", None)  # marker of the previous version
         if name == sources[event_id]:

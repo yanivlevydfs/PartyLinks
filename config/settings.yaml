@@ -823,6 +823,23 @@ enrichment:
   address_venues:
     תל אביב:
       "שביל התנופה 11": SEXY PUMA   # Eventer gives the street alone (the owner, 29.12.2026)
+  # City -> {venue: its other spellings}: shares an address with another venue, never shown under the other's name
+  # (production, 29.12.2026: Reading 3 as "The Spot Hostel", the Yellow Submarine as "מגדל דוד").
+  own_venues:
+    תל אביב:
+      "רידינג 3": ["רדינג 3", "Reading 3"]
+      "The Spot Hostel Tel Aviv": ["Spot Hostel", "ספוט הוסטל", "הוסטל The Spot"]
+      "טראסק": ["Trask"]
+      "קומדי בר": ["Comedy Bar"]
+    ירושלים:
+      "הצוללת הצהובה": ["צוללת צהובה", "Yellow Submarine"]
+    חיפה:
+      "מובילנד חיפה": ["מוביילנד חיפה", "Movieland Haifa"]
+      "תיאטרון בית 9": []
+      "גג21": []
+    נתניה:
+      "לגנסקי פאב": []
+      "מינוס 1": []
   # A "purchase link" on these hosts is a profile or a post, not a seller: dropped for every source.
   social_hosts: [instagram.com, facebook.com, fb.com, fb.me, linktr.ee, wa.me, whatsapp.com, chat.whatsapp.com, t.me,
                  youtube.com, youtu.be, tiktok.com, x.com, twitter.com]

@@ -1,4 +1,4 @@
-from partylinks.venues import VenueInput, infer_venues, street_key
+from partylinks.venues import VenueInput, infer_venues, own_venue, street_key
 
 
 def row(id: str, name: str | None, address: str | None, lat: float | None = None, lng: float | None = None, stored: str | None = "same") -> VenueInput:
@@ -159,3 +159,20 @@ def test_two_house_numbers_are_two_places() -> None:
         at("tz-hall", "צוותא 2", "צוותא 2, תל אביב", (None, None)),
     ]
     assert infer_venues(rows) == {"phil-street": "אודיופיל", "no3": "פיש פאש", "tz-hall": "צוותא"}
+
+
+def test_a_club_with_a_number_in_its_name_keeps_it() -> None:
+    """Prod, 29.12.2026: "Reading 3", on HaTa'arucha St, was read as an address and shown as the hostel there."""
+    spellings = {"רידינג 3": ["Reading 3"]}
+    assert own_venue("Reading 3 | רידינג3", spellings) == "רידינג 3"
+    assert own_venue("רידינג 34, תל אביב-יפו", spellings) is None
+
+    def at(id: str, name: str | None) -> VenueInput:
+        return VenueInput(id, name, name, "התערוכה 3", None, None, "תל אביב")
+
+    rows = [*[at(f"hostel{i}", "The Spot Hostel") for i in range(2)], *[at(f"club{i}", "רידינג 3") for i in range(3)]]
+    assert infer_venues(rows) == {"hostel0": "רידינג 3", "hostel1": "רידינג 3"}
+    assert infer_venues(rows, own=frozenset(["רידינג 3"])) == {}
+    # the address itself is the other venue's, under each of its names
+    rows += [at("street", "התערוכה 3"), at("bar", "Spot Bar Hostel")]
+    assert infer_venues(rows, own=frozenset(["רידינג 3"])) == {"street": "The Spot Hostel", "bar": "The Spot Hostel"}

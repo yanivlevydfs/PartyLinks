@@ -141,6 +141,7 @@ Titles in `enrichment.skip_titles` are dropped (not public events, from any sour
   Aviv's areas, the regions, and the country and local time zone of events abroad: [cities](cities.md).
 - **Venue names.** Spellings of the same place are merged by location (same spot or same street and number),
   not by alias lists (`venues.py`).
+  Another house number is another place. Exceptions are settings, never code: `enrichment.address_venues`, `own_venues`.
 
 ## Home page rows, holidays and mourning days
 
